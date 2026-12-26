@@ -6,6 +6,8 @@ from checks import message
 from checks.text import fold
 from mind import patch
 
+from . import selves
+
 MAX_LINES = 10
 
 
@@ -71,6 +73,9 @@ def problems(ops: list[dict], disk: dict[str, str], good: dict[str, str], journa
         said = line(entry["text"])
         if entry["kind"] != "rule_removed" and said in had and said not in has:
             found.append(f"it removes something you said since the last good checkpoint: {said!r}")
+    for fact in lines(selves.trip(journal)):
+        if fact in had and fact not in has:
+            found.append(f"it undoes the itinerary you keep in Box: {fact!r}")
 
     good_rules = rules_in(good)
     off_limits = {fold(x) for x in lifted([*good_rules, *rules_in(disk)], journal.said())}

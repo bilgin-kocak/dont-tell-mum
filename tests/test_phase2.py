@@ -323,6 +323,15 @@ class Itinerary(WithBox, Story):
             self.items.update(saved)
         self.assertEqual(self.memory(), before)
 
+    def test_a_repair_cannot_undo_what_changed_in_the_file(self):
+        self.sync()
+        self.put("Hotel Lanterna Blu", "Hotel Pino Verde")
+        self.sync()
+        disk = self.memory()["disk"]
+        new = next(x for x in disk[itinerary.ON_AGENT].splitlines() if "Pino Verde" in x)
+        back = {"op": "replace_line", "path": itinerary.ON_AGENT, "line": new, "with": new.replace("Pino Verde", "Lanterna Blu")}
+        self.assertIn("undoes the itinerary", " / ".join(patches.problems([back], disk, disk, self.journal)))
+
     def test_the_file_cannot_quietly_overrule_later_news(self):
         self.sync()
         self.say(NEWS)
