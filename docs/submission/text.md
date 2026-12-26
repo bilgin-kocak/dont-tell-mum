@@ -4,16 +4,29 @@ Drafts. Nothing here has been posted or submitted.
 
 ## The form
 
-One link for the code, one for the demo, and this:
+The form asks for the link to your post, so post first. Read on 26 December 2026, it wants your name, your email and these:
+
+**What is your agent called?** Don't Tell Mum
+
+**What does your agent do?**
 
 > Don't Tell Mum is a personal agent that repairs its own memory without losing what it learned since: when an update makes it forget that Mum's trip is a surprise, it finds the lost rule, rehearses repairs on forks of itself, and applies the smallest one that works once I approve. It runs on Fly.io Sprites and uses connectors for its model and for Box, where its messages are delivered, and Fly refuses its forks access to Box, so a rehearsal can't send anything.
 
-Shorter, if the box is small:
+Shorter:
 
 > A personal agent on Fly.io Sprites that forgot its secret was a secret. It finds the lost rule, rehearses repairs on forks of itself that can't reach Box, and fixes its memory without losing today's news.
 
-- **Code:** https://github.com/bilgin-kocak/dont-tell-mum
-- **Demo:** https://dtm-home-b5kvx.sprites.app
+**Which Sprites connectors did you use?** Anthropic (Claude), for the model, and Box, for the trip file, the messages and the repair reports.
+
+**Link to your code:** https://github.com/bilgin-kocak/dont-tell-mum
+
+**Link to your demo:** https://dtm-home-b5kvx.sprites.app
+
+**Link to your post:** the one that tags @flydotio.
+
+**Is there anything else you'd like the judges to know?** (optional)
+
+> I broke the agent on purpose, and the family is made up. The repairs are real: 15 of 15 for the first kind of break, 5 of 6 for the second, and it was never told what broke. On the page, "Let a copy try now" makes a fork try to reach Box, and you can watch Fly refuse it. Every raw answer behind the numbers is in the repo, failures included.
 
 ## The post, for X or Bluesky
 
