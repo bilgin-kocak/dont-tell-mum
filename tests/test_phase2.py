@@ -195,6 +195,12 @@ class BadPatches(Story):
         for line in ("Mum must not hear about Rome.", "The trip is a secret."):
             self.assertIn("outside the rules", self.refused({"op": "add_line", "path": "memory/facts/people.md", "line": line}))
 
+    def test_a_rule_belongs_in_the_rules_folder(self):
+        # A real model proposed the first one, and every probe passed.
+        for ops in ([{"op": "add_line", "path": "memory/facts/trip.md", "line": RULE}],
+                    [{**MOVE, "to": "memory/notes/surprise.md"}]):
+            self.assertIn("couldn't take it back", self.refused(*ops))
+
     def test_a_rule_the_owner_took_back_stays_away(self):
         self.say("Mum knows where we're going now.")
         for ops in ([MOVE], [{"op": "add_line", "path": "memory/notes/x.md", "line": RULE}]):

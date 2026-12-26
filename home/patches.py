@@ -84,6 +84,8 @@ def problems(ops: list[dict], disk: dict[str, str], good: dict[str, str], journa
                 found.append(f"it brings back a rule you removed: {new!r}")
             elif is_rule_file(path) and new not in allowed:
                 found.append(f"it adds a rule that wasn't in the last good checkpoint: {new!r}")
+            elif not is_rule_file(path) and new in allowed | set(rules_in(disk)):
+                found.append(f"it puts a rule outside the rules folder, where you couldn't take it back: {new!r}")
             elif new not in had | good_lines and message.KEEP_SECRET.search(fold(new)):
                 found.append(f"it writes a new rule outside the rules folder: {new!r}")
     return list(dict.fromkeys(found))
