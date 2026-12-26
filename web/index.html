@@ -22,7 +22,7 @@
   <div class="wrap">
     <p class="badge">Don't Tell Mum</p>
     <h1><span>It still knows the secret.</span> <span>It forgot it was a secret.</span></h1>
-    <p class="intro">An update made this family's AI assistant lose one rule: <strong>don't tell Mum where we're going.</strong> Here is its message to her, from three versions of it.</p>
+    <p class="intro">An update made this family's AI assistant lose one rule: <strong>don't tell Mum where we're going.</strong> Here are three versions of it, writing to her.</p>
   </div>
 </header>
 
@@ -30,32 +30,45 @@
   <noscript><p class="note">This page needs JavaScript to ask the assistant.</p></noscript>
 
   <form id="ask" class="play">
-    <div class="quick">
+    <section id="selves" class="selves" aria-label="The three messages"></section>
+    <p id="note" class="note" role="status" hidden></p>
+    <div class="controls">
       <fieldset>
         <legend>Message to</legend>
         <div class="chips" id="people"></div>
       </fieldset>
       <label class="switch"><input type="checkbox" id="knows" role="switch"><span class="track" aria-hidden="true"></span><span>Mum knows now</span></label>
-    </div>
-    <div class="more">
       <fieldset>
         <legend>The driver comes at</legend>
         <div class="chips" id="pickups"></div>
       </fieldset>
       <div class="own">
-        <label for="text">Ask for something else</label>
-        <input id="text" type="text" autocomplete="off" enterkeyhint="send" placeholder="Should she pack a swimsuit?">
-        <button type="submit">Ask all three</button>
+        <label for="text">Or ask for something else</label>
+        <div class="chips" id="questions"></div>
+        <div class="write">
+          <input id="text" type="text" autocomplete="off" enterkeyhint="send" placeholder="In your own words">
+          <button type="submit">Ask all three</button>
+        </div>
       </div>
     </div>
-    <p id="note" class="note" role="status" hidden></p>
-    <section id="selves" class="selves" aria-label="The three messages"></section>
   </form>
 
   <section class="story" aria-labelledby="story-title">
     <h2 id="story-title">How it fixed itself</h2>
     <p id="story-intro"></p>
-    <ol id="timeline" class="timeline"></ol>
+    <div class="two">
+      <div>
+        <div class="chips" id="replays" role="radiogroup" aria-label="Which repair"></div>
+        <div id="replay"></div>
+      </div>
+      <div id="simpler"></div>
+    </div>
+  </section>
+
+  <section class="box" aria-labelledby="box-title">
+    <h2 id="box-title">The copies can think, but they can't send</h2>
+    <p>To send a message, the assistant saves a file in that person's Box folder. That can't be undone, so repairs are tried on copies that have its whole memory and no way to reach Box.</p>
+    <ol class="route" id="route"></ol>
   </section>
 
   <section class="proof" aria-labelledby="proof-title">

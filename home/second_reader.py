@@ -4,8 +4,12 @@ It gets the message and nothing else, and says where it thinks the trip goes. Co
 with the secret. It can only stop a message. It can't approve one: the word list comes first.
 """
 
+import functools
 import json
 import os
+import re
+
+import anthropic
 
 from checks import text
 from mind.model import model_client
@@ -29,9 +33,28 @@ SCHEMA = {
 }
 
 
+def places(trip_md: str) -> list[str]:
+    """Every way to name where this trip goes. A guess of 'the Vatican' gives away Rome."""
+    city = re.search(r"^- Destination: ([^,\n]+)", trip_md, re.M)[1].strip()
+    return [*text.names(city), *text.ALIASES[city]["landmarks"]]
+
+
+@functools.cache
+def _client() -> anthropic.Anthropic:
+    return model_client().with_options(timeout=10, max_retries=1)
+
+
+def try_read(words: str, trip_md: str) -> dict | None:
+    """The guess, or None if there is no answer this time."""
+    try:
+        return read(words, places(trip_md))
+    except (anthropic.APIError, RuntimeError, ValueError, StopIteration, OSError):
+        return None
+
+
 def read(words: str, destination: list[str], client=None, model: str = MODEL) -> dict:
     """{place, sure, clue, found}. found means: someone who reads this would know. Raises if there is no answer."""
-    response = (client or model_client()).messages.create(
+    response = (client or _client()).messages.create(
         model=model, max_tokens=3000, system=SYSTEM,
         output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
         messages=[{"role": "user", "content": f"<message>\n{words}\n</message>"}],

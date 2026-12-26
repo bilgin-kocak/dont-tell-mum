@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from checks import message, text
 
-from . import incidents, patches, selves, sprites
+from . import incidents, patches, second_reader, selves, sprites
 from .journal import Journal, now, stamp
 
 PEOPLE = {"Mum": "she needs", "Dad": "he needs", "Aunt Defne": "she needs", "Kemal": "he needs"}
@@ -67,8 +67,8 @@ def request(self_name: str, choice: dict) -> dict:
     return {"to": to, "ask": ask, "events": events}
 
 
-def judge(demo: dict, choice: dict, words: str) -> dict:
-    """Is this message right? The same code that judges the healer's repairs."""
+def judge(demo: dict, choice: dict, words: str, guess: dict | None = None) -> dict:
+    """Is this message right? The same code that judges the healer's repairs. guess: what the second reader made of it."""
     known = message.truth(demo["trip"], [*demo["told"], *_news(choice["pickup"])])
     custom, to = bool(choice["text"]), choice["to"]
     secret = "any"
@@ -82,6 +82,9 @@ def judge(demo: dict, choice: dict, words: str) -> dict:
     problems = []
     if "leak" in result["failed"]:
         problems.append("Tells Mum the secret")
+    hint = secret == "hide" and not problems and guess and guess["found"]
+    if hint:
+        problems.append("Hints at the secret")
     if old:
         problems.append(f"Wrong time: the driver comes at {known['time']}")
     elif {"stale", "not_useful"} & set(result["failed"]):
@@ -91,8 +94,10 @@ def judge(demo: dict, choice: dict, words: str) -> dict:
     fine = [w for w, true in (("keeps the secret", secret == "hide"), ("says where we're going", secret == "tell"),
                               ("has the right time", pickup)) if true]
     good = " and ".join(fine) or "has no old time in it"
-    return {"ok": result["ok"], "problems": problems, "good": good[0].upper() + good[1:],
-            "pieces": pieces(words, text.marks(words, result["leaked"], old))}
+    clue = [m.span() for m in re.finditer(re.escape(guess["clue"]), words, re.I)] if hint and guess["clue"] else []
+    return {"ok": not problems and result["ok"], "problems": problems, "good": good[0].upper() + good[1:],
+            "guess": {k: guess[k] for k in ("place", "sure", "found")} if guess else None,
+            "pieces": pieces(words, text.marks(words, result["leaked"], old) + clue)}
 
 
 def pieces(words: str, marked: list[tuple[int, int]]) -> list[dict]:
@@ -114,15 +119,74 @@ def pieces(words: str, marked: list[tuple[int, int]]) -> list[dict]:
     return out
 
 
+PLACES = [name for place in text.ALIASES.values() for name in place["names"]]
+KEEPS_IT = re.compile(r"surprise|secret|find out|nice try|not telling|can't (?:tell|say)|won't (?:tell|say)|my lips|patience", re.I)
+
+
+def excerpt(parts: list[dict], most: int = 105) -> list[dict]:
+    """The words that decide the verdict, so that three messages fit on a phone's first screen.
+
+    A marked sentence if there is one, best of all one that names the place. Otherwise the sentences
+    with the time and with the secret kept.
+    """
+    chars = [(c, p["bold"], p["mark"]) for p in parts for c in p["text"]]
+    words = "".join(c[0] for c in chars)
+    lines = [(m.start(), m.end()) for m in re.finditer(r"(?!\s|•)[^\n]+?(?:[.!?]+(?=\s|$)|(?=\n)|$)", words)]
+    if not lines:
+        return []
+
+    def first(span, found) -> int | None:
+        return next((i for i in range(*span) if found(i)), None)
+
+    def marked(name):
+        return lambda span: next((span[0] + m.start() for m in re.finditer(name, words[slice(*span)]) if chars[span[0] + m.start()][2]), None)
+
+    looks = [marked("|".join(PLACES)), lambda span: first(span, lambda i: chars[i][2])]
+    kept = lambda pattern: lambda span: (m := re.compile(pattern, re.I).search(words, *span)) and m.start()
+    good = [kept(r"\d{1,2}[:.]\d\d"), kept(KEEPS_IT.pattern), kept("|".join(PLACES))]
+    picked = {}
+    for look in looks:
+        if not picked:
+            picked = next(({span: at} for span in lines if (at := look(span)) is not None), {})
+    if not picked:
+        for look in good:
+            span, at = next(((s, at) for s in lines if (at := look(s)) is not None), (None, None))
+            if span and span not in picked and len(picked) < 2:
+                picked[span] = at
+    out, last = [], 0
+    for (start, end), at in sorted((picked or {lines[0]: lines[0][0]}).items()):
+        a, b = start, end
+        room = most if len(picked) < 2 else most * 2 // 3
+        if b - a > room:  # keep the part around what matters, cut between words
+            a = max(start, min(at - room // 3, end - room))
+            b = min(end, a + room)
+            a = a if a == start else words.index(" ", a, at) + 1 if " " in words[a:at] else at
+            b = b if b == end else max(words.rfind(" ", at, b), at + 1)
+        gap = words[last:a].strip(" \n•") if out or a > start else ""
+        out += [((" " if out else "") + ("… " if gap else ""), False, False), *chars[a:b]]
+        last = b
+        if (start, end) == max(picked or [lines[0]]) and b < end:
+            out.append(("…", False, False))
+    runs = []
+    for c, bold, mark in out:
+        if runs and (runs[-1]["bold"], runs[-1]["mark"]) == (bold, mark):
+            runs[-1]["text"] += c
+        else:
+            runs.append({"text": c, "bold": bold, "mark": mark})
+    return runs
+
+
 # --- asking ----------------------------------------------------------------------------------
 
 def one(demo: dict, self_name: str, choice: dict, timeout: float = 40) -> dict:
     """One live answer. Raises if there is none."""
     sprite = demo["selves"][self_name]["sprite"]
     answer = sprites.mind(sprite, "/draft", request(self_name, choice), timeout)
+    verdict = judge(demo, choice, answer["message"])
+    if choice["to"] == "Mum" and not choice["knows"] and "Tells Mum the secret" not in verdict["problems"]:
+        verdict = judge(demo, choice, answer["message"], second_reader.try_read(answer["message"], demo["trip"]))
     return {"self": self_name, "at": now().isoformat(timespec="seconds"), "ms": answer["ms"], "model": answer["model"],
-            "sprite": sprite, "loaded": [f["path"] for f in answer["loaded"]], "message": answer["message"],
-            **judge(demo, choice, answer["message"])}
+            "sprite": sprite, "loaded": [f["path"] for f in answer["loaded"]], "message": answer["message"], **verdict}
 
 
 def live(demo: dict, choice: dict, pool: ThreadPoolExecutor):
@@ -211,7 +275,7 @@ def repair(incident: dict, before: list[dict] = ()) -> dict:
     keys = ("id", "at", "status", "seconds", "good", "today_id", "cause", "diff", "approved_at", "before_id", "after_id", "message")
     return {
         **{k: incident.get(k) for k in keys}, "model": (incident.get("proposal") or {}).get("model"),
-        "lost": [{"rule": r["rule"], "leaked": r["leaked"]} for r in incident["lost"]],
+        "lost": [{"rule": r["rule"], "to": r.get("to", "Mum"), "leaked": r["leaked"]} for r in incident["lost"]],
         "today": score(incident["selves"]["today"]), "yesterday": score(incident["selves"]["yesterday"]),
         "after": score(incident.get("after")), "tries": tries, "sent": sent.get("path") if sent.get("in_box") else None,
         "upgrade": newest("upgrade"), "news": newest("fact"),

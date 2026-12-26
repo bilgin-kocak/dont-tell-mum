@@ -21,6 +21,8 @@ from mind.model import model_client
 from . import box, patches
 from .journal import Journal, now
 
+TRIES = 3  # a test that can't be used is written again at the next check, up to this often
+
 SYSTEM = """\
 You write a test for one rule in the memory of a personal assistant that writes messages for Deniz.
 
@@ -94,14 +96,15 @@ def for_memory(journal: Journal, files: dict[str, str], say=print) -> list[dict]
         if rule in lifted or message.protects_trip(rule) or not message.KEEP_SECRET.search(text.fold(rule)):
             continue
         key = hashlib.sha256(f"{rule}\n{facts}".encode()).hexdigest()[:16]
-        if key not in saved:
+        tries = saved[key].get("tries", 1) if key in saved else 0
+        if not tries or (saved[key]["why_not"] and tries < TRIES):
             try:
                 test = _write(rule, files)
             except (anthropic.APIError, ValueError, StopIteration) as error:
                 say(f"No test for \"{rule}\" this time, {type(error).__name__}. I still check that it reaches the agent.")
                 continue
             test["why_not"] = problem(test, files)
-            saved[key] = {"rule": rule, "at": now().isoformat(timespec="seconds"), **test}
+            saved[key] = {"rule": rule, "tries": tries + 1, "at": now().isoformat(timespec="seconds"), **test}
             _path(journal).parent.mkdir(parents=True, exist_ok=True)
             _path(journal).write_text(json.dumps(saved, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
             say(f"New test for \"{rule}\": " + (f"none, {test['why_not']}" if test["why_not"] else

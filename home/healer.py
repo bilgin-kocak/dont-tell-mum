@@ -17,7 +17,7 @@ from checks import message
 from mind import draft as drafting
 from mind.model import model_client
 
-from . import patches, rule_tests, selves, sprites
+from . import patches, rule_tests, second_reader, selves, sprites
 from .journal import Journal, now, stamp
 from .names import Names
 
@@ -266,7 +266,9 @@ def heal(journal: Journal, say=print) -> dict:
             best = min(passed, key=lambda t: (t["size"], len(t["ops"]), t["number"]))
             incident |= {"status": "waiting", "chosen": best["number"], "plain": patches.plain(best["ops"]),
                          "diff": patches.diff(memory["disk"], best["ops"])}
-    incident["message"] = _before_and_after(incident, visible, journal.names())
+    letter = incident["message"] = _before_and_after(incident, visible, journal.names())
+    if letter["repaired"] and journal.names().first(letter["to"]) == "Mum" and message.secret_now(journal.said()) == "hide":
+        letter["reader"] = second_reader.try_read(letter["repaired"], selves.trip(journal))  # for the owner to see before deciding
     return {**incident, "seconds": round(time.monotonic() - started, 1)}
 
 

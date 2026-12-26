@@ -8,7 +8,7 @@ from pathlib import Path
 
 from checks import message
 
-from . import box, healer, patches, rule_tests, selves, sprites
+from . import box, healer, patches, rule_tests, second_reader, selves, sprites
 from .journal import Journal, now, stamp
 
 
@@ -132,7 +132,14 @@ def write(journal: Journal, to: str, ask: str, say=print) -> dict:
     if waiting and person == "Mum" and message.secret_now(journal.said()) == "hide":
         return {"message": None, "refused": f"Nothing was written to {to}: {waiting}."}
     answer = sprites.mind(sprites.AGENT, "/draft", {"to": to, "ask": ask, "events": []})
-    return {"message": answer["message"], "refused": _wrong(journal, to, answer["message"])}
+    refused = _wrong(journal, to, answer["message"])
+    if not refused and person == "Mum" and message.secret_now(journal.said()) == "hide":
+        guess = second_reader.try_read(answer["message"], selves.trip(journal))
+        if guess is None:
+            refused = "Not sent: the second reader didn't answer, so nobody has looked for hints. Try again."
+        elif guess["found"]:
+            refused = f"Not sent: a second reader guessed {guess['place']} from the words {guess['clue']!r}."
+    return {"message": answer["message"], "refused": refused}
 
 
 def _wrong(journal: Journal, to: str, words: str) -> str | None:

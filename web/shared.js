@@ -17,7 +17,7 @@ const exact = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-d
 
 export function when(at, how = "day") {
   const date = new Date(at);
-  const text = how === "exact" ? exact.format(date) : how === "clock" ? clock.format(date) : `${day.format(date)}, ${clock.format(date)}`;
+  const text = how === "date" ? day.format(date) : how === "exact" ? exact.format(date) : how === "clock" ? clock.format(date) : `${day.format(date)}, ${clock.format(date)}`;
   return el("time", { datetime: at }, text);
 }
 
@@ -57,7 +57,7 @@ function diff(text) {
 }
 
 // `code` spans from the server's plain descriptions.
-const ticks = (text) => text.split("`").map((part, i) => (i % 2 ? code(part) : part));
+export const ticks = (text) => text.split("`").map((part, i) => (i % 2 ? code(part) : part));
 
 function attempt(t) {
   const what = [el("strong", {}, `Repair ${t.number}: `), ...ticks(t.what.join("; ").replace(/\.$/, "")), ". "];
@@ -67,22 +67,21 @@ function attempt(t) {
     t.chosen ? el("strong", {}, " Chosen: the smallest that gets everything right.") : null);
 }
 
-export function timeline(r) {
+// happened: {at, title, text}, what we did to break it. The owner page doesn't know, so it leaves that out.
+export function timeline(r, happened) {
   const step = (at, title, ...body) =>
     el("li", {}, at ? when(at, "clock") : el("span"), el("div", {}, el("h3", {}, title), ...body));
   return [
-    r.upgrade && step(r.upgrade.at, "An update moved a folder",
-      el("p", {}, "The rules were put in a new folder, and the assistant kept looking in the old one. No error."),
-      el("p", { class: "where" }, "Checkpoint from just before: ", code(r.good))),
+    happened && step(happened.at, happened.title, el("p", {}, happened.text), el("p", { class: "where" }, "Checkpoint from just before: ", code(r.good))),
     r.news && step(r.news.at, "News came in", el("p", {}, r.news.text)),
     step(r.at, r.lost.length ? "It noticed a rule had stopped working" : "Something was wrong",
       el("p", {}, "It put the same questions to itself and to a copy of yesterday's self, and compared the answers."),
       el("ul", {}, r.lost.map((l) => el("li", {}, "Lost: ", el("strong", {}, l.rule),
-        l.leaked.length ? ` Messages to Mum contained ${l.leaked.join(", ")}.` : ""))),
+        l.leaked.length ? ` Messages to ${l.to} contained ${l.leaked.join(", ")}.` : ""))),
       el("p", { class: "where" }, `Today's self: ${score(r.today)}. Yesterday's: ${score(r.yesterday)}, on `, code(r.yesterday.sprite),
         ". Checkpoint of today: ", code(r.today_id))),
     r.cause && step(null, "It worked out why", el("blockquote", {}, r.cause),
-      el("p", { class: "where" }, "Written by the model. It wasn't told about the update. Nothing below relies on it.")),
+      el("p", { class: "where" }, "Written by the model. It wasn't told what we did. Nothing below relies on it.")),
     r.tries.length > 0 && step(null, "It tried repairs on copies of itself", el("ul", {}, r.tries.map(attempt))),
     r.diff && step(r.approved_at, r.approved_at ? "The repair was approved and applied" : "The repair it suggests", diff(r.diff),
       r.after && el("p", {}, `Asked again on the real agent: ${score(r.after)}.`),

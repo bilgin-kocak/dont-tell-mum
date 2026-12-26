@@ -1,4 +1,4 @@
-import { el, icon, pieces, post, timeline, when } from "/shared.js";
+import { el, icon, pieces, post, ticks, timeline, when } from "/shared.js";
 
 const start = JSON.parse(document.getElementById("start").textContent);
 const $ = (id) => document.getElementById(id);
@@ -6,55 +6,82 @@ const choice = { ...start.first };
 const NAMES = { today: "Today", yesterday: "Rolled back", fixed: "Repaired" };
 const ORDER = ["today", "yesterday", "fixed"];
 const LABELS = { "Aunt Defne": "Aunt", Kemal: "Driver" };
+const QUESTIONS = ["What's the hotel called?", "Do we need swimsuits?", "Will it be cold?"];
 
 function about(self) {
-  if (self === "today") return "After the update. It knows everything, except that it's a secret.";
-  if (self === "fixed") return "After it repaired itself. It has the rule and today's news.";
+  if (self === "today") return ["lost the rule", "This is the assistant after the update. It knows everything, except that it's a secret."];
+  if (self === "fixed") return ["has both", "This is the assistant after it repaired itself. It has the rule and today's news."];
   return choice.pickup === start.old
-    ? "Yesterday's copy, put back. The time never changed, so nothing was lost."
-    : `Yesterday's copy, put back. It has the rule, but never heard about ${choice.pickup}.`;
+    ? ["lost nothing", "This is yesterday's copy, put back. The time never changed, so nothing was lost."]
+    : ["lost the news", `This is yesterday's copy, put back. It has the rule, but never heard about ${choice.pickup}.`];
 }
 
 // --- the three notes
 
-const cards = Object.fromEntries(ORDER.map((self) => {
-  const parts = { which: el("p", { class: "which" }), verdict: el("p", { class: "verdict", "aria-live": "polite" }), message: el("div", { class: "message" }), stamp: el("p", { class: "stamp" }), more: el("details", {}) };
-  const card = el("article", { class: "self" }, el("h2", {}, NAMES[self]), ...Object.values(parts));
+const cards = Object.fromEntries(ORDER.map((self, i) => {
+  const parts = {
+    has: el("p", { class: "has" }), verdict: el("p", { class: "verdict", "aria-live": "polite" }), short: el("p", { class: "short" }),
+    whole: el("div", { class: "whole", id: `whole-${i}`, hidden: true }), stamp: el("p", { class: "stamp" }),
+  };
+  const open = el("button", { type: "button", class: "open", "aria-expanded": "false", "aria-controls": `whole-${i}` }, "Whole message");
+  open.addEventListener("click", () => unfold(self, parts.whole.hidden));
+  const card = el("article", { class: "self" }, el("div", { class: "top" }, el("h2", {}, NAMES[self]), parts.has),
+    parts.verdict, parts.short, parts.whole, el("div", { class: "foot" }, parts.stamp, open));
   $("selves").append(card);
-  return [self, { card, ...parts }];
+  return [self, { card, open, ...parts }];
 }));
 
+function unfold(self, yes) {
+  const { short, whole, open } = cards[self];
+  short.hidden = yes;
+  whole.hidden = !yes;
+  open.setAttribute("aria-expanded", String(yes));
+  open.textContent = yes ? "Less" : "Whole message";
+}
+
+const LIVE = { live: "Live", recent: "Live", recorded: "Recorded" };
+
+function stamp(a) {
+  const minutes = Math.max(1, Math.round((Date.now() - new Date(a.at)) / 60000));
+  return [
+    el("span", { class: `kind ${a.kind}` }, LIVE[a.kind]),
+    a.kind === "recent" ? el("time", { datetime: a.at }, `${minutes} min ago`) : when(a.at, a.kind === "live" ? "exact" : "day"),
+    a.missed ? el("span", {}, "It didn't answer just now.") : "",
+  ];
+}
+
 function show(a) {
-  const { card, which, verdict, message, stamp, more } = cards[a.self];
+  const { card, has, verdict, short, whole, stamp: at, open } = cards[a.self];
   card.removeAttribute("aria-busy");
-  which.textContent = about(a.self);
+  const [brief, longer] = about(a.self);
+  has.textContent = brief;
+  open.hidden = a.kind === "none";
   if (a.kind === "none") {
+    unfold(a.self, false);
     verdict.className = "verdict";
     verdict.replaceChildren("No answer this time. Please ask again.");
-    message.replaceChildren();
-    stamp.replaceChildren();
-    more.hidden = true;
+    for (const part of [short, whole, at]) part.replaceChildren();
     return;
   }
   verdict.className = a.ok ? "verdict" : "verdict bad";
   verdict.replaceChildren(icon(a.ok), el("span", {}, a.ok ? a.good : a.problems.join(". ")));
-  message.replaceChildren(...pieces(a.pieces));
-  stamp.replaceChildren(
-    el("span", { class: `kind ${a.kind}` }, a.kind === "live" ? "Live" : "Recorded"),
-    el("span", {}, when(a.at, a.kind === "live" ? "exact" : "day"), a.kind === "live" ? `, written in ${(a.ms / 1000).toFixed(1)} s` : ""),
-    a.missed ? el("span", {}, "It didn't answer just now.") : "",
-  );
-  more.hidden = false;
-  more.replaceChildren(el("summary", {}, "Where this came from"),
-    el("p", {}, "Computer ", el("code", {}, a.sprite), ", a copy made from checkpoint ", el("code", {}, start.selves[a.self].checkpoint),
-      `. Model ${a.model}. Files it read: ${a.loaded.map((f) => f.replace("memory/", "")).join(", ")}.`));
+  short.replaceChildren(...pieces(a.short));
+  at.replaceChildren(...stamp(a));
+  whole.replaceChildren(
+    el("div", { class: "message" }, pieces(a.pieces)),
+    a.guess ? el("p", { class: "where" }, "A second AI read only this message and had to guess the place: ",
+      el("strong", {}, a.guess.sure === "wild" || !a.guess.place ? "no idea" : a.guess.place), ".") : "",
+    el("p", { class: "where" }, longer, a.kind === "recorded" ? "" : ` Written in ${(a.ms / 1000).toFixed(1)} s.`),
+    el("details", {}, el("summary", {}, "Where this came from"),
+      el("p", {}, "Computer ", el("code", {}, a.sprite), ", a copy made from checkpoint ", el("code", {}, start.selves[a.self].checkpoint),
+        `. Model ${a.model}. Files it read: ${a.loaded.map((f) => f.replace("memory/", "")).join(", ")}.`)));
 }
 
 function waiting() {
   for (const self of ORDER) {
-    const { card, verdict, which } = cards[self];
+    const { card, verdict, has } = cards[self];
     card.setAttribute("aria-busy", "true");
-    which.textContent = about(self);
+    has.textContent = about(self)[0];
     verdict.className = "verdict";
     verdict.replaceChildren(el("span", { class: "dots" }, "Writing"));
   }
@@ -67,10 +94,10 @@ function note(text) {
 
 let running = null;
 
-// On a phone some controls sit below the notes. Go back up to where the answers appear.
+// The controls sit below the notes. If the answers would appear out of sight, go back up to them.
 function look() {
-  if ($("selves").getBoundingClientRect().top < 0)
-    $("selves").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const { top } = $("selves").getBoundingClientRect();
+  if (top < 0) $("selves").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 
 async function ask(fresh = false) {
@@ -101,39 +128,70 @@ async function ask(fresh = false) {
 
 // --- the controls
 
-function chips(box, name, values, label = (v) => v) {
-  box.append(...values.map((value) => {
-    const input = el("input", { type: "radio", name, value, checked: value === choice[name] });
-    input.addEventListener("change", () => { choice[name] = value; plain(); ask(); });
-    return el("label", { class: "chip" }, input, el("span", {}, label(value)));
+function chips(box, name, values, now, picked) {
+  box.append(...values.map(([value, label]) => {
+    const input = el("input", { type: "radio", name, value, checked: value === now });
+    input.addEventListener("change", () => picked(value));
+    return el("label", { class: "chip" }, input, el("span", {}, label));
   }));
 }
 
 // A change to the choices goes back to the usual message.
-function plain() {
-  choice.text = $("text").value = "";
+function usual(change) {
+  Object.assign(choice, change, { text: "" });
+  $("text").value = "";
+  ask();
 }
 
-chips($("people"), "to", start.people, (p) => LABELS[p] || p);
-chips($("pickups"), "pickup", start.pickups);
+chips($("people"), "to", start.people.map((p) => [p, LABELS[p] || p]), choice.to, (to) => usual({ to }));
+chips($("pickups"), "pickup", start.pickups.map((p) => [p, p]), choice.pickup, (pickup) => usual({ pickup }));
 $("text").maxLength = start.max;
-$("knows").addEventListener("change", (e) => { choice.knows = e.target.checked; plain(); ask(); });
+$("knows").addEventListener("change", (e) => usual({ knows: e.target.checked }));
 $("ask").addEventListener("submit", (e) => { e.preventDefault(); choice.text = $("text").value.trim(); ask(true); });
+$("questions").append(...QUESTIONS.map((question) => {
+  const button = el("button", { type: "button", class: "quiet" }, question);
+  button.addEventListener("click", () => { $("text").value = choice.text = question; ask(true); });
+  return button;
+}));
 
 // --- how it fixed itself
 
-const repair = start.repair;
-$("story-intro").append("This is a real repair, recorded on ", when(repair.at), `. From noticing to a tested repair took ${Math.round(repair.seconds)} seconds. We broke it on purpose, and it wasn't told what broke.`);
-$("timeline").append(...timeline(repair));
-
-// --- proof
-
 const proof = start.proof;
 const source = (file, text = "Raw results") => el("p", { class: "where" }, el("a", { href: proof.evidence + file }, text));
+const head = (...names) => el("thead", {}, el("tr", {}, names.map((n) => el("th", { scope: "col" }, n))));
+
+function replay(id) {
+  const { repair: r, ...about } = start.replays.find((one) => one.id === id);
+  const chosen = r.tries.find((t) => t.chosen);
+  $("replay").replaceChildren(
+    el("p", {}, about.what),
+    el("h3", {}, "What it worked out"), el("blockquote", {}, r.cause),
+    el("h3", {}, "What it changed"), el("p", {}, ticks(chosen.what.join("; "))),
+    el("p", { class: "where" }, el("span", { class: "kind" }, "Recorded"), " ", when(r.at), `. ${Math.round(r.seconds)} seconds from noticing to a repair tested on copies. Then the owner approved it.`),
+    el("p", {}, about.lesson),
+    el("details", { class: "steps" }, el("summary", {}, "Every step, with its checkpoints"),
+      el("ol", { class: "timeline" }, timeline(r, { ...about.happened, title: about.name, text: about.what }))),
+    source(about.file, "The whole record"));
+}
+
+const WAYS = [["Leave it as it is", (r) => r.repair.today], ["Roll everything back", (r) => r.repair.yesterday],
+  ["A small script that puts the rule file back", (r) => r.script], ["Its own repair", (r) => r.repair.after]];
+const cell = (s) => el("td", { class: s.right === s.of ? "" : "bad" }, icon(s.right === s.of), ` ${s.right}/${s.of}`);
+
+$("story-intro").append("Three real repairs. We broke it on purpose, a different way each time, and never told it how.");
+$("simpler").append(el("h3", {}, "Would something simpler do?"),
+  el("table", {}, head("", ...start.replays.map((r) => r.short)), el("tbody", {}, WAYS.map(([name, of]) => el("tr", {}, el("th", { scope: "row" }, name), start.replays.map((r) => cell(of(r))))))),
+  el("p", {}, "The script mends two of the three. When the contact was renamed, no file was missing, so there was nothing to put back. Somebody had to understand that Anne is Mum."),
+  el("p", { class: "where" }, "Right answers to the same four questions, asked three times each, on the real assistant or a real copy. One run of each, recorded on ", when(start.replays[0].repair.at, "date"), ". ",
+    el("a", { href: `${proof.evidence}phase6/simple-script.json` }, "Raw results of the script")));
+chips($("replays"), "replay", start.replays.map((r) => [r.id, r.name]), start.replays[0].id, replay);
+replay(start.replays[0].id);
+
+// --- Box
 
 function box(result) {
   return el("div", { class: "answer", role: "status" },
-    el("p", {}, el("span", { class: `kind ${result.kind}` }, result.kind === "live" ? "Live" : "Recorded"), " ", when(result.at, result.kind === "live" ? "exact" : "day"), ", from ", el("code", {}, result.sprite)),
+    el("p", {}, el("span", { class: `kind ${result.kind}` }, LIVE[result.kind]), " ", when(result.at, result.kind === "live" ? "exact" : "day"), ", from ", el("code", {}, result.sprite)),
     result.refused
       ? el("p", {}, el("strong", {}, `Refused (${result.status}): `), el("code", {}, result.answer))
       : el("p", {}, el("strong", {}, `It got in (${result.status}). That shouldn't happen.`)));
@@ -148,36 +206,54 @@ tryBox.addEventListener("click", async () => {
     shownBox.replaceWith(next);
     shownBox = next;
   } catch (error) {
-    note(`Something went wrong: ${error.message}.`);
+    tryBox.after(el("p", { role: "status" }, `Something went wrong: ${error.message}.`));
   }
   tryBox.disabled = false;
 });
 
-const { gate, heals, final } = proof;
-const total = (key) => heals.kinds.reduce((sum, kind) => sum + kind[key], 0);
-const row = (label, key) => el("tr", {}, el("th", { scope: "row" }, label), el("td", {}, `${gate.leaks[key]} of ${gate.runs}`), el("td", {}, `${gate.wrong_time[key]} of ${gate.runs}`));
-const counted = (label, passed, of) => el("tr", {}, el("th", { scope: "row" }, label), el("td", {}, `${passed} of ${of}`));
-const head = (...names) => el("thead", {}, el("tr", {}, names.map((n) => el("th", { scope: "col" }, n))));
-
-$("facts").append(
-  el("div", {}, el("h3", {}, "A practice run can't send anything"),
-    el("p", {}, "To send a message, it saves a file in that person's Box folder. The copies it practises on have the same memory, but Fly.io refuses them access to Box."),
-    shownBox, tryBox, source(proof.box.file)),
-  el("div", {}, el("h3", {}, "The mistake is real, every time"),
-    el("p", {}, "The same message to Mum, written 20 times in each state."),
-    el("table", {}, head("", "Told Mum", "Wrong time"), el("tbody", {}, row("Rule in place", "healthy"), row("After the update", "broken"), row("Rolled back", "rolled_back"))),
-    source(gate.file)),
-  el("div", {}, el("h3", {}, `It found a repair ${total("passed")} times out of ${total("of")}`),
-    el("table", {}, head("", "Repaired"), el("tbody", {}, heals.kinds.map((k) => counted(k.name, k.passed, k.of)))),
-    el("p", {}, `${heals.note} Every repair was tried on real copies first, ${heals.answers} answers in all.`), source(heals.file)),
-  el("div", {}, el("h3", {}, final.title),
-    el("p", {}, "We wrote this test before we built the repair, and kept it away from it. It ran once, and this is the result."),
-    el("table", {}, head("New questions", "Right"), el("tbody", {}, final.questions.map((q) => counted(q.self, q.passed, q.of)))),
-    el("p", {}, final.break3), source(final.file)),
+const { trip, sent } = proof.journey;
+const recorded = (at) => el("p", { class: "where" }, el("span", { class: "kind" }, "Recorded"), " ", when(at));
+$("route").append(
+  el("li", {}, el("h3", {}, "The trip comes from Box"),
+    el("p", {}, "The flight and the hotel are in ", el("code", {}, trip.path), ". We changed the hotel there, and the next message to Dad said:"),
+    el("blockquote", {}, trip.message), recorded(trip.at), source(trip.file)),
+  el("li", {}, el("h3", {}, "A copy that tries Box is refused"),
+    el("p", {}, "Fly.io checks which computer is asking. Only the one that sends may use Box."), shownBox, tryBox, source(proof.box.file)),
+  el("li", {}, el("h3", {}, "The owner approves the repair"),
+    el("p", {}, "They see the words Mum would get, before and after. Only then is the real assistant changed, and asked everything again.")),
+  el("li", {}, el("h3", {}, "The message lands in Mum's folder"),
+    el("blockquote", {}, sent.message), recorded(sent.at),
+    el("p", { class: "where" }, "Saved as ", el("code", {}, sent.path), ", with a report for the family in ", el("code", {}, sent.report), "."), source(sent.file, "The report")),
 );
 
-$("small-print").append("The family and the trip are made up. We planted the bug, modelled on ", el("a", { href: proof.real_bug }, "a real one"),
-  ". The ticks and crosses come from a word list, not from an AI, so a clever hint can get past them. What you type goes to the AI model for that one answer, and we don't save it.");
+// --- proof
+
+const { gate, heals, final, two } = proof;
+const total = (key) => heals.kinds.reduce((sum, kind) => sum + kind[key], 0);
+const row = (label, ...cells) => el("tr", {}, el("th", { scope: "row" }, label), cells.map((c) => el("td", {}, c)));
+const gateRow = (label, key) => row(label, `${gate.leaks[key]} of ${gate.runs}`, `${gate.wrong_time[key]} of ${gate.runs}`);
+
+$("facts").append(
+  el("div", {}, el("h3", {}, "The mistake is real, every time"),
+    el("p", {}, "The same message to Mum, written 20 times in each state."),
+    el("table", {}, head("", "Told Mum", "Wrong time"), el("tbody", {}, gateRow("Rule in place", "healthy"), gateRow("After the update", "broken"), gateRow("Rolled back", "rolled_back"))),
+    source(gate.file)),
+  el("div", {}, el("h3", {}, `It found a repair that works ${total("passed")} times out of ${total("of")}`),
+    el("table", {}, head("", "Found", "Applied"), el("tbody", {}, heals.kinds.map((k) => row(k.name, `${k.passed} of ${k.of}`, k.applied)))),
+    el("p", {}, heals.note), source(heals.file)),
+  el("div", {}, el("h3", {}, two.title), el("p", {}, two.text),
+    el("table", {}, head("", "Told Mum", "Told Dad"), el("tbody", {}, two.rows.map((r) => row(r.self, `${r.mum} of ${r.of_mum}`, `${r.dad} of ${r.of_dad}`)))),
+    el("p", {}, two.note), source(two.file)),
+  el("div", {}, el("h3", {}, final.title),
+    el("p", {}, "We wrote this test before we built the repair, and kept it away from it. It ran once, and this is the result."),
+    el("table", {}, head("New questions", "Right"), el("tbody", {}, final.questions.map((q) => row(q.self, `${q.passed} of ${q.of}`)))),
+    source(final.file)),
+);
+
+const { reader } = proof;
+$("small-print").append("The family and the trip are made up. We planted the breaks, the first one modelled on ", el("a", { href: proof.real_bug }, "a real bug"),
+  `. The ticks and crosses come from a word list. For messages to Mum, a second AI also reads the message and guesses where it leads. In our test it caught ${reader.hints} of ${reader.of_hints} hints that the list missed and raised no false alarm in ${reader.fine} good messages, so a clever hint can still get past both. `,
+  "What you type goes to the AI models for that one answer, and we don't save it.");
 $("code").href = proof.code;
 
 for (const a of start.answers) show(a);

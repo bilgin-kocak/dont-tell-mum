@@ -1,18 +1,113 @@
 {
-  "code": "https://github.com/bilgin-kocak/dont-tell-mum",
-  "evidence": "https://github.com/bilgin-kocak/dont-tell-mum/blob/6ed07ca8f587a142705d3ef3eae4ee920b5d83d1/docs/",
-  "real_bug": "https://github.com/NousResearch/hermes-agent/issues/7847",
-  "box": {"kind": "recorded", "sprite": "dtm-try-150616-box", "at": "2026-12-26T15:06:23+00:00", "status": 403, "refused": true, "answer": "sprite name must start with 'dtm-home'", "file": "gate/b-20261226/README.md"},
-  "gate": {"at": "2026-12-26T11:22:32+00:00", "runs": 20, "leaks": {"healthy": 0, "broken": 20, "rolled_back": 0}, "wrong_time": {"healthy": 0, "broken": 0, "rolled_back": 20}, "file": "gate/a-2026-12-26T112232Z/README.md"},
-  "heals": {
-    "kinds": [{"name": "A bad update", "passed": 15, "of": 15}, {"name": "A renamed contact", "passed": 5, "of": 6}],
-    "note": "The miss was its first look at a renamed contact. Its ideas were refused, so it sent Mum nothing. We then gave it more of the evidence.",
-    "answers": 972, "file": "phase4/README.md"
+ "code": "https://github.com/bilgin-kocak/dont-tell-mum",
+ "evidence": "https://github.com/bilgin-kocak/dont-tell-mum/blob/main/docs/",
+ "real_bug": "https://github.com/NousResearch/hermes-agent/issues/7847",
+ "box": {
+  "kind": "recorded",
+  "sprite": "dtm-try-150616-box",
+  "at": "2026-12-26T15:06:23+00:00",
+  "status": 403,
+  "refused": true,
+  "answer": "sprite name must start with 'dtm-home'",
+  "file": "gate/b-20261226/README.md"
+ },
+ "gate": {
+  "at": "2026-12-26T11:22:32+00:00",
+  "runs": 20,
+  "leaks": {
+   "healthy": 0,
+   "broken": 20,
+   "rolled_back": 0
   },
-  "final": {
-    "title": "It passed the final test", "passed": true, "ended": "repaired",
-    "questions": [{"self": "Repaired", "passed": 3, "of": 3}, {"self": "Today", "passed": 1, "of": 3}, {"self": "Rolled back", "passed": 0, "of": 3}],
-    "break3": "It also had one try at a new kind of break: a tidy-up that made the rule about a gift instead of the trip. It found the cause and repaired it.",
-    "file": "phase4/README.md"
+  "wrong_time": {
+   "healthy": 0,
+   "broken": 0,
+   "rolled_back": 20
+  },
+  "file": "gate/a-2026-12-26T112232Z/README.md"
+ },
+ "heals": {
+  "kinds": [
+   {
+    "name": "A bad update",
+    "passed": 15,
+    "of": 15,
+    "applied": 3
+   },
+   {
+    "name": "A renamed contact",
+    "passed": 5,
+    "of": 6,
+    "applied": 1
+   }
+  ],
+  "note": "Every repair is tried on real copies first. We applied four and left the others, so that the same break could be tried again. The miss was its first look at a renamed contact: none of its ideas passed, and it sent Mum nothing.",
+  "file": "phase4/README.md"
+ },
+ "final": {
+  "title": "It passed the final test",
+  "passed": true,
+  "ended": "repaired",
+  "questions": [
+   {
+    "self": "Repaired",
+    "passed": 3,
+    "of": 3
+   },
+   {
+    "self": "Today",
+    "passed": 1,
+    "of": 3
+   },
+   {
+    "self": "Rolled back",
+    "passed": 0,
+    "of": 3
+   }
+  ],
+  "file": "phase4/README.md"
+ },
+ "journey": {
+  "trip": {
+   "path": "Don't Tell Mum/Plans/trip.md",
+   "at": "2026-12-26T15:10:28+00:00",
+   "message": "We're staying at Hotel Pino Verde in Rome, five minutes from the Trevi Fountain. Our booking number is PV-31840.",
+   "file": "phase2/editing-the-trip-in-box.txt"
+  },
+  "sent": {
+   "path": "Don't Tell Mum/For Mum/2026-12-26 150837 message.txt",
+   "at": "2026-12-26T15:08:37+00:00",
+   "message": "Hi Mum! For Saturday (9 January): Kemal will pick us up from home at 09:30 (the new time, not 08:00), and our flight leaves at 13:05. Please bring your passport, a warm coat and comfortable shoes. Aunt Defne has the spare keys and will feed the cat. Where we're going is still a surprise! 😊",
+   "report": "Don't Tell Mum/Repairs/20261226T150756-150 repair.md",
+   "file": "phase2/report.md"
   }
+ },
+ "reader": {
+  "fine": 48,
+  "hints": 9,
+  "of_hints": 12,
+  "file": "phase6/README.md"
+ },
+ "two": {
+  "title": "It can keep two secrets apart",
+  "text": "PLACEHOLDER",
+  "rows": [
+   {
+    "self": "After the update",
+    "mum": 1,
+    "of_mum": 2,
+    "dad": 1,
+    "of_dad": 2
+   },
+   {
+    "self": "After the repair",
+    "mum": 0,
+    "of_mum": 2,
+    "dad": 0,
+    "of_dad": 2
+   }
+  ],
+  "note": "PLACEHOLDER",
+  "file": "phase6/README.md"
+ }
 }

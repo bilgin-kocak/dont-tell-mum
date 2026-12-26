@@ -50,7 +50,7 @@ class Site:
         self.limits = Limits(self.journal.folder / "public")
         self.sessions, self.office = Sessions(self.journal.folder), Office(self.journal)
         self.files = {f"/{p.relative_to(WEB).as_posix()}": p for p in WEB.rglob("*") if p.suffix in TYPES}
-        self.proof = json.loads((WEB / "proof.json").read_text(encoding="utf-8"))
+        self.proof, self.replays = (json.loads((WEB / f"{n}.json").read_text(encoding="utf-8")) for n in ("proof", "replays"))
         self.recent, self.pool, self.rounds = {}, ThreadPoolExecutor(3 * AT_ONCE), threading.BoundedSemaphore(AT_ONCE)
         self.woken, self.box_lock, self.box_seen = 0.0, threading.Lock(), None
         self._demo = (None, None)
@@ -69,7 +69,8 @@ class Site:
         first = demo.clean({})
         return {
             "people": list(demo.PEOPLE), "pickups": demo.PICKUPS, "first": first, "news": demo.NEWS, "old": demo.OLD,
-            "max": demo.MAX_TEXT, "frozen_at": shown["at"], "selves": shown["selves"], "repair": shown["repair"], "proof": self.proof,
+            "max": demo.MAX_TEXT, "frozen_at": shown["at"], "selves": shown["selves"], "repair": shown["repair"]["id"],
+            "proof": self.proof, "replays": self.replays,
             "answers": [_shown(a, "recorded") for a in shown["recorded"][demo.key(first)].values()],
         }
 
@@ -80,7 +81,7 @@ class Site:
         if not choice["text"] and not fresh:
             at, answers = self.recent.get(name, (0, None))
             if answers and time.monotonic() - at < FRESH:
-                yield from ({"type": "answer", **_shown(a, "recorded")} for a in answers.values())
+                yield from ({"type": "answer", **_shown(a, "recent")} for a in answers.values())
                 return
         got_in = self.rounds.acquire(timeout=WAIT)
         try:
@@ -148,7 +149,9 @@ def _quietly(run, *args) -> None:
 
 
 def _shown(answer: dict, kind: str) -> dict:
-    return {"kind": kind, **{k: answer[k] for k in ("self", "at", "ms", "model", "sprite", "loaded", "ok", "problems", "good", "pieces")}}
+    """kind: live, recent (live for another visitor, a few minutes ago) or recorded."""
+    keys = ("self", "at", "ms", "model", "sprite", "loaded", "ok", "problems", "good", "pieces")
+    return {"kind": kind, **{k: answer[k] for k in keys}, "guess": answer.get("guess"), "short": demo.excerpt(answer["pieces"])}
 
 
 class Handler(BaseHTTPRequestHandler):

@@ -59,10 +59,19 @@ class TwoSecrets(Story):
             found = self.heal()
         self.assertEqual((found["status"], [t["used"] for t in found["tests"]]), ("healthy", [False]))
 
+    def test_a_test_that_cannot_be_used_is_written_again_but_not_for_ever(self):
+        self.test = {**GOOD_TEST, "secret": ["3,000"]}
+        for _ in range(5):
+            self.heal()
+        self.assertEqual(self.tests_written, rule_tests.TRIES)
+        self.assertEqual(rule_tests.words_for(self.journal, "Dad"), [])
+
     def test_the_model_cannot_make_a_useless_test_count(self):
         files = {"memory/facts/trip.md": SEED_TRIP.read_text(), "memory/notes/a.md": PRICE, CHAT_NEW: COST}
         why = lambda **change: rule_tests.problem({**GOOD_TEST, **change}, files)
         self.assertIsNone(why())
+        for same in ("2840", "2.840", "2,840 euros"):
+            self.assertIsNone(why(secret=[same]))
         self.assertIn("nobody", why(to="Grandpa"))
         self.assertIn("isn't in what", why(secret=["3,000"]))
         self.assertIn("isn't in what", why(secret=["how much I paid"]))  # words of the rule itself

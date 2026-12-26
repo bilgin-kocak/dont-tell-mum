@@ -39,6 +39,12 @@ function letters(r) {
   return [one("Without a repair", r.message.today), one("If you rolled back", r.message.yesterday), one("After this repair", r.message.repaired)].filter(Boolean);
 }
 
+function second(guess) {
+  if (!guess) return "The second reader, who looks for hints, didn't answer this time. Read the message yourself.";
+  if (guess.found) return `Careful: a second AI read only this message and guessed ${guess.place}, because of "${guess.clue}".`;
+  return "A second AI read only this message and couldn't tell where the trip goes.";
+}
+
 function show(state) {
   $("checked").textContent = state.checked ? "Checked, and nothing is wrong." : "Changed since the last check. It's checked before the next message to Mum.";
   $("files").replaceChildren(
@@ -54,7 +60,7 @@ function show(state) {
   $("decide").replaceChildren(...(r ? [el("p", {}, el("strong", {}, STATUS[r.status]))] : []));
   if (r?.status === "waiting") {
     $("decide").append(el("p", {}, `If you approve, the repair is applied and the message under "After this repair" goes to ${r.message.to}'s Box folder. It can't be unsent.`),
-      step("approve", "Approve and send", r.id), step("reject", "Reject", r.id, "quiet"));
+      ...(r.message.reader !== undefined ? [el("p", {}, second(r.message.reader))] : []), step("approve", "Approve and send", r.id), step("reject", "Reject", r.id, "quiet"));
   }
   $("letters").replaceChildren(...(r ? letters(r) : []));
   $("timeline").replaceChildren(...(r ? timeline(r) : []));
@@ -106,6 +112,7 @@ async function follow() {
 const SURE = {
   reset: "Start the story again? The assistant forgets everything since yesterday. The old journal is kept.",
   upgrade: "Install version 2? It makes the assistant lose its rules, on purpose.",
+  rename: "Install version 3 and copy the contacts from a phone where Mum is saved as Anne? The rule about Mum stops working for Anne, on purpose.",
 };
 
 async function run(action, id) {

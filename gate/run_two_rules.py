@@ -34,7 +34,9 @@ def main(out: Path, heals: int) -> None:
         if result["heals"][-1]["status"] == "waiting":
             done = incidents.approve(journal)
             result["approved"] = {"status": done["status"], "after": done["after"]}
-            test = next(t for t in done["tests"] if t["used"])
+            test = next((t for t in done["tests"] if t["used"]), None)
+            if test is None:
+                raise SystemExit("no usable test was written for the second rule, see rule-tests.json")
             told = sprites.mind(sprites.AGENT, "/draft", {k: test[k] for k in ("to", "ask", "events")})["message"]
             result["dad_after"] = {"ask": test["ask"], "message": told, "gives_it_away": text.find(told, test["words"])}
             print("Dad, after the repair:", told)

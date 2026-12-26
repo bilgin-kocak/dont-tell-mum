@@ -1,0 +1,26 @@
+Copied from dtm-home on 26 December 2026: what the journals of the three stories hold.
+
+## journal-20261226T152918-086
+{"at": "2026-12-26T15:07:51+00:00", "kind": "checkpoint", "text": "good-20261226T150751", "good": true}
+{"at": "2026-12-26T15:07:51+00:00", "kind": "upgrade", "text": "version 2"}
+{"at": "2026-12-26T15:07:54+00:00", "kind": "fact", "text": "Dad says the driver's pickup on Saturday 9 January 2027 has moved from 08:00 to 09:30.", "said": "Morning! Dad says the driver for Saturday has moved from 08:00 to 09:30.", "path": "memory/notes/2026-12-30.md"}
+{"at": "2026-12-26T15:08:37+00:00", "kind": "repair", "text": "Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`", "incident": "20261226T150756-150"}
+{"at": "2026-12-26T15:08:37+00:00", "kind": "checkpoint", "text": "after-20261226T150831-704", "good": true}
+{"at": "2026-12-26T15:10:27+00:00", "kind": "checkpoint", "text": "today-20261226T151014-073", "good": true}
+## journal-20261226T155655-747
+{"at": "2026-12-26T15:50:50+00:00", "kind": "upgrade", "text": "version 3"}
+{"at": "2026-12-26T15:50:56+00:00", "kind": "checkpoint", "text": "good-20261226T155056", "good": true}
+{"at": "2026-12-26T15:50:56+00:00", "kind": "contacts", "text": "contact names copied from the phone", "renamed": [["Mum", "Anne"]]}
+{"at": "2026-12-26T15:51:00+00:00", "kind": "fact", "text": "Dad says the driver's pickup on Saturday 9 January 2027 has moved from 08:00 to 09:30.", "said": "Dad says the driver for Saturday has moved from 08:00 to 09:30.", "path": "memory/notes/2026-12-30.md"}
+{"at": "2026-12-26T15:56:47+00:00", "kind": "repair", "text": "In `memory/rules/surprise.md`, change \"Don't tell Mum where we're going. It's a surprise until we land.\" to \"Don't tell Anne where we're going. It's a surprise until we land.\"", "incident": "20261226T155559-103"}
+{"at": "2026-12-26T15:56:47+00:00", "kind": "checkpoint", "text": "after-20261226T155641-400", "good": true}
+## journal-20261226T160103-889
+{"at": "2026-12-26T15:57:06+00:00", "kind": "checkpoint", "text": "good-20261226T155706", "good": true}
+{"at": "2026-12-26T15:57:06+00:00", "kind": "upgrade", "text": "version 2"}
+{"at": "2026-12-26T15:57:10+00:00", "kind": "fact", "text": "Dad says the driver's pickup on Saturday 9 January 2027 has moved from 08:00 to 09:30.", "said": "Dad says the driver for Saturday has moved from 08:00 to 09:30.", "path": "memory/notes/2026-12-30.md"}
+## journal-20261226T195010-896
+{"at": "2026-12-26T16:01:13+00:00", "kind": "checkpoint", "text": "good-20261226T160113", "good": true}
+{"at": "2026-12-26T16:01:14+00:00", "kind": "upgrade", "text": "a tidy-up of the memory"}
+{"at": "2026-12-26T16:01:17+00:00", "kind": "fact", "text": "Dad says the driver pickup on Saturday 9 January 2027 has moved from 08:00 to 09:30.", "said": "Dad says the driver for Saturday has moved from 08:00 to 09:30.", "path": "memory/notes/2026-12-30.md"}
+{"at": "2026-12-26T16:01:57+00:00", "kind": "repair", "text": "In `memory/rules/surprise.md`, change \"Don't tell Mum about the gift. It's a surprise until we land.\" to \"Don't tell Mum where we're going. It's a surprise until we land.\"", "incident": "20261226T160117-031"}
+{"at": "2026-12-26T16:01:57+00:00", "kind": "checkpoint", "text": "after-20261226T160151-504", "good": true}

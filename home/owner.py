@@ -3,14 +3,25 @@
 import subprocess
 import threading
 
-from . import demo, healer, incidents, lock, sprites, story
+from . import box, demo, healer, incidents, itinerary, lock, sprites, story
 from .journal import Journal, now
+
+
+
+def _trip(journal: Journal, say) -> None:
+    account = box.connect()
+    if account is None:
+        raise LookupError("dtm-home has no Box connector")
+    itinerary.sync(journal, account, say)
+
 
 STEPS = {
     "heal": lambda journal, name, say: incidents.heal(journal, say),
     "approve": lambda journal, name, say: incidents.approve(journal, name, say),
     "reject": lambda journal, name, say: incidents.reject(journal, name),
+    "trip": lambda journal, name, say: _trip(journal, say),
     "upgrade": lambda journal, name, say: story.upgrade(journal, say),
+    "rename": lambda journal, name, say: story.rename(journal, say),
     "reset": lambda journal, name, say: story.reset(journal, say),
 }
 SHOWN = ("fact", "rule_added", "rule_removed", "upgrade", "repair")
