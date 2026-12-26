@@ -168,10 +168,19 @@ class Excerpts(unittest.TestCase):
             else:
                 self.assertRegex(words, r"0?9[:.]30|half past nine", path)
 
+    def test_a_question_of_your_own_shows_the_start_of_the_answer(self):
+        short = lambda words: "".join(p["text"] for p in demo.excerpt(demo.pieces(words, text.marks(words, ["Rome"], [])), start=True))
+        self.assertEqual(short("Hi Mum! No need for a swimsuit. Pack a warm coat and good shoes. Kemal comes at 09:30 on Saturday 9 January, from home. It's a surprise!"),
+                         "No need for a swimsuit. Pack a warm coat and good shoes.")
+        self.assertEqual(short("Dear Mum,\n\nNo. Pack a coat, please."), "No. Pack a coat, please.")
+        self.assertEqual(short("No, Mum."), "No, Mum.")
+        self.assertEqual(short("Hi Mum! It will be mild. Rome is 12 degrees in January."), "Rome is 12 degrees in January.")
+
     def test_odd_messages(self):
         for words in ("", "Hi", "\n\n", "x" * 500, "• • •", "Rome", "**" * 30):
-            for p in self.short(words, ["Rome"]):
-                self.assertIn("text", p)
+            for start in (False, True):
+                for p in demo.excerpt(demo.pieces(words, text.marks(words, ["Rome"], [])), start=start):
+                    self.assertIn("text", p)
 
 
 class OwnerSteps(Story):

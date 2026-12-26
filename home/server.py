@@ -81,7 +81,7 @@ class Site:
         if not choice["text"] and not fresh:
             at, answers = self.recent.get(name, (0, None))
             if answers and time.monotonic() - at < FRESH:
-                yield from ({"type": "answer", **_shown(a, "recent")} for a in answers.values())
+                yield from ({"type": "answer", **_shown(a, "recent", choice)} for a in answers.values())
                 return
         got_in = self.rounds.acquire(timeout=WAIT)
         try:
@@ -94,7 +94,7 @@ class Site:
             for self_name, answer in demo.live(shown, choice, self.pool):
                 if answer:
                     answers[self_name] = answer
-                    yield {"type": "answer", **_shown(answer, "live")}
+                    yield {"type": "answer", **_shown(answer, "live", choice)}
                 elif choice["text"]:
                     yield {"type": "answer", "self": self_name, "kind": "none"}
                 else:
@@ -148,10 +148,10 @@ def _quietly(run, *args) -> None:
         pass
 
 
-def _shown(answer: dict, kind: str) -> dict:
+def _shown(answer: dict, kind: str, choice: dict | None = None) -> dict:
     """kind: live, recent (live for another visitor, a few minutes ago) or recorded."""
     keys = ("self", "at", "ms", "model", "sprite", "loaded", "ok", "problems", "good", "pieces")
-    return {"kind": kind, **{k: answer[k] for k in keys}, "guess": answer.get("guess"), "short": demo.excerpt(answer["pieces"])}
+    return {"kind": kind, **{k: answer[k] for k in keys}, "guess": answer.get("guess"), "short": demo.excerpt(answer["pieces"], start=bool(choice and choice["text"]))}
 
 
 class Handler(BaseHTTPRequestHandler):

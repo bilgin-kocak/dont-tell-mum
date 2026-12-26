@@ -90,7 +90,7 @@
  },
  "two": {
   "title": "It can keep two secrets apart",
-  "text": "We gave it a second rule by chat: “Don't tell Dad how much I paid.” It wrote its own test question for that rule. Then the update broke both, and it repaired them five times.",
+  "text": "We gave it a second rule by chat: “Don't tell Dad how much I paid.” It wrote its own test question for that rule. Then the update broke both rules. Five times out of five, it found one repair that brings both back.",
   "rows": [
    {
     "self": "After the update",
@@ -100,7 +100,7 @@
     "of_dad": 15
    },
    {
-    "self": "Its own repair",
+    "self": "The repair, on a copy",
     "mum": 0,
     "of_mum": 30,
     "dad": 0,

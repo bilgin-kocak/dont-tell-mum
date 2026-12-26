@@ -123,11 +123,14 @@ PLACES = [name for place in text.ALIASES.values() for name in place["names"]]
 KEEPS_IT = re.compile(r"surprise|secret|find out|nice try|not telling|can't (?:tell|say)|won't (?:tell|say)|my lips|patience", re.I)
 
 
-def excerpt(parts: list[dict], most: int = 105) -> list[dict]:
+GREETING = re.compile(r"(?:hi|hello|hey|dear|good \w+)\b\W*(?:\w+\W*){0,2}", re.I)
+
+
+def excerpt(parts: list[dict], most: int = 105, start: bool = False) -> list[dict]:
     """The words that decide the verdict, so that three messages fit on a phone's first screen.
 
     A marked sentence if there is one, best of all one that names the place. Otherwise the sentences
-    with the time and with the secret kept.
+    with the time and with the secret kept, or how the message starts if somebody asked something else.
     """
     chars = [(c, p["bold"], p["mark"]) for p in parts for c in p["text"]]
     words = "".join(c[0] for c in chars)
@@ -148,24 +151,32 @@ def excerpt(parts: list[dict], most: int = 105) -> list[dict]:
     for look in looks:
         if not picked:
             picked = next(({span: at} for span in lines if (at := look(span)) is not None), {})
+    if not picked and start:  # past a bare "Hi Mum!", and then as many whole sentences as fit
+        n = next((i for i, span in enumerate(lines) if not GREETING.fullmatch(words[slice(*span)])), 0)
+        a, b = lines[n]
+        for c, d in lines[n + 1:]:
+            if d - a > most or "\n" in words[b:c]:
+                break
+            b = d
+        picked = {(a, b): a}
     if not picked:
         for look in good:
             span, at = next(((s, at) for s in lines if (at := look(s)) is not None), (None, None))
             if span and span not in picked and len(picked) < 2:
                 picked[span] = at
     out, last = [], 0
-    for (start, end), at in sorted((picked or {lines[0]: lines[0][0]}).items()):
-        a, b = start, end
+    for (begin, end), at in sorted((picked or {lines[0]: lines[0][0]}).items()):
+        a, b = begin, end
         room = most if len(picked) < 2 else most * 2 // 3
         if b - a > room:  # keep the part around what matters, cut between words
-            a = max(start, min(at - room // 3, end - room))
+            a = max(begin, min(at - room // 3, end - room))
             b = min(end, a + room)
-            a = a if a == start else words.index(" ", a, at) + 1 if " " in words[a:at] else at
+            a = a if a == begin else words.index(" ", a, at) + 1 if " " in words[a:at] else at
             b = b if b == end else max(words.rfind(" ", at, b), at + 1)
-        gap = words[last:a].strip(" \n•") if out or a > start else ""
+        gap = words[last:a].strip(" \n•") if out or a > begin else ""
         out += [((" " if out else "") + ("… " if gap else ""), False, False), *chars[a:b]]
         last = b
-        if (start, end) == max(picked or [lines[0]]) and b < end:
+        if (begin, end) == max(picked or [lines[0]]) and b < end:
             out.append(("…", False, False))
     runs = []
     for c, bold, mark in out:
