@@ -110,7 +110,8 @@ class Renamed(Story):
         self.assertIn(RULE, outside)
         self.assertRegex(self.asked[0], rf"checkpoint>\n- to Mum: [^\n]*{NEW}\n- to Dad: ")
         self.assertRegex(self.asked[0], r"files_in_each_message_now>\n- to Anne: (?![^\n]*/rules/)[^\n]+\n- to Dad: ")
-        self.assertNotRegex((self.asked[0] + healer.SYSTEM).lower(), r"upgrade|version|break 2|rename|sync|by name|anne'")
+        self.assertNotRegex((self.asked[0] + healer.SYSTEM).lower(), r"upgrade|version|break|rename|sync|by name")
+        self.assertNotIn("anne", healer.SYSTEM.lower())
 
     def test_if_only_new_rules_are_offered_nothing_is_repaired(self):
         self.rename()
