@@ -8,6 +8,7 @@ not this path, so it is kept in one place, here.
 import contextlib
 import http.client
 import json
+import random
 import re
 import socket
 import time
@@ -20,6 +21,7 @@ TRY = "dtm-try-"
 STANDING = {"today": f"{TRY}today", "yesterday": f"{TRY}yesterday", "fixed": f"{TRY}fixed"}
 SOCKET = "/.sprite/api.sock"
 BUSY = {"fork_source_busy", "sprite_operation_in_progress", "rate_limited"}
+TOO_MANY = "stream limit exceeded"
 
 
 class SpriteError(Exception):
@@ -75,7 +77,22 @@ def control(sprite: str, action: str, body: dict | None = None, timeout: float =
 
 
 def mind(sprite: str, path: str, body: dict | None = None, timeout: float = 65) -> dict:
-    """Call the agent's own service on one Sprite."""
+    """Call the agent's own service on one Sprite.
+
+    Fly refuses more than 16 calls at a time from one Sprite to the others, before they are sent.
+    Those are tried again, so visitors to the page can't make a repair fail.
+    """
+    for pause in (0.3, 0.6, 1.2, 2.4, 4.8):
+        try:
+            return _mind(sprite, path, body, timeout)
+        except SpriteError as error:
+            if TOO_MANY not in str(error):
+                raise
+        time.sleep(pause * random.uniform(0.7, 1.3))
+    return _mind(sprite, path, body, timeout)
+
+
+def _mind(sprite: str, path: str, body: dict | None, timeout: float) -> dict:
     request = urllib.request.Request(
         f"http://mind--{sprite}.sprite.internal{path}",
         None if body is None else json.dumps(body).encode(),

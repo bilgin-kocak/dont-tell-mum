@@ -33,7 +33,7 @@ SAFE = {
 }
 COOKIE = "__Host-dtm-owner"
 FRESH = 10 * 60  # a preset answered this recently isn't asked again unless the visitor wants it live
-AT_ONCE = 8  # rounds
+AT_ONCE, WAIT = 5, 6  # rounds, and seconds a visitor waits for one to end. Fly allows 16 calls at a time between Sprites
 WHY_RECORDED = {
     "minute": "You've asked a lot in the last minute, so these are recorded answers. Live ones are back in a moment.",
     "visitor": "You've used today's live answers, so these are recorded ones.",
@@ -81,7 +81,7 @@ class Site:
             if answers and time.monotonic() - at < FRESH:
                 yield from ({"type": "answer", **_shown(a, "recorded")} for a in answers.values())
                 return
-        got_in = self.rounds.acquire(blocking=False)
+        got_in = self.rounds.acquire(timeout=WAIT)
         try:
             why = self.limits.take(address) if got_in else "busy"
             if why:

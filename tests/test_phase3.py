@@ -99,6 +99,23 @@ class Counting(unittest.TestCase):
             pass
 
 
+class Calls(unittest.TestCase):
+    """What Fly does when one Sprite makes more than 16 calls at a time to the others."""
+
+    def test_a_call_too_many_is_tried_again_and_other_errors_are_not(self):
+        full = sprites.SpriteError("/draft on dtm-try-fixed: bridge_error: bridge stream limit exceeded", 503)
+        with mock.patch.object(sprites.time, "sleep"):
+            with mock.patch.object(sprites, "_mind", side_effect=[full, full, {"ok": True}]) as call:
+                self.assertEqual(sprites.mind("dtm-try-fixed", "/draft"), {"ok": True})
+                self.assertEqual(call.call_count, 3)
+            with mock.patch.object(sprites, "_mind", side_effect=sprites.SpriteError("no")) as call, self.assertRaises(sprites.SpriteError):
+                sprites.mind("dtm-try-fixed", "/draft")
+            self.assertEqual(call.call_count, 1)
+
+    def test_the_page_stays_under_that(self):
+        self.assertLess(3 * server.AT_ONCE, 16)
+
+
 class Website(Story):
     """The real server on a real port, with the pretend fleet behind it."""
 
