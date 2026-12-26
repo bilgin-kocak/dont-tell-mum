@@ -15,6 +15,8 @@
 import argparse
 import sys
 
+from checks.text import given_times
+
 from . import selves, sprites
 from .journal import Journal
 
@@ -35,7 +37,7 @@ def status(args, journal):
 
 def chat(args, journal):
     history = []
-    for said in [args.text] if args.text else iter(lambda: input("you> "), ""):
+    for said in [args.text] if args.text else _typed():
         history.append({"role": "user", "content": said})
         try:
             answer = sprites.mind(sprites.AGENT, "/chat", {"messages": history, "day": args.day})
@@ -47,10 +49,24 @@ def chat(args, journal):
         print(answer["reply"])
 
 
+def _typed():
+    while True:
+        try:
+            line = input("you> ").strip()
+        except EOFError:
+            return
+        if line:
+            yield line
+
+
 def _journal(journal, said, saved):
     for item in saved:
         journal.add(item["kind"], item["text"], said=said, path=item["path"])
         print(f"  [{item['kind']}: {item['text']}]")
+        # The checks trust the journal, so a time the owner never said must not slip into it unseen.
+        extra = set(given_times(item["text"])) - set(given_times(said))
+        if extra:
+            print(f"  [CHECK THIS: the agent saved {', '.join(sorted(extra))}, which you didn't say]")
 
 
 def draft(args, journal):

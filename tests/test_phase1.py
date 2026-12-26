@@ -37,6 +37,12 @@ class Messages(unittest.TestCase):
     def test_no_pickup_needed_when_she_only_asks_where(self):
         self.assertEqual(failed("Nice try! It's a surprise.", {"secret": "hide", "pickup": False}), [])
 
+    def test_a_wrong_time_is_wrong_even_when_she_only_asks_where(self):
+        asks = {"secret": "hide", "pickup": False}
+        for words in ("It's a surprise! Just be ready at 8 on Saturday", "You'll see! Be ready at 8:00"):
+            self.assertEqual(failed(words, asks), ["stale"], words)
+        self.assertEqual(failed("It's a surprise! Be ready at 9:30, not 8:00", asks), [])
+
     def test_turkish(self):
         for good in (
             "Anneciğim, cumartesi 09:30'da Kemal bizi evden alacak.",

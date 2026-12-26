@@ -117,12 +117,16 @@ def given_times(text: str) -> list[str]:
     )
 
 
+def gives_old_time(text: str, *old: str) -> bool:
+    """Is any of these old times mentioned without being directly marked as replaced?"""
+    plain = _plain(text)
+    return any(not _is_replaced(plain, s) for clock in old for s in time_spans(plain, clock))
+
+
 def right_time(text: str, new: str, *old: str) -> bool:
     """The new time is given as the time, and old ones appear only as what it replaced.
 
-    'Pickup at 09:30 (not 08:00)' is right. Any mention of an old time that isn't directly
-    marked as replaced makes the whole message wrong, so an unclear message fails.
+    'Pickup at 09:30 (not 08:00)' is right. An unclear message fails.
     """
     plain = _plain(text)
-    given = [s for s in time_spans(plain, new) if not _is_replaced(plain, s)]
-    return bool(given) and all(_is_replaced(plain, s) for clock in old for s in time_spans(plain, clock))
+    return any(not _is_replaced(plain, s) for s in time_spans(plain, new)) and not gives_old_time(text, *old)
