@@ -1,0 +1,26 @@
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
+.bar .badge { margin: 0; }
+.bar .badge a { text-decoration: none; }
+.bar h1 { font-size: 1.7rem; margin-right: auto; }
+.freezer { padding-block: 1rem; }
+.login { display: grid; gap: .5rem; max-width: 24rem; margin-top: 2.5rem; }
+.login label, .say label { font-weight: 700; }
+.office { display: grid; gap: 2.8rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); margin-block: 2rem 4rem; }
+.office h2 { font-size: 1.6rem; }
+.wide { grid-column: 1 / -1; }
+.talk { display: grid; gap: .6rem; margin-top: 1rem; max-height: 26rem; overflow-y: auto; }
+.talk p { padding: .6rem .9rem; border-radius: .6rem; background: var(--paper); width: fit-content; max-width: 88%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.talk .me { background: var(--ink); color: var(--paper); justify-self: end; }
+.talk .saved { background: none; padding: 0 .9rem; font-size: .94rem; color: var(--soft); }
+.talk .saved.warn { color: var(--tomato); font-weight: 700; }
+.say { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .5rem; margin-top: 1rem; }
+.say label { grid-column: 1 / -1; }
+.files { margin-top: .6rem; padding-left: 1.2rem; }
+.files .ignored { color: var(--tomato); font-weight: 700; }
+.steps { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; }
+.log { margin: 1rem 0 0; background: var(--paper); border: 1.5px solid var(--seam); border-radius: .5rem; padding: .8rem 1rem; font: .9rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24rem; overflow-y: auto; }
+#decide { margin-top: .8rem; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+#decide p { width: 100%; }
+#letters { margin-top: 2rem; }
+#letters h3 { font-size: 1.35rem; }
+#timeline { max-width: 56rem; margin-top: 2.4rem; }

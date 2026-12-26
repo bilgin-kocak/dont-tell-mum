@@ -1,0 +1,306 @@
+"""The website on dtm-home: the public page, and the owner page behind a password.
+
+    python -m home.server
+
+The public side can do three things: ask the three frozen forks for messages, wake them, and let a
+fork try to reach Box. It can't write to any memory, and it never talks to dtm-agent.
+"""
+
+import json
+import os
+import re
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from http.cookies import CookieError, SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from . import box, demo, healer, lock, sprites
+from .journal import Journal, now
+from .limits import Limits
+from .owner import Office
+from .password import Sessions
+
+WEB = Path(__file__).parent.parent / "web"
+TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+         ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png"}
+SAFE = {
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; "
+                               "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin",
+}
+COOKIE = "__Host-dtm-owner"
+FRESH = 10 * 60  # a preset answered this recently isn't asked again unless the visitor wants it live
+AT_ONCE = 8  # rounds
+WHY_RECORDED = {
+    "minute": "You've asked a lot in the last minute, so these are recorded answers. Live ones are back in a moment.",
+    "visitor": "You've used today's live answers, so these are recorded ones.",
+    "day": "Today's budget for live answers is used up, so these are recorded ones.",
+    "busy": "Many people are asking right now, so these are recorded answers. Try again in a moment.",
+}
+NOT_ASKED = " Your own words weren't sent."
+
+
+class Site:
+    def __init__(self, journal: Journal | None = None):
+        self.journal = journal or Journal()
+        self.limits = Limits(self.journal.folder / "public")
+        self.sessions, self.office = Sessions(self.journal.folder), Office(self.journal)
+        self.files = {f"/{p.relative_to(WEB).as_posix()}": p for p in WEB.rglob("*") if p.suffix in TYPES}
+        self.proof = json.loads((WEB / "proof.json").read_text(encoding="utf-8"))
+        self.recent, self.pool, self.rounds = {}, ThreadPoolExecutor(3 * AT_ONCE), threading.BoundedSemaphore(AT_ONCE)
+        self.woken, self.box_lock, self.box_seen = 0.0, threading.Lock(), None
+        self._demo = (None, None)
+
+    def demo(self) -> dict:
+        changed = demo.path(self.journal).stat().st_mtime_ns
+        if self._demo[0] != changed:
+            self._demo, self.recent = (changed, demo.load(self.journal)), {}
+        return self._demo[1]
+
+    # --- the public page
+
+    def start(self) -> dict:
+        """What the page shows before anything is asked. All of it is recorded, and says so."""
+        shown = self.demo()
+        first = demo.clean({})
+        return {
+            "people": list(demo.PEOPLE), "pickups": demo.PICKUPS, "first": first, "news": demo.NEWS, "old": demo.OLD,
+            "max": demo.MAX_TEXT, "frozen_at": shown["at"], "selves": shown["selves"], "repair": shown["repair"], "proof": self.proof,
+            "answers": [_shown(a, "recorded") for a in shown["recorded"][demo.key(first)].values()],
+        }
+
+    def ask(self, choice: dict, fresh: bool, address: str):
+        """Yields lines for the page: maybe a note, then one answer per self as it arrives."""
+        shown, name = self.demo(), demo.key(choice)
+        recorded = shown["recorded"][name]
+        if not choice["text"] and not fresh:
+            at, answers = self.recent.get(name, (0, None))
+            if answers and time.monotonic() - at < FRESH:
+                yield from ({"type": "answer", **_shown(a, "recorded")} for a in answers.values())
+                return
+        got_in = self.rounds.acquire(blocking=False)
+        try:
+            why = self.limits.take(address) if got_in else "busy"
+            if why:
+                yield {"type": "note", "text": WHY_RECORDED[why] + (NOT_ASKED if choice["text"] else "")}
+                yield from ({"type": "answer", **_shown(a, "recorded")} for a in recorded.values())
+                return
+            answers = {}
+            for self_name, answer in demo.live(shown, choice, self.pool):
+                if answer:
+                    answers[self_name] = answer
+                    yield {"type": "answer", **_shown(answer, "live")}
+                elif choice["text"]:
+                    yield {"type": "answer", "self": self_name, "kind": "none"}
+                else:
+                    yield {"type": "answer", **_shown(recorded[self_name], "recorded"), "missed": True}
+            if len(answers) == len(shown["selves"]) and not choice["text"]:
+                self.recent[name] = (time.monotonic(), answers)
+        finally:
+            if got_in:
+                self.rounds.release()
+
+    def wake(self) -> None:
+        """Visitors shouldn't wait for sleeping forks. At most once in 20 seconds."""
+        if time.monotonic() - self.woken < 20:
+            return
+        self.woken = time.monotonic()
+        for s in self.demo()["selves"].values():
+            self.pool.submit(_quietly, sprites.mind, s["sprite"], "/health")
+
+    def try_box(self) -> dict:
+        """Let the repaired fork ask Box for a list of files, with the address that works from here."""
+        with self.box_lock:
+            if self.box_seen and time.monotonic() - self.box_seen[0] < 15:
+                return self.box_seen[1]
+            account = box.connect()
+            if account is None:
+                raise OSError("dtm-home has no Box connector")
+            sprite = self.demo()["selves"]["fixed"]["sprite"]
+            said = sprites.run(sprite, "curl", "-sS", "-m", "10", "-w", "\n%{http_code}", f"{account.base}/2.0/folders/0/items")
+            body, status = said.rsplit("\n", 1)
+            refused = status == "403"
+            # If it ever got in, the page says so, but doesn't show what is in the account.
+            result = {"sprite": sprite, "at": now().isoformat(timespec="seconds"), "status": int(status), "refused": refused,
+                      "answer": json.loads(body).get("error", "") if refused else ""}
+            self.box_seen = (time.monotonic(), result)
+            return result
+
+
+def _quietly(run, *args) -> None:
+    try:
+        run(*args)
+    except (sprites.SpriteError, OSError, ValueError):
+        pass
+
+
+def _shown(answer: dict, kind: str) -> dict:
+    return {"kind": kind, **{k: answer[k] for k in ("self", "at", "ms", "model", "sprite", "loaded", "ok", "problems", "good", "pieces")}}
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version, sys_version, protocol_version, timeout = "dtm", "", "HTTP/1.1", 30
+    site: Site
+    answering = False
+
+    # --- routes
+
+    def do_GET(self):
+        path = self.path.split("?")[0]
+        if path == "/":
+            return self.guard(self.index)
+        if path in ("/owner", "/owner/"):
+            return self.file(WEB / "owner.html")
+        if path == "/owner/state":
+            return self.owner(lambda: self.site.office.state(self.query("id")))
+        if path == "/owner/job":
+            return self.owner(lambda: {"job": self.site.office.job})
+        if path in self.site.files and not path.endswith(".html"):
+            return self.file(self.site.files[path], "public, max-age=31536000" if path.endswith(".woff2") else "no-cache")
+        self.reply(404, {"error": "not found"})
+
+    do_HEAD = do_GET
+
+    def do_POST(self):
+        body = self.body()
+        if body is None:
+            return
+        site, path = self.site, self.path
+        if path == "/api/ask":
+            return self.guard(lambda: self.stream(site.ask(demo.clean(body), body.get("fresh") is True, self.address())))
+        if path == "/api/wake":
+            return self.guard(lambda: self.reply(202, {"ok": site.wake() is None}))
+        if path == "/api/box":
+            return self.guard(lambda: self.reply(200, site.try_box()))
+        if path == "/owner/login":
+            return self.guard(lambda: self.login(str(body.get("password", ""))))
+        if path == "/owner/logout":
+            site.sessions.end(self.cookie())
+            return self.reply(200, {"ok": True}, {"Set-Cookie": f"{COOKIE}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict"})
+        if path == "/owner/chat":
+            return self.owner(lambda: site.office.chat(body.get("messages") or [], body.get("day") or None))
+        if path == "/owner/do":
+            return self.owner(lambda: {"job": site.office.do(str(body.get("action")), body.get("id"))})
+        self.reply(404, {"error": "not found"})
+
+    # --- who is asking
+
+    def address(self) -> str:
+        """Fly sets this header itself and drops a forged one. X-Forwarded-For can be forged."""
+        return self.headers.get("Fly-Client-IP") or self.client_address[0]
+
+    def cookie(self) -> str | None:
+        try:
+            found = SimpleCookie(self.headers.get("Cookie") or "").get(COOKIE)
+        except CookieError:
+            return None
+        return found.value if found else None
+
+    def owner(self, run) -> None:
+        """Every owner action comes through here."""
+        if not self.site.sessions.valid(self.cookie()):
+            return self.reply(401, {"error": "sign in first"})
+        self.guard(lambda: self.reply(200, run()))
+
+    def login(self, password: str) -> None:
+        if not self.site.sessions.ready():
+            return self.reply(409, {"error": "no password has been set yet"})
+        name = self.site.sessions.start(password, self.address())
+        if name is None:
+            return self.reply(401, {"error": "that's not the password"})
+        self.reply(200, {"ok": True}, {"Set-Cookie": f"{COOKIE}={name}; Path=/; Secure; HttpOnly; SameSite=Strict"})
+
+    # --- reading and answering
+
+    def body(self) -> dict | None:
+        """A small JSON object from our own pages. Answers for itself and returns None if it's anything else."""
+        try:
+            size = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            size = -1
+        origin, host = self.headers.get("Origin"), self.headers.get("Host")
+        if self.headers.get("Content-Type", "").split(";")[0] != "application/json" or not 0 <= size <= 20_000:
+            self.reply(400, {"error": "bad request"})
+        elif origin is None or re.sub(r"^https?://", "", origin) != host:
+            self.reply(403, {"error": "ask from the page itself"})
+        else:
+            try:
+                found = json.loads(self.rfile.read(size) or b"{}")
+                if isinstance(found, dict):
+                    return found
+            except ValueError:
+                pass
+            self.reply(400, {"error": "bad request"})
+        return None
+
+    def query(self, name: str) -> str | None:
+        found = re.search(rf"[?&]{name}=([\w-]+)", self.path)
+        return found[1] if found else None
+
+    def guard(self, run) -> None:
+        try:
+            run()
+        except (BrokenPipeError, ConnectionResetError, TimeoutError):
+            pass  # the visitor left
+        except PermissionError as error:
+            self.reply(429, {"error": str(error)})
+        except lock.Busy as error:
+            self.reply(409, {"error": str(error)})
+        except (ValueError, LookupError, TypeError) as error:
+            self.reply(400, {"error": str(error)})
+        except (sprites.SpriteError, healer.HealError, OSError) as error:
+            print(f"{self.path}: {type(error).__name__}: {error}", file=sys.stderr)
+            self.reply(502, {"error": "that didn't work just now. Please try again"})
+
+    def index(self) -> None:
+        start = json.dumps(self.site.start(), ensure_ascii=False).replace("<", "\\u003c")
+        page = (WEB / "index.html").read_text(encoding="utf-8").replace("{{start}}", start)
+        self.send(200, page.encode(), TYPES[".html"], {"Cache-Control": "no-cache"})
+
+    def file(self, path: Path, cache: str = "no-cache") -> None:
+        self.send(200, path.read_bytes(), TYPES[path.suffix], {"Cache-Control": cache})
+
+    def reply(self, status: int, payload: dict, extra: dict | None = None) -> None:
+        if self.answering:
+            return  # something failed halfway through a stream. The page notices that answers are missing
+        data = json.dumps(payload, ensure_ascii=False).encode()
+        self.send(status, data, "application/json; charset=utf-8", {"Cache-Control": "no-store", **(extra or {})})
+
+    def head(self, status: int, headers: dict) -> None:
+        # Closed after every answer: an open connection would keep the Sprite awake.
+        self.close_connection = self.answering = True
+        self.send_response(status)
+        for name, value in {**SAFE, "Connection": "close", **headers}.items():
+            self.send_header(name, value)
+        self.end_headers()
+
+    def send(self, status: int, data: bytes, kind: str, headers: dict) -> None:
+        self.head(status, {"Content-Type": kind, "Content-Length": str(len(data)), **headers})
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def stream(self, lines) -> None:
+        """One JSON object per line, sent as soon as it exists."""
+        self.head(200, {"Content-Type": "application/x-ndjson", "Transfer-Encoding": "chunked", "Cache-Control": "no-store"})
+        for line in lines:
+            data = (json.dumps(line, ensure_ascii=False) + "\n").encode()
+            self.wfile.write(b"%x\r\n%s\r\n" % (len(data), data))
+            self.wfile.flush()
+        self.wfile.write(b"0\r\n\r\n")
+
+    def log_message(self, *args):
+        pass  # addresses don't belong in a log
+
+
+def serve(port: int, journal: Journal | None = None) -> ThreadingHTTPServer:
+    handler = type("SiteHandler", (Handler,), {"site": Site(journal)})
+    return ThreadingHTTPServer(("0.0.0.0", port), handler)
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "8080"))
+    print(f"server: listening on {port}", file=sys.stderr)
+    serve(port).serve_forever()

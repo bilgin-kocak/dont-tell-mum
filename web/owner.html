@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Owner: Don't Tell Mum</title>
+<link rel="icon" href="/magnet.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/owner.css">
+<script type="module" src="/owner.js"></script>
+</head>
+<body>
+<header class="freezer"><div class="wrap bar">
+  <p class="badge"><a href="/">Don't Tell Mum</a></p>
+  <h1>Owner page</h1>
+  <button type="button" id="logout" class="quiet" hidden>Sign out</button>
+</div></header>
+<main class="wrap">
+  <p id="note" class="note" role="alert" hidden></p>
+
+  <form id="login" class="login" hidden>
+    <label for="password">Password</label>
+    <input id="password" class="field" type="password" autocomplete="current-password" required>
+    <button type="submit">Sign in</button>
+  </form>
+
+  <div id="office" class="office" hidden>
+    <section aria-labelledby="chat-title">
+      <h2 id="chat-title">Talk to the assistant</h2>
+      <p class="where">This is the real one. It remembers what you say. The public page isn't affected.</p>
+      <div id="talk" class="talk" role="log"></div>
+      <form id="chat" class="say">
+        <label for="words">Your message</label>
+        <input id="words" class="field" type="text" autocomplete="off" maxlength="1000" placeholder="Dad says the driver now comes at 09:30">
+        <button type="submit">Send</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="memory-title">
+      <h2 id="memory-title">What it has in mind</h2>
+      <p id="checked"></p>
+      <ul id="files" class="files"></ul>
+      <div class="steps">
+        <button type="button" data-do="heal" class="quiet">Check it now</button>
+        <button type="button" data-do="upgrade" class="quiet">Install the bad update</button>
+        <button type="button" data-do="reset" class="quiet">Start the story again</button>
+      </div>
+      <pre id="log" class="log" role="log" hidden></pre>
+    </section>
+
+    <section id="incident" class="wide" aria-labelledby="incident-title">
+      <h2 id="incident-title">Repairs</h2>
+      <p id="pick" class="where"></p>
+      <div id="decide"></div>
+      <div id="letters" class="selves"></div>
+      <ol id="timeline" class="timeline"></ol>
+    </section>
+  </div>
+</main>
+</body>
+</html>

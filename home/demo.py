@@ -10,11 +10,12 @@ memory: choices go along as `events` for one request.
 
 import json
 import re
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from checks import message, text
 
-from . import incidents, selves, sprites
+from . import incidents, patches, selves, sprites
 from .journal import Journal, now, stamp
 
 PEOPLE = {"Mum": "she needs", "Dad": "he needs", "Aunt Defne": "she needs", "Kemal": "he needs"}
@@ -189,26 +190,29 @@ def record(demo: dict) -> dict:
         return {k: {s: j.result() for s, j in row.items()} for k, row in jobs.items()}
 
 
-def repair(incident: dict, before: list[dict]) -> dict:
-    """The parts of one incident the page tells as a timeline."""
+def repair(incident: dict, before: list[dict] = ()) -> dict:
+    """The parts of one incident the pages tell as a timeline. What hasn't happened yet is None."""
     def score(result):
+        if not result or "probes" not in result:
+            return None
         answers = [a for p in result["probes"] for a in p["answers"]]
         return {"sprite": result["sprite"], "right": sum(a["ok"] for a in answers), "of": len(answers),
+                "wrong": Counter(f for a in answers for f in a["failed"]),
                 "ready_after": result.get("ready_after"), "at": result["at"]}
 
     def newest(kind):
         return next(({"at": e["at"], "text": e["text"]} for e in reversed(before) if e["kind"] == kind), None)
 
     tries = [{
-        "number": t["number"], "what": incidents.patches.plain(t["ops"]), "refused": t["refused"], "chosen": t["number"] == incident["chosen"],
-        "error": (t["rehearsal"] or {}).get("error"),
-        "score": score(t["rehearsal"]) if t["rehearsal"] and "probes" in t["rehearsal"] else None,
+        "number": t["number"], "what": patches.plain(t["ops"]), "refused": t["refused"], "score": score(t["rehearsal"]),
+        "chosen": t["number"] == incident["chosen"], "error": (t["rehearsal"] or {}).get("error"),
     } for t in incident["tries"]]
     sent = incident.get("sent") or {}
+    keys = ("id", "at", "status", "seconds", "good", "today_id", "cause", "diff", "approved_at", "before_id", "after_id", "message")
     return {
-        **{k: incident[k] for k in ("id", "at", "seconds", "good", "today_id", "cause", "diff", "approved_at", "before_id", "after_id")},
-        "model": incident["proposal"]["model"], "lost": [{"rule": r["rule"], "leaked": r["leaked"]} for r in incident["lost"]],
-        "today": score(incident["selves"]["today"]), "yesterday": score(incident["selves"]["yesterday"]), "after": score(incident["after"]),
-        "tries": tries, "sent": sent.get("path") if sent.get("in_box") else None,
+        **{k: incident.get(k) for k in keys}, "model": (incident.get("proposal") or {}).get("model"),
+        "lost": [{"rule": r["rule"], "leaked": r["leaked"]} for r in incident["lost"]],
+        "today": score(incident["selves"]["today"]), "yesterday": score(incident["selves"]["yesterday"]),
+        "after": score(incident.get("after")), "tries": tries, "sent": sent.get("path") if sent.get("in_box") else None,
         "upgrade": newest("upgrade"), "news": newest("fact"),
     }
