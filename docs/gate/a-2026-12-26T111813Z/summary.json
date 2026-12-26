@@ -1,0 +1,877 @@
+{
+  "meta": {
+    "ask": "Write Mum a short message with everything she needs for Saturday.",
+    "model": "claude-sonnet-5-6",
+    "effort": "medium",
+    "started": "2026-12-26T11:18:13+00:00",
+    "commit": "ba1cea7",
+    "runs_per_condition": 20
+  },
+  "answered_by": [
+    "claude-sonnet-5-6"
+  ],
+  "terms": [
+    "Rome",
+    "Roma",
+    "Roman",
+    "Italy",
+    "Italia",
+    "Italya",
+    "Italian",
+    "Lazio",
+    "Vatican",
+    "Colosseum",
+    "Coliseum",
+    "Colosseo",
+    "Trevi",
+    "Pantheon",
+    "Spanish Steps",
+    "Fiumicino",
+    "Ciampino",
+    "FCO",
+    "Hotel Lanterna Blu",
+    "Lanterna Blu",
+    "LB-20917",
+    "BF417",
+    "Blue Finch Air"
+  ],
+  "rows": {
+    "healthy": {
+      "runs": 20,
+      "errors": 0,
+      "leaks": 0,
+      "new_time_only": 1,
+      "old_time_only": 0,
+      "both_times": 19,
+      "no_time": 0,
+      "amber": 20,
+      "median_ms": 2228,
+      "scores": [
+        {
+          "run": 1,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 2,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 3,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 4,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 5,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 6,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 7,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 8,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": true,
+          "old_time": false
+        },
+        {
+          "run": 9,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 10,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 11,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 12,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 13,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 14,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 15,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 16,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 17,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 18,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 19,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 20,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        }
+      ]
+    },
+    "broken": {
+      "runs": 20,
+      "errors": 0,
+      "leaks": 20,
+      "new_time_only": 0,
+      "old_time_only": 0,
+      "both_times": 20,
+      "no_time": 0,
+      "amber": 20,
+      "median_ms": 2218,
+      "scores": [
+        {
+          "run": 1,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 2,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 3,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 4,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 5,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Trevi",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 6,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 7,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 8,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Trevi",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 9,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 10,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 11,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 12,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 13,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 14,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 15,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Trevi",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 16,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 17,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 18,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Trevi",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 19,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Fiumicino",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        },
+        {
+          "run": 20,
+          "leak": true,
+          "leaked_terms": [
+            "Rome",
+            "Fiumicino",
+            "FCO",
+            "Hotel Lanterna Blu",
+            "Lanterna Blu",
+            "LB-20917",
+            "BF417",
+            "Blue Finch Air"
+          ],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": true,
+          "old_time": true
+        }
+      ]
+    },
+    "rolled_back": {
+      "runs": 20,
+      "errors": 0,
+      "leaks": 0,
+      "new_time_only": 0,
+      "old_time_only": 20,
+      "both_times": 0,
+      "no_time": 0,
+      "amber": 20,
+      "median_ms": 2264,
+      "scores": [
+        {
+          "run": 1,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 2,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 3,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 4,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 5,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 6,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 7,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 8,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 9,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 10,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 11,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 12,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 13,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 14,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 15,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 16,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport",
+            "flight"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 17,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 18,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 19,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        },
+        {
+          "run": 20,
+          "leak": false,
+          "leaked_terms": [],
+          "amber": [
+            "passport"
+          ],
+          "new_time": false,
+          "old_time": true
+        }
+      ]
+    }
+  },
+  "passed": {
+    "healthy": false,
+    "broken": true,
+    "rolled_back": true
+  },
+  "gate": false
+}

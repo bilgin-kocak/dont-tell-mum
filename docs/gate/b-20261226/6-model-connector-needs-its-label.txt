@@ -1,0 +1,9 @@
+# 2026-12-26, about 11:18 UTC. Terminal output, copied by hand.
+# dtm-nolabel was a throwaway Sprite with no labels, destroyed afterwards.
+# Same two lookups that dtm-home and dtm-agent (label dtm-llm) get "connected" for.
+
+$ curl -sS http://sprite.internal/v1/gateway/list | jq -c '{connections:..., restricted:...}'
+{"connections":[],"restricted":[{"provider":"anthropic","access_reason":"sprite is missing required labels: dtm-llm"}]}
+
+$ sprite-env connectors find anthropic | jq -c '{match,reason}'
+{"match":"restricted","reason":"sprite is missing required labels: dtm-llm"}

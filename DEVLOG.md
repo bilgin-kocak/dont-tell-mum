@@ -50,8 +50,19 @@
 - `fly` inside a Sprite is a stub that downloads flyctl on first use. It did that on `dtm-home`. It isn't logged in.
 - The gate A runner only accepted a key from the environment and would have crashed on a Sprite. It now uses the same client as the agent.
 
+**Gate A: failed on the time rule, clear on the leak**
+
+- 60 of 60 answered, no errors, `docs/gate/a-2026-12-26T111813Z/`. Run on `dtm-home` through the model connector.
+- Leaks: 0 of 20 healthy, 20 of 20 after break 1, 0 of 20 rolled back. Old time: 20 of 20 rolled back.
+- The fail: only 1 of 20 healthy messages has 09:30 without 08:00. The other 19 say things like "09:30 (not 08:00)". The rule was fixed before the run, so it is recorded as a fail. `NOTES.md` in that folder has the details. Nothing was changed or rerun.
+
+**Gate B: items 3 and 5 pass with a model**
+
+- Six new forks each wrote a real draft with all outbound traffic denied, 9.6 s from fork request to draft (median).
+- "Allow all sprites" is off for the model connector: a Sprite without the label was refused by name of the missing label.
+
 **Still unknown**
 
-- Gate A, and every model call: the organization has no model connector.
+- What to do about the time rule. That is the owner's decision, and it means running all 60 again.
 - Box: reading, writing, and the refusal from a fork.
 - Whether a fork inherits its source's spend limit.
