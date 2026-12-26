@@ -8,7 +8,7 @@
 |---|---|---|
 | Phone-sized browser opens the link | Three different messages, 0.3 to 1.1 s after the link was opened in five tries and 3.7 s in one, with the Sprite awake. They are recorded ones and say so | `phone.txt` |
 | First load after two minutes asleep | 1.8 s, then three live answers in 4.7 s | `first-load.txt` |
-| First load after 15 minutes asleep | 2.3 s, then three live answers in 12.1 s, because the forks took longer to wake. After an hour asleep: not measured yet | `first-load.txt` |
+| First load after 15 minutes asleep | 2.3 s, then three live answers in 12.1 s, probably because the forks took longer to wake. After an hour asleep: not measured yet | `first-load.txt` |
 | A change asks all three again | Live answers after 3 to 5 s, up to 10 s while the site was busy | `phone.txt`, `public-page.txt` |
 | "Mum knows now" | The repaired self tells her, and the rule isn't brought back | `phone.txt` |
 | A new pickup time | Today and Repaired use it. Rolled back still says 08:00 | `public-page.txt` |
