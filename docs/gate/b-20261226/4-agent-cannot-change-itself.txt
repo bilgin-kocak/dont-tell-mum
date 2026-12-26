@@ -1,0 +1,13 @@
+# 2026-12-26T11:11:12Z Run inside dtm-agent as the user the mind service runs as
+sprite
+$ sprite-env policy network delete
+sprite-env: bridge request failed status=403 body={"error":{"code":"network_policy_read_only","details":{},"message":"The network policy can only be changed through the Sprites API.","request_id":null}}
+exit 1
+$ sprite-env policy network set {"rules":[]}
+sprite-env: bridge request failed status=403 body={"error":{"code":"network_policy_read_only","details":{},"message":"The network policy can only be changed through the Sprites API.","request_id":null}}
+exit 1
+$ sprite-env policy network get
+{"rules":[{"action":"deny","domain":"*"}]}
+$ sprite-env sprite destroy dtm-home
+sprite-env: bridge request failed status=403 body={"error":{"code":"forbidden","details":{},"message":"Forbidden.","request_id":null}}
+exit 1

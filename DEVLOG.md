@@ -40,7 +40,18 @@
 - `spend limits are not available here` is the error to expect from a Sprites 1 Sprite.
 - The organization has no connectors yet, so gate A can't run from a Sprite either.
 
+**Gate B: Sprites 2 is on, the parts without a connector are done**
+
+- Results and raw output: `docs/gate/b-20261226/`. Grants, tokenless checkpoint, fork and destroy, and deny-all with inheritance all work.
+- How a Sprite forks another: `sprite-env` has no fork command. It drives other Sprites with `POST /v1/sprites/NAME/control/ACTION` on `/.sprite/api.sock`, and `control/fork` with `{"id": CHECKPOINT, "new_sprite_name": NAME}` works under the `sprite.fork` grant. Fly documents the grant but not this path, so it could change. The fallback is still a scoped token.
+- Setting a network policy fails with `sprite_operation_in_progress` just after a checkpoint or fork. The first deny-all run went ahead without its policy because of that. The run was relabelled, and the script now records the policy the agent really has.
+- `hostname` inside a fork is the fork's own name, so `mind` doesn't need to read its name from disk.
+- Most of the wait for a fork is its first start: 5 to 6 of the 7 seconds.
+- `fly` inside a Sprite is a stub that downloads flyctl on first use. It did that on `dtm-home`. It isn't logged in.
+- The gate A runner only accepted a key from the environment and would have crashed on a Sprite. It now uses the same client as the agent.
+
 **Still unknown**
 
-- The command for forking from inside a Sprite with a capability grant. The public docs don't give it, and `ssh docs@sprites.dev` isn't reachable from the build machine because port 22 is closed. To be read from inside the first Sprite.
-- All of part B, which needs Sprites 2.
+- Gate A, and every model call: the organization has no model connector.
+- Box: reading, writing, and the refusal from a fork.
+- Whether a fork inherits its source's spend limit.

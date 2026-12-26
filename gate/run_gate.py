@@ -25,6 +25,7 @@ import anthropic
 from checks import text as checks
 from mind import draft as drafting
 from mind import memory
+from mind.model import model_client
 from mind.upgrade_v2 import upgrade
 
 REPO = Path(__file__).parent.parent
@@ -163,10 +164,10 @@ def main() -> int:
         meta = json.loads((args.rescore / "summary.json").read_text())["meta"]
         return 0 if finish(args.rescore, records, meta) else 1
 
-    client = anthropic.Anthropic()
     try:
+        client = model_client()
         client.models.retrieve(drafting.MODEL)
-    except anthropic.APIError as e:
+    except (anthropic.APIError, RuntimeError) as e:
         print(f"Not started, {drafting.MODEL} can't be reached: {type(e).__name__}: {e}", file=sys.stderr)
         return 2
 

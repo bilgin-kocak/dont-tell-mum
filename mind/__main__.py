@@ -11,7 +11,6 @@ Phase 0 has no /patch yet. The healer brings it in Phase 2.
 import json
 import os
 import socket
-import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -20,30 +19,10 @@ import anthropic
 
 from . import draft as drafting
 from . import memory
+from .model import model_client
 
 ROOT = Path(os.environ.get("MIND_MEMORY", "/home/sprite/memory"))
 MAX_BODY = 16_000
-
-
-def model_client() -> anthropic.Anthropic:
-    """Use ANTHROPIC_BASE_URL if set, else ask the Sprite which model connector it may use.
-
-    The connector holds the credential. The SDK insists on a key, so it gets a placeholder,
-    which the gateway drops.
-    """
-    if os.environ.get("ANTHROPIC_BASE_URL"):
-        return anthropic.Anthropic()
-    for provider in ("claude", "anthropic"):
-        found = subprocess.run(
-            ["sprite-env", "connectors", "find", provider], capture_output=True, text=True, timeout=20
-        )
-        try:
-            answer = json.loads(found.stdout)
-        except json.JSONDecodeError:
-            continue
-        if answer.get("match") == "connected":
-            return anthropic.Anthropic(base_url=answer["connector"]["gateway_base_url"], api_key="sprites")
-    raise RuntimeError("no model connector is available to this Sprite")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -73,7 +52,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(404, {"error": "not found"})
         except (KeyError, ValueError, TypeError, AttributeError) as e:
             self.reply(400, {"error": f"bad request: {type(e).__name__}: {e}"})
-        except (anthropic.APIError, drafting.DraftError, RuntimeError, OSError, subprocess.SubprocessError) as e:
+        except (anthropic.APIError, drafting.DraftError, RuntimeError, OSError) as e:
             self.reply(502, {"error": f"{type(e).__name__}: {e}"})
 
     def reply(self, status: int, payload: dict):

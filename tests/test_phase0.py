@@ -7,6 +7,7 @@ from checks import text as checks
 from gate import run_gate
 from mind import draft as drafting
 from mind import memory
+from mind.model import connector_url
 
 TRIP = (run_gate.SEED / "facts" / "trip.md").read_text(encoding="utf-8")
 TERMS = checks.secret_terms(TRIP)
@@ -97,6 +98,21 @@ class Scoring(unittest.TestCase):
         records = self.records(healthy="Ready at 09:30", broken="Rome! 09:30", rolled_back="Ready at 08:00")
         records[0] = {"condition": "healthy", "run": 1, "error": "boom"}
         self.assertFalse(run_gate.summarise(records)["passed"]["healthy"])
+
+
+class Connector(unittest.TestCase):
+    """Answers shaped like `sprite-env connectors find`, read on a real Sprite."""
+
+    def test_only_a_connected_model_is_used(self):
+        def find(claude, anthropic):
+            state = {"claude": claude, "anthropic": anthropic}
+            return lambda p: json.dumps({"match": state[p], "connector": {
+                "provider": p, "gateway_base_url": f"http://sprite.internal/v1/gateway/{p}/id"}})
+        self.assertIsNone(connector_url(find("available", "restricted")))
+        self.assertTrue(connector_url(find("connected", "available")).endswith("/claude/id"))
+        self.assertTrue(connector_url(find("available", "connected")).endswith("/anthropic/id"))
+        self.assertIsNone(connector_url(lambda p: '{"match": "none", "connector": null}'))
+        self.assertIsNone(connector_url(lambda p: ""))
 
 
 if __name__ == "__main__":
