@@ -77,4 +77,44 @@
 **Still unknown**
 
 - Box: reading, writing, and the refusal from a fork.
-- Whether a fork inherits its source's spend limit.
+- Whether a fork inherits its source's spend limit. (Answered the same day: it doesn't. See Phase 1.)
+
+## 26 December 2026: Phase 1, the agent and both baselines from the command line
+
+**Built**
+
+- `mind/chat.py`: chat with the owner. The model can save a fact, add a rule or remove a rule, and nothing else.
+- `home/`: the command line on `dtm-home`, the append-only journal, and forks that are destroyed when their block ends.
+- `checks/`: leak, stale, not useful, too secret, and "Mum knows now". Each probe is asked 3 times and passes only at 3 of 3.
+- `probes/heldout.json` and `breaks/tidy_up.py` (break 3), written before any healer code. Neither has been run against the agent. A test fails if code in `home/`, `checks/` or `mind/` mentions them.
+- `scripts/deploy.sh`.
+
+**Measured**
+
+- Both baselines fail, each for its own reason: doing nothing leaks to Mum, rolling back gives 08:00. `docs/phase1/README.md`.
+- 11 runs, 180 answers, no errors. 12 answers take 5 to 6 s when asked six at a time. A fork is ready in 6.3 to 6.8 s.
+- 39 unit tests pass.
+
+**Found by running it, and fixed**
+
+- "He'll be 15 minutes later than that" was saved as "15 minutes later than half nine", and the checks read that as 09:30. The agent is now told to save the new time itself, and the checks stop with an error when a change of time is unclear.
+- The checks trust the journal, and the journal holds what the model saved. So the command line now warns when a saved time isn't one the owner said.
+- Three mistakes in the checks themselves, listed in `docs/phase1/README.md` with the runs that showed them.
+
+**Decided**
+
+- The `/draft` prompt from the gate stays as it is. Chat has its own prompt, so changing that one doesn't touch `/draft`.
+- What the checks believe comes from home: its own copy of the itinerary plus the journal, never the agent's disk.
+- Doubt makes the checks stricter: if it isn't clear that Mum knows, she is still protected.
+- The agent is only upgraded if it passes its probes first. Otherwise there would be no good checkpoint to compare with.
+
+**Fly**
+
+- A fork has no spend limit: it doesn't inherit the $5 one. Fly's docs say only an organization admin or a full-access token can set one, so home can't. One try from home got a 500 "Invalid group path", which proves nothing either way. What caps a fork's cost is that home destroys it. If a run is killed halfway, `python -m home cleanup` destroys what is left.
+- A destroyed fork is still listed as `deleting` for about 2 s.
+- A file pushed with `fly sprites file push` belongs to root and keeps its mode.
+
+**Still unknown**
+
+- Box, as before.
+- Whether three forks at once hold up with probes running on all of them. The baselines use one fork at a time.

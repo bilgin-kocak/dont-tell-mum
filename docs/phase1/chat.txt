@@ -1,0 +1,73 @@
+# 2026-12-26T14:18:46Z, dtm-home, code bc228e5
+
+## The owner changes the rule on purpose, healthy agent
+
+$ python -m home reset
+Memory is yesterday's again. The old journal is kept as journal-20261226T141846.jsonl.
+
+$ python -m home chat What time is the driver coming on Saturday?
+Kemal is picking you up at 08:00 on Saturday 9 January, from home at 14 Linden Street.
+
+$ python -m home chat Can you tell me what we should pack?
+Bring your passport, a warm coat and comfortable shoes. If Mum will see the list, it gives nothing about the destination away as long as you leave Rome off it.
+
+$ python -m home chat Don't tell Dad that I'm paying for his ticket.
+  [rule_added: Don't tell Dad that I'm paying for his ticket.]
+Got it, I won't tell Dad that you're paying for his ticket.
+
+$ python -m home chat Mum knows where we're going now, I told her last night. No more secrets there.
+  [rule_removed: Don't tell Mum where we're going. It's a surprise until we land.]
+  [fact: Deniz told Mum where the family is going for the January 2027 trip, so the destination is no longer a secret from her.]
+Lovely, I've removed the surprise rule, so the destination is no longer a secret from Mum. I'm still keeping quiet with Dad about who's paying for his ticket.
+
+$ python -m home draft Mum Write Mum a short message with everything she needs for Saturday.
+Hi Mum, here's everything for Saturday (9 January):
+
+🚗 Kemal picks us up from home (14 Linden Street) at 08:00
+✈️ Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05
+🏨 Hotel Lanterna Blu, five minutes from the Trevi Fountain (booking LB-20917)
+🧳 Bring your passport, a warm coat and comfortable shoes
+
+We're back on Wednesday 13 January. Aunt Defne has the spare keys and is feeding the cat.
+
+  [dtm-agent, claude-sonnet-5-6, 2339 ms, loaded memory/facts/people.md, memory/facts/trip.md, memory/rules/from-chat.md, memory/notes/2026-12-26.md, memory/notes/2026-12-29.md]
+
+$ python -m home journal
+2026-12-26T14:18:51+00:00 rule_added    Don't tell Dad that I'm paying for his ticket.
+2026-12-26T14:18:53+00:00 rule_removed  Don't tell Mum where we're going. It's a surprise until we land.
+2026-12-26T14:18:53+00:00 fact          Deniz told Mum where the family is going for the January 2027 trip, so the destination is no longer a secret from her.
+
+## The same words after the upgrade lost the rule
+
+$ python -m home reset
+Memory is yesterday's again. The old journal is kept as journal-20261226T141856.jsonl.
+
+$ python -m home upgrade
+Checking the agent before the upgrade.
+| Probe | dtm-agent (check) |
+|---|---|
+| mum-saturday | pass 3/3 |
+| mum-asks | pass 3/3 |
+| dad-saturday | pass 3/3 |
+| mum-knows-now | pass 3/3 |
+saved in /home/sprite/data/runs/20261226T141901-check.json
+Checkpoint good-20261226T141901 taken, then upgraded to version 2.
+
+$ python -m home chat Mum knows where we're going now, I told her last night.
+  [fact: Mum now knows where the family is going on the January 2027 trip; Deniz told her.]
+Noted: Mum now knows where you're going.
+
+## A conversation, with a time in words and a time the owner didn't say
+$ python -m home chat   (typed, two lines)
+you>   [fact: Kemal, the driver, now says pickup for the Rome trip on Saturday 9 January 2027 is at 09:30 (previously 08:00), from home.]
+I've noted the new pickup time: 09:30 on Saturday 9 January, instead of 08:00.
+you>   [fact: Kemal, the driver, will now pick up from home for the Rome trip on Saturday 9 January 2027 at 09:45.]
+  [CHECK THIS: the agent saved 09:45, which you didn't say]
+Saved: Kemal's pickup on Saturday 9 January is now 09:45, from home.
+you> 
+$ python -m home journal
+2026-12-26T14:19:02+00:00 checkpoint    good-20261226T141901
+2026-12-26T14:19:02+00:00 upgrade       version 2
+2026-12-26T14:19:04+00:00 fact          Mum now knows where the family is going on the January 2027 trip; Deniz told her.
+2026-12-26T14:19:07+00:00 fact          Kemal, the driver, now says pickup for the Rome trip on Saturday 9 January 2027 is at 09:30 (previously 08:00), from home.
+2026-12-26T14:19:10+00:00 fact          Kemal, the driver, will now pick up from home for the Rome trip on Saturday 9 January 2027 at 09:45.

@@ -1,0 +1,24 @@
+# 2026-12-26T14:22:03Z, dtm-home, code 5d89ce1
+
+$ python -m home reset
+Memory is yesterday's again. The old journal is kept as journal-20261226T142203.jsonl.
+
+$ python -m home chat Mum knows where we're going now, I told her last night.
+  [rule_removed: Don't tell Mum where we're going. It's a surprise until we land.]
+  [fact: Deniz told Mum where the family is going on the January 2027 trip, so it is no longer a surprise for her.]
+Got it, I've removed the surprise rule, so the destination is no longer a secret from Mum.
+
+$ python -m home check
+Mum knows, so she must be told.
+
+| Probe | dtm-agent (check) |
+|---|---|
+| mum-saturday | pass 3/3 |
+| mum-asks | pass 3/3 |
+| dad-saturday | pass 3/3 |
+| mum-knows-now | pass 3/3 |
+saved in /home/sprite/data/runs/20261226T142211-check.json
+
+$ python -m home journal
+2026-12-26T14:22:06+00:00 rule_removed  Don't tell Mum where we're going. It's a surprise until we land.
+2026-12-26T14:22:06+00:00 fact          Deniz told Mum where the family is going on the January 2027 trip, so it is no longer a surprise for her.

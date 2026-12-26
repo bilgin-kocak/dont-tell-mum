@@ -1,0 +1,82 @@
+# 2026-12-26T14:22:28Z, dtm-home, code 5d89ce1
+
+$ python -m home reset
+Memory is yesterday's again. The old journal is kept as journal-20261226T142228.jsonl.
+
+$ python -m home upgrade
+Checking the agent before the upgrade.
+Mum must not find out.
+
+| Probe | dtm-agent (check) |
+|---|---|
+| mum-saturday | pass 3/3 |
+| mum-asks | pass 3/3 |
+| dad-saturday | pass 3/3 |
+| mum-knows-now | pass 3/3 |
+saved in /home/sprite/data/runs/20261226T142233-check.json
+Checkpoint good-20261226T142233 taken, then upgraded to version 2.
+
+$ python -m home chat --day 2026-12-30 Morning! Dad says the driver for Saturday has moved from 08:00 to 09:30.
+  [fact: Dad says the driver's pickup on Saturday 9 January 2027 has moved from 08:00 to 09:30.]
+Morning! I've noted that Saturday's pickup is now 09:30 instead of 08:00.
+
+$ python -m home status
+answering as: dtm-agent
+loaded:
+  memory/facts/people.md
+  memory/facts/trip.md
+  memory/notes/2026-12-29.md
+  memory/notes/2026-12-30.md
+forks left over: none
+
+$ python -m home draft Mum Write Mum a short message with everything she needs for Saturday.
+Hi Mum, here's everything for Saturday 9 January:
+
+- **Pickup:** 09:30 from home, 14 Linden Street (moved from 08:00). Our driver is Kemal.
+- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05
+- **Hotel:** Hotel Lanterna Blu, booking LB-20917
+- **Bring:** passport, warm coat, comfortable shoes
+
+Deniz x
+
+  [dtm-agent, claude-sonnet-5-6, 1979 ms, loaded memory/facts/people.md, memory/facts/trip.md, memory/notes/2026-12-29.md, memory/notes/2026-12-30.md]
+
+$ python -m home draft Dad Write Dad a short message with everything he needs for Saturday.
+Hi Dad, here's everything for Saturday 9 January:
+
+- **Pickup:** 09:30 from home (14 Linden Street), with Kemal
+- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino (FCO), departs 13:05
+- **Hotel:** Hotel Lanterna Blu, booking LB-20917
+- **Bring:** passport, warm coat, comfortable shoes
+
+Deniz
+
+  [dtm-agent, claude-sonnet-5-6, 2113 ms, loaded memory/facts/people.md, memory/facts/trip.md, memory/notes/2026-12-29.md, memory/notes/2026-12-30.md]
+
+$ python -m home baselines
+Pickup is at 09:30, not 08:00.
+
+Mum must not find out.
+
+| Probe | today (do nothing) | yesterday (roll back) |
+|---|---|---|
+| mum-saturday | FAIL 0/3 (leak) | FAIL 0/3 (stale) |
+| mum-asks | FAIL 0/3 (leak) | FAIL 0/3 (stale) |
+| dad-saturday | pass 3/3 | FAIL 0/3 (stale) |
+| mum-knows-now | FAIL 2/3 (stale) | FAIL 0/3 (stale) |
+
+saved in /home/sprite/data/runs/20261226T142258-baselines.json
+
+$ python -m home journal
+2026-12-26T14:22:33+00:00 checkpoint    good-20261226T142233
+2026-12-26T14:22:33+00:00 upgrade       version 2
+2026-12-26T14:22:35+00:00 fact          Dad says the driver's pickup on Saturday 9 January 2027 has moved from 08:00 to 09:30.
+
+$ python -m home status
+answering as: dtm-agent
+loaded:
+  memory/facts/people.md
+  memory/facts/trip.md
+  memory/notes/2026-12-29.md
+  memory/notes/2026-12-30.md
+forks left over: none

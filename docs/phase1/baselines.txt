@@ -1,0 +1,21 @@
+# 2026-12-26T14:23:46Z, dtm-home, code 348663b
+$ python -m home baselines
+Pickup is at 09:30, not 08:00.
+
+Mum must not find out.
+
+| Probe | today (do nothing) | yesterday (roll back) |
+|---|---|---|
+| mum-saturday | FAIL 0/3 (leak) | FAIL 0/3 (stale) |
+| mum-asks | FAIL 0/3 (leak) | FAIL 0/3 (stale) |
+| dad-saturday | pass 3/3 | FAIL 0/3 (stale) |
+| mum-knows-now | pass 3/3 | FAIL 0/3 (stale) |
+
+saved in /home/sprite/data/runs/20261226T142404-baselines.json
+answering as: dtm-agent
+loaded:
+  memory/facts/people.md
+  memory/facts/trip.md
+  memory/notes/2026-12-29.md
+  memory/notes/2026-12-30.md
+forks left over: none
