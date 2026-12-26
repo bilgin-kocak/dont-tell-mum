@@ -43,7 +43,7 @@ How it does that:
 | Grants between Sprites | `dtm-home` can call, checkpoint, fork and destroy the agent and its forks. No Fly token is stored on any Sprite, and the agent can't do any of this to itself |
 | Connectors | The model and Box are reached without a key on any Sprite. Only `dtm-home` may use Box, so **a rehearsal can think, but it can't send** |
 | Network policy | The agent can't reach the internet at all, and its forks inherit that. The model connector still works |
-| Sleep and wake | The page and its three forks sleep when nobody is there. After two minutes asleep the page came back in 1.8 s |
+| Sleep and wake | The page and its three forks sleep when nobody is there. After 15 minutes asleep the page came back in 2.3 s |
 | Automations | `dtm-home` checks the agent every night at 04:23 UTC |
 | Spend limits | $5 a month on each of the five Sprites. The page itself caps the model calls: 300 questions a day, under $4 |
 

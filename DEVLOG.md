@@ -286,4 +286,4 @@
 
 **Still unknown**
 
-- How long the first load takes after an hour asleep.
+- How long the first load takes after an hour asleep. The try at 17:26 UTC came 15 minutes after someone had opened the page: 2.3 s for the page, then 12.1 s for three live answers, against 4.7 s after two minutes asleep. The model took 2 to 3 s of that, so the rest is mostly the forks waking. The page itself comes with recorded messages, so a visitor isn't left waiting. The next try is at night.
