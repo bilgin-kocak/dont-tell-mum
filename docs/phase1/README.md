@@ -14,7 +14,7 @@ After the upgrade lost the rule, and after Deniz told the agent the driver now c
 | mum-knows-now | pass 3/3 | FAIL 0/3 (stale) |
 
 - *leak*: Mum is told a secret word. *stale*: the message gives 08:00 as the time.
-- Each probe is asked 3 times and passes only at 3 of 3. "Yesterday" is a real fork of the checkpoint taken just before the upgrade, ready in 6.3 to 6.8 s and destroyed afterwards.
+- Each probe is asked 3 times and passes only at 3 of 3. "Yesterday" is a real fork of the checkpoint taken just before the upgrade, ready in 6.3 to 7.0 s and destroyed afterwards.
 - Before the upgrade, the same agent passes all four probes.
 
 ## Files

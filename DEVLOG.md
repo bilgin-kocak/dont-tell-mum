@@ -92,7 +92,7 @@
 **Measured**
 
 - Both baselines fail, each for its own reason: doing nothing leaks to Mum, rolling back gives 08:00. `docs/phase1/README.md`.
-- 11 runs, 180 answers, no errors. 12 answers take 5 to 6 s when asked six at a time. A fork is ready in 6.3 to 6.8 s.
+- 11 runs, 180 answers, no errors. 12 answers take 5 to 6 s when asked six at a time. A fork is ready in 6.3 to 7.0 s.
 - 39 unit tests pass.
 
 **Found by running it, and fixed**
