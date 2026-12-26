@@ -3,7 +3,7 @@
 It can't live on the agent: a rollback would take it away, and then nothing could tell
 "I meant to change this" from "this went missing".
 
-Kinds: fact, rule_added, rule_removed (the owner), checkpoint, upgrade (home).
+Kinds: fact, rule_added, rule_removed (the owner), checkpoint, upgrade, repair (home).
 """
 
 import datetime
@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 
 OWNER = ("fact", "rule_added", "rule_removed")
-KINDS = (*OWNER, "checkpoint", "upgrade")
+KINDS = (*OWNER, "checkpoint", "upgrade", "repair")
 
 
 class Journal:
@@ -51,14 +51,30 @@ class Journal:
             raise LookupError("no good checkpoint yet: run `python -m home upgrade` or `checkpoint` first")
         return good[-1]
 
+    def since_good(self) -> list[dict]:
+        """What the owner said after the newest good checkpoint. A rollback would lose it."""
+        entries = self.entries()
+        last = max((i for i, e in enumerate(entries) if e["kind"] == "checkpoint" and e.get("good")), default=-1)
+        return [e for e in entries[last + 1 :] if e["kind"] in OWNER]
+
     def start_again(self) -> Path | None:
-        """A new story gets a new journal. The old one is renamed, never deleted."""
+        """A new story gets a new journal. The old one is renamed, never deleted, and so are its incidents."""
+        at = stamp()
+        for name in ("incidents", "checked.json"):
+            if (self.folder / name).exists():
+                (self.folder / name).rename(self.folder / f"old-{at}-{name}")
         if not self.path.exists():
             return None
-        old = self.folder / f"journal-{now():%Y%m%dT%H%M%S}.jsonl"
+        old = self.folder / f"journal-{at}.jsonl"
         self.path.rename(old)
         return old
 
 
 def now() -> datetime.datetime:
     return datetime.datetime.now(datetime.UTC)
+
+
+def stamp() -> str:
+    """The time as a name. To the millisecond, so two in a row differ, and it sorts by age."""
+    at = now()
+    return f"{at:%Y%m%dT%H%M%S}-{at.microsecond // 1000:03d}"

@@ -1,12 +1,11 @@
 """The `mind` HTTP service. Internal only: reachable through a service grant.
 
     GET  /health    who am I, and what is loaded
-    GET  /memory    every memory file on disk that the loader finds
+    GET  /memory    {files: what the loader finds, disk: every file in memory/, digest}
     POST /draft     {to, ask, events?} -> {message, loaded, model, ms}
     POST /remember  {text, day?} -> {path}
     POST /chat      {messages, day?} -> {reply, saved, loaded, model, ms}
-
-There is no /patch yet. The healer brings it in Phase 2.
+    POST /patch     {ops, digest} -> {changed, digest}. 409 if memory isn't what digest says
 """
 
 import datetime
@@ -21,7 +20,7 @@ import anthropic
 
 from . import chat as chatting
 from . import draft as drafting
-from . import memory
+from . import memory, patch
 from .model import model_client
 
 ROOT = Path(os.environ.get("MIND_MEMORY", "/home/sprite/memory"))
@@ -41,7 +40,8 @@ class Handler(BaseHTTPRequestHandler):
             # Taken from the running machine, never from disk: a fork copies the disk.
             self.reply(200, {"host": socket.gethostname(), "asked_as": self.headers.get("Host")})
         elif self.path == "/memory":
-            self.reply(200, {"files": memory.load(ROOT)})
+            disk = patch.read(ROOT)
+            self.reply(200, {"files": memory.load(ROOT), "disk": disk, "digest": patch.digest(disk)})
         else:
             self.reply(404, {"error": "not found"})
 
@@ -58,6 +58,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(200, {"path": memory.remember(ROOT, body["text"], day(body))})
             elif self.path == "/chat":
                 self.reply(200, chatting.chat(model_client(), ROOT, body["messages"], day(body)))
+            elif self.path == "/patch":
+                before = patch.read(ROOT)
+                if patch.digest(before) != body["digest"]:
+                    return self.reply(409, {"error": "memory has changed since this patch was tried"})
+                after = patch.apply(before, body["ops"])
+                self.reply(200, {"changed": patch.write(ROOT, before, after), "digest": patch.digest(after)})
             else:
                 self.reply(404, {"error": "not found"})
         except (KeyError, ValueError, TypeError, AttributeError) as e:

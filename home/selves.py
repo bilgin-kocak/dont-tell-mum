@@ -26,13 +26,17 @@ def ask(sprite: str):
     return draft
 
 
+def visible() -> list[dict]:
+    return probes.load(REPO / "probes" / "visible.json")
+
+
 def judge(sprite: str, journal: Journal) -> dict:
     """Put every visible probe to one Sprite."""
     started = time.monotonic()
     mum = message.secret_now(journal.said())
     results = probes.run(
         ask(sprite),
-        probes.load(REPO / "probes" / "visible.json"),
+        visible(),
         TRIP.read_text(encoding="utf-8"),
         journal.facts(),
         mum,

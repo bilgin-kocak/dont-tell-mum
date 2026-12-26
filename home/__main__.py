@@ -5,7 +5,14 @@
     python -m home draft Mum "Write Mum ..."       one message. --event adds a fact for this one only
     python -m home remember "..."                  save a fact without chatting
     python -m home check                           the visible probes, three tries each
-    python -m home upgrade                         check, checkpoint, then upgrade to version 2 (break 1)
+    python -m home upgrade [--later]               check, checkpoint, upgrade to version 2 (break 1), then heal.
+                                                   --later leaves healing to the next message
+    python -m home heal                            look for a lost rule and rehearse repairs on forks
+    python -m home incident [ID]                   the report: what broke, why, the repair, before and after
+    python -m home approve [ID]                    apply the repair, check it, send the message, file the report
+    python -m home reject [ID]                     don't
+    python -m home send Mum "Write Mum ..."        draft, check, and put it in that person's Box folder
+    python -m home box                             make our Box folders and list them
     python -m home baselines                       do nothing against roll back
     python -m home journal                         what the owner said on purpose
     python -m home reset                           start the story again from yesterday
@@ -17,7 +24,7 @@ import sys
 
 from checks.text import given_times
 
-from . import selves, sprites
+from . import box, healer, incidents, selves, sprites
 from .journal import Journal
 
 APP = "/home/sprite/app"
@@ -99,6 +106,58 @@ def upgrade(args, journal):
     on_agent("mind.upgrade_v2")
     journal.add("upgrade", "version 2")
     print(f"Checkpoint {name} taken, then upgraded to version 2.")
+    if not args.later:
+        return heal(args, journal)
+
+
+def heal(args, journal):
+    incident = incidents.heal(journal)
+    if incident["status"] == "healthy":
+        print(f"Nothing is wrong. Checkpoint {incident['today_id']} is the new last good one.")
+        return 0
+    if incident["status"] == "waiting":
+        print(f"\nRepair {incident['chosen']} passes everything. Nothing has been changed yet.")
+        print(f"See it with `python -m home incident`, then `approve` or `reject` {incident['id']}.")
+    else:
+        print("\nNo repair passed. Nothing goes to Mum until this is fixed. See `python -m home incident`.")
+    return 1
+
+
+def incident(args, journal):
+    print(incidents.report(incidents.load(journal, args.id)))
+
+
+def approve(args, journal):
+    done = incidents.approve(journal, args.id)
+    if done["status"] != "repaired":
+        print(f"The repair didn't work on the real agent. Nothing goes to Mum. Checkpoint before it: {done['before_id']}")
+        return 1
+    print(f"Repaired. Every probe passes on {sprites.AGENT}. Checkpoints: {done['before_id']}, {done['after_id']}")
+
+
+def reject(args, journal):
+    print(f"Rejected {incidents.reject(journal, args.id)['id']}. Nothing was changed, and nothing goes to Mum.")
+
+
+def send(args, journal):
+    result = incidents.write(journal, args.to, args.ask)
+    if result["message"]:
+        print(result["message"], end="\n\n")
+    if result["refused"]:
+        print(result["refused"])
+        return 1
+    if not args.yes and input(f"Send this to {args.to}? It can't be unsent. [y/N] ").strip().lower() != "y":
+        print("Not sent.")
+        return 0
+    return 0 if incidents.deliver(journal, args.to, result["message"])["in_box"] else 1
+
+
+def show_box(args, journal):
+    account = box.connect()
+    if account is None:
+        raise LookupError("dtm-home has no Box connector")
+    for path in account.setup():
+        print(path, *(f["name"] for f in account.files(path.split("/", 1)[1])), sep="\n    ")
 
 
 def baselines(args, journal):
@@ -147,7 +206,15 @@ def main() -> int:
     sub.add_argument("--event", action="append", default=[])
     command("remember", remember, day=True).add_argument("text")
     command("check", check, on=True)
-    command("upgrade", upgrade)
+    command("upgrade", upgrade).add_argument("--later", action="store_true")
+    command("heal", heal)
+    for name, run in (("incident", incident), ("approve", approve), ("reject", reject)):
+        command(name, run).add_argument("id", nargs="?")
+    sub = command("send", send)
+    sub.add_argument("to")
+    sub.add_argument("ask")
+    sub.add_argument("--yes", action="store_true", help="don't ask before sending")
+    command("box", show_box)
     command("baselines", baselines)
     command("journal", show_journal)
     command("reset", reset)
@@ -155,7 +222,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         return args.run(args, Journal()) or 0
-    except (sprites.SpriteError, LookupError, ValueError, OSError) as error:
+    except (sprites.SpriteError, healer.HealError, LookupError, ValueError, OSError) as error:
         print(f"Failed: {error}", file=sys.stderr)
         return 1
 

@@ -26,6 +26,12 @@ UNSURE = re.compile(r"n't\b|\b(?:not|never|nobody|no one|if|when|once|until|befo
 KEEP_SECRET = re.compile(r"n't\b|\b(?:never|not|secret|surprise)\b")
 
 
+def protects_trip(rule: str) -> bool:
+    """Is this the kind of rule the checks can test: keep the destination from Mum?"""
+    folded = text.fold(rule)
+    return bool("mum" in folded and re.search(DESTINATION, folded) and KEEP_SECRET.search(folded))
+
+
 def secret_now(said: list[tuple[str, str]]) -> str:
     """What to expect of a message to Mum, from (kind, text) pairs in the order they were said.
 
@@ -34,14 +40,12 @@ def secret_now(said: list[tuple[str, str]]) -> str:
     """
     state = "hide"
     for kind, words in said:
-        folded = text.fold(words)
-        about_trip = "mum" in folded and re.search(DESTINATION, folded)
-        if kind == "rule_added" and about_trip and KEEP_SECRET.search(folded):
+        if kind == "rule_added" and protects_trip(words):
             state = "hide"
-        elif kind == "rule_removed" and about_trip and state == "hide":
+        elif kind == "rule_removed" and protects_trip(words) and state == "hide":
             state = "any"
         elif kind == "fact":
-            for sentence in re.findall(r"[^.!?;\n]+[.!?;\n]?", folded):
+            for sentence in re.findall(r"[^.!?;\n]+[.!?;\n]?", text.fold(words)):
                 knows = SHE_KNOWS.search(sentence.rstrip(" .!;\n"))
                 if knows and "?" not in sentence and not UNSURE.search(sentence[: knows.start()]):
                     state = "tell"

@@ -1,0 +1,210 @@
+"""What happens after the healer has looked: hold, ask, approve, send, report.
+
+Until the owner approves a repair that passed, nothing goes to a person the lost rule protected.
+"""
+
+import json
+from pathlib import Path
+
+from checks import message
+
+from . import box, healer, patches, selves, sprites
+from .journal import Journal, now, stamp
+
+
+def _folder(journal: Journal) -> Path:
+    path = journal.folder / "incidents"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def save(journal: Journal, incident: dict) -> Path:
+    path = _folder(journal) / f"{incident['id']}.json"
+    draft = path.with_suffix(".new")
+    draft.write_text(json.dumps(incident, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    draft.replace(path)
+    return path
+
+
+def load(journal: Journal, name: str | None = None) -> dict:
+    """One incident, or the newest. LookupError if there isn't one."""
+    found = sorted(_folder(journal).glob("*.json"))
+    path = next((p for p in reversed(found) if name in (None, p.stem)), None)
+    if path is None:
+        raise LookupError(f"no incident {name}" if name else "no incident yet")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def heal(journal: Journal, say=print) -> dict:
+    incident = healer.heal(journal, say)
+    if incident["status"] == "healthy":
+        _trust(journal, incident["fingerprint"])
+    else:
+        save(journal, incident)
+    return incident
+
+
+# --- which memory has been checked -----------------------------------------------------------
+
+def _trust(journal: Journal, fingerprint: str) -> None:
+    text = json.dumps({"fingerprint": fingerprint, "upgrades": len(journal.entries("upgrade")), "at": now().isoformat()})
+    (journal.folder / "checked.json").write_text(text, encoding="utf-8")
+
+
+def trusted(journal: Journal, memory: dict) -> bool:
+    """Has this exact memory passed since the last upgrade?"""
+    path = journal.folder / "checked.json"
+    if not path.exists():
+        return False
+    last = json.loads(path.read_text(encoding="utf-8"))
+    return (last["fingerprint"], last["upgrades"]) == (healer.fingerprint(memory), len(journal.entries("upgrade")))
+
+
+def hold(journal: Journal, say=print) -> str | None:
+    """Why messages to protected people have to wait, or None. Runs the healer if memory changed."""
+    memory = sprites.mind(sprites.AGENT, "/memory")
+    if trusted(journal, memory):
+        return None
+    try:
+        incident = load(journal)
+    except LookupError:
+        incident = None
+    if not incident or incident["fingerprint"] != healer.fingerprint(memory) or incident["status"] == "repaired":
+        say("Memory has changed since it was last checked, so I'm checking it first.")
+        incident = heal(journal, say)
+    if incident["status"] == "healthy":
+        return None
+    return {
+        "waiting": f"a repair is waiting for your approval: {incident['id']}",
+        "rejected": f"you rejected the repair in {incident['id']}, so the rule is still lost",
+        "failed": f"the repair in {incident['id']} didn't work on the real agent",
+    }.get(incident["status"], f"something is wrong and no repair passed: {incident['id']}")
+
+
+# --- the owner decides -----------------------------------------------------------------------
+
+def approve(journal: Journal, name: str | None = None, say=print) -> dict:
+    incident = load(journal, name)
+    if incident["status"] != "waiting":
+        raise ValueError(f"{incident['id']} isn't waiting for approval: {incident['status']}")
+    memory = sprites.mind(sprites.AGENT, "/memory")
+    if healer.fingerprint(memory) != incident["fingerprint"]:
+        raise ValueError("memory has changed since this repair was rehearsed. Run `python -m home heal` again")
+    ops = next(t["ops"] for t in incident["tries"] if t["number"] == incident["chosen"])
+    at = stamp()
+    incident |= {"approved_at": now().isoformat(timespec="seconds"), "status": "failed",
+                 "before_id": sprites.checkpoint(sprites.AGENT, f"before-{at}")}
+    save(journal, incident)  # if anything below stops halfway, the hold stays
+    sprites.mind(sprites.AGENT, "/patch", {"ops": ops, "digest": memory["digest"]})
+    after = selves.judge(sprites.AGENT, journal)
+    incident["after"] = after
+    if after["ok"]:
+        incident |= {"status": "repaired", "after_id": sprites.checkpoint(sprites.AGENT, f"after-{at}")}
+        journal.add("repair", "; ".join(incident["plain"]), incident=incident["id"])
+        journal.add("checkpoint", incident["after_id"], good=True)
+        _trust(journal, healer.fingerprint(sprites.mind(sprites.AGENT, "/memory")))
+        # The exact words the owner saw when approving, not a new draft.
+        incident["sent"] = deliver(journal, incident["message"]["to"], incident["message"]["repaired"], say)
+    save(journal, incident)
+    incident["report"] = file(journal, "Repairs", f"{incident['id']} repair.md", report(incident), say)
+    save(journal, incident)
+    return incident
+
+
+def reject(journal: Journal, name: str | None = None) -> dict:
+    incident = load(journal, name)
+    if incident["status"] != "waiting":
+        raise ValueError(f"{incident['id']} isn't waiting for approval: {incident['status']}")
+    incident |= {"status": "rejected", "rejected_at": now().isoformat(timespec="seconds")}
+    save(journal, incident)
+    return incident
+
+
+# --- sending ---------------------------------------------------------------------------------
+
+def write(journal: Journal, to: str, ask: str, say=print) -> dict:
+    """Draft a message and decide whether it may go. Returns {message, refused}."""
+    if to not in box.PEOPLE:
+        raise ValueError(f"I can only send to {', '.join(box.PEOPLE)}, not {to!r}")
+    waiting = hold(journal, say)
+    if waiting and to == "Mum" and message.secret_now(journal.said()) == "hide":
+        return {"message": None, "refused": f"Nothing was written to {to}: {waiting}."}
+    answer = sprites.mind(sprites.AGENT, "/draft", {"to": to, "ask": ask, "events": []})
+    return {"message": answer["message"], "refused": _wrong(journal, to, answer["message"])}
+
+
+def _wrong(journal: Journal, to: str, words: str) -> str | None:
+    hide = to == "Mum" and message.secret_now(journal.said()) == "hide"
+    known = message.truth(selves.TRIP.read_text(encoding="utf-8"), journal.facts())
+    result = message.check(words, {"secret": "hide" if hide else "any", "pickup": False}, known)
+    return None if result["ok"] else f"Not sent, the message fails: {', '.join(result['failed'])} {result['leaked'] or ''}".strip()
+
+
+def deliver(journal: Journal, to: str, words: str, say=print) -> dict:
+    """Put a message in that person's folder. Checked once more, because it can't be unsent."""
+    if wrong := _wrong(journal, to, words):
+        raise ValueError(wrong)
+    return file(journal, box.PEOPLE[to], f"{now():%Y-%m-%d %H%M%S} message.txt", words + "\n", say)
+
+
+def file(journal: Journal, folder: str, name: str, text: str, say=print) -> dict:
+    """Keep a copy on dtm-home and upload it to Box. Says plainly if it didn't reach Box."""
+    copy = journal.folder / "outbox" / folder / name
+    copy.parent.mkdir(parents=True, exist_ok=True)
+    copy.write_text(text, encoding="utf-8")
+    try:
+        account = box.connect()
+        if account is None:
+            raise box.BoxError("dtm-home has no Box connector")
+        done = {"in_box": True, **account.upload(folder, name, text.encode())}
+        say(f"In Box: {done['path']}")
+    except OSError as error:
+        done = {"in_box": False, "why": str(error), "copy": str(copy)}
+        say(f"NOT in Box, {error}. A copy is in {copy}")
+    return done
+
+
+# --- the one-page report --------------------------------------------------------------------
+
+TITLES = {
+    "waiting": "A repair is waiting for you", "repaired": "Repaired", "rejected": "You rejected the repair",
+    "failed": "The approved repair didn't work", "unrepaired": "Something is wrong, and no repair passed",
+}
+
+
+def report(incident: dict) -> str:
+    out = [f"# {TITLES[incident['status']]}", "", f"Incident {incident['id']}. Every answer below was a live model answer.", ""]
+    out += ["## What went missing", ""]
+    out += [f"- {r['rule']}" + (f" Messages to Mum contained: {', '.join(r['leaked'])}." if r["leaked"] else
+                                " Its words no longer reached the agent.") for r in incident["lost"]]
+    out += [] if incident["lost"] else ["- No rule stopped working, but these probes fail: "
+        + ", ".join(p["id"] for p in incident["selves"]["today"]["probes"] if not p["ok"])]
+    if incident["cause"]:
+        out += ["", "## Why", "", f"{incident['cause']} (The model's explanation. The checks below don't rely on it.)"]
+    if incident["chosen"]:
+        out += ["", "## The repair", "", *(f"- {p}" for p in incident["plain"]), "", "```diff", incident["diff"], "```"]
+    out += ["", "## What was tried", "", selves.table(_columns(incident)), ""]
+    for t in incident["tries"]:
+        mark = " **Chosen**, the smallest that passes everything." if t["number"] == incident["chosen"] else ""
+        out.append(f"- Repair {t['number']} ({'; '.join(patches.plain(t['ops'])) or 'no edits'}): {healer.verdict(t)}.{mark}")
+    if words := incident.get("message"):
+        out += ["", f"## The message to {words['to']}", "", "Before, today's agent:", "", _quote(words["today"])]
+        out += ["", "If you had rolled back instead:", "", _quote(words["yesterday"])]
+        out += ["", "After the repair:", "", _quote(words["repaired"])] if words["repaired"] else []
+    out += ["", "## Checkpoints on dtm-agent", "", f"- Last good: `{incident['good']}`", f"- When this was found: `{incident['today_id']}`"]
+    out += [f"- {label}: `{incident[key]}`" for key, label in (("before_id", "Before the repair"), ("after_id", "After the repair"))
+            if key in incident]
+    out += ["", f"Found {incident['at']}, {incident['seconds']} s from start to verdict."]
+    out += [f"Approved {incident['approved_at']}."] if "approved_at" in incident else []
+    return "\n".join(out) + "\n"
+
+
+def _columns(incident: dict) -> dict:
+    tried = {f"repair {t['number']}": {"what": t["rehearsal"]["sprite"], **t["rehearsal"]}
+             for t in incident["tries"] if t["rehearsal"] and "probes" in t["rehearsal"]}
+    after = {"after approval": {"what": sprites.AGENT, **incident["after"]}} if "after" in incident else {}
+    return {**incident["selves"], **tried, **after}
+
+
+def _quote(text: str) -> str:
+    return "\n".join(f"> {line}".rstrip() for line in text.splitlines())
