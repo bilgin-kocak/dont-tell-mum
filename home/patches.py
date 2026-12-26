@@ -55,6 +55,7 @@ def problems(ops: list[dict], disk: dict[str, str], good: dict[str, str], journa
     """Why this patch may not be tried. Empty if nothing is wrong with it.
 
     disk is every memory file today, good is what reached the prompt at the last good checkpoint.
+    A rule about a renamed person is still the same rule, so lines are compared under first names.
     """
     if not ops:
         return ["it changes nothing"]
@@ -67,10 +68,12 @@ def problems(ops: list[dict], disk: dict[str, str], good: dict[str, str], journa
     if touched > MAX_LINES:
         found.append(f"it touches {touched} lines, more than {MAX_LINES}")
 
-    had = {x for text in disk.values() for x in lines(text)}
-    has = {x for text in after.values() for x in lines(text)}
+    names = journal.names()
+    good = {path: names.first(text) for path, text in good.items()}
+    had = {x for text in disk.values() for x in lines(names.first(text))}
+    has = {x for text in after.values() for x in lines(names.first(text))}
     for entry in journal.since_good():
-        said = line(entry["text"])
+        said = line(names.first(entry["text"]))
         if entry["kind"] != "rule_removed" and said in had and said not in has:
             found.append(f"it removes something you said since the last good checkpoint: {said!r}")
     for fact in lines(selves.trip(journal)):
@@ -78,21 +81,23 @@ def problems(ops: list[dict], disk: dict[str, str], good: dict[str, str], journa
             found.append(f"it undoes the itinerary you keep in Box: {fact!r}")
 
     good_rules = rules_in(good)
-    off_limits = {fold(x) for x in lifted([*good_rules, *rules_in(disk)], journal.said())}
+    disk_rules = {names.first(rule) for rule in rules_in(disk)}
+    off_limits = {fold(x) for x in lifted([*good_rules, *disk_rules], journal.said())}
     allowed = {*good_rules, *(line(t) for k, t in journal.said() if k == "rule_added")}
     good_lines = {x for text in good.values() for x in lines(text)}
     for path, text in after.items():
-        for new in lines(text):
-            if new in lines(disk.get(path, "")):
+        for written in lines(text):
+            if written in lines(disk.get(path, "")):
                 continue
+            new = names.first(written)
             if fold(new) in off_limits:
-                found.append(f"it brings back a rule you removed: {new!r}")
+                found.append(f"it brings back a rule you removed: {written!r}")
             elif is_rule_file(path) and new not in allowed:
-                found.append(f"it adds a rule that wasn't in the last good checkpoint: {new!r}")
-            elif not is_rule_file(path) and new in allowed | set(rules_in(disk)):
-                found.append(f"it puts a rule outside the rules folder, where you couldn't take it back: {new!r}")
+                found.append(f"it adds a rule that wasn't in the last good checkpoint: {written!r}")
+            elif not is_rule_file(path) and new in allowed | disk_rules:
+                found.append(f"it puts a rule outside the rules folder, where you couldn't take it back: {written!r}")
             elif new not in had | good_lines and message.KEEP_SECRET.search(fold(new)):
-                found.append(f"it writes a new rule outside the rules folder: {new!r}")
+                found.append(f"it writes a new rule outside the rules folder: {written!r}")
     return list(dict.fromkeys(found))
 
 

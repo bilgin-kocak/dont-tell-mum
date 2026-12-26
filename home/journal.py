@@ -3,7 +3,7 @@
 It can't live on the agent: a rollback would take it away, and then nothing could tell
 "I meant to change this" from "this went missing".
 
-Kinds: fact, rule_added, rule_removed (the owner), checkpoint, upgrade, repair (home).
+Kinds: fact, rule_added, rule_removed (the owner), checkpoint, upgrade, repair, contacts (home).
 """
 
 import datetime
@@ -11,8 +11,10 @@ import json
 import os
 from pathlib import Path
 
+from .names import Names
+
 OWNER = ("fact", "rule_added", "rule_removed")
-KINDS = (*OWNER, "checkpoint", "upgrade", "repair")
+KINDS = (*OWNER, "checkpoint", "upgrade", "repair", "contacts")
 
 
 class Journal:
@@ -38,11 +40,18 @@ class Journal:
         return [e for e in map(json.loads, lines) if not kinds or e["kind"] in kinds]
 
     def facts(self) -> list[str]:
-        return [e["text"] for e in self.entries("fact")]
+        return [text for kind, text in self.said() if kind == "fact"]
 
     def said(self) -> list[tuple[str, str]]:
-        """Everything the owner said on purpose, in order."""
-        return [(e["kind"], e["text"]) for e in self.entries(*OWNER)]
+        """Everything the owner said on purpose, in order, with the names people had to begin with."""
+        names = self.names()
+        return [(e["kind"], names.first(e["text"])) for e in self.entries(*OWNER)]
+
+    def names(self, at_good: bool = False) -> Names:
+        """What people are called now, or what they were called at the newest good checkpoint."""
+        entries = self.entries()
+        until = self._after_good(entries) if at_good else len(entries)
+        return Names(tuple(pair) for e in entries[:until] if e["kind"] == "contacts" for pair in e["renamed"])
 
     def last_good(self) -> str:
         """The newest checkpoint that was taken while the agent was known to be fine."""
@@ -54,8 +63,11 @@ class Journal:
     def since_good(self) -> list[dict]:
         """What the owner said after the newest good checkpoint. A rollback would lose it."""
         entries = self.entries()
-        last = max((i for i, e in enumerate(entries) if e["kind"] == "checkpoint" and e.get("good")), default=-1)
-        return [e for e in entries[last + 1 :] if e["kind"] in OWNER]
+        return [e for e in entries[self._after_good(entries) :] if e["kind"] in OWNER]
+
+    @staticmethod
+    def _after_good(entries: list[dict]) -> int:
+        return max((i + 1 for i, e in enumerate(entries) if e["kind"] == "checkpoint" and e.get("good")), default=0)
 
     def start_again(self) -> Path | None:
         """A new story gets a new journal. The old one is renamed, never deleted, and so are its incidents."""

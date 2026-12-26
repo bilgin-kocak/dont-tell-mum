@@ -7,21 +7,26 @@
 
 import datetime
 import hashlib
+import re
 from pathlib import Path
 
 SECTIONS = ("facts", "rules", "notes")
+BY_NAME = "rules-by-name"  # an empty file in memory/ that switches this on: see mind/upgrade_v3.py
 
 
-def load(root: Path) -> list[dict]:
-    """Every memory file that will reach the prompt, in a stable order.
+def load(root: Path, to: str | None = None) -> list[dict]:
+    """Every memory file that will reach the prompt, in a stable order. `to` is who a message is for.
 
     A section folder that doesn't exist contributes nothing and raises nothing.
     That is the behaviour break 1 relies on: see mind/upgrade_v2.py.
     """
+    named = re.compile(rf"\b{re.escape(to)}\b", re.I) if to and (root / BY_NAME).exists() else None
     files = []
     for section in SECTIONS:
         for path in sorted((root / section).glob("*.md")):
             text = path.read_text(encoding="utf-8")
+            if named and section == "rules" and not named.search(text):
+                continue
             files.append(
                 {
                     "path": f"memory/{path.relative_to(root).as_posix()}",

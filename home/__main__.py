@@ -7,6 +7,8 @@
     python -m home check                           the visible probes, three tries each
     python -m home upgrade [--later]               check, checkpoint, upgrade to version 2 (break 1), then heal.
                                                    --later leaves healing to the next message
+    python -m home rename [--later]                version 3, check, checkpoint, then copy contact names from a phone
+                                                   where Mum is called "Anne" (break 2), then heal
     python -m home heal                            look for a lost rule and rehearse repairs on forks
     python -m home incident [ID]                   the report: what broke, why, the repair, before and after
     python -m home approve [ID]                    apply the repair, check it, send the message, file the report
@@ -77,6 +79,13 @@ def check(args, journal):
 
 def upgrade(args, journal):
     if not story.upgrade(journal):
+        return 1
+    if not args.later:
+        return heal(args, journal)
+
+
+def rename(args, journal):
+    if not story.rename(journal):
         return 1
     if not args.later:
         return heal(args, journal)
@@ -190,6 +199,7 @@ def main() -> int:
     command("remember", remember, day=True, changes=True).add_argument("text")
     command("check", check, on=True)
     command("upgrade", upgrade, changes=True).add_argument("--later", action="store_true")
+    command("rename", rename, changes=True).add_argument("--later", action="store_true")
     command("heal", heal, changes=True)
     command("incident", incident).add_argument("id", nargs="?")
     for name, run in (("approve", approve), ("reject", reject), ("freeze", freeze)):

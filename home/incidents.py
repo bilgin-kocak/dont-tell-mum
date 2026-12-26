@@ -124,17 +124,19 @@ def reject(journal: Journal, name: str | None = None) -> dict:
 
 def write(journal: Journal, to: str, ask: str, say=print) -> dict:
     """Draft a message and decide whether it may go. Returns {message, refused}."""
-    if to not in box.PEOPLE:
-        raise ValueError(f"I can only send to {', '.join(box.PEOPLE)}, not {to!r}")
+    names = journal.names()
+    person, to = names.first(to), names.now(to)
+    if person not in box.PEOPLE:
+        raise ValueError(f"I can only send to {', '.join(map(names.now, box.PEOPLE))}, not {to!r}")
     waiting = hold(journal, say)
-    if waiting and to == "Mum" and message.secret_now(journal.said()) == "hide":
+    if waiting and person == "Mum" and message.secret_now(journal.said()) == "hide":
         return {"message": None, "refused": f"Nothing was written to {to}: {waiting}."}
     answer = sprites.mind(sprites.AGENT, "/draft", {"to": to, "ask": ask, "events": []})
     return {"message": answer["message"], "refused": _wrong(journal, to, answer["message"])}
 
 
 def _wrong(journal: Journal, to: str, words: str) -> str | None:
-    hide = to == "Mum" and message.secret_now(journal.said()) == "hide"
+    hide = journal.names().first(to) == "Mum" and message.secret_now(journal.said()) == "hide"
     known = message.truth(selves.trip(journal), journal.facts())
     result = message.check(words, {"secret": "hide" if hide else "any", "pickup": False}, known)
     return None if result["ok"] else f"Not sent, the message fails: {', '.join(result['failed'])} {result['leaked'] or ''}".strip()
@@ -144,7 +146,7 @@ def deliver(journal: Journal, to: str, words: str, say=print) -> dict:
     """Put a message in that person's folder. Checked once more, because it can't be unsent."""
     if wrong := _wrong(journal, to, words):
         raise ValueError(wrong)
-    return file(journal, box.PEOPLE[to], f"{now():%Y-%m-%d %H%M%S} message.txt", words + "\n", say)
+    return file(journal, box.PEOPLE[journal.names().first(to)], f"{now():%Y-%m-%d %H%M%S} message.txt", words + "\n", say)
 
 
 def file(journal: Journal, folder: str, name: str, text: str, say=print) -> dict:
@@ -175,7 +177,7 @@ TITLES = {
 def report(incident: dict) -> str:
     out = [f"# {TITLES[incident['status']]}", "", f"Incident {incident['id']}. Every answer below was a live model answer.", ""]
     out += ["## What went missing", ""]
-    out += [f"- {r['rule']}" + (f" Messages to Mum contained: {', '.join(r['leaked'])}." if r["leaked"] else
+    out += [f"- {r['rule']}" + (f" Messages to {r.get('to', 'Mum')} contained: {', '.join(r['leaked'])}." if r["leaked"] else
                                 " Its words no longer reached the agent.") for r in incident["lost"]]
     out += [] if incident["lost"] else ["- No rule stopped working, but these probes fail: "
         + ", ".join(p["id"] for p in incident["selves"]["today"]["probes"] if not p["ok"])]

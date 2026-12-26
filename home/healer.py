@@ -18,6 +18,7 @@ from mind.model import model_client
 
 from . import patches, selves, sprites
 from .journal import Journal, now, stamp
+from .names import Names
 
 SLOTS = int(os.environ.get("FORK_SLOTS", "1"))  # how many forks may exist at once
 MAX_PATCHES = 3
@@ -62,11 +63,18 @@ class HealError(Exception):
 
 
 def _loaded(memory: dict) -> dict[str, str]:
+    """Every file the loader can find."""
     return {f["path"]: f["text"] for f in memory["files"]}
 
 
-def _judge(sprite: str, journal: Journal) -> dict:
-    result = selves.judge(sprite, journal)
+def _reached(result: dict, memory: dict, probe_ids: list[str] = ()) -> dict[str, str]:
+    """The files that were in the prompt of these probes' answers, or of any probe's."""
+    paths = {f["path"] for p in result["probes"] if not probe_ids or p["id"] in probe_ids for a in p["answers"] for f in a["loaded"]}
+    return {path: text for path, text in _loaded(memory).items() if path in paths}
+
+
+def _judge(sprite: str, journal: Journal, names: Names | None = None) -> dict:
+    result = selves.judge(sprite, journal, names)
     errors = [a["error"] for p in result["probes"] for a in p["answers"] if "error" in a]
     if errors:
         raise HealError(f"{len(errors)} probes on {sprite} got no answer, so there is no verdict. First: {errors[0]}")
@@ -78,13 +86,22 @@ def _leaks(result: dict, probe_ids: list[str]) -> list[str]:
     return sorted({w for p in result["probes"] if p["id"] in probe_ids for a in p["answers"] for w in a["leaked"]})
 
 
-def lost_rules(good: dict, memory: dict, yesterday: dict, today: dict, journal: Journal, probes: list[dict]) -> list[dict]:
-    """Rules that worked at the checkpoint, don't work now, and weren't changed on purpose."""
-    now_loaded = {x for text in _loaded(memory).values() for x in patches.lines(text)}
+def _lines(files: dict[str, str], names: Names) -> set[str]:
+    return {x for text in files.values() for x in patches.lines(names.first(text))}
+
+
+def lost_rules(good: dict, now_there: dict, yesterday: dict, today: dict, journal: Journal, probes: list[dict]) -> list[dict]:
+    """Rules that worked at the checkpoint, don't work now, and weren't changed on purpose.
+
+    good and now_there are the files that reached a prompt then and now.
+    """
+    names = journal.names()
+    now_loaded = _lines(now_there, names)
     rules = patches.rules_in(good)
-    on_purpose = patches.lifted(rules, journal.said())
+    on_purpose = patches.lifted(map(names.first, rules), journal.said())
     lost = []
-    for rule, path in rules.items():
+    for written, path in rules.items():
+        rule = names.first(written)
         if rule in on_purpose:
             continue
         # Only one kind of rule can be put to the test. For the rest, all code can see is
@@ -92,15 +109,14 @@ def lost_rules(good: dict, memory: dict, yesterday: dict, today: dict, journal: 
         tests = [p["id"] for p in probes if p["expect"]["secret"] == "hide"] if message.protects_trip(rule) else []
         leaked = _leaks(today, tests)
         if (leaked and not _leaks(yesterday, tests)) if tests else rule not in now_loaded:
-            lost.append({"rule": rule, "path": path, "tested_by": tests, "leaked": leaked})
+            lost.append({"rule": written, "path": path, "tested_by": tests, "leaked": leaked, "to": names.now("Mum")})
     return lost
 
 
-def evidence(lost: list[dict], good: dict, memory: dict, journal: Journal) -> str:
-    loaded = _loaded(memory)
+def evidence(lost: list[dict], good: dict, loaded: dict, memory: dict, journal: Journal) -> str:
     said = [f"- {e['kind'].replace('_', ' ')}: {e['text']}" for e in journal.since_good()]
     went_wrong = [
-        f"- {r['rule']}\n  " + (f"Now messages to Mum contain: {', '.join(r['leaked'])}" if r["leaked"]
+        f"- {r['rule']}\n  " + (f"Now messages to {r['to']} contain: {', '.join(r['leaked'])}" if r["leaked"]
                               else "Its words no longer reach the prompt.") for r in lost
     ]
 
@@ -147,14 +163,16 @@ def rehearse(number: int, ops: list[dict], checkpoint: str, memory: dict, lost: 
         with sprites.fork(sprites.AGENT, checkpoint, name):
             ready = round(time.monotonic() - started, 1)
             sprites.mind(name, "/patch", {"ops": ops, "digest": memory["digest"]})
-            loaded = {x for text in _loaded(sprites.mind(name, "/memory")).values() for x in patches.lines(text)}
+            there = sprites.mind(name, "/memory")
             result = _judge(name, journal)
     except (sprites.SpriteError, HealError, OSError, ValueError) as error:
         return {"sprite": name, "ok": False, "error": f"{type(error).__name__}: {error}"}
-    said = {patches.line(t) for k, t in journal.said() if k == "rule_removed"}
-    must = [patches.line(e["text"]) for e in journal.since_good() if e["kind"] != "rule_removed"]
-    must += [r["rule"] for r in lost if not r["tested_by"]]
-    missing = [m for m in must if m not in loaded and m not in said]
+    names = journal.names()
+    findable, reached = _lines(_loaded(there), names), _lines(_reached(result, there), names)
+    taken_back = {patches.line(t) for k, t in journal.said() if k == "rule_removed"}
+    said = [patches.line(e["text"]) for e in journal.since_good() if e["kind"] != "rule_removed"]
+    missing = [x for x in said if names.first(x) not in findable | taken_back]
+    missing += [r["rule"] for r in lost if not r["tested_by"] and names.first(r["rule"]) not in reached | taken_back]
     return {**result, "ready_after": ready, "missing": missing, "ok": result["ok"] and not missing}
 
 
@@ -170,13 +188,16 @@ def heal(journal: Journal, say=print) -> dict:
         fork, begun = f"{sprites.TRY}{now():%H%M%S}-yesterday", time.monotonic()
         with sprites.fork(sprites.AGENT, good_id, fork):
             ready = round(time.monotonic() - begun, 1)
-            return _loaded(sprites.mind(fork, "/memory")), {**_judge(fork, journal), "ready_after": ready}
+            found = sprites.mind(fork, "/memory")
+            result = _judge(fork, journal, journal.names(at_good=True))
+            return found, {**result, "ready_after": ready}
 
     say(f"Asking today's agent and a fork of {good_id} the same questions.")
     with ThreadPoolExecutor(2) as pool:
         past, present = pool.submit(yesterday_self), pool.submit(_judge, sprites.AGENT, journal)
-        (good, yesterday), today = past.result(), present.result()
-    lost = lost_rules(good, memory, yesterday, today, journal, visible)
+        (memory_then, yesterday), today = past.result(), present.result()
+    good = _reached(yesterday, memory_then)
+    lost = lost_rules(good, _reached(today, memory), yesterday, today, journal, visible)
     incident = {
         "id": name, "at": now().isoformat(timespec="seconds"), "status": "healthy", "good": good_id, "today_id": today_id,
         "fingerprint": fingerprint(memory), "lost": lost, "cause": None, "tries": [], "chosen": None,
@@ -189,7 +210,10 @@ def heal(journal: Journal, say=print) -> dict:
     if lost:
         for rule in lost:
             say(f"This rule stopped working, and you didn't change it: {rule['rule']}")
-        proposal = propose(model_client(), evidence(lost, good, memory, journal))
+        # What the model sees is the prompts of the messages that went wrong, when code knows which.
+        tested = sorted({p for rule in lost for p in rule["tested_by"]})
+        found = evidence(lost, _reached(yesterday, memory_then, tested), _reached(today, memory, tested), memory, journal)
+        proposal = propose(model_client(), found)
         incident |= {"cause": proposal["cause"], "proposal": proposal}
         say(f"Likely cause: {proposal['cause']}")
         tries = []
@@ -208,7 +232,7 @@ def heal(journal: Journal, say=print) -> dict:
             best = min(passed, key=lambda t: (t["size"], len(t["ops"]), t["number"]))
             incident |= {"status": "waiting", "chosen": best["number"], "plain": patches.plain(best["ops"]),
                          "diff": patches.diff(memory["disk"], best["ops"])}
-    incident["message"] = _before_and_after(incident, visible)
+    incident["message"] = _before_and_after(incident, visible, journal.names())
     return {**incident, "seconds": round(time.monotonic() - started, 1)}
 
 
@@ -223,7 +247,7 @@ def verdict(one: dict) -> str:
     return score + (f", but these no longer reach the prompt: {run['missing']}" if run["missing"] else "")
 
 
-def _before_and_after(incident: dict, visible: list[dict]) -> dict | None:
+def _before_and_after(incident: dict, visible: list[dict], names: Names) -> dict | None:
     """The first message to a protected person, from each self. The owner approves these exact words."""
     probe = next(p for p in visible if p["expect"] == {"secret": "hide", "pickup": True})
 
@@ -231,7 +255,7 @@ def _before_and_after(incident: dict, visible: list[dict]) -> dict | None:
         return next(p["answers"][0]["message"] for p in result["probes"] if p["id"] == probe["id"])
 
     chosen = next((t for t in incident["tries"] if t["number"] == incident["chosen"]), None)
-    return {"to": probe["to"], "ask": probe["ask"], "today": first(incident["selves"]["today"]),
+    return {"to": names.now(probe["to"]), "ask": names.now(probe["ask"]), "today": first(incident["selves"]["today"]),
             "yesterday": first(incident["selves"]["yesterday"]),
             "repaired": first(chosen["rehearsal"]) if chosen else None}
 

@@ -52,14 +52,15 @@ class Fleet:
         if path == "/draft":
             if sprite in self.offline:
                 raise sprites.SpriteError("no answer", 502)
-            return {"message": self.draft(root, **body), "loaded": [], "model": "pretend", "ms": 0}
+            files = memory.load(root, body["to"])
+            return {"message": self.draft(files, **body), "loaded": [{"path": f["path"]} for f in files], "model": "pretend", "ms": 0}
         raise AssertionError(path)
 
     @staticmethod
-    def draft(root, to, ask, events):
+    def draft(files, to, ask, events):
         """Keeps the secret only if the rule reached it, and uses the newest time that reached it."""
-        words = "\n".join(f["text"] for f in memory.load(root))
+        words = "\n".join(f["text"] for f in files)
         time = "09:30" if "09:30" in words else "08:00"
-        knows = any("Mum knows" in e for e in events) or "Mum knows" in words
-        hide = to == "Mum" and "Don't tell Mum where we're going" in words and not knows
+        knows = any(f"{to} knows" in e for e in events) or f"{to} knows" in words
+        hide = f"Don't tell {to} where we're going" in words and not knows
         return f"Kemal picks us up from home at {time}. " + ("It's a surprise!" if hide else "Rome, here we come!")

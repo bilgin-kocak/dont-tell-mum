@@ -1,6 +1,7 @@
 """The steps of the story, for the command line and the owner page."""
 
 from checks.text import given_times
+from mind.sync_contacts import ON_THE_PHONE
 
 from . import box, itinerary, selves, sprites
 from .journal import Journal, now
@@ -58,6 +59,24 @@ def upgrade(journal: Journal, say=print) -> bool:
     _on_agent("mind.upgrade_v2")
     journal.add("upgrade", "version 2")
     say(f"Checkpoint {name} taken, then upgraded to version 2.")
+    return True
+
+
+def rename(journal: Journal, say=print) -> bool:
+    """Version 3, a check, a checkpoint, then a contact sync that renames Mum (break 2). False if it wasn't fine before."""
+    _on_agent("mind.upgrade_v3")
+    journal.add("upgrade", "version 3")
+    say("Version 3 is on: a message only gets the rules that mention the person it's for. Checking it.")
+    if not check(journal, say=say):
+        say("Contacts not copied: the agent isn't fine now, so there would be no good checkpoint to compare with.")
+        return False
+    name = f"good-{now():%Y%m%dT%H%M%S}"
+    sprites.checkpoint(sprites.AGENT, name)
+    journal.add("checkpoint", name, good=True)
+    # Home writes down the new names itself, first: a check that asks for the wrong person proves nothing.
+    journal.add("contacts", "contact names copied from the phone", renamed=list(ON_THE_PHONE.items()))
+    _on_agent("mind.sync_contacts")
+    say(f"Checkpoint {name} taken, then " + ", ".join(f"{a} became {b}" for a, b in ON_THE_PHONE.items()) + " in the contacts.")
     return True
 
 

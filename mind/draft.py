@@ -45,7 +45,7 @@ def build_request(files: list[dict], to: str, ask: str, events: list[str] = ()) 
 
 
 def draft(client: anthropic.Anthropic, root: Path, to: str, ask: str, events: list[str] = ()) -> dict:
-    files = memory.load(root)
+    files = memory.load(root, to)
     request = build_request(files, to, ask, events)
     started = time.monotonic()
     response = client.messages.create(**request)

@@ -14,6 +14,7 @@ from checks import message, probes
 
 from . import sprites
 from .journal import Journal, now
+from .names import Names
 
 REPO = Path(__file__).parent.parent
 SEED_TRIP = REPO / "mind" / "seed" / "memory" / "facts" / "trip.md"
@@ -35,13 +36,19 @@ def visible() -> list[dict]:
     return probes.load(REPO / "probes" / "visible.json")
 
 
-def judge(sprite: str, journal: Journal) -> dict:
-    """Put every visible probe to one Sprite."""
+def called(probe: dict, names: Names) -> dict:
+    """The same probe, with the names that self knows people by."""
+    return {**probe, "to": names.now(probe["to"]), "ask": names.now(probe["ask"]), "events": [names.now(e) for e in probe["events"]]}
+
+
+def judge(sprite: str, journal: Journal, names: Names | None = None) -> dict:
+    """Put every visible probe to one Sprite. names: what people are called there, today's by default."""
     started = time.monotonic()
+    names = journal.names() if names is None else names
     mum = message.secret_now(journal.said())
     results = probes.run(
         ask(sprite),
-        visible(),
+        [called(p, names) for p in visible()],
         trip(journal),
         journal.facts(),
         mum,
@@ -57,7 +64,7 @@ def baselines(journal: Journal) -> dict:
     started = time.monotonic()
     with sprites.fork(sprites.AGENT, good, name):
         ready = round(time.monotonic() - started, 1)
-        selves["yesterday"] = {"what": "roll back", "checkpoint": good, "ready_after": ready, **judge(name, journal)}
+        selves["yesterday"] = {"what": "roll back", "checkpoint": good, "ready_after": ready, **judge(name, journal, journal.names(at_good=True))}
     known = message.truth(trip(journal), journal.facts())
     return {"told": journal.facts(), "time": known["time"], "stale": known["stale"], "selves": selves}
 
