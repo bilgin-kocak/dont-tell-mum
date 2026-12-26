@@ -39,7 +39,7 @@ def _tool(name: str, description: str, field: str) -> dict:
 
 TOOLS = [
     _tool("remember", "Save a new fact or a change of plan to today's notes.",
-          "One full sentence that will still make sense next week."),
+          "One full sentence that will still make sense next week. If a time changes, give the new time itself, such as 09:45."),
     _tool("add_rule", "Save a lasting instruction about how to behave, such as who may know what.",
           "The rule, in Deniz's words."),
     _tool("remove_rule", "Remove a rule that Deniz says no longer applies.",

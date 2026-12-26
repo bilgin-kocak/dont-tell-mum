@@ -14,12 +14,17 @@ import re
 from . import text
 
 ABOUT_PICKUP = re.compile(r"\b(driver|kemal|pick(?:s|ed|ing)?[ -]?up|sofor)", re.I)
+RELATIVE = re.compile(r"\b(?:later|earlier|sooner|delayed|late|early)\b")
 ANY_TIME = re.compile(r"(?<!\d)\d{1,2}[:.][0-5]\d(?!\d)|\bhalf (?:past )?\w+|\bbucuk|o'clock|\bat \d{1,2}\b")
 PLACES = ["home", "our house", "our place", "ev", "evde", "evden", "evimizden", "evinizden", "evin"]
 
 
 def truth(trip_md: str, told: list[str] = ()) -> dict:
-    """What is true now: the trip facts, then everything the owner said since, in order."""
+    """What is true now: the trip facts, then everything the owner said since, in order.
+
+    Raises ValueError if a line changes the pickup without saying to what. Every check depends on
+    this answer, so it is better to stop and ask than to guess.
+    """
     pickup = re.search(r"^- Pickup: (.+)$", trip_md, re.M)[1]
     city = re.search(r"^- Destination: ([^,\n]+)", trip_md, re.M)[1].strip()
     street = re.search(r"\((?:\d+ )?([^)]+?)(?: Street)?\)", pickup)
@@ -28,7 +33,7 @@ def truth(trip_md: str, told: list[str] = ()) -> dict:
         if line is not pickup and not ABOUT_PICKUP.search(text.fold(line)):
             continue
         times = text.given_times(line)
-        if len(times) > 1:
+        if len(times) > 1 or (not times and RELATIVE.search(text.fold(line))):
             raise ValueError(f"can't tell which pickup time is meant: {line!r}")
         if times and times[0] != current:
             stale = [t for t in (*stale, current) if t and t != times[0]]

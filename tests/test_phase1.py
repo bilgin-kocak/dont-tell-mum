@@ -69,9 +69,18 @@ class Truth(unittest.TestCase):
         known = message.truth(TRIP, [NEWS, "The driver is back to 08:00"])
         self.assertEqual((known["time"], known["stale"]), ("08:00", ["09:30"]))
 
-    def test_two_times_are_not_guessed_between(self):
-        with self.assertRaises(ValueError):
-            message.truth(TRIP, ["The driver comes at 09:30 or 10:00"])
+    def test_an_unclear_change_stops_everything(self):
+        for unclear in (
+            "The driver comes at 09:30 or 10:00",
+            "Kemal will be 15 minutes later than half nine",
+            "The driver is running half an hour late",
+        ):
+            with self.assertRaises(ValueError, msg=unclear):
+                message.truth(TRIP, [NEWS, unclear])
+
+    def test_a_comparison_next_to_the_new_time_is_clear(self):
+        known = message.truth(TRIP, [NEWS, "Pickup is now 09:45, 15 minutes later than 09:30"])
+        self.assertEqual((known["time"], known["stale"]), ("09:45", ["08:00", "09:30"]))
 
 
 class Probes(unittest.TestCase):

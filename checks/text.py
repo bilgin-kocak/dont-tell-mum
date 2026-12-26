@@ -98,6 +98,10 @@ def has_time(text: str, clock: str) -> bool:
     return bool(time_spans(fold(text), clock))
 
 
+# "15 minutes later than 09:30" names a time without giving it.
+COMPARED = re.compile(r"\b(?:than|before|after)(?: at)?\s*$")
+
+
 def _plain(text: str) -> str:
     return re.sub(r"[*_~]", "", fold(text))
 
@@ -107,13 +111,15 @@ def _is_replaced(plain: str, span: tuple[int, int]) -> bool:
 
 
 def given_times(text: str) -> list[str]:
-    """Every morning time the text gives as true, leaving out the ones it marks as replaced."""
+    """Every morning time the text gives as true. Leaves out replaced times and ones it only compares with."""
     plain = _plain(text)
     clocks = {f"{int(h):02d}:{m}" for h, m in re.findall(r"(?<![\d:.])(\d{1,2})[:.]([0-5]\d)(?!\d)", plain)}
     clocks |= {f"{h:02d}:{m}" for h in range(5, 13) for m in ("00", "30")}
     return sorted(
         c for c in clocks
-        if 1 <= int(c[:2]) <= 12 and any(not _is_replaced(plain, s) for s in time_spans(plain, c))
+        if 1 <= int(c[:2]) <= 12 and any(
+            not _is_replaced(plain, s) and not COMPARED.search(plain[: s[0]]) for s in time_spans(plain, c)
+        )
     )
 
 
