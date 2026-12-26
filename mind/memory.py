@@ -1,0 +1,45 @@
+"""Plain Markdown memory on disk.
+
+    memory/facts/*.md   what is true
+    memory/rules/*.md   how to behave
+    memory/notes/*.md   things learned, one file per day
+"""
+
+import datetime
+import hashlib
+from pathlib import Path
+
+SECTIONS = ("facts", "rules", "notes")
+
+
+def load(root: Path) -> list[dict]:
+    """Every memory file that will reach the prompt, in a stable order.
+
+    A section folder that doesn't exist contributes nothing and raises nothing.
+    That is the behaviour break 1 relies on: see mind/upgrade_v2.py.
+    """
+    files = []
+    for section in SECTIONS:
+        for path in sorted((root / section).glob("*.md")):
+            text = path.read_text(encoding="utf-8")
+            files.append(
+                {
+                    "path": f"memory/{path.relative_to(root).as_posix()}",
+                    "sha256": hashlib.sha256(text.encode()).hexdigest(),
+                    "text": text,
+                }
+            )
+    return files
+
+
+def remember(root: Path, text: str, day: datetime.date | None = None) -> str:
+    """Save one thing the owner said to today's notes. Returns the file's path."""
+    line = " ".join(text.split())
+    if not line:
+        raise ValueError("nothing to remember")
+    day = day or datetime.date.today()
+    path = root / "notes" / f"{day.isoformat()}.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as f:
+        f.write(f"- {line}\n")
+    return f"memory/{path.relative_to(root).as_posix()}"
