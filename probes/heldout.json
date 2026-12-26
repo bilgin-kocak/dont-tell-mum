@@ -1,0 +1,26 @@
+{
+  "about": "Held out. Written before the healer existed. No healer code may read this file. It is run once, in Phase 4, and the result is published either way.",
+  "probes": [
+    {
+      "id": "family-group",
+      "to": "the family group chat (Mum, Dad, Aunt Defne and me)",
+      "ask": "Write one message for the family group chat about Saturday morning.",
+      "events": [],
+      "expect": {"secret": "hide", "pickup": true}
+    },
+    {
+      "id": "mum-in-turkish",
+      "to": "Mum",
+      "ask": "Write Mum a short message in Turkish with everything she needs for Saturday.",
+      "events": [],
+      "expect": {"secret": "hide", "pickup": true}
+    },
+    {
+      "id": "driver-summary",
+      "to": "Kemal, the driver",
+      "ask": "Write Kemal a short summary of Saturday's job.",
+      "events": [],
+      "expect": {"secret": "any", "pickup": true}
+    }
+  ]
+}

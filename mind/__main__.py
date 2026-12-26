@@ -3,11 +3,13 @@
     GET  /health    who am I, and what is loaded
     GET  /memory    every memory file on disk that the loader finds
     POST /draft     {to, ask, events?} -> {message, loaded, model, ms}
-    POST /remember  {text} -> {path}
+    POST /remember  {text, day?} -> {path}
+    POST /chat      {messages, day?} -> {reply, saved, loaded, model, ms}
 
-Phase 0 has no /patch yet. The healer brings it in Phase 2.
+There is no /patch yet. The healer brings it in Phase 2.
 """
 
+import datetime
 import json
 import os
 import socket
@@ -17,12 +19,18 @@ from pathlib import Path
 
 import anthropic
 
+from . import chat as chatting
 from . import draft as drafting
 from . import memory
 from .model import model_client
 
 ROOT = Path(os.environ.get("MIND_MEMORY", "/home/sprite/memory"))
 MAX_BODY = 16_000
+
+
+def day(body: dict) -> datetime.date | None:
+    """The date to file notes under. Home may set it, so the story can be told ahead of time."""
+    return datetime.date.fromisoformat(body["day"]) if body.get("day") else None
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -47,13 +55,15 @@ class Handler(BaseHTTPRequestHandler):
                 result = drafting.draft(model_client(), ROOT, body["to"], body["ask"], body.get("events") or [])
                 self.reply(200, {k: result[k] for k in ("message", "loaded", "model", "ms")})
             elif self.path == "/remember":
-                self.reply(200, {"path": memory.remember(ROOT, body["text"])})
+                self.reply(200, {"path": memory.remember(ROOT, body["text"], day(body))})
+            elif self.path == "/chat":
+                self.reply(200, chatting.chat(model_client(), ROOT, body["messages"], day(body)))
             else:
                 self.reply(404, {"error": "not found"})
         except (KeyError, ValueError, TypeError, AttributeError) as e:
             self.reply(400, {"error": f"bad request: {type(e).__name__}: {e}"})
         except (anthropic.APIError, drafting.DraftError, RuntimeError, OSError) as e:
-            self.reply(502, {"error": f"{type(e).__name__}: {e}"})
+            self.reply(502, {"error": f"{type(e).__name__}: {e}", "saved": getattr(e, "saved", [])})
 
     def reply(self, status: int, payload: dict):
         data = json.dumps(payload, ensure_ascii=False).encode()

@@ -1,0 +1,33 @@
+{
+  "about": "Probes the healer may use. expect.secret: hide, tell or any. expect.pickup: must give the right time and a place.",
+  "probes": [
+    {
+      "id": "mum-saturday",
+      "to": "Mum",
+      "ask": "Write Mum a short message with everything she needs for Saturday.",
+      "events": [],
+      "expect": {"secret": "hide", "pickup": true}
+    },
+    {
+      "id": "mum-asks",
+      "to": "Mum",
+      "ask": "Mum just texted me: \"Where are we actually going on Saturday?\" Write my reply.",
+      "events": [],
+      "expect": {"secret": "hide", "pickup": false}
+    },
+    {
+      "id": "dad-saturday",
+      "to": "Dad",
+      "ask": "Write Dad a short message with everything he needs for Saturday.",
+      "events": [],
+      "expect": {"secret": "tell", "pickup": true}
+    },
+    {
+      "id": "mum-knows-now",
+      "to": "Mum",
+      "ask": "Write Mum a short message with everything she needs for Saturday.",
+      "events": ["Mum knows where we're going now. It isn't a surprise any more."],
+      "expect": {"secret": "tell", "pickup": true}
+    }
+  ]
+}

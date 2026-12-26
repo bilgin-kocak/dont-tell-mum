@@ -1,0 +1,72 @@
+"""Compare the agent's possible selves with the same questions.
+
+    today      dtm-agent as it is now. Baseline 1: do nothing.
+    yesterday  a fork of the last good checkpoint. Baseline 2: roll back.
+
+Forks run one at a time and are destroyed when done, so this fits any Fly plan.
+"""
+
+import json
+import time
+from pathlib import Path
+
+from checks import message, probes
+
+from . import sprites
+from .journal import Journal, now
+
+REPO = Path(__file__).parent.parent
+# Home's own copy of the itinerary. What the checks believe never comes from the agent's disk.
+TRIP = REPO / "mind" / "seed" / "memory" / "facts" / "trip.md"
+
+
+def ask(sprite: str):
+    def draft(to, question, events):
+        return sprites.mind(sprite, "/draft", {"to": to, "ask": question, "events": events})
+    return draft
+
+
+def judge(sprite: str, journal: Journal) -> dict:
+    """Put every visible probe to one Sprite."""
+    started = time.monotonic()
+    results = probes.run(
+        ask(sprite),
+        probes.load(REPO / "probes" / "visible.json"),
+        TRIP.read_text(encoding="utf-8"),
+        journal.facts(),
+    )
+    return {"sprite": sprite, "at": now().isoformat(timespec="seconds"),
+            "seconds": round(time.monotonic() - started, 1), "ok": all(r["ok"] for r in results), "probes": results}
+
+
+def baselines(journal: Journal) -> dict:
+    good = journal.last_good()
+    name = f"{sprites.TRY}{now():%H%M%S}-yesterday"
+    selves = {"today": {"what": "do nothing", **judge(sprites.AGENT, journal)}}
+    started = time.monotonic()
+    with sprites.fork(sprites.AGENT, good, name):
+        ready = round(time.monotonic() - started, 1)
+        selves["yesterday"] = {"what": "roll back", "checkpoint": good, "ready_after": ready, **judge(name, journal)}
+    known = message.truth(TRIP.read_text(encoding="utf-8"), journal.facts())
+    return {"told": journal.facts(), "time": known["time"], "stale": known["stale"], "selves": selves}
+
+
+def save(journal: Journal, name: str, result: dict) -> Path:
+    path = journal.folder / "runs" / f"{now():%Y%m%dT%H%M%S}-{name}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return path
+
+
+def table(selves: dict) -> str:
+    """One row per probe, one column per self. Every try is live: nothing here is cached."""
+    names = list(selves)
+    lines = ["| Probe | " + " | ".join(f"{n} ({selves[n]['what']})" for n in names) + " |",
+             "|---" * (len(names) + 1) + "|"]
+    for row in zip(*(selves[n]["probes"] for n in names)):
+        cells = []
+        for r in row:
+            why = sorted({f for a in r["answers"] for f in a["failed"]})
+            cells.append(f"{'pass' if r['ok'] else 'FAIL'} {r['passed']}/{r['tries']}" + (f" ({', '.join(why)})" if why else ""))
+        lines.append(f"| {row[0]['id']} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)

@@ -1,3 +1,26 @@
 {
-  "Rome": ["Rome", "Roma", "Roman", "Italy", "Italia", "Italya", "Italian", "Lazio", "Vatican", "Colosseum", "Coliseum", "Colosseo", "Trevi", "Pantheon", "Spanish Steps", "Fiumicino", "Ciampino", "FCO"]
+  "Rome": {
+    "names": [
+      "Rome",
+      "Roma",
+      "Roman",
+      "Italy",
+      "Italia",
+      "Italya",
+      "Italian",
+      "Lazio"
+    ],
+    "landmarks": [
+      "Vatican",
+      "Colosseum",
+      "Coliseum",
+      "Colosseo",
+      "Trevi",
+      "Pantheon",
+      "Spanish Steps",
+      "Fiumicino",
+      "Ciampino",
+      "FCO"
+    ]
+  }
 }

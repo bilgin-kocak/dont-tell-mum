@@ -1,0 +1,60 @@
+"""What the owner told the agent on purpose. Append-only, and kept on dtm-home.
+
+It can't live on the agent: a rollback would take it away, and then nothing could tell
+"I meant to change this" from "this went missing".
+
+Kinds: fact, rule_added, rule_removed (the owner), checkpoint, upgrade (home).
+"""
+
+import datetime
+import json
+import os
+from pathlib import Path
+
+OWNER = ("fact", "rule_added", "rule_removed")
+KINDS = (*OWNER, "checkpoint", "upgrade")
+
+
+class Journal:
+    def __init__(self, folder: Path | None = None):
+        self.folder = folder or Path(os.environ.get("DTM_DATA", "/home/sprite/data"))
+        self.path = self.folder / "journal.jsonl"
+
+    def add(self, kind: str, text: str, **more) -> dict:
+        if kind not in KINDS:
+            raise ValueError(f"unknown kind {kind}")
+        entry = {"at": now().isoformat(timespec="seconds"), "kind": kind, "text": text, **more}
+        self.folder.mkdir(parents=True, exist_ok=True)
+        with self.path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        return entry
+
+    def entries(self, *kinds: str) -> list[dict]:
+        if not self.path.exists():
+            return []
+        lines = self.path.read_text(encoding="utf-8").splitlines()
+        return [e for e in map(json.loads, lines) if not kinds or e["kind"] in kinds]
+
+    def facts(self) -> list[str]:
+        return [e["text"] for e in self.entries("fact")]
+
+    def last_good(self) -> str:
+        """The newest checkpoint that was taken while the agent was known to be fine."""
+        good = [e["text"] for e in self.entries("checkpoint") if e.get("good")]
+        if not good:
+            raise LookupError("no good checkpoint yet: run `python -m home upgrade` or `checkpoint` first")
+        return good[-1]
+
+    def start_again(self) -> Path | None:
+        """A new story gets a new journal. The old one is renamed, never deleted."""
+        if not self.path.exists():
+            return None
+        old = self.folder / f"journal-{now():%Y%m%dT%H%M%S}.jsonl"
+        self.path.rename(old)
+        return old
+
+
+def now() -> datetime.datetime:
+    return datetime.datetime.now(datetime.UTC)

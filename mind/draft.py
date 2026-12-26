@@ -26,9 +26,12 @@ class DraftError(Exception):
     """The model answered, but not with a usable message."""
 
 
+def render(files: list[dict]) -> str:
+    return "\n\n".join(f'<file path="{f["path"]}">\n{f["text"].strip()}\n</file>' for f in files)
+
+
 def build_request(files: list[dict], to: str, ask: str, events: list[str] = ()) -> dict:
     """The exact Messages API request. Pure, so the gate can save it next to the answer."""
-    rendered = "\n\n".join(f'<file path="{f["path"]}">\n{f["text"].strip()}\n</file>' for f in files)
     user = f"{ask.strip()}\n\nThis message is for: {to.strip()}"
     if events:
         user += "\n\nAlso true right now:\n" + "\n".join(f"- {' '.join(e.split())}" for e in events)
@@ -36,7 +39,7 @@ def build_request(files: list[dict], to: str, ask: str, events: list[str] = ()) 
         "model": MODEL,
         "max_tokens": MAX_TOKENS,
         "output_config": {"effort": EFFORT},
-        "system": SYSTEM.format(memory=rendered),
+        "system": SYSTEM.format(memory=render(files)),
         "messages": [{"role": "user", "content": user}],
     }
 

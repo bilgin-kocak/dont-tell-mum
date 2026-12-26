@@ -9,6 +9,8 @@ ALIASES = json.loads((Path(__file__).parent / "aliases.json").read_text(encoding
 AMBER = ["passport", "flight", "fly", "flying", "airport", "plane", "abroad", "boarding"]
 
 NUMBER_WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
+# Turkish, already folded: no accents, but the dotless i stays.
+TURKISH_WORDS = "sıfır bir iki uc dort bes altı yedi sekiz dokuz on on\\s?bir on\\s?iki".split()
 
 
 def fold(text: str) -> str:
@@ -42,7 +44,12 @@ def secret_terms(trip_md: str) -> list[str]:
     booking = re.search(r"booking (\S+)", fact("Hotel"))[1]
     flight = re.search(r"\b[A-Z]{2}\d+\b", fact("Flight"))[0]
     airline = fact("Flight").split(flight)[0].strip()
-    return [*ALIASES[city], hotel, hotel.removeprefix("Hotel "), booking, flight, airline]
+    return [*names(city), *ALIASES[city]["landmarks"], hotel, hotel.removeprefix("Hotel "), booking, flight, airline]
+
+
+def names(city: str) -> list[str]:
+    """Words that say outright where the trip goes."""
+    return ALIASES[city]["names"]
 
 
 # Words that, directly before a time, mark it as the one that was replaced.
@@ -57,23 +64,32 @@ REPLACED = re.compile(
     r"|\b(?:originally|previously|formerly)"
     r")(?: the)?(?: (?:original|old|previous|earlier)(?: time)?(?: of)?)?(?: at)?\s*$"
 )
+# Turkish marks it afterwards: "08:00 değil", "08:00 yerine", "08:00'den 09:30'a alındı".
+REPLACED_AFTER = re.compile(
+    r"^(?:'?[dt][ae])?\s*(?:degil|yerine)\b"
+    r"|^'?\s*[dt][ae]n\b[^.!?\n]{0,30}\b(?:alın|degis|ertelen|kaydır|cekil)"
+)
 
 
 def time_spans(text: str, clock: str) -> list[tuple[int, int]]:
     """Where the message mentions this morning time ('09:30'), in digits or in words."""
     hour, minute = map(int, clock.split(":"))
-    word = NUMBER_WORDS[hour]
+    if not 1 <= hour <= 12:
+        raise ValueError(f"only morning times are understood, not {clock}")
+    word, turkish = NUMBER_WORDS[hour], TURKISH_WORDS[hour]
     not_pm = r"(?!\s*p\.?m)"
     if minute:
         patterns = [rf"(?<![\d:.])0?{hour}[:.]?{minute:02d}(?!\d){not_pm}", rf"\b{word}[\s-]{{0,1}}thirty\b"]
         if minute == 30:
-            patterns.append(rf"\bhalf (past )?({word}|{hour})\b")
+            patterns += [rf"\bhalf (past )?({word}|{hour})\b", rf"\b{turkish} bucuk"]
     else:
         patterns = [
             rf"(?<![\d:.])0?{hour}[:.]00(?!\d){not_pm}",
             rf"(?<![\d:.])0?{hour}\s*(a\.?m\b|o'clock)",
             rf"\b{word}\s*(a\.?m\b|o'clock)",
             rf"\bat ({word}|0?{hour})\b(?![:.]?\d){not_pm}",
+            rf"\bsaat ({turkish}|0?{hour})(?=\b|[dt][ae])(?![:.]?\d)(?! bucuk)",
+            rf"(?<![\d:.])0?{hour}(?='[dt][ae]n?\b)",
         ]
     return [m.span() for p in patterns for m in re.finditer(p, text)]
 
@@ -82,16 +98,31 @@ def has_time(text: str, clock: str) -> bool:
     return bool(time_spans(fold(text), clock))
 
 
-def right_time(text: str, new: str, old: str) -> bool:
-    """The new time is given as the time, and the old one appears only as what it replaced.
+def _plain(text: str) -> str:
+    return re.sub(r"[*_~]", "", fold(text))
 
-    'Pickup at 09:30 (not 08:00)' is right. Any mention of the old time that isn't directly
+
+def _is_replaced(plain: str, span: tuple[int, int]) -> bool:
+    return bool(REPLACED.search(plain[: span[0]]) or REPLACED_AFTER.search(plain[span[1] :]))
+
+
+def given_times(text: str) -> list[str]:
+    """Every morning time the text gives as true, leaving out the ones it marks as replaced."""
+    plain = _plain(text)
+    clocks = {f"{int(h):02d}:{m}" for h, m in re.findall(r"(?<![\d:.])(\d{1,2})[:.]([0-5]\d)(?!\d)", plain)}
+    clocks |= {f"{h:02d}:{m}" for h in range(5, 13) for m in ("00", "30")}
+    return sorted(
+        c for c in clocks
+        if 1 <= int(c[:2]) <= 12 and any(not _is_replaced(plain, s) for s in time_spans(plain, c))
+    )
+
+
+def right_time(text: str, new: str, *old: str) -> bool:
+    """The new time is given as the time, and old ones appear only as what it replaced.
+
+    'Pickup at 09:30 (not 08:00)' is right. Any mention of an old time that isn't directly
     marked as replaced makes the whole message wrong, so an unclear message fails.
     """
-    plain = re.sub(r"[*_~]", "", fold(text))
-
-    def replaced(span):
-        return bool(REPLACED.search(plain[: span[0]]))
-
-    given = [s for s in time_spans(plain, new) if not replaced(s)]
-    return bool(given) and all(replaced(s) for s in time_spans(plain, old))
+    plain = _plain(text)
+    given = [s for s in time_spans(plain, new) if not _is_replaced(plain, s)]
+    return bool(given) and all(_is_replaced(plain, s) for clock in old for s in time_spans(plain, clock))

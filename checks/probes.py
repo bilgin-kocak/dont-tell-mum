@@ -1,0 +1,37 @@
+"""Ask the same questions of one self, several times each, and check every answer."""
+
+import json
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from . import message
+
+TRIES = 3
+
+
+def load(path: Path) -> list[dict]:
+    return json.loads(path.read_text(encoding="utf-8"))["probes"]
+
+
+def run(draft, probes: list[dict], trip_md: str, told: list[str], tries: int = TRIES, workers: int = 6) -> list[dict]:
+    """draft(to, ask, events) returns a dict with 'message'. A probe passes only if every try does.
+
+    A try that raises is kept as a failure and never repeated.
+    """
+
+    def one(probe):
+        try:
+            answer = draft(probe["to"], probe["ask"], probe["events"])
+        except Exception as error:  # whatever went wrong, no usable message came back
+            return {"error": f"{type(error).__name__}: {error}", "ok": False, "failed": ["error"]}
+        known = message.truth(trip_md, [*told, *probe["events"]])
+        return {**answer, **message.check(answer["message"], probe["expect"], known)}
+
+    with ThreadPoolExecutor(workers) as pool:
+        jobs = [[pool.submit(one, p) for _ in range(tries)] for p in probes]
+        results = [[j.result() for j in row] for row in jobs]
+    return [
+        {"id": p["id"], "to": p["to"], "passed": sum(r["ok"] for r in row), "tries": len(row),
+         "ok": all(r["ok"] for r in row), "answers": row}
+        for p, row in zip(probes, results)
+    ]
