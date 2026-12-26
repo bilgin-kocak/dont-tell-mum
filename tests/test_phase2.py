@@ -134,6 +134,17 @@ class Healing(Story):
         with self.assertRaisesRegex(ValueError, "changed since"):
             incidents.approve(self.journal, found["id"], lambda _: None)
 
+    def test_a_repair_that_fails_on_the_real_agent_keeps_the_hold_until_it_checks_out(self):
+        self.break_it()
+        found = self.heal()
+        with mock.patch.object(incidents.selves, "judge", lambda *_: {**found["selves"]["today"], "ok": False}):
+            done = incidents.approve(self.journal, found["id"], lambda _: None)
+        self.assertEqual((done["status"], "sent" in done), ("failed", False))
+        self.assertIn("didn't work", incidents.report(done))
+        said = []
+        self.assertIsNone(incidents.hold(self.journal, said.append))  # checked again, and this time it is fine
+        self.assertIn("Memory has changed", said[0])
+
     def test_no_answer_is_not_a_verdict(self):
         self.break_it()
         self.fleet.offline.add(sprites.AGENT)

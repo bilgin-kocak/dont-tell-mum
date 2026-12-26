@@ -57,6 +57,13 @@ class Messages(unittest.TestCase):
         ):
             self.assertEqual(failed(bad, HIDE), ["stale"], bad)
 
+    def test_later_than_the_old_time_is_true_but_no_later_than_is_not(self):
+        asks = {"secret": "hide", "pickup": False}
+        real = "Just be ready for 09:30 on Saturday, as the pickup is now later than 08:00."
+        self.assertEqual(failed(real, asks), [])
+        for bad in ("Be ready no later than 08:00", "09:30 is the pickup, be ready not later than 08:00", "Don't be any later than 08:00"):
+            self.assertEqual(failed(bad, asks), ["stale"], bad)
+
     def test_turkish(self):
         for good in (
             "Anneciğim, cumartesi 09:30'da Kemal bizi evden alacak.",
