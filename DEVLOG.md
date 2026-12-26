@@ -179,3 +179,41 @@
 
 - Whether Fly limits how many checkpoints a Sprite keeps.
 - How the healer does on any other kind of break.
+
+## 26 December 2026: Phase 3, the public page
+
+**Built**
+
+- `home/server.py` and `web/`: the public page and the owner page, in plain Python and plain JavaScript, no build step. The site is one Fly service on `dtm-home`.
+- `home/demo.py`: three standing forks from one real repair, and 96 recorded answers for the choices on the page. `scripts/freeze.sh` makes them again.
+- `home/setup.py`: a second service where the owner chooses the password. It stays private, so Fly checks who opens it. No password goes through a chat or a terminal.
+- `home/limits.py` and `home/password.py`.
+
+**Measured**
+
+- See `docs/phase3/README.md`. 92 unit tests pass, 25 of them new.
+- Two more heals ran from the owner page, both with a passing repair. They took 46 s, against 30 to 35 s before, with the site busy at the same time.
+
+**Decided**
+
+- The page opens with recorded answers, so there is something to read at once. Any change asks for live ones.
+- A changed pickup time is told to Today and Repaired only. A rolled-back agent wouldn't have heard it, and the page says that.
+- At 08:00, where nothing changed, rolling back is shown as fine. It is.
+- The page reads "Today" as broken only for Mum. The other people may know, so those answers get a tick.
+- Visitors are told apart by `Fly-Client-IP`. Fly sets it and drops a forged one. `X-Forwarded-For` can be forged.
+- A wrong password locks out only that visitor, so a stranger can't lock the owner out.
+
+**Found by running it, and fixed**
+
+- Fly allows 16 calls at a time from one Sprite to the others and refuses the rest at once: "bridge stream limit exceeded". The page allowed 24. It now allows 12, visitors wait up to 6 s for a turn, and a refused call is tried again, so a busy page can't fail a repair.
+- The owner page called a finished update a bug, because one step returns true where the others return a report.
+- An IPv6 visitor can change address at will. The whole /64 counts as one visitor now.
+
+**Answered**
+
+- Fly keeps the last 100 checkpoints of a Sprite, says its documentation. The daily check adds one a day, so a good one lasts about three months.
+
+**Still unknown**
+
+- How long the first load takes after an hour asleep.
+- How the healer does on any other kind of break.

@@ -4,11 +4,14 @@ A personal agent that repairs its own memory without losing what it learned sinc
 
 An entry for [Fly.io Hack-mas 2026](https://fly.io/hackmas/). All people and plans are fictional.
 
-**Status: Phase 2. The agent finds a lost rule, rehearses a repair on forks and fixes itself once you approve. Messages and reports go to Box. There is no public page yet.**
+**[Try it](https://dtm-home-b5kvx.sprites.app)**: the same message to Mum from three versions of the agent. No sign-in.
+
+**Status: Phase 3. The agent finds a lost rule, rehearses a repair on forks and fixes itself once you approve. Messages and reports go to Box. The held-out tests and a second kind of break haven't been run yet.**
 
 - It repaired the planted break in [10 of 10 tries](docs/phase2/README.md), without being told what broke. Here is [a report](docs/phase2/report.md) as the owner sees it.
 - The failure is real: once the rule was lost, the secret leaked in [20 of 20 drafts](docs/gate/a-2026-12-26T112232Z/NOTES.md), and in none before. That is the second run. [The first](docs/gate/a-2026-12-26T111813Z/NOTES.md) had the same leaks but failed on a stricter rule for the time, which was then changed.
 - Both easy fixes fail: [doing nothing tells Mum, and rolling back gives everyone the old pickup time](docs/phase1/README.md).
+- The page [was tested live](docs/phase3/README.md), including what it does when many people come at once.
 - A rehearsal can't send anything: a fork with the same memory and the right address [gets a 403 from Box](docs/gate/b-20261226/README.md).
 
 `DEVLOG.md` says what has been tried so far.

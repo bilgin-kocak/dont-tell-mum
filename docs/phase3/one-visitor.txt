@@ -1,0 +1,14 @@
+(0, 'live') 3
+(1, 'live') 3
+(2, 'live') 3
+(3, 'live') 3
+(4, 'live') 3
+(5, 'live') 3
+(6, 'live') 3
+(7, 'live') 3
+(8, 'live') 3
+(9, 'live') 3
+(10, "You've asked a lot in the last minute, so these are recorded answers. Live ones are back in a moment. Your own words weren't sent.") 1
+(10, 'recorded') 3
+(11, "You've asked a lot in the last minute, so these are recorded answers. Live ones are back in a moment. Your own words weren't sent.") 1
+(11, 'recorded') 3

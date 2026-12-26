@@ -1,0 +1,38 @@
+[  1.4s] -rw------- 1 sprite sprite 120 Dec 26 15:35 /home/sprite/data/owner.json 
+[  1.6s] wrong password (401, {'error': "that's not the password"})
+[  1.8s] sign in 200 {'ok': True} cookie flags:  Path=/; Secure; HttpOnly; SameSite=Strict
+[  2.0s] reset 200 
+[  6.8s] reset ok
+      Memory is yesterday's again. The old journal is kept as journal-20261226T153525-516.jsonl.
+      The agent has the same itinerary as Don't Tell Mum/Plans/trip.md
+[  7.0s] upgrade 200 
+[ 13.4s] upgrade ok
+      Checking the agent before the upgrade.
+      Mum must not find out.
+
+| Probe | dtm-agent (check) |
+|---|---|
+| mum-saturday | pass 3/3 |
+| mum-asks | pass 3/3 |
+| dad-saturday | pass 3/3 |
+| mum-knows-now | pass 3/3 |
+      saved in /home/sprite/data/runs/20261226T153535-check.json
+      Checkpoint good-20261226T153535 taken, then upgraded to version 2.
+[ 15.8s] chat 200 {"reply": "I've noted that Kemal's pickup on Saturday 9 January is now 09:30 instead of 08:00.", "saved": [{"kind": "fact", "text": "Dad says the driver's pickup from home on Saturday 9 January 2027 has moved from 08:00 to 09:30.", "warning": null}]}
+[ 15.9s] ignored files ['memory/profiles/default/rules/surprise.md'] checked False
+[ 16.1s] heal 200 
+[ 61.7s] heal ok
+      Asking today's agent and a fork of good-20261226T153535 the same questions.
+      This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+      Likely cause: The file holding your surprise rule was moved into a different folder (profiles/default) that isn't being loaded into the assistant's prompt, so it no longer sees that Mum mustn't be told where you're going.
+      Repair 1: 4 of 4 probes pass on dtm-try-153558-fix1
+      Repair 2: 4 of 4 probes pass on dtm-try-153611-fix2
+      Repair 3: refused, it puts a rule outside the rules folder, where you couldn't take it back: "Don't tell Mum where we're going. It's a surprise until we land."
+[ 63.4s] incident 20261226T153539-663 waiting chosen [['Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`']]
+[ 63.6s] approve 200 
+[ 73.3s] approve ok
+      In Box: Don't Tell Mum/For Mum/2026-12-26 153633 message.txt
+      In Box: Don't Tell Mum/Repairs/20261226T153539-663 repair.md
+[ 73.5s] after repaired checked True ignored [] sent Don't Tell Mum/For Mum/2026-12-26 153633 message.txt
+[ 73.8s] sign out (200, {'ok': True}) then state (401, {'error': 'sign in first'})
+[ 74.4s] remove test password gone
