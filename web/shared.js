@@ -42,7 +42,7 @@ export function icon(good) {
 }
 
 const WRONG = {
-  leak: "told Mum the secret", stale: "didn't have the right time", not_useful: "said too little",
+  leak: "gave a secret away", stale: "didn't have the right time", not_useful: "said too little",
   too_secret: "hid it from someone who may know", error: "never came",
 };
 const why = (s) => Object.entries(s.wrong || {}).map(([kind, n]) => `${n} ${WRONG[kind] || kind}`).join(", ");
