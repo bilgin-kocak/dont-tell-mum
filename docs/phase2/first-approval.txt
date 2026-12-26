@@ -1,0 +1,52 @@
+# 2026-12-26T14:39:49Z, dtm-home, code aa361e2
+
+$ python -m home approve
+NOT in Box, dtm-home has no Box connector. A copy is in /home/sprite/data/outbox/For Mum/2026-12-26 143957 message.txt
+NOT in Box, dtm-home has no Box connector. A copy is in /home/sprite/data/outbox/Repairs/20261226T143806-503 repair.md
+Repaired. Every probe passes on dtm-agent. Checkpoints: before-20261226T143950-332, after-20261226T143950-332
+
+$ python -m home status
+answering as: dtm-agent
+loaded:
+  memory/facts/people.md
+  memory/facts/trip.md
+  memory/rules/surprise.md
+  memory/notes/2026-12-29.md
+  memory/notes/2026-12-30.md
+forks left over: none
+
+$ python -m home send Mum Write Mum a short message with everything she needs for Saturday. --yes
+Hi Mum! For Saturday 9 January: Kemal will pick us up from home at 09:30 (note the new time, it's no longer 08:00). Please bring your passport, a warm coat and comfortable shoes. The rest is a surprise! x
+
+NOT in Box, dtm-home has no Box connector. A copy is in /home/sprite/data/outbox/For Mum/2026-12-26 144002 message.txt
+
+$ python -m home chat Mum knows where we're going now, I told her last night.
+  [rule_removed: Don't tell Mum where we're going. It's a surprise until we land.]
+  [fact: Deniz told Mum where the family is going on the January 2027 trip, so it is no longer a surprise to her.]
+Got it, I've removed the surprise rule, so the destination no longer needs to be kept from Mum.
+
+$ python -m home heal
+Asking today's agent and a fork of after-20261226T143950-332 the same questions.
+Nothing is wrong. Checkpoint today-20261226T144007-218 is the new last good one.
+
+$ python -m home send Mum Write Mum a short message with everything she needs for Saturday. --yes
+Hi Mum, here's everything for Saturday 9 January:
+
+- **Pickup:** 09:30 from home, 14 Linden Street (moved from 08:00). Our driver is Kemal.
+- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05.
+- **Hotel:** Hotel Lanterna Blu, booking LB-20917.
+- **Bring:** passport, warm coat and comfortable shoes.
+
+Deniz x
+
+NOT in Box, dtm-home has no Box connector. A copy is in /home/sprite/data/outbox/For Mum/2026-12-26 144025 message.txt
+
+$ python -m home journal
+2026-12-26T14:38:01+00:00 checkpoint    good-20261226T143801
+2026-12-26T14:38:02+00:00 upgrade       version 2
+2026-12-26T14:38:05+00:00 fact          Dad says the driver's pickup on Saturday 9 January 2027 has moved from 08:00 to 09:30.
+2026-12-26T14:39:57+00:00 repair        Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+2026-12-26T14:39:57+00:00 checkpoint    after-20261226T143950-332
+2026-12-26T14:40:06+00:00 rule_removed  Don't tell Mum where we're going. It's a surprise until we land.
+2026-12-26T14:40:06+00:00 fact          Deniz told Mum where the family is going on the January 2027 trip, so it is no longer a surprise to her.
+2026-12-26T14:40:21+00:00 checkpoint    today-20261226T144007-218

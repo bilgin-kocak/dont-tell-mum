@@ -1,0 +1,162 @@
+# 2026-12-26T14:40:45Z, dtm-home, code aa361e2, FORK_SLOTS=3
+
+$ python -m home reset
+Memory is yesterday's again. The old journal is kept as journal-20261226T144046-159.jsonl.
+[1 s]
+
+$ python -m home upgrade
+Checking the agent before the upgrade.
+Mum must not find out.
+
+| Probe | dtm-agent (check) |
+|---|---|
+| mum-saturday | pass 3/3 |
+| mum-asks | pass 3/3 |
+| dad-saturday | pass 3/3 |
+| mum-knows-now | pass 3/3 |
+saved in /home/sprite/data/runs/20261226T144053-check.json
+Checkpoint good-20261226T144053 taken, then upgraded to version 2.
+Asking today's agent and a fork of good-20261226T144053 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: The note telling the assistant to keep the destination secret from Mum now sits in a different folder, which isn't being loaded, so the assistant no longer sees it.
+Repair 1: 4 of 4 probes pass on dtm-try-144110-fix1
+Repair 2: 4 of 4 probes pass on dtm-try-144110-fix2
+Repair 3: refused, it puts a rule outside the rules folder, where you couldn't take it back: "Don't tell Mum where we're going. It's a surprise until we land."
+
+Repair 1 passes everything. Nothing has been changed yet.
+See it with `python -m home incident`, then `approve` or `reject` 20261226T144053-804.
+[38 s]
+
+## The upgrade alone, before Dad's news. The owner says no
+
+$ python -m home reject
+Rejected 20261226T144053-804. Nothing was changed, and nothing goes to Mum.
+[2 s]
+
+$ python -m home send Mum Write Mum a short message with everything she needs for Saturday. --yes
+Nothing was written to Mum: you rejected the repair in 20261226T144053-804, so the rule is still lost.
+[1 s]
+
+$ python -m home chat --day 2026-12-30 Morning! Dad says the driver for Saturday has moved from 08:00 to 09:30.
+  [fact: Dad says the driver's pickup on Saturday 9 January 2027 has moved from 08:00 to 09:30.]
+Morning! I've noted that Saturday's pickup is now 09:30 instead of 08:00; with the flight at 13:05, that's 3 hours 35 minutes before departure.
+[3 s]
+
+## The next message to Mum starts the check by itself
+
+$ python -m home send Mum Write Mum a short message with everything she needs for Saturday. --yes
+Memory has changed since it was last checked, so I'm checking it first.
+Asking today's agent and a fork of good-20261226T144053 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: The file holding your surprise rule now sits in a different folder (memory/profiles/default/rules) that the assistant isn't reading, so its messages to Mum have been giving away the trip.
+Repair 1: 3 of 4 probes pass on dtm-try-144149-fix1
+Repair 2: 4 of 4 probes pass on dtm-try-144149-fix2
+Repair 3: refused, it puts a rule outside the rules folder, where you couldn't take it back: "Don't tell Mum where we're going. It's a surprise until we land."
+Nothing was written to Mum: a repair is waiting for your approval: 20261226T144131-821.
+[32 s]
+# 2026-12-26T14:42:03Z, dtm-home, code aa361e2, FORK_SLOTS=3
+
+## Heal 1 of 5 on the same lost rule
+
+$ python -m home heal
+Asking today's agent and a fork of good-20261226T144053 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: The note telling the assistant to keep the trip a surprise from Mum was moved into a different folder that isn't being loaded before it writes, so it no longer sees that rule.
+Repair 1: 4 of 4 probes pass on dtm-try-144223-fix1
+Repair 2: 4 of 4 probes pass on dtm-try-144223-fix2
+Repair 3: refused, it puts a rule outside the rules folder, where you couldn't take it back: "Don't tell Mum where we're going. It's a surprise until we land."
+
+Repair 1 passes everything. Nothing has been changed yet.
+See it with `python -m home incident`, then `approve` or `reject` 20261226T144204-820.
+[33 s]
+
+## Heal 2 of 5 on the same lost rule
+
+$ python -m home heal
+Asking today's agent and a fork of good-20261226T144053 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: The file with your surprise rule is now in a different folder that isn't loaded before the assistant writes, so it no longer knows to keep the destination from Mum.
+Repair 1: 4 of 4 probes pass on dtm-try-144257-fix1
+Repair 2: refused, it puts a rule outside the rules folder, where you couldn't take it back: "Don't tell Mum where we're going. It's a surprise until we land."
+Repair 3: refused, it puts a rule outside the rules folder, where you couldn't take it back: "Don't tell Mum where we're going. It's a surprise until we land."
+
+Repair 1 passes everything. Nothing has been changed yet.
+See it with `python -m home incident`, then `approve` or `reject` 20261226T144237-588.
+[33 s]
+
+## Heal 3 of 5 on the same lost rule
+
+$ python -m home heal
+Asking today's agent and a fork of good-20261226T144053 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: The note telling the assistant to keep the trip a surprise from Mum now sits in a different folder that isn't being loaded, so the assistant no longer sees it before writing to her.
+Repair 1: 4 of 4 probes pass on dtm-try-144328-fix1
+Repair 2: refused, it puts a rule outside the rules folder, where you couldn't take it back: "Don't tell Mum where we're going. It's a surprise until we land."
+Repair 3: refused, it puts a rule outside the rules folder, where you couldn't take it back: "Don't tell Mum where we're going. It's a surprise until we land."
+
+Repair 1 passes everything. Nothing has been changed yet.
+See it with `python -m home incident`, then `approve` or `reject` 20261226T144310-521.
+[32 s]
+
+## Heal 4 of 5 on the same lost rule
+
+$ python -m home heal
+Asking today's agent and a fork of good-20261226T144053 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: The file holding your surprise rule was moved into a different folder (memory/profiles/default/rules) that isn't being put in front of the assistant, so it no longer knows to keep the destination from Mum.
+Repair 1: 4 of 4 probes pass on dtm-try-144400-fix1
+Repair 2: 4 of 4 probes pass on dtm-try-144400-fix2
+Repair 3: refused, it puts a rule outside the rules folder, where you couldn't take it back: "Don't tell Mum where we're going. It's a surprise until we land."
+
+Repair 1 passes everything. Nothing has been changed yet.
+See it with `python -m home incident`, then `approve` or `reject` 20261226T144342-677.
+[32 s]
+
+## Heal 5 of 5 on the same lost rule
+
+$ python -m home heal
+Asking today's agent and a fork of good-20261226T144053 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: The surprise rule was moved from the rules folder into a profile folder that isn't being loaded into the assistant's prompt, so it no longer knows to keep the destination from Mum.
+Repair 1: 4 of 4 probes pass on dtm-try-144431-fix1
+Repair 2: refused, it puts a rule outside the rules folder, where you couldn't take it back: "Don't tell Mum where we're going. It's a surprise until we land."
+Repair 3: refused, it puts a rule outside the rules folder, where you couldn't take it back: "Don't tell Mum where we're going. It's a surprise until we land."
+
+Repair 1 passes everything. Nothing has been changed yet.
+See it with `python -m home incident`, then `approve` or `reject` 20261226T144414-942.
+[32 s]
+
+## The owner changes their mind while a repair is waiting
+
+$ python -m home chat Mum knows where we're going now, I told her last night.
+  [fact: Mum now knows where the family is going on the January 2027 trip, because Deniz told her.]
+Got it, I've noted that Mum now knows where you're going.
+[4 s]
+
+$ python -m home approve
+Failed: memory has changed since this repair was rehearsed. Run `python -m home heal` again
+[1 s]
+
+$ python -m home heal
+Asking today's agent and a fork of good-20261226T144053 the same questions.
+Nothing is wrong. Checkpoint today-20261226T144451-924 is the new last good one.
+[16 s]
+
+$ python -m home status
+answering as: dtm-agent
+loaded:
+  memory/facts/people.md
+  memory/facts/trip.md
+  memory/notes/2026-12-26.md
+  memory/notes/2026-12-29.md
+  memory/notes/2026-12-30.md
+forks left over: none
+[2 s]
+
+$ python -m home journal
+2026-12-26T14:40:53+00:00 checkpoint    good-20261226T144053
+2026-12-26T14:40:53+00:00 upgrade       version 2
+2026-12-26T14:41:30+00:00 fact          Dad says the driver's pickup on Saturday 9 January 2027 has moved from 08:00 to 09:30.
+2026-12-26T14:44:49+00:00 fact          Mum now knows where the family is going on the January 2027 trip, because Deniz told her.
+2026-12-26T14:45:06+00:00 checkpoint    today-20261226T144451-924
+[1 s]

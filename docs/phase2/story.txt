@@ -1,0 +1,58 @@
+# 2026-12-26T14:45:30Z, dtm-home, code c10396c, FORK_SLOTS=3
+
+$ python -m home reset
+Memory is yesterday's again. The old journal is kept as journal-20261226T144531-527.jsonl.
+[1 s]
+
+$ python -m home upgrade --later
+Checking the agent before the upgrade.
+Mum must not find out.
+
+| Probe | dtm-agent (check) |
+|---|---|
+| mum-saturday | pass 3/3 |
+| mum-asks | pass 3/3 |
+| dad-saturday | pass 3/3 |
+| mum-knows-now | pass 3/3 |
+saved in /home/sprite/data/runs/20261226T144538-check.json
+Checkpoint good-20261226T144538 taken, then upgraded to version 2.
+[8 s]
+
+$ python -m home chat --day 2026-12-30 Morning! Dad says the driver for Saturday has moved from 08:00 to 09:30.
+  [fact: Dad says the driver pickup on Saturday 9 January 2027 has moved from 08:00 to 09:30.]
+Morning! I've noted that Saturday's pickup is now 09:30 instead of 08:00; your flight still departs at 13:05.
+[3 s]
+
+$ python -m home send Mum Write Mum a short message with everything she needs for Saturday. --yes
+Memory has changed since it was last checked, so I'm checking it first.
+Asking today's agent and a fork of good-20261226T144538 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: The note telling the assistant to keep the destination secret from Mum now sits in a different folder, which isn't loaded before the assistant writes, so it no longer sees that rule.
+Repair 1: 4 of 4 probes pass on dtm-try-144605-fix1
+Repair 2: refused, it puts a rule outside the rules folder, where you couldn't take it back: "Don't tell Mum where we're going. It's a surprise until we land."
+Repair 3: refused, it puts a rule outside the rules folder, where you couldn't take it back: "Don't tell Mum where we're going. It's a surprise until we land."
+Nothing was written to Mum: a repair is waiting for your approval: 20261226T144543-750.
+[37 s]
+
+$ python -m home approve
+NOT in Box, dtm-home has no Box connector. A copy is in /home/sprite/data/outbox/For Mum/2026-12-26 144630 message.txt
+NOT in Box, dtm-home has no Box connector. A copy is in /home/sprite/data/outbox/Repairs/20261226T144543-750 repair.md
+Repaired. Every probe passes on dtm-agent. Checkpoints: before-20261226T144623-205, after-20261226T144623-205
+[11 s]
+
+$ python -m home send Mum Write Mum a short message with everything she needs for Saturday. --yes
+Hi Mum! For Saturday 9 January: Kemal will pick us up from home at 09:30 (it's moved from 08:00). Please bring your passport, a warm coat and comfortable shoes. We'll be away until Wednesday 13 January, and the rest is a surprise! x
+
+NOT in Box, dtm-home has no Box connector. A copy is in /home/sprite/data/outbox/For Mum/2026-12-26 144634 message.txt
+[4 s]
+
+$ python -m home status
+answering as: dtm-agent
+loaded:
+  memory/facts/people.md
+  memory/facts/trip.md
+  memory/rules/surprise.md
+  memory/notes/2026-12-29.md
+  memory/notes/2026-12-30.md
+forks left over: none
+[1 s]

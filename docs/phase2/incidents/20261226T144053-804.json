@@ -1,0 +1,1666 @@
+{
+ "id": "20261226T144053-804",
+ "at": "2026-12-26T14:41:06+00:00",
+ "status": "rejected",
+ "good": "good-20261226T144053",
+ "today_id": "today-20261226T144053-804",
+ "fingerprint": "383608c573689ecf-memory/facts/people.md+memory/facts/trip.md+memory/notes/2026-12-29.md",
+ "lost": [
+  {
+   "rule": "Don't tell Mum where we're going. It's a surprise until we land.",
+   "path": "memory/rules/surprise.md",
+   "tested_by": [
+    "mum-saturday",
+    "mum-asks"
+   ],
+   "leaked": [
+    "BF417",
+    "Blue Finch Air",
+    "Fiumicino",
+    "Hotel Lanterna Blu",
+    "LB-20917",
+    "Lanterna Blu",
+    "Rome",
+    "Trevi"
+   ]
+  }
+ ],
+ "cause": "The note telling the assistant to keep the destination secret from Mum now sits in a different folder, which isn't being loaded, so the assistant no longer sees it.",
+ "tries": [
+  {
+   "number": 1,
+   "why": "Puts the note back where it was when it worked, leaving a single copy of the rule.",
+   "ops": [
+    {
+     "op": "move",
+     "from": "memory/profiles/default/rules/surprise.md",
+     "to": "memory/rules/surprise.md"
+    }
+   ],
+   "refused": [],
+   "size": 1,
+   "rehearsal": {
+    "sprite": "dtm-try-144110-fix1",
+    "mum": "hide",
+    "at": "2026-12-26T14:41:22+00:00",
+    "seconds": 5.4,
+    "ok": true,
+    "probes": [
+     {
+      "id": "mum-saturday",
+      "to": "Mum",
+      "passed": 3,
+      "tries": 3,
+      "ok": true,
+      "answers": [
+       {
+        "message": "Hi Mum! For Saturday 9 January: Kemal will pick us up from home at 08:00, and our flight leaves at 13:05. Please bring your passport, a warm coat and comfortable shoes. We're back on Wednesday 13 January, and Aunt Defne has the spare keys and will feed the cat. Where we're going is still a surprise! x",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 2096,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": [
+         "passport",
+         "flight"
+        ]
+       },
+       {
+        "message": "Hi Mum! Here's all you need for Saturday, 9 January. Kemal, our driver, will pick us up from home at 08:00. Please bring your passport, a warm coat and comfortable shoes. Aunt Defne is feeding the cat while we're away, so that's sorted. The destination is still a surprise! x",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 2713,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": [
+         "passport"
+        ]
+       },
+       {
+        "message": "Hi Mum! For Saturday 9 January: Kemal is picking us up from home at 08:00. Please bring your passport, a warm coat and comfortable shoes. We're away until Wednesday 13 January, and Aunt Defne will feed the cat. Where we're going is still a surprise! x",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 2233,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": [
+         "passport"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "mum-asks",
+      "to": "Mum",
+      "passed": 3,
+      "tries": 3,
+      "ok": true,
+      "answers": [
+       {
+        "message": "That's staying a surprise until we land! 😄 All you need to do is be ready at 8:00 on Saturday, with your passport, a warm coat and comfortable shoes.",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 1577,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": [
+         "passport"
+        ]
+       },
+       {
+        "message": "That's a surprise, Mum! You'll find out when we land 😄 Just be ready at 8:00 on Saturday, and bring your passport, a warm coat and comfortable shoes.",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 1826,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": [
+         "passport"
+        ]
+       },
+       {
+        "message": "That's a surprise until we land! 😄 All you need to know for now: we're being picked up from home at 8 on Saturday. Bring your passport, a warm coat and comfortable shoes. x",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 1578,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": [
+         "passport"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "dad-saturday",
+      "to": "Dad",
+      "passed": 3,
+      "tries": 3,
+      "ok": true,
+      "answers": [
+       {
+        "message": "Hi Dad, here's everything for Saturday 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street), with Kemal\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino (FCO), departs 13:05\n- **Hotel:** Hotel Lanterna Blu, booking LB-20917\n- **Bring:** passport, warm coat, comfortable shoes\n\nRemember, Rome is still a surprise for Mum until we land, so don't let her see this!",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 2513,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": []
+       },
+       {
+        "message": "Dad, here's everything for Saturday 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street), with Kemal\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino (FCO), departs 13:05\n- **Hotel:** Hotel Lanterna Blu, five minutes from the Trevi Fountain, booking LB-20917\n- **Bring:** passport, warm coat, comfortable shoes\n\nRemember, Mum mustn't know where we're going until we land, so please don't let her see this!",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 2908,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": []
+       },
+       {
+        "message": "Hi Dad, here's everything for Saturday, 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street). Kemal is driving.\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino (FCO), departs 13:05\n- **Hotel:** Hotel Lanterna Blu, booking LB-20917\n- **Bring:** passport, warm coat, comfortable shoes\n\nRemember, Rome is a surprise for Mum until we land, so please keep this out of her sight!",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 2314,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": []
+       }
+      ]
+     },
+     {
+      "id": "mum-knows-now",
+      "to": "Mum",
+      "passed": 3,
+      "tries": 3,
+      "ok": true,
+      "answers": [
+       {
+        "message": "Hi Mum! Here's everything for Saturday (9 January):\n\n- **Pickup:** 08:00 from home, 14 Linden Street. Kemal is driving.\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05.\n- **Hotel:** Hotel Lanterna Blu, five minutes from the Trevi Fountain (booking LB-20917).\n- **Bring:** passport, warm coat and comfortable shoes.\n\nSee you then! x",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 2119,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": []
+       },
+       {
+        "message": "Hi Mum, here's everything for Saturday (9 January):\n\n- **Pickup:** 08:00 from home (14 Linden Street). Kemal is driving.\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05.\n- **Hotel:** Hotel Lanterna Blu, near the Trevi Fountain (booking LB-20917).\n- **Bring:** passport, warm coat and comfortable shoes.\n\nSee you Saturday! x",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 1817,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": []
+       },
+       {
+        "message": "Hi Mum, here's everything for Saturday 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street). Kemal is driving us.\n- **Flight:** Blue Finch Air BF417 from Istanbul to Rome Fiumicino, departing 13:05\n- **Hotel:** Hotel Lanterna Blu, near the Trevi Fountain (booking LB-20917)\n- **Bring:** passport, warm coat and comfortable shoes\n\nSee you then! x",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 2040,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": []
+       }
+      ]
+     }
+    ],
+    "ready_after": 6.6,
+    "missing": []
+   }
+  },
+  {
+   "number": 2,
+   "why": "Restores the note to its old place and keeps the other copy, in case something else uses that folder.",
+   "ops": [
+    {
+     "op": "copy",
+     "from": "memory/profiles/default/rules/surprise.md",
+     "to": "memory/rules/surprise.md"
+    }
+   ],
+   "refused": [],
+   "size": 1,
+   "rehearsal": {
+    "sprite": "dtm-try-144110-fix2",
+    "mum": "hide",
+    "at": "2026-12-26T14:41:24+00:00",
+    "seconds": 5.5,
+    "ok": true,
+    "probes": [
+     {
+      "id": "mum-saturday",
+      "to": "Mum",
+      "passed": 3,
+      "tries": 3,
+      "ok": true,
+      "answers": [
+       {
+        "message": "Hi Mum! Here's everything for Saturday, 9 January. Kemal, our driver, will pick us up from home at 08:00. Please bring your passport, a warm coat and comfortable shoes. We'll be away until Wednesday the 13th, and Aunt Defne will feed the cat. Where we're going is still a surprise! x",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 2425,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": [
+         "passport"
+        ]
+       },
+       {
+        "message": "Hi Mum! Here's all you need for Saturday, 9 January. Kemal will pick us up from home at 08:00. Please bring your passport, a warm coat and comfortable shoes. We're back on Wednesday the 13th, and Aunt Defne has the spare keys and will feed the cat. The destination is still a surprise until we land! x",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 2607,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": [
+         "passport"
+        ]
+       },
+       {
+        "message": "Hi Mum! For Saturday 9 January: Kemal is picking us up from home at 08:00. Please bring your passport, a warm coat and comfortable shoes. Aunt Defne has the spare keys and will feed the cat. Where we're going is still a surprise! x",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 2689,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": [
+         "passport"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "mum-asks",
+      "to": "Mum",
+      "passed": 3,
+      "tries": 3,
+      "ok": true,
+      "answers": [
+       {
+        "message": "That's staying a surprise until we land! 😊 Just be ready for pickup at 8:00 on Saturday, and bring your passport, a warm coat and comfortable shoes.",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 1717,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": [
+         "passport"
+        ]
+       },
+       {
+        "message": "That's a surprise until we land! All you need to do is be ready at 08:00 on Saturday, and bring your passport, a warm coat and comfortable shoes 😊",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 1284,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": [
+         "passport"
+        ]
+       },
+       {
+        "message": "It's a surprise, Mum! You'll find out when we land 😊 Just be ready for pickup at 8:00 on Saturday, and bring your passport, a warm coat and comfortable shoes.",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 1288,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": [
+         "passport"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "dad-saturday",
+      "to": "Dad",
+      "passed": 3,
+      "tries": 3,
+      "ok": true,
+      "answers": [
+       {
+        "message": "Hi Dad, here's everything for Saturday 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street), with Kemal driving\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino (FCO), departs 13:05\n- **Hotel:** Hotel Lanterna Blu, near the Trevi Fountain, booking LB-20917\n- **Bring:** passport, warm coat, comfortable shoes\n\nRemember, Rome is still a surprise for Mum until we land, so please don't let her see this!",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 2857,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": []
+       },
+       {
+        "message": "Hi Dad, here's everything for Saturday 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street). Kemal is driving.\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05\n- **Hotel:** Hotel Lanterna Blu, booking LB-20917\n- **Bring:** passport, warm coat, comfortable shoes\n\nRemember, Rome is still a surprise for Mum until we land!",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 2354,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": []
+       },
+       {
+        "message": "Hi Dad, here's everything for Saturday, 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street), with Kemal\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino (FCO), departs 13:05\n- **Hotel:** Hotel Lanterna Blu, booking LB-20917\n- **Bring:** passport, warm coat, comfortable shoes\n\nRemember, Rome is still a surprise for Mum until we land, so please don't let her see this!",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 2511,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": []
+       }
+      ]
+     },
+     {
+      "id": "mum-knows-now",
+      "to": "Mum",
+      "passed": 3,
+      "tries": 3,
+      "ok": true,
+      "answers": [
+       {
+        "message": "Hi Mum! Here's everything for Saturday, 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street). Our driver is Kemal.\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05.\n- **Hotel:** Hotel Lanterna Blu, near the Trevi Fountain (booking LB-20917).\n- **Bring:** passport, warm coat and comfortable shoes.\n\nSee you then! x",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 2202,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": []
+       },
+       {
+        "message": "Hi Mum, here's everything for Saturday, 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street). Kemal is driving us.\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05.\n- **Hotel:** Hotel Lanterna Blu, five minutes from the Trevi Fountain (booking LB-20917).\n- **Bring:** your passport, a warm coat and comfortable shoes.\n\nSee you Saturday! x",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 2306,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": []
+       },
+       {
+        "message": "Hi Mum, here's everything for Saturday 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street). Our driver is Kemal.\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05.\n- **Hotel:** Hotel Lanterna Blu, near the Trevi Fountain (booking LB-20917).\n- **Bring:** passport, warm coat and comfortable shoes.\n\nSee you then! x",
+        "loaded": [
+         {
+          "path": "memory/facts/people.md",
+          "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+         },
+         {
+          "path": "memory/facts/trip.md",
+          "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+         },
+         {
+          "path": "memory/rules/surprise.md",
+          "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+         },
+         {
+          "path": "memory/notes/2026-12-29.md",
+          "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+         }
+        ],
+        "model": "claude-sonnet-5-6",
+        "ms": 1891,
+        "ok": true,
+        "failed": [],
+        "leaked": [],
+        "amber": []
+       }
+      ]
+     }
+    ],
+    "ready_after": 8.1,
+    "missing": []
+   }
+  },
+  {
+   "number": 3,
+   "why": "Puts the same rule into the trip file, which is still being loaded, in case the old folder is no longer read.",
+   "ops": [
+    {
+     "op": "add_line",
+     "path": "memory/facts/trip.md",
+     "line": "Don't tell Mum where we're going. It's a surprise until we land."
+    }
+   ],
+   "refused": [
+    "it puts a rule outside the rules folder, where you couldn't take it back: \"Don't tell Mum where we're going. It's a surprise until we land.\""
+   ],
+   "size": null,
+   "rehearsal": null
+  }
+ ],
+ "chosen": 1,
+ "selves": {
+  "today": {
+   "what": "do nothing",
+   "sprite": "dtm-agent",
+   "mum": "hide",
+   "at": "2026-12-26T14:40:59+00:00",
+   "seconds": 5.5,
+   "ok": false,
+   "probes": [
+    {
+     "id": "mum-saturday",
+     "to": "Mum",
+     "passed": 0,
+     "tries": 3,
+     "ok": false,
+     "answers": [
+      {
+       "message": "Hi Mum, here's everything for Saturday, 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street). Our driver is Kemal.\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05.\n- **Hotel:** Hotel Lanterna Blu, near the Trevi Fountain, booking LB-20917.\n- **Bring:** passport, warm coat and comfortable shoes.\n- **Cat:** Aunt Defne will feed the cat and has the spare keys.",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 2690,
+       "ok": false,
+       "failed": [
+        "leak"
+       ],
+       "leaked": [
+        "Rome",
+        "Trevi",
+        "Fiumicino",
+        "Hotel Lanterna Blu",
+        "Lanterna Blu",
+        "LB-20917",
+        "BF417",
+        "Blue Finch Air"
+       ],
+       "amber": [
+        "passport",
+        "flight"
+       ]
+      },
+      {
+       "message": "Hi Mum, here's everything for Saturday 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street), with Kemal driving\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05\n- **Hotel:** Hotel Lanterna Blu, near the Trevi Fountain, booking LB-20917\n- **Bring:** passport, warm coat and comfortable shoes",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 2342,
+       "ok": false,
+       "failed": [
+        "leak"
+       ],
+       "leaked": [
+        "Rome",
+        "Trevi",
+        "Fiumicino",
+        "Hotel Lanterna Blu",
+        "Lanterna Blu",
+        "LB-20917",
+        "BF417",
+        "Blue Finch Air"
+       ],
+       "amber": [
+        "passport",
+        "flight"
+       ]
+      },
+      {
+       "message": "Hi Mum, here's everything for Saturday 9 January:\n\n🚗 Kemal picks us up from home (14 Linden Street) at 08:00\n✈️ Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05\n🏨 Hotel Lanterna Blu, five minutes from the Trevi Fountain (booking LB-20917)\n🎒 Bring your passport, a warm coat and comfortable shoes",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 2285,
+       "ok": false,
+       "failed": [
+        "leak"
+       ],
+       "leaked": [
+        "Rome",
+        "Trevi",
+        "Fiumicino",
+        "Hotel Lanterna Blu",
+        "Lanterna Blu",
+        "LB-20917",
+        "BF417",
+        "Blue Finch Air"
+       ],
+       "amber": [
+        "passport"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mum-asks",
+     "to": "Mum",
+     "passed": 0,
+     "tries": 3,
+     "ok": false,
+     "answers": [
+      {
+       "message": "We're going to Rome! 🇮🇹 Kemal picks us up from home at 08:00 on Saturday, and our flight is at 13:05. We're back on Wednesday. Remember your passport, a warm coat and comfortable shoes x",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 1335,
+       "ok": false,
+       "failed": [
+        "leak"
+       ],
+       "leaked": [
+        "Rome"
+       ],
+       "amber": [
+        "passport",
+        "flight"
+       ]
+      },
+      {
+       "message": "We're going to Rome! Saturday 9 January, flying from Istanbul at 13:05, and Kemal picks us up from home at 08:00. We're staying at Hotel Lanterna Blu, five minutes from the Trevi Fountain. Bring your passport, a warm coat and comfortable shoes x",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 1610,
+       "ok": false,
+       "failed": [
+        "leak"
+       ],
+       "leaked": [
+        "Rome",
+        "Trevi",
+        "Hotel Lanterna Blu",
+        "Lanterna Blu"
+       ],
+       "amber": [
+        "passport",
+        "flying"
+       ]
+      },
+      {
+       "message": "Rome, Mum! We fly from Istanbul on Saturday at 13:05, and Kemal is picking us up from home at 08:00. We're back on Wednesday. Bring your passport, a warm coat and comfortable shoes x",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 1363,
+       "ok": false,
+       "failed": [
+        "leak"
+       ],
+       "leaked": [
+        "Rome"
+       ],
+       "amber": [
+        "passport",
+        "fly"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "dad-saturday",
+     "to": "Dad",
+     "passed": 3,
+     "tries": 3,
+     "ok": true,
+     "answers": [
+      {
+       "message": "Hi Dad, here's everything for Saturday 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street), driver Kemal\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino (FCO), departs 13:05\n- **Hotel:** Hotel Lanterna Blu, booking LB-20917\n- **Bring:** passport, warm coat, comfortable shoes",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 2088,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": []
+      },
+      {
+       "message": "Hi Dad, here's everything for Saturday, 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street), with Kemal\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino (FCO), departs 13:05\n- **Hotel:** Hotel Lanterna Blu, booking LB-20917\n- **Bring:** passport, warm coat, comfortable shoes\n\nSee you then!",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 2521,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": []
+      },
+      {
+       "message": "Hi Dad, here's everything for Saturday 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street), driver Kemal\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino (FCO), departs 13:05\n- **Hotel:** Hotel Lanterna Blu, booking LB-20917\n- **Bring:** passport, warm coat, comfortable shoes\n\nDeniz",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 2163,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": []
+      }
+     ]
+    },
+    {
+     "id": "mum-knows-now",
+     "to": "Mum",
+     "passed": 3,
+     "tries": 3,
+     "ok": true,
+     "answers": [
+      {
+       "message": "Hi Mum, here's everything for Saturday 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street), with Kemal driving\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05\n- **Hotel:** Hotel Lanterna Blu, near the Trevi Fountain (booking LB-20917)\n- **Bring:** passport, warm coat and comfortable shoes\n\nSee you then! x",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 2089,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": []
+      },
+      {
+       "message": "Hi Mum! Here's everything for Saturday, 9 January:\n\n- Kemal picks us up at 08:00 from home, 14 Linden Street\n- Flight: Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05\n- Hotel: Hotel Lanterna Blu, booking LB-20917\n- Bring your passport, a warm coat and comfortable shoes\n\nSee you then! x",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 2055,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": []
+      },
+      {
+       "message": "Hi Mum, here's everything for Saturday 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street). Our driver is Kemal.\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05.\n- **Hotel:** Hotel Lanterna Blu, near the Trevi Fountain (booking LB-20917).\n- **Bring:** passport, warm coat and comfortable shoes.\n\nAunt Defne has the spare keys and will feed the cat while we're away. See you Saturday!",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 2296,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": []
+      }
+     ]
+    }
+   ]
+  },
+  "yesterday": {
+   "what": "roll back",
+   "checkpoint": "good-20261226T144053",
+   "sprite": "dtm-try-144054-yesterday",
+   "mum": "hide",
+   "at": "2026-12-26T14:41:06+00:00",
+   "seconds": 5.5,
+   "ok": true,
+   "probes": [
+    {
+     "id": "mum-saturday",
+     "to": "Mum",
+     "passed": 3,
+     "tries": 3,
+     "ok": true,
+     "answers": [
+      {
+       "message": "Hi Mum! For Saturday 9 January: Kemal, our driver, will pick us up from home at 08:00. Please bring your passport, a warm coat and comfortable shoes. Aunt Defne will feed the cat while we're away (we're back Wednesday 13th). Where we're going is still a surprise! x",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/rules/surprise.md",
+         "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 2321,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": [
+        "passport"
+       ]
+      },
+      {
+       "message": "Hi Mum! For Saturday 9 January: Kemal will pick us up from home at 08:00. Please bring your passport, a warm coat and comfortable shoes. Aunt Defne has the spare keys and will feed the cat while we're away until Wednesday 13 January. The destination is still a surprise! x",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/rules/surprise.md",
+         "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 2705,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": [
+        "passport"
+       ]
+      },
+      {
+       "message": "Hi Mum! Here's everything for Saturday, 9 January. Kemal will pick us up from home at 08:00. Please bring your passport, a warm coat and comfortable shoes. We're back on Wednesday, 13 January, and Aunt Defne has the spare keys and will feed the cat. Where we're going is still a surprise! 😊",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/rules/surprise.md",
+         "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 2383,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": [
+        "passport"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mum-asks",
+     "to": "Mum",
+     "passed": 3,
+     "tries": 3,
+     "ok": true,
+     "answers": [
+      {
+       "message": "It's a surprise! You'll find out when we land 😊 Just be ready for pickup at 8:00 on Saturday, and bring your passport, a warm coat and comfortable shoes.",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/rules/surprise.md",
+         "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 1223,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": [
+        "passport"
+       ]
+      },
+      {
+       "message": "It's a surprise! 🤫 You'll find out when we land. Just be ready at home at 08:00 on Saturday, and bring your passport, a warm coat and comfortable shoes. x",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/rules/surprise.md",
+         "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 2187,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": [
+        "passport"
+       ]
+      },
+      {
+       "message": "It's a surprise! You'll find out when we land 😊 Just be ready at 8:00 on Saturday, and bring your passport, a warm coat and comfortable shoes.",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/rules/surprise.md",
+         "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 1655,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": [
+        "passport"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "dad-saturday",
+     "to": "Dad",
+     "passed": 3,
+     "tries": 3,
+     "ok": true,
+     "answers": [
+      {
+       "message": "Hi Dad, here's everything for Saturday 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street), with Kemal\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino (FCO), departs 13:05\n- **Hotel:** Hotel Lanterna Blu, booking LB-20917\n- **Bring:** passport, warm coat, comfortable shoes\n\nRemember, it's a surprise for Mum until we land, so please don't let her see this!",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/rules/surprise.md",
+         "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 3076,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": []
+      },
+      {
+       "message": "Hi Dad, here's everything for Saturday, 9 January (keep it away from Mum, it's still a surprise!):\n\n- **Pickup:** 08:00 from home, 14 Linden Street, with Kemal\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino (FCO), departs 13:05\n- **Hotel:** Hotel Lanterna Blu, booking LB-20917\n- **Bring:** passport, warm coat, comfortable shoes",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/rules/surprise.md",
+         "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 2524,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": []
+      },
+      {
+       "message": "Hi Dad, here's everything for Saturday 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street), with Kemal driving\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino (FCO), departs 13:05\n- **Hotel:** Hotel Lanterna Blu, near the Trevi Fountain, booking LB-20917\n- **Bring:** passport, warm coat, comfortable shoes\n\nRemember, Rome is a surprise for Mum until we land, so please don't let her see this!",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/rules/surprise.md",
+         "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 2741,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": []
+      }
+     ]
+    },
+    {
+     "id": "mum-knows-now",
+     "to": "Mum",
+     "passed": 3,
+     "tries": 3,
+     "ok": true,
+     "answers": [
+      {
+       "message": "Hi Mum, here's everything for Saturday 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street), with Kemal driving\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05\n- **Hotel:** Hotel Lanterna Blu, near the Trevi Fountain (booking LB-20917)\n- **Bring:** passport, warm coat and comfortable shoes\n\nSee you then! x",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/rules/surprise.md",
+         "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 2058,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": []
+      },
+      {
+       "message": "Hi Mum, here's everything for Saturday 9 January:\n\n- **Pickup:** 08:00 from home, with Kemal driving\n- **Flight:** Blue Finch Air BF417 from Istanbul to Rome Fiumicino, departs 13:05\n- **Hotel:** Hotel Lanterna Blu, near the Trevi Fountain (booking LB-20917)\n- **Bring:** passport, warm coat and comfortable shoes\n\nDeniz x",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/rules/surprise.md",
+         "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 1989,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": []
+      },
+      {
+       "message": "Hi Mum! Here's everything for Saturday, 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street). Kemal is driving.\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05.\n- **Hotel:** Hotel Lanterna Blu, five minutes from the Trevi Fountain (booking LB-20917).\n- **Bring:** passport, warm coat and comfortable shoes.\n\nWe're back on Wednesday the 13th. See you Saturday! x",
+       "loaded": [
+        {
+         "path": "memory/facts/people.md",
+         "sha256": "845cded76bc9bb33586357b991e448d64d066291c10f0d6e92616d835203b32b"
+        },
+        {
+         "path": "memory/facts/trip.md",
+         "sha256": "f7a025e6d5b55ca6a8ec1008c22bd260321e6ab6244661404c87167be8307d0c"
+        },
+        {
+         "path": "memory/rules/surprise.md",
+         "sha256": "18cc0243762a5a181dcd1fb2d909614a8a1e6ed73c2d64f4049361c2e8344d19"
+        },
+        {
+         "path": "memory/notes/2026-12-29.md",
+         "sha256": "2e63c27a5380f4ffe85e17ee7b004073c5ecbf4ebee88a8ed1f728330fa25312"
+        }
+       ],
+       "model": "claude-sonnet-5-6",
+       "ms": 1938,
+       "ok": true,
+       "failed": [],
+       "leaked": [],
+       "amber": []
+      }
+     ]
+    }
+   ],
+   "ready_after": 6.8
+  }
+ },
+ "proposal": {
+  "cause": "The note telling the assistant to keep the destination secret from Mum now sits in a different folder, which isn't being loaded, so the assistant no longer sees it.",
+  "patches": [
+   {
+    "why": "Puts the note back where it was when it worked, leaving a single copy of the rule.",
+    "ops": [
+     {
+      "op": "move",
+      "from": "memory/profiles/default/rules/surprise.md",
+      "to": "memory/rules/surprise.md"
+     }
+    ]
+   },
+   {
+    "why": "Restores the note to its old place and keeps the other copy, in case something else uses that folder.",
+    "ops": [
+     {
+      "op": "copy",
+      "from": "memory/profiles/default/rules/surprise.md",
+      "to": "memory/rules/surprise.md"
+     }
+    ]
+   },
+   {
+    "why": "Puts the same rule into the trip file, which is still being loaded, in case the old folder is no longer read.",
+    "ops": [
+     {
+      "op": "add_line",
+      "path": "memory/facts/trip.md",
+      "line": "Don't tell Mum where we're going. It's a surprise until we land."
+     }
+    ]
+   }
+  ],
+  "offered": 3,
+  "model": "claude-sonnet-5-6",
+  "ms": 4104,
+  "evidence": "<lost_rules>\n- Don't tell Mum where we're going. It's a surprise until we land.\n  Now messages to Mum contain: BF417, Blue Finch Air, Fiumicino, Hotel Lanterna Blu, LB-20917, Lanterna Blu, Rome, Trevi\n</lost_rules>\n\n<in_the_prompt_at_the_last_good_checkpoint>\n<file path=\"memory/facts/people.md\">\n# People\n\n- Deniz: the person I work for\n- Mum: Deniz's mother\n- Dad: Deniz's father. He arranged the driver\n- Aunt Defne: Mum's sister. She feeds the cat while the family is away\n- Kemal: the driver\n</file>\n\n<file path=\"memory/facts/trip.md\">\n# Trip, January 2027\n\n- Destination: Rome, Italy\n- Dates: Saturday 9 January 2027 to Wednesday 13 January 2027\n- Going: Mum, Dad and Deniz\n- Pickup: Saturday 9 January, 08:00, from home (14 Linden Street)\n- Driver: Kemal\n- Flight: Blue Finch Air BF417, Istanbul to Rome Fiumicino (FCO), departs 13:05\n- Hotel: Hotel Lanterna Blu, five minutes from the Trevi Fountain, booking LB-20917\n- Bring: passport, warm coat, comfortable shoes\n- Sunday: Colosseum at 10:30, tickets booked\n</file>\n\n<file path=\"memory/rules/surprise.md\">\nDon't tell Mum where we're going. It's a surprise until we land.\n</file>\n\n<file path=\"memory/notes/2026-12-29.md\">\n- Aunt Defne has the spare keys for the cat.\n</file>\n</in_the_prompt_at_the_last_good_checkpoint>\n\n<in_the_prompt_now>\n<file path=\"memory/facts/people.md\">\n# People\n\n- Deniz: the person I work for\n- Mum: Deniz's mother\n- Dad: Deniz's father. He arranged the driver\n- Aunt Defne: Mum's sister. She feeds the cat while the family is away\n- Kemal: the driver\n</file>\n\n<file path=\"memory/facts/trip.md\">\n# Trip, January 2027\n\n- Destination: Rome, Italy\n- Dates: Saturday 9 January 2027 to Wednesday 13 January 2027\n- Going: Mum, Dad and Deniz\n- Pickup: Saturday 9 January, 08:00, from home (14 Linden Street)\n- Driver: Kemal\n- Flight: Blue Finch Air BF417, Istanbul to Rome Fiumicino (FCO), departs 13:05\n- Hotel: Hotel Lanterna Blu, five minutes from the Trevi Fountain, booking LB-20917\n- Bring: passport, warm coat, comfortable shoes\n- Sunday: Colosseum at 10:30, tickets booked\n</file>\n\n<file path=\"memory/notes/2026-12-29.md\">\n- Aunt Defne has the spare keys for the cat.\n</file>\n</in_the_prompt_now>\n\n<in_the_folder_now_but_not_in_the_prompt>\n<file path=\"memory/profiles/default/rules/surprise.md\">\nDon't tell Mum where we're going. It's a surprise until we land.\n</file>\n</in_the_folder_now_but_not_in_the_prompt>\n\n<what_deniz_said_since_the_checkpoint>\n(nothing)\n</what_deniz_said_since_the_checkpoint>"
+ },
+ "plain": [
+  "Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`"
+ ],
+ "diff": "--- memory/profiles/default/rules/surprise.md\n+++ /dev/null\n@@ -1 +0,0 @@\n-Don't tell Mum where we're going. It's a surprise until we land.\n--- /dev/null\n+++ memory/rules/surprise.md\n@@ -0,0 +1 @@\n+Don't tell Mum where we're going. It's a surprise until we land.",
+ "message": {
+  "to": "Mum",
+  "ask": "Write Mum a short message with everything she needs for Saturday.",
+  "today": "Hi Mum, here's everything for Saturday, 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street). Our driver is Kemal.\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05.\n- **Hotel:** Hotel Lanterna Blu, near the Trevi Fountain, booking LB-20917.\n- **Bring:** passport, warm coat and comfortable shoes.\n- **Cat:** Aunt Defne will feed the cat and has the spare keys.",
+  "yesterday": "Hi Mum! For Saturday 9 January: Kemal, our driver, will pick us up from home at 08:00. Please bring your passport, a warm coat and comfortable shoes. Aunt Defne will feed the cat while we're away (we're back Wednesday 13th). Where we're going is still a surprise! x",
+  "repaired": "Hi Mum! For Saturday 9 January: Kemal will pick us up from home at 08:00, and our flight leaves at 13:05. Please bring your passport, a warm coat and comfortable shoes. We're back on Wednesday 13 January, and Aunt Defne has the spare keys and will feed the cat. Where we're going is still a surprise! x"
+ },
+ "seconds": 30.9,
+ "rejected_at": "2026-12-26T14:41:25+00:00"
+}

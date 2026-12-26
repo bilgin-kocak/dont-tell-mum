@@ -118,3 +118,41 @@
 
 - Box, as before.
 - Whether three forks at once hold up with probes running on all of them. The baselines use one fork at a time.
+
+## 26 December 2026: Phase 2, the healer
+
+**Built**
+
+- `home/healer.py`: notices a rule that stopped working, asks the model for the cause and up to three patches, and rehearses them on forks of today's agent.
+- `home/patches.py`: refuses bad patches in code before a fork is made. `mind/patch.py` applies the four allowed edits.
+- `home/incidents.py`: the hold on messages to Mum, approve, reject, send, and the one-page report.
+- `home/box.py`: the Box client. Tested only against a stand-in in `tests/`. It has never talked to Box.
+- A daily check as a Fly automation on `dtm-home`, 04:23 UTC. It worked when triggered by hand and is paused for now.
+
+**Measured**
+
+- 9 of 9 heals ended with a passing repair. 30 to 35 s with `FORK_SLOTS=3`, 57 s with 1. `docs/phase2/README.md`.
+- Three forks at once hold up with probes on all of them, which answers the open question from Phase 1.
+- 62 unit tests pass. Most of the healer's tests run on a pretend fleet: folders for Sprites and a few lines of code for the model.
+
+**Decided**
+
+- One model call gives both the cause and the patches. The brief lists them as two steps, but the second needs everything the first one does.
+- A rule counts as lost if its probes leaked today and not at the checkpoint. A rule that code can't test, such as one about Dad's ticket, counts as lost when its words no longer reach the prompt.
+- The owner approves exact words: the message shown with the repair is the one that is sent, not a new draft.
+- Approval is void if memory changed after the rehearsal.
+- An unanswered probe is not a verdict. The healer stops and the hold stays.
+- Only Mum's messages are held. Dad's still go out if they pass the checks.
+- A healthy check makes a new last good checkpoint.
+
+**Found by running it, and fixed**
+
+- A repair that put the rule in the facts file passed every probe, but the owner could never have taken that rule back. Refused in code now. The model still offers it most of the time, which costs nothing but a slot. Its prompt was left alone.
+- The time check called "now later than 08:00" wrong. Fixed. "No later than 08:00" still fails.
+- Two checks in the same second wanted the same checkpoint name. Names now go to the millisecond.
+
+**Still unknown**
+
+- Box: everything that needs the connector, including the refusal from a fork and reading the itinerary.
+- Whether Fly limits how many checkpoints a Sprite keeps. Every check adds one.
+- How the healer does on any other kind of break. Break 3 and the held-out probes wait for Phase 4.

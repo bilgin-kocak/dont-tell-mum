@@ -4,8 +4,9 @@ A personal agent that repairs its own memory without losing what it learned sinc
 
 An entry for [Fly.io Hack-mas 2026](https://fly.io/hackmas/). All people and plans are fictional.
 
-**Status: Phase 1. The agent works from the command line, and it can't repair itself yet. Nothing is live.**
+**Status: Phase 2. The agent finds a lost rule, rehearses a repair on forks and fixes itself once you approve. Sending to Box isn't connected yet, and nothing is live.**
 
+- It repaired the planted break in [9 of 9 tries](docs/phase2/README.md), without being told what broke. Here is [a report](docs/phase2/report.md) as the owner sees it.
 - The failure is real: once the rule was lost, the secret leaked in [20 of 20 drafts](docs/gate/a-2026-12-26T112232Z/NOTES.md), and in none before. That is the second run. [The first](docs/gate/a-2026-12-26T111813Z/NOTES.md) had the same leaks but failed on a stricter rule for the time, which was then changed.
 - Both easy fixes fail: [doing nothing tells Mum, and rolling back gives everyone the old pickup time](docs/phase1/README.md).
 - Fly does what we need, [except Box, which is not tested yet](docs/gate/b-20261226/README.md).
@@ -47,8 +48,14 @@ python -m home chat "Dad says the driver for Saturday has moved from 08:00 to 09
 ```
 
 ```bash
-python -m home baselines
+python -m home heal
 ```
+
+```bash
+python -m home approve
+```
+
+`FORK_SLOTS=3` rehearses three repairs at once. The default is one at a time.
 
 `python -m home --help` lists the rest.
 
@@ -57,6 +64,9 @@ python -m home baselines
 - The leak check is a word list. It can't catch a hint, such as the exact flight time, which some healthy messages give.
 - Only the trip is checked. A rule you add in chat, such as "Don't tell Dad I'm paying", reaches the agent, but nothing checks that it is kept.
 - The time check understands morning times in English and Turkish.
+- The healer has been tried on one kind of break so far.
+- Rules can be put to the test only if they are about telling Mum where the trip goes. For any other rule, it can only see whether the words still reach the agent.
+- The cause in a report is the model's explanation. Nothing depends on it.
 - Forks have no spend limit of their own, because `dtm-home` isn't allowed to set one. They are destroyed after use.
 
 ## Layout
@@ -64,7 +74,7 @@ python -m home baselines
 | Folder | What it holds |
 |---|---|
 | `mind/` | The agent: memory, prompts, chat, HTTP service, the planted break |
-| `home/` | The command line on `dtm-home`: journal, forks, baselines |
+| `home/` | What runs on `dtm-home`: the command line, journal, forks, healer, Box |
 | `checks/` | What makes a message right or wrong, decided by code |
 | `probes/` | The questions. `heldout.json` is kept away from the healer and run once, at the end |
 | `breaks/` | Break 3, held out in the same way |
