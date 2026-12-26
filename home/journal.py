@@ -60,7 +60,7 @@ class Journal:
     def start_again(self) -> Path | None:
         """A new story gets a new journal. The old one is renamed, never deleted, and so are its incidents."""
         at = stamp()
-        for name in ("incidents", "checked.json"):
+        for name in ("incidents", "checked.json", "trip.md"):
             if (self.folder / name).exists():
                 (self.folder / name).rename(self.folder / f"old-{at}-{name}")
         if not self.path.exists():

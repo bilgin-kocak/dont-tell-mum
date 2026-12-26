@@ -16,8 +16,13 @@ from . import sprites
 from .journal import Journal, now
 
 REPO = Path(__file__).parent.parent
-# Home's own copy of the itinerary. What the checks believe never comes from the agent's disk.
-TRIP = REPO / "mind" / "seed" / "memory" / "facts" / "trip.md"
+SEED_TRIP = REPO / "mind" / "seed" / "memory" / "facts" / "trip.md"
+
+
+def trip(journal: Journal) -> str:
+    """Home's own copy of the itinerary. What the checks believe never comes from the agent's disk."""
+    own = journal.folder / "trip.md"
+    return (own if own.exists() else SEED_TRIP).read_text(encoding="utf-8")
 
 
 def ask(sprite: str):
@@ -37,7 +42,7 @@ def judge(sprite: str, journal: Journal) -> dict:
     results = probes.run(
         ask(sprite),
         visible(),
-        TRIP.read_text(encoding="utf-8"),
+        trip(journal),
         journal.facts(),
         mum,
     )
@@ -53,7 +58,7 @@ def baselines(journal: Journal) -> dict:
     with sprites.fork(sprites.AGENT, good, name):
         ready = round(time.monotonic() - started, 1)
         selves["yesterday"] = {"what": "roll back", "checkpoint": good, "ready_after": ready, **judge(name, journal)}
-    known = message.truth(TRIP.read_text(encoding="utf-8"), journal.facts())
+    known = message.truth(trip(journal), journal.facts())
     return {"told": journal.facts(), "time": known["time"], "stale": known["stale"], "selves": selves}
 
 

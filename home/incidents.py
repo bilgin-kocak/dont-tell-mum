@@ -135,7 +135,7 @@ def write(journal: Journal, to: str, ask: str, say=print) -> dict:
 
 def _wrong(journal: Journal, to: str, words: str) -> str | None:
     hide = to == "Mum" and message.secret_now(journal.said()) == "hide"
-    known = message.truth(selves.TRIP.read_text(encoding="utf-8"), journal.facts())
+    known = message.truth(selves.trip(journal), journal.facts())
     result = message.check(words, {"secret": "hide" if hide else "any", "pickup": False}, known)
     return None if result["ok"] else f"Not sent, the message fails: {', '.join(result['failed'])} {result['leaked'] or ''}".strip()
 

@@ -48,7 +48,9 @@ def secret_terms(trip_md: str) -> list[str]:
 
 
 def names(city: str) -> list[str]:
-    """Words that say outright where the trip goes."""
+    """Words that say outright where the trip goes. Without a list for a place, a leak would go unseen."""
+    if city not in ALIASES:
+        raise ValueError(f"checks/aliases.json has no words for {city!r}")
     return ALIASES[city]["names"]
 
 

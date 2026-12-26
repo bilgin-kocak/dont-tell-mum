@@ -13,6 +13,7 @@
     python -m home reject [ID]                     don't
     python -m home send Mum "Write Mum ..."        draft, check, and put it in that person's Box folder
     python -m home box                             make our Box folders and list them
+    python -m home itinerary                       read the trip from Box and hand it to the agent
     python -m home baselines                       do nothing against roll back
     python -m home journal                         what the owner said on purpose
     python -m home reset                           start the story again from yesterday
@@ -24,7 +25,7 @@ import sys
 
 from checks.text import given_times
 
-from . import box, healer, incidents, selves, sprites
+from . import box, healer, incidents, itinerary, selves, sprites
 from .journal import Journal
 
 APP = "/home/sprite/app"
@@ -152,10 +153,19 @@ def send(args, journal):
     return 0 if incidents.deliver(journal, args.to, result["message"])["in_box"] else 1
 
 
-def show_box(args, journal):
+def _box():
     account = box.connect()
     if account is None:
         raise LookupError("dtm-home has no Box connector")
+    return account
+
+
+def read_itinerary(args, journal):
+    itinerary.sync(journal, _box())
+
+
+def show_box(args, journal):
+    account = _box()
     for path in account.setup():
         print(path, *(f["name"] for f in account.files(path.split("/", 1)[1])), sep="\n    ")
 
@@ -176,6 +186,8 @@ def reset(args, journal):
     on_agent("mind.reset")
     old = journal.start_again()
     print("Memory is yesterday's again.", f"The old journal is kept as {old.name}." if old else "")
+    if account := box.connect():
+        itinerary.sync(journal, account)
 
 
 def cleanup(args, journal):
@@ -215,6 +227,7 @@ def main() -> int:
     sub.add_argument("ask")
     sub.add_argument("--yes", action="store_true", help="don't ask before sending")
     command("box", show_box)
+    command("itinerary", read_itinerary)
     command("baselines", baselines)
     command("journal", show_journal)
     command("reset", reset)

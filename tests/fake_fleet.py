@@ -46,6 +46,9 @@ class Fleet:
                 raise sprites.SpriteError("memory has changed", 409)
             after = patch.apply(before, body["ops"])
             return {"changed": patch.write(root, before, after), "digest": patch.digest(after)}
+        if path == "/facts":
+            before = patch.read(root)
+            return {"changed": patch.write(root, before, {**before, "memory/facts/trip.md": body["trip"]})}
         if path == "/draft":
             if sprite in self.offline:
                 raise sprites.SpriteError("no answer", 502)

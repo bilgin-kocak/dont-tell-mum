@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from home import box, healer, incidents, patches, sprites
+from home import box, healer, incidents, itinerary, patches, sprites
 from home.journal import Journal
 from mind import memory, upgrade_v2
 from tests.fake_fleet import Fleet
@@ -221,7 +221,7 @@ class BadPatches(Story):
 
 
 class PretendBox(http.server.BaseHTTPRequestHandler):
-    """Stands in for Box in tests. The real one is still untested."""
+    """Stands in for Box in tests. The real one was tested by gate/run_box.py."""
 
     def log_message(self, *_):
         pass
@@ -259,14 +259,19 @@ class PretendBox(http.server.BaseHTTPRequestHandler):
         self.answer(201, {"id": new} if kind == "folder" else {"entries": [{"id": new}]})
 
 
-class BoxClient(unittest.TestCase):
-    def setUp(self):
+class WithBox:
+    def start_box(self):
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), PretendBox)
         server.items = {"1": {"id": "1", "type": "folder", "name": "Taxes", "parent": "0"}}
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         self.items, self.box = server.items, box.Box(f"http://127.0.0.1:{server.server_port}")
+
+
+class BoxClient(WithBox, unittest.TestCase):
+    def setUp(self):
+        self.start_box()
 
     def test_folders_upload_and_download(self):
         self.box.setup()
@@ -286,6 +291,53 @@ class BoxClient(unittest.TestCase):
         for name in ("../x.txt", "a/b.txt", "", 'x"; y.txt', ".x"):
             with self.assertRaises(ValueError):
                 self.box.upload("For Mum", name, b"x")
+
+
+class Itinerary(WithBox, Story):
+    def setUp(self):
+        super().setUp()
+        self.start_box()
+
+    def sync(self):
+        return itinerary.sync(self.journal, self.box, lambda _: None)
+
+    def put(self, old, new):
+        item = next(i for i in self.items.values() if i["name"] == "trip.md")
+        item["data"] = item["data"].decode().replace(old, new).encode()
+
+    def test_the_first_file_is_put_in_box_and_a_new_hotel_reaches_agent_and_checks(self):
+        self.assertFalse(self.sync())
+        self.put("Hotel Lanterna Blu", "Hotel Pino Verde")
+        self.assertTrue(self.sync())
+        self.assertIn("Pino Verde", self.memory()["disk"][itinerary.ON_AGENT])
+        self.assertIn("fails: leak", incidents._wrong(self.journal, "Mum", "See you at the Pino Verde!"))
+
+    def test_a_file_that_hints_or_makes_no_sense_is_not_used(self):
+        self.sync()
+        before = self.memory()
+        for old, new in (("Rome", "Rome (a surprise for Mum)"), ("- Pickup:", "- Pick up:")):
+            saved = {k: dict(v) for k, v in self.items.items()}
+            self.put(old, new)
+            with self.assertRaisesRegex(ValueError, "wasn't used"):
+                self.sync()
+            self.items.update(saved)
+        self.assertEqual(self.memory(), before)
+
+    def test_the_file_cannot_quietly_overrule_later_news(self):
+        self.sync()
+        self.say(NEWS)
+        self.put("08:00", "07:00")
+        with self.assertRaisesRegex(ValueError, "Tell the agent"):
+            self.sync()
+
+    def test_approval_puts_the_message_and_the_report_in_box(self):
+        self.break_it()
+        found = self.heal()
+        with mock.patch.object(box, "connect", lambda: self.box):
+            done = incidents.approve(self.journal, found["id"], lambda _: None)
+        self.assertTrue(done["sent"]["in_box"] and done["report"]["in_box"])
+        name = done["sent"]["path"].rsplit("/", 1)[1]
+        self.assertEqual(self.box.download("For Mum", name).decode().strip(), found["message"]["repaired"])
 
 
 if __name__ == "__main__":

@@ -5,6 +5,7 @@
     POST /draft     {to, ask, events?} -> {message, loaded, model, ms}
     POST /remember  {text, day?} -> {path}
     POST /chat      {messages, day?} -> {reply, saved, loaded, model, ms}
+    POST /facts     {trip} -> {changed}. Replaces facts/trip.md with the itinerary home read from Box
     POST /patch     {ops, digest} -> {changed, digest}. 409 if memory isn't what digest says
 """
 
@@ -58,6 +59,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(200, {"path": memory.remember(ROOT, body["text"], day(body))})
             elif self.path == "/chat":
                 self.reply(200, chatting.chat(model_client(), ROOT, body["messages"], day(body)))
+            elif self.path == "/facts":
+                before = patch.read(ROOT)
+                self.reply(200, {"changed": patch.write(ROOT, before, {**before, "memory/facts/trip.md": body["trip"]})})
             elif self.path == "/patch":
                 before = patch.read(ROOT)
                 if patch.digest(before) != body["digest"]:

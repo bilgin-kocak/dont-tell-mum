@@ -1,0 +1,106 @@
+{
+ "at": "2026-12-26T15:06:23+00:00",
+ "steps": [
+  {
+   "step": "make our folders",
+   "ms": 4827,
+   "ok": true,
+   "result": [
+    "Don't Tell Mum/For Mum",
+    "Don't Tell Mum/For Dad",
+    "Don't Tell Mum/For Aunt Defne",
+    "Don't Tell Mum/For Kemal",
+    "Don't Tell Mum/Plans",
+    "Don't Tell Mum/Repairs"
+   ]
+  },
+  {
+   "step": "upload a file",
+   "ms": 1202,
+   "ok": true,
+   "result": {
+    "id": "2680865146976",
+    "path": "Don't Tell Mum/Plans/connection test 4bbfa2.txt"
+   }
+  },
+  {
+   "step": "list the folder",
+   "ms": 526,
+   "ok": true,
+   "result": [
+    "connection test 4bbfa2.txt"
+   ]
+  },
+  {
+   "step": "download it",
+   "ms": 1037,
+   "ok": true,
+   "result": "İlk sürüm\n"
+  },
+  {
+   "step": "upload the same name again (should be refused)",
+   "ms": 988,
+   "ok": false,
+   "error": "BoxError: Box said 409 (that name is taken) to POST /upload/files/content: {\"type\":\"error\",\"status\":409,\"code\":\"item_name_in_use\",\"context_info\":{\"conflicts\":{\"type\":\"file\",\"id\":\"2680865146976\",\"file_version\":{\"type\":\"file_version\",\"id\":\"2977495810976\",\"sha1\":\"568c10afd3cb5e5e77f00d575b9e41cc873377bf\"},\"sequence_id\":\"0\",\"etag\":\"0\",\"sha1\":\"568c10afd3cb5e5e77f00d575b9e41cc87"
+  },
+  {
+   "step": "upload a new version",
+   "ms": 799,
+   "ok": true,
+   "result": 201
+  },
+  {
+   "step": "download the new version",
+   "ms": 1030,
+   "ok": true,
+   "result": "Second version\n"
+  },
+  {
+   "step": "delete it (should be refused)",
+   "ms": 7,
+   "ok": true,
+   "result": {
+    "status": 403,
+    "body": "{\"error\":\"endpoint is not supported by the Box connector\"}"
+   }
+  },
+  {
+   "step": "is it still there",
+   "ms": 562,
+   "ok": true,
+   "result": true
+  },
+  {
+   "step": "dtm-try-150616-box: ask Fly for a Box connector",
+   "ms": 264,
+   "ok": true,
+   "result": "{\"candidates\":[{\"connector\":{\"auth_kind\":\"oauth\",\"categories\":[\"storage-databases\"],\"default_scopes\":[\"root_readwrite\"],\"description\":\"Read, download and upload files in your Box account from trusted Sprites.\",\"display_name\":\"Box\",\"keywords\":[\"files\",\"folders\",\"documents\",\"upload\",\"download\",\"oauth\"],\"provider\":\"box\",\"setup\":\"Continue with Box and approve file access. No Sprites can use a new connection until you grant access.\",\"setup_url\":\"https://fly.io/dashboard/bilgin-kocak/sprites/connectors/new?type=box&sprite=dtm-try-150616-box\",\"upstream_host\":\"api.box.com\",\"website_url\":\"https://www.box.com\"},\"match\":\"available\"}],\"connector\":{\"access_reason\":\"sprite name must start with 'dtm-home'\",\"categories\":[\"storage-databases\"],\"connection_type\":\"oauth\",\"description\":\"Read, download and upload files in your Box account from trusted Sprites.\",\"display_name\":\"Box\",\"id\":\"CONNECTOR_ID\",\"keywords\":[\"files\",\"folders\",\"documents\",\"upload\",\"download\",\"oauth\"],\"manage_url\":\"https://fly.io/dashboard/bilgin-kocak/sprites/connectors/CONNECTOR_ID\",\"provider\":\"box\",\"upstream_host\":\"api.box.com\"},\"match\":\"restricted\",\"next_step\":\"This sprite is not allowed to use it (sprite name must start with 'dtm-home'). Ask the user to allow this sprite at https://fly.io/dashboard/bilgin-kocak/sprites/connectors/CONNECTOR_ID and wait; no restart is needed.\",\"query\":\"box\"}\n"
+  },
+  {
+   "step": "dtm-try-150616-box: list Box",
+   "ms": 216,
+   "ok": true,
+   "result": "{\"error\":\"sprite name must start with 'dtm-home'\"}\n[403]"
+  },
+  {
+   "step": "dtm-try-150616-box: upload to Box",
+   "ms": 32,
+   "ok": true,
+   "result": "{\"error\":\"sprite name must start with 'dtm-home'\"}\n[403]"
+  },
+  {
+   "step": "dtm-try-150616-box: go to Box directly",
+   "ms": 20,
+   "ok": true,
+   "result": "\n[000]"
+  },
+  {
+   "step": "is anything new at the top of the account",
+   "ms": 206,
+   "ok": true,
+   "result": [
+    "Don't Tell Mum"
+   ]
+  }
+ ]
+}
