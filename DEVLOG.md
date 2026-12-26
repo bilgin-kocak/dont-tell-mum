@@ -29,6 +29,10 @@
 - Capability grants also exist for `sprite.create` and `sprite.restore`.
 - Free plan: 3 Sprites in all, 10 creates a minute, and a $1 credit that lasts 7 days until a card is added.
 
+**Gate A has no result yet**
+
+- The first attempt, at 10:51 UTC, got 60 authentication errors: the API key it was given is no longer valid. No model answered, so there was nothing to keep and the folder was deleted. The runner now checks the key and the model first, and stops before creating a folder if either fails.
+
 **Still unknown**
 
 - The command for forking from inside a Sprite with a capability grant. The public docs don't give it, and `ssh docs@sprites.dev` isn't reachable from the build machine because port 22 is closed. To be read from inside the first Sprite.

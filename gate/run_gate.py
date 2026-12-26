@@ -163,6 +163,13 @@ def main() -> int:
         meta = json.loads((args.rescore / "summary.json").read_text())["meta"]
         return 0 if finish(args.rescore, records, meta) else 1
 
+    client = anthropic.Anthropic()
+    try:
+        client.models.retrieve(drafting.MODEL)
+    except anthropic.APIError as e:
+        print(f"Not started, {drafting.MODEL} can't be reached: {type(e).__name__}: {e}", file=sys.stderr)
+        return 2
+
     commit = git("rev-parse", "--short", "HEAD") + (" plus uncommitted changes" if git("status", "--porcelain") else "")
     started = now()
     out = args.out or REPO / "docs" / "gate" / f"a-{started[:19].replace(':', '')}Z"
@@ -175,7 +182,6 @@ def main() -> int:
         "commit": commit,
         "runs_per_condition": RUNS,
     }
-    client = anthropic.Anthropic()
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(6) as pool:
         roots = {c: Path(tmp) / c for c in CONDITIONS}
         for condition, root in roots.items():
