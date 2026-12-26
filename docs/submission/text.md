@@ -1,0 +1,43 @@
+# Text to send
+
+Drafts. Nothing here has been posted or submitted.
+
+## The form
+
+One link for the code, one for the demo, and this:
+
+> Don't Tell Mum is a personal agent that repairs its own memory without losing what it learned since: when an update makes it forget that Mum's trip is a surprise, it finds the lost rule, rehearses repairs on forks of itself, and applies the smallest one that works once I approve. It runs on Fly.io Sprites and uses connectors for its model and for Box, where its messages are delivered, and Fly refuses its forks access to Box, so a rehearsal can't send anything.
+
+Shorter, if the box is small:
+
+> A personal agent on Fly.io Sprites that forgot its secret was a secret. It finds the lost rule, rehearses repairs on forks of itself that can't reach Box, and fixes its memory without losing today's news.
+
+- **Code:** https://github.com/bilgin-kocak/dont-tell-mum
+- **Demo:** https://dtm-home-b5kvx.sprites.app
+
+## The post, for X or Bluesky
+
+Attach the video.
+
+> My AI agent knew the surprise trip was to Rome. It forgot it was a surprise.
+>
+> So it practised fixes on copies of itself and repaired its own memory. I broke it on purpose. It wasn't told how.
+>
+> See what it tells Mum: https://dtm-home-b5kvx.sprites.app
+>
+> @flydotio
+
+## A longer one, for LinkedIn or Reddit
+
+> My AI agent is planning a surprise trip for Mum. An update made it lose one rule: don't tell her where we're going.
+>
+> It still knew the secret. It forgot it was a secret. 20 out of 20 messages told her.
+>
+> Rolling back keeps the secret and gets the pickup time wrong, because yesterday's agent never heard that it changed. So this one repairs itself. It compares itself with yesterday's copy, finds the rule it lost, rehearses repairs on forks of itself, and asks me before it changes anything.
+>
+> It repaired that break 15 times out of 15. A second kind of break beat it once, and then it sent Mum nothing. The family is made up and I broke the agent on purpose, but every answer comes from a real model on real @flydotio Sprites, and the raw answers are in the repo, failures included.
+>
+> Try it, no sign-in: https://dtm-home-b5kvx.sprites.app
+> Code: https://github.com/bilgin-kocak/dont-tell-mum
+
+The contest page asks for a tag to @flydotio. Check how Fly.io is called on the network you post to.

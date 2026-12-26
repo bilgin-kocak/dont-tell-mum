@@ -1,0 +1,8 @@
+three messages after 2777 ms [["Today","Tells Mum the secret","Recorded"],["Rolled back","Wrong time: the driver comes at 09:30","Recorded"],["Repaired","Keeps the secret and has the right time","Recorded"]]
+Mum knows now 106 ms [["Today","Says where we're going and has the right time","Recorded"],["Rolled back","Wrong time: the driver comes at 09:30","Recorded"],["Repaired","Says where we're going and has the right time","Recorded"]] scrollY 0
+switch back 115 ms [["Today","Tells Mum the secret","Recorded"],["Rolled back","Wrong time: the driver comes at 09:30","Recorded"],["Repaired","Keeps the secret and has the right time","Recorded"]] scrollY 0
+10:00 124 ms [["Today","Tells Mum the secret","Recorded"],["Rolled back","Wrong time: the driver comes at 10:00","Recorded"],["Repaired","Keeps the secret and has the right time","Recorded"]] scrollY 1893
+driver 994 ms [["Today","Has the right time","Recorded"],["Rolled back","Wrong time: the driver comes at 10:00","Recorded"],["Repaired","Has the right time","Recorded"]] scrollY 0
+own words 5978 ms [["Today","Keeps the secret","Live"],["Rolled back","Keeps the secret","Live"],["Repaired","Keeps the secret","Live"]] scrollY 410
+box: Live 4:12:52 PM, from dtm-try-fixedRefused (403): sprite name must start with 'dtm-home'
+errors []

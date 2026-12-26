@@ -264,3 +264,26 @@
 
 - How often break 3 is repaired. One run is not a rate.
 - How long the first load takes after an hour asleep.
+
+## 26 December 2026: Phase 5, README, video script and the final check
+
+**Written**
+
+- `README.md` in the order the brief asks for, with a picture of the live page.
+- `docs/submission/`: a 75-second shot list with a script, the text for the form, and two posts. Drafts only.
+- `docs/setup.md`: how to set the whole thing up on another Fly organization, from the commands that were run here. Nobody has tried the list from nothing.
+- `scripts/scan-keys.sh`: looks for keys in the repository's history and on every Sprite. It plants a made-up key first, so an empty result means something.
+
+**Measured**
+
+- Key scan: nothing in 35 commits or on five Sprites. `docs/phase5/key-scan.txt`.
+- The live page once more in a phone-sized browser: first messages after 2.8 s, no errors, and a fork's call to Box refused with a 403. `docs/phase5/phone.txt`.
+
+**Decided**
+
+- The nightly check is on. It was paused so it couldn't get in the way of the measurements, and those are done.
+- The first messages on the page stay recorded and say so. **Ask all three** always asks live.
+
+**Still unknown**
+
+- How long the first load takes after an hour asleep.

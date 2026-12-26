@@ -44,7 +44,7 @@ Home reads the file on `reset` and when told to with `python -m home itinerary`.
 | First message after memory changed | The check starts by itself |
 | "Mum knows now" after the repair | She is told Rome, and the next check doesn't bring the rule back |
 | "Mum knows now" while a repair waits | Approving is refused because memory changed. The next check finds nothing wrong |
-| Daily check | Works when triggered by hand. The schedule itself is paused |
+| Daily check | Works when triggered by hand. It was paused until Phase 5 and runs every night since |
 
 If no repair passes, nothing goes to Mum. That has only been tested with a pretend fleet (`tests/`), because it never happened for real.
 
