@@ -33,7 +33,14 @@
 
 - The first attempt, at 10:51 UTC, got 60 authentication errors: the API key it was given is no longer valid. No model answered, so there was nothing to keep and the folder was deleted. The runner now checks the key and the model first, and stops before creating a folder if either fails.
 
+**Gate B: blocked by a setting, no results yet**
+
+- The Fly login works. `dtm-home` and `dtm-agent` were created in about 1.5 seconds each, but both came up as `"backend": "sprites_1"`. Asking for API version `2026-12-01` in the create call made a Sprites 1 Sprite too.
+- Sprites 1 has no forks and no service grants, and everything in part B needs both. An organization admin has to turn on Sprites 2 in the dashboard. All three Sprites were empty and have been destroyed.
+- `spend limits are not available here` is the error to expect from a Sprites 1 Sprite.
+- The organization has no connectors yet, so gate A can't run from a Sprite either.
+
 **Still unknown**
 
 - The command for forking from inside a Sprite with a capability grant. The public docs don't give it, and `ssh docs@sprites.dev` isn't reachable from the build machine because port 22 is closed. To be read from inside the first Sprite.
-- All of part B, which needs a Fly login.
+- All of part B, which needs Sprites 2.
