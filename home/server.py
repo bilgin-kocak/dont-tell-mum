@@ -126,9 +126,18 @@ class Site:
             refused = status == "403"
             # If it ever got in, the page says so, but doesn't show what is in the account.
             result = {"sprite": sprite, "at": now().isoformat(timespec="seconds"), "status": int(status), "refused": refused,
-                      "answer": json.loads(body).get("error", "") if refused else ""}
+                      "answer": _why(body) if refused else ""}
             self.box_seen = (time.monotonic(), result)
             return result
+
+
+def _why(body: str) -> str:
+    """The reason in a refusal, also when it isn't the JSON it is today."""
+    try:
+        found = json.loads(body)
+    except ValueError:
+        found = None
+    return str(found["error"] if isinstance(found, dict) and found.get("error") else body.strip())[:200]
 
 
 def _quietly(run, *args) -> None:

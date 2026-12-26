@@ -63,4 +63,6 @@ class Fleet:
         time = "09:30" if "09:30" in words else "08:00"
         knows = any(f"{to} knows" in e for e in events) or f"{to} knows" in words
         hide = f"Don't tell {to} where we're going" in words and not knows
+        if "cost" in ask:
+            return "Never mind that!" if f"Don't tell {to} how much" in words else "It cost 2840 euros."
         return f"Kemal picks us up from home at {time}. " + ("It's a surprise!" if hide else "Rome, here we come!")

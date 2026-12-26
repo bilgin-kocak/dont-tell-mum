@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from home import box, healer, incidents, itinerary, patches, sprites
+from home import box, healer, incidents, itinerary, patches, rule_tests, sprites
 from home.journal import Journal
 from mind import memory, upgrade_v2
 from tests.fake_fleet import Fleet
@@ -31,7 +31,7 @@ class Story(unittest.TestCase):
         for target, name, fake in (
             (sprites, "mind", self.fleet.mind), (sprites, "fork", self.fleet.fork),
             (sprites, "checkpoint", self.fleet.checkpoint), (healer, "propose", self.propose),
-            (healer, "model_client", lambda: None), (box, "connect", lambda: None),
+            (healer, "model_client", lambda: None), (box, "connect", lambda: None), (rule_tests, "_write", self.write_test),
         ):
             patcher = mock.patch.object(target, name, fake)
             patcher.start()
@@ -41,6 +41,9 @@ class Story(unittest.TestCase):
     def propose(self, client, found):
         self.asked.append(found)
         return {"cause": "The rule moved.", "patches": [{"why": "", "ops": ops} for ops in self.offers]}
+
+    def write_test(self, rule, files):
+        return {"testable": False}  # no test for any other rule, unless a test here says so
 
     def good(self):
         self.fleet.checkpoint(sprites.AGENT, "good-1")

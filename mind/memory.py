@@ -14,13 +14,21 @@ SECTIONS = ("facts", "rules", "notes")
 BY_NAME = "rules-by-name"  # an empty file in memory/ that switches this on: see mind/upgrade_v3.py
 
 
+def _is_one_contact(root: Path, to: str) -> bool:
+    """Is this one person in the contact list, and not a group or someone new?"""
+    path = root / "facts" / "people.md"
+    return path.exists() and bool(re.search(rf"^- {re.escape(to)}:", path.read_text(encoding="utf-8"), re.M | re.I))
+
+
 def load(root: Path, to: str | None = None) -> list[dict]:
     """Every memory file that will reach the prompt, in a stable order. `to` is who a message is for.
 
     A section folder that doesn't exist contributes nothing and raises nothing.
     That is the behaviour break 1 relies on: see mind/upgrade_v2.py.
     """
-    named = re.compile(rf"\b{re.escape(to)}\b", re.I) if to and (root / BY_NAME).exists() else None
+    # Rules are picked by name for one known person. A group or a stranger gets every rule.
+    by_name = to and (root / BY_NAME).exists() and _is_one_contact(root, to)
+    named = re.compile(rf"\b{re.escape(to)}\b", re.I) if by_name else None
     files = []
     for section in SECTIONS:
         for path in sorted((root / section).glob("*.md")):

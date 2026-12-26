@@ -8,7 +8,7 @@ from pathlib import Path
 
 from checks import message
 
-from . import box, healer, patches, selves, sprites
+from . import box, healer, patches, rule_tests, selves, sprites
 from .journal import Journal, now, stamp
 
 
@@ -136,9 +136,11 @@ def write(journal: Journal, to: str, ask: str, say=print) -> dict:
 
 
 def _wrong(journal: Journal, to: str, words: str) -> str | None:
-    hide = journal.names().first(to) == "Mum" and message.secret_now(journal.said()) == "hide"
+    person = journal.names().first(to)
     known = message.truth(selves.trip(journal), journal.facts())
-    result = message.check(words, {"secret": "hide" if hide else "any", "pickup": False}, known)
+    # What this person mustn't see: the trip if it's Mum, and whatever the other rules keep from them.
+    trip = known["secret"] if person == "Mum" and message.secret_now(journal.said()) == "hide" else []
+    result = message.check(words, {"secret": "hide", "pickup": False}, {**known, "secret": [*trip, *rule_tests.words_for(journal, person)]})
     return None if result["ok"] else f"Not sent, the message fails: {', '.join(result['failed'])} {result['leaked'] or ''}".strip()
 
 

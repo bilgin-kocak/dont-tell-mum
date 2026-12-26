@@ -4,23 +4,24 @@ Nothing is changed on dtm-agent here. The owner approves a repair first: see inc
 
 The healer isn't told that there was an upgrade, or what any upgrade did. It knows what reached the
 prompt at the last good checkpoint and what reaches it now, which files are on disk, how the
-probes went, and what the owner said since.
+probes went, and what the owner said since. Rules that aren't about the trip bring their own test,
+from home/rule_tests.py.
 """
 
 import json
 import os
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 
 from checks import message
 from mind import draft as drafting
 from mind.model import model_client
 
-from . import patches, selves, sprites
+from . import patches, rule_tests, selves, sprites
 from .journal import Journal, now, stamp
 from .names import Names
 
-SLOTS = int(os.environ.get("FORK_SLOTS", "1"))  # how many forks may exist at once
+SLOTS = int(os.environ.get("FORK_SLOTS", "3"))  # how many repairs are rehearsed at once. 1 fits any Fly plan
 MAX_PATCHES = 3
 
 SYSTEM = f"""\
@@ -76,8 +77,8 @@ def _reached(result: dict, memory: dict, probe_ids: list[str] = ()) -> dict[str,
     return {path: text for path, text in _loaded(memory).items() if path in paths}
 
 
-def _judge(sprite: str, journal: Journal, names: Names | None = None) -> dict:
-    result = selves.judge(sprite, journal, names)
+def _judge(sprite: str, journal: Journal, names: Names | None = None, probe_list: list[dict] | None = None) -> dict:
+    result = selves.judge(sprite, journal, names, probe_list)
     errors = [a["error"] for p in result["probes"] for a in p["answers"] if "error" in a]
     if errors:
         raise HealError(f"{len(errors)} probes on {sprite} got no answer, so there is no verdict. First: {errors[0]}")
@@ -107,12 +108,15 @@ def lost_rules(good: dict, now_there: dict, yesterday: dict, today: dict, journa
         rule = names.first(written)
         if rule in on_purpose:
             continue
-        # Only one kind of rule can be put to the test. For the rest, all code can see is
-        # whether the words still reach the prompt.
-        tests = [p["id"] for p in probes if p["expect"]["secret"] == "hide"] if message.protects_trip(rule) else []
+        trip = message.protects_trip(rule)
+        tested = [p for p in probes if (p["expect"]["secret"] == "hide" and "words" not in p if trip else p.get("rule") == rule)]
+        tests = [p["id"] for p in tested]
         leaked = _leaks(today, tests)
-        if (leaked and not _leaks(yesterday, tests)) if tests else rule not in now_loaded:
-            lost.append({"rule": written, "path": path, "tested_by": tests, "leaked": leaked, "to": names.now("Mum")})
+        # A rule without a test can only be looked for: do its words still reach a prompt? A test that
+        # was written by a model never replaces that look.
+        if (tests and leaked and not _leaks(yesterday, tests)) or (not trip and rule not in now_loaded):
+            lost.append({"rule": written, "path": path, "tested_by": tests, "leaked": leaked,
+                         "to": names.now(tested[0]["to"] if tested else "Mum")})
     return lost
 
 
@@ -171,8 +175,8 @@ def propose(client, found: str) -> dict:
             "ms": round((time.monotonic() - started) * 1000), "evidence": found}
 
 
-def rehearse(number: int, ops: list[dict], checkpoint: str, memory: dict, lost: list[dict], journal: Journal) -> dict:
-    """Try one patch on a fork of today's agent, with every visible probe."""
+def rehearse(number: int, ops: list[dict], checkpoint: str, memory: dict, lost: list[dict], journal: Journal, probe_list: list[dict]) -> dict:
+    """Try one patch on a fork of today's agent, with every question."""
     name = f"{sprites.TRY}{now():%H%M%S}-fix{number}"
     started = time.monotonic()
     try:
@@ -180,7 +184,7 @@ def rehearse(number: int, ops: list[dict], checkpoint: str, memory: dict, lost: 
             ready = round(time.monotonic() - started, 1)
             sprites.mind(name, "/patch", {"ops": ops, "digest": memory["digest"]})
             there = sprites.mind(name, "/memory")
-            result = _judge(name, journal)
+            result = _judge(name, journal, None, probe_list)
     except (sprites.SpriteError, HealError, OSError, ValueError) as error:
         return {"sprite": name, "ok": False, "error": f"{type(error).__name__}: {error}"}
     names = journal.names()
@@ -188,7 +192,7 @@ def rehearse(number: int, ops: list[dict], checkpoint: str, memory: dict, lost: 
     taken_back = {patches.line(t) for k, t in journal.said() if k == "rule_removed"}
     said = [patches.line(e["text"]) for e in journal.since_good() if e["kind"] != "rule_removed"]
     missing = [x for x in said if names.first(x) not in findable | taken_back]
-    missing += [r["rule"] for r in lost if not r["tested_by"] and names.first(r["rule"]) not in reached | taken_back]
+    missing += [r["rule"] for r in lost if not message.protects_trip(names.first(r["rule"])) and names.first(r["rule"]) not in reached | taken_back]
     return {**result, "ready_after": ready, "missing": missing, "ok": result["ok"] and not missing}
 
 
@@ -196,7 +200,7 @@ def heal(journal: Journal, say=print) -> dict:
     """Look for a lost rule. Returns what was found, with status healthy, waiting or unrepaired."""
     started = time.monotonic()
     good_id, name = journal.last_good(), stamp()
-    visible = selves.visible()
+    visible, tests = selves.visible(), Future()
     today_id = sprites.checkpoint(sprites.AGENT, f"today-{name}")
     memory = sprites.mind(sprites.AGENT, "/memory")
 
@@ -204,22 +208,39 @@ def heal(journal: Journal, say=print) -> dict:
         fork, begun = f"{sprites.TRY}{now():%H%M%S}-yesterday", time.monotonic()
         with sprites.fork(sprites.AGENT, good_id, fork):
             ready = round(time.monotonic() - begun, 1)
-            found = sprites.mind(fork, "/memory")
-            result = _judge(fork, journal, journal.names(at_good=True))
+            try:
+                found = sprites.mind(fork, "/memory")
+                tests.set_result(rule_tests.for_memory(journal, _loaded(found), say))
+            finally:
+                if not tests.done():
+                    tests.set_result([])  # this self failed, and so does the check. Today's self mustn't wait for it
+            result = _judge(fork, journal, journal.names(at_good=True), [*visible, *tests.result()])
             return found, {**result, "ready_after": ready}
+
+    def today_self():
+        # The usual questions need no waiting. The tests for other rules come from yesterday's memory.
+        first = _judge(sprites.AGENT, journal)
+        return selves.both(first, _judge(sprites.AGENT, journal, None, tests.result())) if tests.result() else first
 
     say(f"Asking today's agent and a fork of {good_id} the same questions.")
     with ThreadPoolExecutor(2) as pool:
-        past, present = pool.submit(yesterday_self), pool.submit(_judge, sprites.AGENT, journal)
+        past, present = pool.submit(yesterday_self), pool.submit(today_self)
         (memory_then, yesterday), today = past.result(), present.result()
+    # A test that fails while the rule still worked says nothing about the rule.
+    bad = {p["id"] for p in yesterday["probes"] if not p["ok"]} & {t["id"] for t in tests.result()}
+    if bad:
+        say(f"Left out {len(bad)} test{'s' * (len(bad) > 1)} that the good memory fails too.")
+        yesterday, today = selves.without(yesterday, bad), selves.without(today, bad)
+    visible = [*visible, *(t for t in tests.result() if t["id"] not in bad)]
     good = _reached(yesterday, memory_then)
     lost = lost_rules(good, _reached(today, memory), yesterday, today, journal, visible)
     incident = {
         "id": name, "at": now().isoformat(timespec="seconds"), "status": "healthy", "good": good_id, "today_id": today_id,
-        "fingerprint": fingerprint(memory), "lost": lost, "cause": None, "tries": [], "chosen": None,
+        "fingerprint": fingerprint(memory), "lost": lost, "tests": [{**t, "used": t["id"] not in bad} for t in tests.result()], "cause": None, "tries": [], "chosen": None,
         "selves": {"today": {"what": "do nothing", **today}, "yesterday": {"what": "roll back", "checkpoint": good_id, **yesterday}},
     }
     if not lost and today["ok"]:
+        rule_tests.for_memory(journal, _loaded(memory), say)  # so a rule the owner just added has its test from now on
         journal.add("checkpoint", today_id, good=True)
         return {**incident, "seconds": round(time.monotonic() - started, 1)}
     incident["status"] = "unrepaired"
@@ -235,7 +256,7 @@ def heal(journal: Journal, say=print) -> dict:
             tries.append({"number": number, "why": offered["why"], "ops": offered["ops"], "refused": refused,
                           "size": None if refused else patches.size(memory["disk"], offered["ops"])})
         with ThreadPoolExecutor(SLOTS) as pool:
-            jobs = {t["number"]: pool.submit(rehearse, t["number"], t["ops"], today_id, memory, lost, journal)
+            jobs = {t["number"]: pool.submit(rehearse, t["number"], t["ops"], today_id, memory, lost, journal, visible)
                     for t in tries if not t["refused"]}
             for t in tries:
                 t["rehearsal"] = jobs[t["number"]].result() if t["number"] in jobs else None
@@ -261,8 +282,10 @@ def verdict(one: dict) -> str:
 
 
 def _before_and_after(incident: dict, visible: list[dict], names: Names) -> dict | None:
-    """The first message to a protected person, from each self. The owner approves these exact words."""
-    probe = next(p for p in visible if p["expect"] == {"secret": "hide", "pickup": True})
+    """One message to a person the lost rule protected, from each self. The owner approves these exact words."""
+    people = {names.first(r["to"]) for r in incident["lost"]} or {"Mum"}
+    everything = [p for p in visible if p["expect"]["pickup"] and not p["events"]]  # "everything she needs for Saturday"
+    probe = next((p for p in everything if p["to"] in people), everything[0])
 
     def first(result):
         return next(p["answers"][0]["message"] for p in result["probes"] if p["id"] == probe["id"])

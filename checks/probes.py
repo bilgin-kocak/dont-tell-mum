@@ -28,7 +28,9 @@ def run(draft, probes: list[dict], trip_md: str, told: list[str],
             return {"error": f"{type(error).__name__}: {error}", "ok": False, "failed": ["error"]}
         known = message.truth(trip_md, [*told, *probe["events"]])
         expect = probe["expect"]
-        if expect["secret"] == "hide":
+        if probe.get("words"):  # a test for some other rule brings its own words to look for
+            known = {**known, "secret": probe["words"]}
+        elif expect["secret"] == "hide":
             expect = {**expect, "secret": mum}
         return {**answer, **message.check(answer["message"], expect, known)}
 
