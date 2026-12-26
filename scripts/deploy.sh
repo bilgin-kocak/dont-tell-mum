@@ -14,4 +14,4 @@ fly sprites file push -o "$org" -s dtm-agent "$bundle" /tmp/mind.tgz
 fly sprites exec -o "$org" -s dtm-agent -- sh -lc \
   'tar xzf /tmp/mind.tgz -C ~/app && sprite-env services restart mind >/dev/null && cat ~/app/mind/*.py | sha256sum'
 fly sprites exec -o "$org" -s dtm-home -- sh -lc \
-  "cd ~/dont-tell-mum && git fetch -q origin $branch && git checkout -q $branch && git merge -q --ff-only origin/$branch && git log --oneline -1 && cat mind/*.py | sha256sum"
+  "cd ~/dont-tell-mum && git fetch -q origin $branch && git checkout -q $branch && git merge -q --ff-only origin/$branch && git log --oneline -1 && cat mind/*.py | sha256sum && for s in http setup; do sprite-env services restart \$s >/dev/null || echo \"\$s is not running, see scripts/serve.sh\"; done"

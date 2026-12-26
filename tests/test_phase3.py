@@ -10,7 +10,8 @@ from pathlib import Path
 from unittest import mock
 
 from checks import text
-from home import box, demo, incidents, limits, lock, password, server, setup, sprites
+from home import box, demo, incidents, limits, lock, password, server, setup, sprites, story
+from mind import upgrade_v2
 from tests.test_phase2 import NEWS, RULE, Story
 
 ROOT = Path(__file__).parent.parent
@@ -239,6 +240,22 @@ class Website(Story):
         self.assertEqual((state["incident"]["status"], state["checked"], state["job"]["ok"]), ("repaired", True, True))
         self.ask("POST", "/owner/logout", {}, cookie)
         self.assertEqual(self.ask("GET", "/owner/state", cookie=cookie)[0].status, 401)
+
+    def test_the_owner_can_replay_the_story(self):
+        cookie = self.sign_in()
+
+        def on_agent(module):
+            self.assertEqual(module, "mind.upgrade_v2")
+            upgrade_v2.upgrade(self.fleet.root(sprites.AGENT))
+
+        with mock.patch.object(story, "_on_agent", on_agent):
+            job = self.do(cookie, "upgrade")
+        self.assertEqual((job["ok"], job["lines"][-1].split(" ", 2)[-1]), (True, "taken, then upgraded to version 2."))
+        self.assertTrue(json.loads(self.ask("GET", "/owner/state", cookie=cookie)[1])["ignored"])
+        with mock.patch.object(story, "_on_agent", lambda module: None):
+            job = self.do(cookie, "reset")
+            self.assertTrue(job["ok"])
+            self.assertFalse(self.do(cookie, "upgrade")["ok"])  # still broken, so there's nothing good to start from
 
     def break_again(self):
         root = self.fleet.root(sprites.AGENT)

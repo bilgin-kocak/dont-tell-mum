@@ -74,7 +74,7 @@ button:disabled { opacity: .55; cursor: default; }
 .note { margin-top: 1rem; padding: .6rem .9rem; background: var(--enamel-lit); border: 1.5px solid var(--seam); border-radius: .5rem; max-width: 47rem; }
 
 /* The three notes */
-.selves { display: grid; gap: 2rem 1.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); align-items: start; margin-top: clamp(1.8rem, 3vw, 2.2rem); }
+.selves { scroll-margin-top: 1.6rem; display: grid; gap: 2rem 1.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); align-items: start; margin-top: clamp(1.8rem, 3vw, 2.2rem); }
 .self { position: relative; background: var(--paper); padding: 1.7rem 1.35rem 1rem; box-shadow: 0 1px 1px rgb(27 40 35 / .18), 0 8px 18px -8px rgb(27 40 35 / .4); }
 .self::before { content: ""; position: absolute; top: -.8rem; left: 50%; width: 1.65rem; height: 1.65rem; margin-left: -.82rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e0776f 0 18%, var(--tomato) 45%); box-shadow: 0 2px 3px rgb(27 40 35 / .45); }
 @media (min-width: 62rem) { .self:nth-child(1) { rotate: -.7deg; } .self:nth-child(2) { rotate: .5deg; } .self:nth-child(3) { rotate: -.3deg; } }

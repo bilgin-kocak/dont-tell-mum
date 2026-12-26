@@ -62,7 +62,8 @@ class Office:
         try:
             with lock.alone(self.journal):
                 result = STEPS[action](self.journal, name, say)
-            job["ok"] = result is not False and (result or {}).get("status") not in ("failed", "unrepaired")
+            status = result.get("status") if isinstance(result, dict) else None  # the story steps return a bool or nothing
+            job["ok"] = result is not False and status not in ("failed", "unrepaired")
         except (sprites.SpriteError, healer.HealError, lock.Busy, LookupError, ValueError, OSError) as error:
             say(f"Failed: {error}")
             job["ok"] = False
