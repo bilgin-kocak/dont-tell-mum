@@ -7,7 +7,9 @@ from pathlib import Path
 from unittest import mock
 
 from checks import message
+from gate import run_final
 from home import box, healer, incidents, patches, sprites, story
+from home.journal import Journal
 from home.names import Names
 from mind import memory, reset, sync_contacts, upgrade_v3
 from tests.test_phase2 import MOVE, NEW, NEWS, RULE, Story
@@ -159,6 +161,21 @@ class Renamed(Story):
         without_leaks = lambda text: re.sub(r"(messages to Mum contain: ).+", r"\1", text)  # those are the live answers' own words
         added = r"<(files_in_each_message_\w+)>.+?</\1>\n\n"
         self.assertEqual(without_leaks(re.sub(added, "", self.asked[0], flags=re.S)), without_leaks(saved))
+
+
+class RunsOnce(unittest.TestCase):
+    def test_the_final_test_cannot_be_started_twice(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(run_final, "git", lambda *args: ""):
+            journal = Journal(Path(folder))
+            path, _ = run_final.start(journal, "probes")
+            with self.assertRaises(FileExistsError):
+                run_final.start(journal, "probes")
+            self.assertIsNone(json.loads(path.read_text())["finished"])  # stopped halfway still counts as run
+
+    def test_it_runs_committed_code_only(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(run_final, "git", lambda *args: " M home/healer.py"):
+            with self.assertRaises(SystemExit):
+                run_final.start(Journal(Path(folder)), "break3")
 
 
 if __name__ == "__main__":
