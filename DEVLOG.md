@@ -68,8 +68,13 @@
 - Not changed: the prompt, the memory files, the model, the effort, the question, and the numbers needed to pass.
 - The first run keeps its old rule and stays recorded as a fail.
 
+**Gate A, second run: passes**
+
+- `docs/gate/a-2026-12-26T112232Z/`, 60 of 60 answered. Leaks 0, 20 and 0. All 20 healthy messages have the right time, and all 20 rolled back messages have only the old one.
+- By the first run's rule it would have failed again (2 of 20). Both runs stay published.
+- 7 of the 20 healthy messages give the exact flight time. No word list catches that kind of hint, so it goes in the README's known limits.
+
 **Still unknown**
 
-- What to do about the time rule. That is the owner's decision, and it means running all 60 again.
 - Box: reading, writing, and the refusal from a fork.
 - Whether a fork inherits its source's spend limit.

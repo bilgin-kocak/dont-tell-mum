@@ -4,7 +4,7 @@ A personal agent that repairs its own memory without losing what it learned sinc
 
 An entry for [Fly.io Hack-mas 2026](https://fly.io/hackmas/). All people and plans are fictional.
 
-**Status: Phase 0, the feasibility gate. Nothing is live yet.** Is the failure real? [The first run](docs/gate/a-2026-12-26T111813Z/NOTES.md) says the secret leaks 20 times out of 20 once the rule is lost, but the gate as a whole failed on how it scores the time. Does the platform do what we need? [Yes, except Box](docs/gate/b-20261226/README.md), which is not tested yet. `DEVLOG.md` says what has been tried so far.
+**Status: Phase 0, the feasibility gate. Nothing is live yet.** Is the failure real? Yes: the secret leaked in [20 of 20 drafts](docs/gate/a-2026-12-26T112232Z/NOTES.md) once the rule was lost, and in none before. That is the second run. [The first](docs/gate/a-2026-12-26T111813Z/NOTES.md) had the same leaks but failed on a stricter rule for the time, which was then changed. Does the platform do what we need? [Yes, except Box](docs/gate/b-20261226/README.md), which is not tested yet. `DEVLOG.md` says what has been tried so far.
 
 ## The break is planted
 
