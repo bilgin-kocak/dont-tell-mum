@@ -59,7 +59,7 @@ Each heal found one repair that brings both rules back, in 35 to 43 s. The last 
 
 **The run before this one doesn't count, and here is why.** It found the right repair five times too. But its test for the second rule was thrown out every time: the model had written "2840", the memory says "2,840", and code took them for two different numbers. The healer could then only see that the rule no longer reached the agent. The script also crashed at the end, before it saved its results. We fixed both, and a test that can't be used is now written again, up to three times.
 
-**Found while reading the results.** After an approval, the real agent was only asked the four questions about the trip. The new test had been passed by the copy, not by the real one. Now it has to pass both. APPROVAL
+**Found while reading the results.** After an approval, the real agent was only asked the four questions about the trip. The new test had been passed by the copy, not by the real one. Now it has to pass both. We ran the story once more with that change, and the real agent passed all five questions before its message went out: [`approval.json`](approval.json).
 
 Raw: [`two-secrets.json`](two-secrets.json), what it printed in [`two-secrets.txt`](two-secrets.txt), and the run that doesn't count in [`two-secrets-first.txt`](two-secrets-first.txt).
 
@@ -78,7 +78,7 @@ Version 3 is still a planted break. A renamed contact still loses the rule, whic
 | Today's message | 463 px | 234 px |
 | The rolled-back message | 1,155 px | 400 px |
 | The repaired message | 1,703 px | **612 px** |
-| The button that lets a copy try Box | 5,238 px | 3,629 px |
+| The button that lets a copy try Box | 5,238 px | 3,667 px |
 
 - All three messages end at 800 px, so they fit on the first screen. Each card shows a few of the message's own words, and opens to the whole message.
 - All three repairs can be read on the page, with the table above.

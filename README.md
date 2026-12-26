@@ -109,7 +109,7 @@ The memory format is our own: a folder of short Markdown files for rules, facts 
 
 ## Run it
 
-**On your computer**, with Python 3.12. All 127 tests run offline: no key, no Sprites, no model calls.
+**On your computer**, with Python 3.12. All 128 tests run offline: no key, no Sprites, no model calls.
 
 ```bash
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt

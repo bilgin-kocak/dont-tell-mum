@@ -287,3 +287,41 @@
 **Still unknown**
 
 - How long the first load takes after an hour asleep. The try at 17:26 UTC came 15 minutes after someone had opened the page: 2.3 s for the page, then 12.1 s for three live answers, against 4.7 s after two minutes asleep. The model took 2 to 3 s of that, so the rest is probably the forks waking, which was not timed separately. The page itself comes with recorded messages, so a visitor isn't left waiting. The next try is at night.
+
+## 26 December 2026: Phase 6, after two reviews
+
+The entry was reviewed by ChatGPT and by Gemini. `docs/phase6/README.md` has the measurements and what we left out.
+
+**Taken from the reviews**
+
+- The three messages fit on a phone's first screen. The repaired one starts at 612 px, before at 1,703.
+- All three repairs can be read on the page, next to a table that asks whether something simpler would do.
+- Box is shown as a route: the trip in, a copy refused, the owner's yes, the message out.
+- Every "don't tell" rule gets its own test question, not only the one about the trip.
+- A second model reads each message to Mum and has to guess the place.
+- "Found" and "applied" are separate numbers.
+- A new preview picture: the old one had cut "Rome" off.
+- A 60-second video script that opens on the leak, and a draft for Fly's forum.
+
+**Measured**
+
+- A script that puts yesterday's rule files back: 12 of 12 for the bad update and the tidy-up, 6 of 12 for the renamed contact.
+- Second reader: no false alarm in 48 good messages, 9 of 12 hints, 0.6 s in the middle case.
+- Two secrets: 5 of 5 heals found a repair that brings both back.
+
+**Went wrong on the way**
+
+- The first run with two secrets healed right after a reset, when there was no good checkpoint, and stopped with an error.
+- The second one threw the new test out every time, because "2840" wasn't found in "2,840". Fixed, and a test that can't be used is now written again, up to three times.
+- After an approval, the real agent wasn't asked the new test. Found while reading the results of the third run, and fixed.
+- New code was pulled onto `dtm-home` for that run without restarting the website, which reads its pages from the same folder. For about a minute the live site had the new page and the old server.
+
+**Decided**
+
+- The second reader stays out if it raises one false alarm. That was set before its run. Counting landmarks as well as names was decided after it, and the write-up says so.
+- Anyone who isn't a single known contact, such as the family group, gets every rule.
+- The final test was not run again. It was made to be run once.
+
+**Still unknown**
+
+- How long the first load takes after an hour asleep. The next try is tonight.
