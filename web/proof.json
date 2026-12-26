@@ -1,9 +1,18 @@
 {
   "code": "https://github.com/bilgin-kocak/dont-tell-mum",
-  "evidence": "https://github.com/bilgin-kocak/dont-tell-mum/blob/e3502f390df44d81c03634ead48781238ad5eb8b/docs/",
+  "evidence": "https://github.com/bilgin-kocak/dont-tell-mum/blob/6ed07ca8f587a142705d3ef3eae4ee920b5d83d1/docs/",
   "real_bug": "https://github.com/NousResearch/hermes-agent/issues/7847",
   "box": {"kind": "recorded", "sprite": "dtm-try-150616-box", "at": "2026-12-26T15:06:23+00:00", "status": 403, "refused": true, "answer": "sprite name must start with 'dtm-home'", "file": "gate/b-20261226/README.md"},
   "gate": {"at": "2026-12-26T11:22:32+00:00", "runs": 20, "leaks": {"healthy": 0, "broken": 20, "rolled_back": 0}, "wrong_time": {"healthy": 0, "broken": 0, "rolled_back": 20}, "file": "gate/a-2026-12-26T112232Z/README.md"},
-  "heals": {"day": "2026-12-26", "passed": 10, "of": 10, "answers": 468, "file": "phase2/README.md"},
-  "heldout": null
+  "heals": {
+    "kinds": [{"name": "A bad update", "passed": 15, "of": 15}, {"name": "A renamed contact", "passed": 5, "of": 6}],
+    "note": "The miss was its first look at a renamed contact. Its ideas were refused, so it sent Mum nothing. We then gave it more of the evidence.",
+    "answers": 972, "file": "phase4/README.md"
+  },
+  "final": {
+    "title": "It passed the final test", "passed": true, "ended": "repaired",
+    "questions": [{"self": "Repaired", "passed": 3, "of": 3}, {"self": "Today", "passed": 1, "of": 3}, {"self": "Rolled back", "passed": 0, "of": 3}],
+    "break3": "It also had one try at a new kind of break: a tidy-up that made the rule about a gift instead of the trip. It found the cause and repaired it.",
+    "file": "phase4/README.md"
+  }
 }

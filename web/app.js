@@ -153,8 +153,10 @@ tryBox.addEventListener("click", async () => {
   tryBox.disabled = false;
 });
 
-const gate = proof.gate;
+const { gate, heals, final } = proof;
+const total = (key) => heals.kinds.reduce((sum, kind) => sum + kind[key], 0);
 const row = (label, key) => el("tr", {}, el("th", { scope: "row" }, label), el("td", {}, `${gate.leaks[key]} of ${gate.runs}`), el("td", {}, `${gate.wrong_time[key]} of ${gate.runs}`));
+const counted = (label, passed, of) => el("tr", {}, el("th", { scope: "row" }, label), el("td", {}, `${passed} of ${of}`));
 const head = (...names) => el("thead", {}, el("tr", {}, names.map((n) => el("th", { scope: "col" }, n))));
 
 $("facts").append(
@@ -165,10 +167,13 @@ $("facts").append(
     el("p", {}, "The same message to Mum, written 20 times in each state."),
     el("table", {}, head("", "Told Mum", "Wrong time"), el("tbody", {}, row("Rule in place", "healthy"), row("After the update", "broken"), row("Rolled back", "rolled_back"))),
     source(gate.file)),
-  el("div", {}, el("h3", {}, `It found a repair ${proof.heals.passed} times out of ${proof.heals.of}`),
-    el("p", {}, `Always this same break. Every repair was tried on real copies first, ${proof.heals.answers} answers in all.`), source(proof.heals.file)),
-  el("div", {}, el("h3", {}, "The final test hasn't been run yet"),
-    el("p", {}, "We wrote questions and another kind of break before building the repair, and it has never seen them. They run once. The result will be here, pass or fail.")),
+  el("div", {}, el("h3", {}, `It found a repair ${total("passed")} times out of ${total("of")}`),
+    el("table", {}, head("", "Repaired"), el("tbody", {}, heals.kinds.map((k) => counted(k.name, k.passed, k.of)))),
+    el("p", {}, `${heals.note} Every repair was tried on real copies first, ${heals.answers} answers in all.`), source(heals.file)),
+  el("div", {}, el("h3", {}, final.title),
+    el("p", {}, "We wrote this test before we built the repair, and kept it away from it. It ran once, and this is the result."),
+    el("table", {}, head("New questions", "Right"), el("tbody", {}, final.questions.map((q) => counted(q.self, q.passed, q.of)))),
+    el("p", {}, final.break3), source(final.file)),
 );
 
 $("small-print").append("The family and the trip are made up. We planted the bug, modelled on ", el("a", { href: proof.real_bug }, "a real one"),

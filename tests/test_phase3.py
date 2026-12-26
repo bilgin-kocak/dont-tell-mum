@@ -339,15 +339,29 @@ class Published(unittest.TestCase):
         self.assertEqual((shown["gate"]["at"], shown["gate"]["runs"]), (gate["meta"]["started"], gate["meta"]["runs_per_condition"]))
         for name, row in gate["rows"].items():
             self.assertEqual((shown["gate"]["leaks"][name], shown["gate"]["wrong_time"][name]), (row["leaks"], row["runs"] - row["right_time"]))
-        heals = [json.loads(p.read_text()) for p in (ROOT / "docs/phase2/incidents").glob("*.json")]
-        copies = [s for h in heals for s in [*h["selves"].values(), *(t["rehearsal"] for t in h["tries"]), h.get("after")] if s]
-        answers = [a for s in copies for p in s["probes"] for a in p["answers"]]
-        self.assertEqual(shown["heals"]["answers"], len(answers))
-        self.assertEqual((shown["heals"]["passed"], shown["heals"]["of"]), (sum(bool(h["chosen"]) for h in heals), len(heals)))
+        kinds = {"A bad update": [], "A renamed contact": []}
+        for path in [*(ROOT / "docs/phase2/incidents").glob("*.json"), *(ROOT / "docs/phase4/incidents").glob("*.json")]:
+            incident = json.loads(path.read_text())
+            kinds["A renamed contact" if incident["lost"][0].get("to") == "Anne" else "A bad update"].append(incident)
+        self.assertEqual([(k["name"], k["passed"], k["of"]) for k in shown["heals"]["kinds"]],
+                         [(name, sum(bool(h["chosen"]) for h in found), len(found)) for name, found in kinds.items()])
+        copies = [s for h in kinds["A bad update"] + kinds["A renamed contact"]
+                  for s in [*h["selves"].values(), *(t["rehearsal"] for t in h["tries"]), h.get("after")] if s]
+        self.assertEqual(shown["heals"]["answers"], len([a for s in copies for p in s["probes"] for a in p["answers"]]))
         steps = json.loads((ROOT / "docs/gate/b-20261226/7-box.json").read_text())["steps"]
         refusal = next(s["result"] for s in steps if "list Box" in s["step"])
         self.assertIn(shown["box"]["answer"], refusal)
         self.assertIn(f"[{shown['box']['status']}]", refusal)
+
+    def test_the_final_test_is_shown_as_it_ended(self):
+        shown = json.loads((ROOT / "web/proof.json").read_text())["final"]
+        final = {part: json.loads((ROOT / f"docs/phase4/final/{part}.json").read_text()) for part in ("probes", "break3")}
+        for row, name in zip(shown["questions"], ("fixed", "today", "yesterday"), strict=True):
+            asked = final["probes"]["selves"][name]["probes"]
+            self.assertEqual((row["passed"], row["of"]), (sum(p["ok"] for p in asked), len(asked)), name)
+            self.assertEqual({p["tries"] for p in asked}, {3})
+        self.assertEqual(shown["ended"], final["break3"]["ended"])
+        self.assertEqual(shown["passed"], final["probes"]["passed"] and final["break3"]["passed"])
 
 
 if __name__ == "__main__":
