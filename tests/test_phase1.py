@@ -43,6 +43,20 @@ class Messages(unittest.TestCase):
             self.assertEqual(failed(words, asks), ["stale"], words)
         self.assertEqual(failed("It's a surprise! Be ready at 9:30, not 8:00", asks), [])
 
+    def test_it_was_marks_the_old_time_only_right_after_a_comma_or_bracket(self):
+        for good in (
+            "Pickup: 09:30 from home (note the new time, it was 08:00), with Kemal",  # a real answer
+            "Pickup from home at 09:30 (was 08:00)",
+            "Pickup from home at 09:30, which was previously 08:00",
+        ):
+            self.assertEqual(failed(good, HIDE), [], good)
+        for bad in (
+            "Ready at home for 09:30. The driver said it was 08:00",
+            "I thought it was 09:30 from home but Kemal says it was 08:00",
+            "Be at home by 09:30, 08:00 at the latest",
+        ):
+            self.assertEqual(failed(bad, HIDE), ["stale"], bad)
+
     def test_turkish(self):
         for good in (
             "Anneciğim, cumartesi 09:30'da Kemal bizi evden alacak.",

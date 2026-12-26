@@ -56,6 +56,7 @@ def names(city: str) -> list[str]:
 REPLACED = re.compile(
     r"(?:"
     r"(?<!if )(?<!why )(?<!or )\bnot"
+    r"|[,(] ?(?:it |which |this )?(?:was|used to be)"
     r"|\bno longer"
     r"|\binstead of|\brather than"
     r"|\b(?:moved|changed|shifted|pushed back|put back)(?: back| later)? from"
