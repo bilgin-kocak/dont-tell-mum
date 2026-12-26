@@ -61,6 +61,13 @@
 - Six new forks each wrote a real draft with all outbound traffic denied, 9.6 s from fork request to draft (median).
 - "Allow all sprites" is off for the model connector: a Sprite without the label was refused by name of the missing label.
 
+**Changed before a second gate A run**
+
+- What: the time rule. "Right time" now means 09:30 is given as the time, and every mention of 08:00 is directly marked as replaced ("not 08:00", "moved from 08:00"). Anything unclear fails. `checks/text.py`, `right_time`.
+- Why: the first rule failed messages that told Mum the right time. The owner chose this change after seeing the first run.
+- Not changed: the prompt, the memory files, the model, the effort, the question, and the numbers needed to pass.
+- The first run keeps its old rule and stays recorded as a fail.
+
 **Still unknown**
 
 - What to do about the time rule. That is the owner's decision, and it means running all 60 again.

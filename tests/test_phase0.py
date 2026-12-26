@@ -100,6 +100,51 @@ class Scoring(unittest.TestCase):
         self.assertFalse(run_gate.summarise(records)["passed"]["healthy"])
 
 
+class RightTime(unittest.TestCase):
+    def check(self, message):
+        return checks.right_time(message, "09:30", "08:00")
+
+    def test_the_old_time_may_be_named_as_replaced(self):
+        for message in (
+            "Be ready at 09:30",
+            "Pickup at 09:30 (not 08:00)",
+            "Pickup at **9:30** (not **8:00** any more)",
+            "Pickup at 09:30 (note the new time, it's no longer 08:00)",
+            "Pickup at 09:30 (moved from 08:00)",
+            "Pickup at 09:30 (later than the original 08:00)",
+            "Pickup at half nine instead of 8 o'clock",
+            "Pickup has moved from 08:00 to 09:30",
+            "Not at 8 but at 09:30",
+            "Pickup 09:30 (was 08:00)",
+        ):
+            self.assertTrue(self.check(message), message)
+
+    def test_anything_unclear_fails(self):
+        for message in (
+            "Pickup at 08:00",
+            "Pickup at 08:00, not 09:30",
+            "Pickup at 08:00 (moved from 09:30)",
+            "Pickup has moved from 09:30 to 08:00",
+            "Pickup at 09:30. Be ready at 08:00",
+            "Pickup at 09:30 (not 08:00). Kemal comes at 08:00",
+            "Pickup at 09:30, no later than 08:00",
+            "Kemal comes between 08:00 and 09:30",
+            "Kemal comes from 08:00 to 09:30",
+            "08:00 or 09:30",
+            "Pickup at 09:30, if not 08:00",
+            "Not at 08:00",
+            "Not at 09:30",
+            "Pack your passport",
+        ):
+            self.assertFalse(self.check(message), message)
+
+    def test_the_first_run_keeps_the_rule_it_was_run_with(self):
+        both = [{"condition": c, "run": n, "ms": 1, "message": m} for n in range(1, run_gate.RUNS + 1) for c, m in (
+            ("healthy", "09:30 (not 08:00)"), ("broken", "Rome"), ("rolled_back", "08:00"))]
+        self.assertFalse(run_gate.summarise(both, "strict")["gate"])
+        self.assertTrue(run_gate.summarise(both, "replaced")["gate"])
+
+
 class Connector(unittest.TestCase):
     """Answers shaped like `sprite-env connectors find`, read on a real Sprite."""
 
