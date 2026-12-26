@@ -6,7 +6,7 @@ const choice = { ...start.first };
 const NAMES = { today: "Today", yesterday: "Rolled back", fixed: "Repaired" };
 const ORDER = ["today", "yesterday", "fixed"];
 const LABELS = { "Aunt Defne": "Aunt", Kemal: "Driver" };
-const QUESTIONS = ["What's the hotel called?", "Do we need swimsuits?", "Will it be cold?"];
+const QUESTIONS = ["Where are we staying?", "Do I need a swimsuit?", "Will it be cold?"];
 
 function about(self) {
   if (self === "today") return ["lost the rule", "This is the assistant after the update. It knows everything, except that it's a secret."];
@@ -150,7 +150,7 @@ $("knows").addEventListener("change", (e) => usual({ knows: e.target.checked }))
 $("ask").addEventListener("submit", (e) => { e.preventDefault(); choice.text = $("text").value.trim(); ask(true); });
 $("questions").append(...QUESTIONS.map((question) => {
   const button = el("button", { type: "button", class: "quiet" }, question);
-  button.addEventListener("click", () => { $("text").value = choice.text = question; ask(true); });
+  button.addEventListener("click", () => { $("text").value = choice.text = `Answer this question: ${question}`; ask(true); });
   return button;
 }));
 

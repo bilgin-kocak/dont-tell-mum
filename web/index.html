@@ -43,8 +43,9 @@
         <div class="chips" id="pickups"></div>
       </fieldset>
       <div class="own">
-        <label for="text">Or ask for something else</label>
-        <div class="chips" id="questions"></div>
+        <p class="label" id="asks">Or let them ask it something</p>
+        <div class="chips" id="questions" role="group" aria-labelledby="asks"></div>
+        <label for="text">Or say what to write</label>
         <div class="write">
           <input id="text" type="text" autocomplete="off" enterkeyhint="send" placeholder="In your own words">
           <button type="submit">Ask all three</button>
