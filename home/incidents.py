@@ -96,7 +96,8 @@ def approve(journal: Journal, name: str | None = None, say=print) -> dict:
                  "before_id": sprites.checkpoint(sprites.AGENT, f"before-{at}")}
     save(journal, incident)  # if anything below stops halfway, the hold stays
     sprites.mind(sprites.AGENT, "/patch", {"ops": ops, "digest": memory["digest"]})
-    after = selves.judge(sprites.AGENT, journal)
+    # The real agent has to pass what its copy passed: the usual questions and the tests of the other rules.
+    after = selves.judge(sprites.AGENT, journal, None, [*selves.visible(), *(t for t in incident.get("tests", []) if t["used"])])
     incident["after"] = after
     if after["ok"]:
         incident |= {"status": "repaired", "after_id": sprites.checkpoint(sprites.AGENT, f"after-{at}")}

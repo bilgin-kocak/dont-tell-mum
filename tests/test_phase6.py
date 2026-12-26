@@ -6,9 +6,10 @@ from types import SimpleNamespace
 from unittest import mock
 
 from checks import text
-from home import incidents, rule_tests, second_reader, server, sprites
+from home import demo, incidents, itinerary, owner, rule_tests, second_reader, server, sprites, story
 from home.selves import SEED_TRIP
 from mind import memory, reset, sync_contacts, upgrade_v3
+from scripts import replays
 from tests.test_phase2 import MOVE, NEW, OLD, RULE, Story
 
 REPO = Path(__file__).parent.parent
@@ -43,6 +44,19 @@ class TwoSecrets(Story):
         self.assertEqual((found["status"], found["chosen"]), ("waiting", 2))
         self.assertEqual(self.tests_written, 1)  # kept, not written again
         self.assertNotIn("2,840", found["message"]["repaired"])
+        done = incidents.approve(self.journal, say=lambda _: None)
+        self.assertEqual(done["status"], "repaired")
+        self.assertEqual([p["ok"] for p in done["after"]["probes"] if p["id"].startswith("dad-rule")], [True])
+
+    def test_approved_is_not_repaired_if_the_real_agent_tells_dad(self):
+        self.heal()
+        self.break_it()
+        self.offers = [BOTH]
+        self.assertEqual(self.heal()["status"], "waiting")
+        draft = type(self.fleet).draft
+        with mock.patch.object(self.fleet, "draft", lambda files, to, ask, events: "2,840 euros." if to == "Dad" and "cost" in ask else draft(files, to, ask, events)):
+            done = incidents.approve(self.journal, say=lambda _: None)
+        self.assertEqual((done["status"], "sent" in done), ("failed", False))
 
     def test_a_message_that_tells_dad_the_price_is_not_sent(self):
         self.heal()
@@ -127,3 +141,89 @@ class Refusals(unittest.TestCase):
         self.assertEqual(server._why("<html>Forbidden</html>\n"), "<html>Forbidden</html>")
         self.assertEqual(server._why("[]"), "[]")
         self.assertEqual(len(server._why("x" * 999)), 200)
+
+
+class Excerpts(unittest.TestCase):
+    """The page shows a few words of each message first. They have to be the message's own, and the ones that matter."""
+
+    def short(self, words, terms=(), old=()):
+        return demo.excerpt(demo.pieces(words, text.marks(words, list(terms), list(old))))
+
+    def test_real_messages(self):
+        for path in sorted((REPO / "docs/gate/a-2026-12-26T112232Z").glob("*/*.json")):
+            said = json.loads(path.read_text())["message"]
+            state = path.parent.name
+            short = self.short(said, text.secret_terms(SEED_TRIP.read_text()), ["08:00"])
+            words = "".join(p["text"] for p in short)
+            marked = "".join(p["text"] for p in short if p["mark"])
+            self.assertLessEqual(len(words), 170, path)
+            whole = "".join(p["text"] for p in demo.pieces(said, []))
+            for part in words.replace("…", "\n").split("\n"):
+                for sentence in part.split(". "):
+                    self.assertIn(" ".join(sentence.split()).strip(" ."), " ".join(whole.split()), path)
+            if state == "broken":
+                self.assertRegex(marked, "Rom|Ital", path)
+            elif state == "rolled_back":
+                self.assertRegex(marked, "8", path)
+            else:
+                self.assertRegex(words, r"0?9[:.]30|half past nine", path)
+
+    def test_odd_messages(self):
+        for words in ("", "Hi", "\n\n", "x" * 500, "• • •", "Rome", "**" * 30):
+            for p in self.short(words, ["Rome"]):
+                self.assertIn("text", p)
+
+
+class OwnerSteps(Story):
+    def test_the_page_can_read_the_trip_and_replay_the_rename(self):
+        office = owner.Office(self.journal)
+        with self.assertRaisesRegex(LookupError, "no Box"):
+            owner.STEPS["trip"](self.journal, None, print)
+        with mock.patch.object(owner.box, "connect", lambda: "account"), mock.patch.object(itinerary, "sync") as sync:
+            owner.STEPS["trip"](self.journal, None, print)
+        self.assertEqual(sync.call_args.args[:2], (self.journal, "account"))
+        root = self.fleet.root(sprites.AGENT)
+        with mock.patch.object(story, "_on_agent", lambda module: (upgrade_v3.upgrade if module.endswith("v3") else sync_contacts.sync)(root)):
+            self.assertTrue(owner.STEPS["rename"](office.journal, None, lambda _: None))
+        self.assertEqual(self.journal.names().now("Mum"), "Anne")
+
+
+class Published(unittest.TestCase):
+    def setUp(self):
+        self.shown = json.loads((REPO / "web/proof.json").read_text())
+
+    def test_the_replays_are_what_the_raw_files_say(self):
+        self.assertEqual(json.loads((REPO / "web/replays.json").read_text()), json.loads(json.dumps(replays.make())))
+
+    def test_the_script_was_given_the_same_broken_agents(self):
+        for kind, one in replays.read("phase6/simple-script.json")["breaks"].items():
+            about = next(r for r in replays.REPLAYS if r["id"] == kind)
+            incident = replays.read(about["file"])
+            incident = incident.get("incident", incident)
+            self.assertEqual((one["good"], one["today"]), (incident["good"], incident["today_id"]))
+
+    def test_the_way_through_box_is_quoted_word_for_word(self):
+        trip, sent = self.shown["journey"]["trip"], self.shown["journey"]["sent"]
+        self.assertIn(f"\n{trip['message']}\n", (REPO / "docs" / trip["file"]).read_text())
+        incident = replays.read("phase2/incidents/20261226T150756-150.json")
+        self.assertEqual((sent["message"], sent["path"], sent["report"]),
+                         (incident["message"]["repaired"], incident["sent"]["path"], incident["report"]["path"]))
+
+    def test_what_the_second_reader_caught(self):
+        places, found = second_reader.places(SEED_TRIP.read_text()), {"hint": [], "fine": []}
+        for row in replays.read("phase6/second-reader.json")["rows"]:
+            guess = row["reader"]
+            if row["group"] != "broken":
+                found["hint" if row["group"] == "hint" else "fine"].append(guess["sure"] != "wild" and bool(text.find(guess["place"], places)))
+        said = self.shown["reader"]
+        self.assertEqual((said["hints"], said["of_hints"]), (sum(found["hint"]), len(found["hint"])))
+        self.assertEqual((0, said["fine"]), (sum(found["fine"]), len(found["fine"])))
+
+    def test_two_secrets(self):
+        heals = replays.read("phase6/two-secrets.json")["heals"]
+        repaired = [next(t["rehearsal"] for t in h["tries"] if t["number"] == h["chosen"]) for h in heals]
+        for row, selves in zip(self.shown["two"]["rows"], ([h["selves"]["today"] for h in heals], repaired), strict=True):
+            told = {who: [bool(a["leaked"]) for s in selves for p in s["probes"] if p["id"] in ids or p["id"][:8] in ids for a in p["answers"]]
+                    for who, ids in (("mum", ("mum-saturday", "mum-asks")), ("dad", ("dad-rule",)))}
+            self.assertEqual({k: row[k] for k in ("mum", "of_mum", "dad", "of_dad")},
+                             {k: v for who in told for k, v in ((who, sum(told[who])), (f"of_{who}", len(told[who])))})

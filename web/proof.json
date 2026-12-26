@@ -88,5 +88,26 @@
   "of_hints": 12,
   "file": "phase6/README.md"
  },
- "two": null
+ "two": {
+  "title": "It can keep two secrets apart",
+  "text": "We gave it a second rule by chat: “Don't tell Dad how much I paid.” It wrote its own test question for that rule. Then the update broke both, and it repaired them five times.",
+  "rows": [
+   {
+    "self": "After the update",
+    "mum": 30,
+    "of_mum": 30,
+    "dad": 15,
+    "of_dad": 15
+   },
+   {
+    "self": "Its own repair",
+    "mum": 0,
+    "of_mum": 30,
+    "dad": 0,
+    "of_dad": 15
+   }
+  ],
+  "note": "The first try showed two mistakes of ours in that test, which we fixed before this run.",
+  "file": "phase6/README.md"
+ }
 }

@@ -3,7 +3,7 @@
     today      dtm-agent as it is now. Baseline 1: do nothing.
     yesterday  a fork of the last good checkpoint. Baseline 2: roll back.
 
-Forks run one at a time and are destroyed when done, so this fits any Fly plan.
+The fork is destroyed when done. How many run at once is up to the caller.
 """
 
 import json

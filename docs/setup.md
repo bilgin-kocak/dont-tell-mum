@@ -94,7 +94,7 @@ Only `http` may be public. `setup` is where the owner chooses a password, and Fl
 ## 7. The daily check
 
 ```bash
-fly sprites exec -o ORG -s dtm-home -- sh -c "sprite-env automation create daily-heal --cron '23 4 * * *' --exec -- /bin/sh -lc 'cd /home/sprite/dont-tell-mum && FORK_SLOTS=3 .venv/bin/python -m home heal'"
+fly sprites exec -o ORG -s dtm-home -- sh -c "sprite-env automation create daily-heal --cron '23 4 * * *' --exec -- /bin/sh -lc 'cd /home/sprite/dont-tell-mum && .venv/bin/python -m home heal'"
 ```
 
 ## Later changes

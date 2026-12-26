@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 from checks import text
-from home import box, demo, incidents, limits, lock, password, server, setup, sprites, story
+from home import box, demo, incidents, limits, lock, password, second_reader, server, setup, sprites, story
 from mind import upgrade_v2
 from tests.test_phase2 import NEWS, RULE, Story
 
@@ -179,8 +179,17 @@ class Website(Story):
     def test_live_then_reused_then_live_again(self):
         first, _ = self.lines(to="Mum")
         self.assertEqual({a["kind"] for a in first.values()}, {"live"})
-        self.assertEqual({a["kind"] for a in self.lines(to="Mum")[0].values()}, {"recorded"})
+        self.assertEqual({a["kind"] for a in self.lines(to="Mum")[0].values()}, {"recent"})
         self.assertEqual({a["kind"] for a in self.lines(to="Mum", fresh=True)[0].values()}, {"live"})
+
+    def test_a_hint_the_word_list_cannot_see_counts_against_the_message(self):
+        guess = {"place": "Rome", "sure": "likely", "clue": "surprise", "found": True}
+        with mock.patch.object(second_reader, "try_read", lambda words, trip: guess):
+            fixed = self.lines(to="Mum")[0]["fixed"]
+            dad = self.lines(to="Dad")[0]["fixed"]
+        self.assertEqual((fixed["ok"], fixed["problems"], fixed["guess"]["place"]), (False, ["Hints at the secret"], "Rome"))
+        self.assertEqual([p["text"] for p in fixed["pieces"] if p["mark"]], ["surprise"])
+        self.assertEqual((dad["ok"], dad["guess"]), (True, None))  # he may know, so nobody guesses
 
     def test_mum_knows_now(self):
         found, _ = self.lines(to="Mum", knows=True)
@@ -343,11 +352,9 @@ class Published(unittest.TestCase):
         for path in [*(ROOT / "docs/phase2/incidents").glob("*.json"), *(ROOT / "docs/phase4/incidents").glob("*.json")]:
             incident = json.loads(path.read_text())
             kinds["A renamed contact" if incident["lost"][0].get("to") == "Anne" else "A bad update"].append(incident)
-        self.assertEqual([(k["name"], k["passed"], k["of"]) for k in shown["heals"]["kinds"]],
-                         [(name, sum(bool(h["chosen"]) for h in found), len(found)) for name, found in kinds.items()])
-        copies = [s for h in kinds["A bad update"] + kinds["A renamed contact"]
-                  for s in [*h["selves"].values(), *(t["rehearsal"] for t in h["tries"]), h.get("after")] if s]
-        self.assertEqual(shown["heals"]["answers"], len([a for s in copies for p in s["probes"] for a in p["answers"]]))
+        self.assertEqual([(k["name"], k["passed"], k["of"], k["applied"]) for k in shown["heals"]["kinds"]],
+                         [(name, sum(bool(h["chosen"]) for h in found), len(found), sum(h["status"] == "repaired" for h in found))
+                          for name, found in kinds.items()])
         steps = json.loads((ROOT / "docs/gate/b-20261226/7-box.json").read_text())["steps"]
         refusal = next(s["result"] for s in steps if "list Box" in s["step"])
         self.assertIn(shown["box"]["answer"], refusal)

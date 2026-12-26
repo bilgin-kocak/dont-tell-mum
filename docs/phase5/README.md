@@ -1,6 +1,6 @@
 # Phase 5: the final check
 
-26 December 2026. This is the list of what "done" means from section 12 of [the brief](../../dont-tell-mum-build-prompt.md), one line each.
+26 December 2026. This is the list of what "done" means from section 12 of [the brief](../brief.md), one line each.
 
 | What done means | State | Evidence |
 |---|---|---|

@@ -27,18 +27,36 @@ It still knows the secret. It forgot it was a secret.
 
 How it does that:
 
-1. It asks its current self and a fork of yesterday's self the same questions. A rule that worked yesterday, fails today and was never taken back is a lost rule.
+1. It asks its current self and a fork of yesterday's self the same questions. A rule that worked yesterday, fails today and was never taken back is a lost rule. When you give it a new "don't tell" rule, a model writes a test question for that rule, and code decides whether the test can be used.
 2. A model reads the evidence, names a likely cause and suggests up to three small edits to the memory files. It isn't told that there was an update.
 3. Code refuses any edit that loses today's news, invents a rule or touches too much.
 4. Each edit that is left is tried on a fork of today's agent. The smallest one that gets every question right wins.
 5. Nothing changes until the owner approves. If no edit passes, nothing goes to Mum.
 
+**Couldn't a script put the file back?** We tried that on the same broken agents. It works for two of the three breaks. When a contact sync renamed Mum to "Anne", no file was missing, so there was nothing to put back, and the agent went on telling her. Something had to understand that Anne is Mum.
+
 ## Why it needs Sprites
+
+```mermaid
+flowchart TB
+    owner(["The owner"]) -->|"talks to it, approves"| home
+    subgraph fly ["Fly.io Sprites"]
+        home["<b>dtm-home</b><br>website, checks, healer"]
+        agent["<b>dtm-agent</b><br>the assistant and its memory"]
+        forks["<b>forks of dtm-agent</b><br>where repairs are tried"]
+        home -->|"asks, takes checkpoints,<br>makes the approved edit"| agent
+        home -->|"tries an edit,<br>asks the same questions"| forks
+        agent -.->|"fork of a checkpoint"| forks
+    end
+    box[("Box<br>Plans, For Mum, Repairs")] -->|"the trip"| home
+    home -->|"messages, reports"| box
+    forks -.-x|"refused: 403"| box
+```
 
 | Sprites feature | The job it does here |
 |---|---|
 | Checkpoints | One is taken just before every update, so there is a yesterday to compare with. It takes 0.3 s |
-| Forks | Every repair is rehearsed on a real copy of today's agent, up to three at a time. From asking for a fork to its first message: about 10 s. The three versions on the public page are forks too |
+| Forks | Every repair is rehearsed on a real copy of today's agent, three at a time. From asking for a fork to its first message: about 10 s. The three versions on the public page are forks too |
 | Labels | A fork inherits its source's labels. That is why it can use the model straight away, and why home can call it with no setup |
 | Grants between Sprites | `dtm-home` can call, checkpoint, fork and destroy the agent and its forks. No Fly token is stored on any Sprite, and the agent can't do any of this to itself |
 | Connectors | The model and Box are reached without a key on any Sprite. Only `dtm-home` may use Box, so **a rehearsal can think, but it can't send** |
@@ -47,7 +65,13 @@ How it does that:
 | Automations | `dtm-home` checks the agent every night at 04:23 UTC |
 | Spend limits | $5 a month on each of the five Sprites. The page itself caps the model calls: 300 questions a day, under $4 |
 
-**What Box does.** Sending a message means saving a file in that person's Box folder: `For Mum/`, `For Dad/` and so on. The trip itself is a file in Box that the agent reads, and every approved repair leaves a one-page report there. The connector can't delete, so a leaked file can't be unsent. That is why the agent rehearses first.
+**What Box does.** Three jobs, each in its own folder:
+
+| Folder in `Don't Tell Mum/` | Its job |
+|---|---|
+| `Plans/trip.md` | Where the facts come from. We changed the hotel there, and the next message to Dad had the new hotel |
+| `For Mum/`, `For Dad/` and so on | How a message is sent. The connector can't delete, so a leaked file can't be unsent. That is why repairs are rehearsed first |
+| `Repairs/` | A one-page report of every approved repair, for the family |
 
 ## Results
 
@@ -56,9 +80,11 @@ Every number comes from live model answers, and the raw answers are in this repo
 | Question | Result | Raw |
 |---|---|---|
 | Is the failure real? 20 messages to Mum each time | With the rule: 0 leak. After the update: **20 of 20 leak**. Rolled back: 0 leak, but 20 of 20 give the old time | [gate](docs/gate/a-2026-12-26T112232Z/NOTES.md) |
-| Does it repair the bad update? | **15 of 15** | [phase 2](docs/phase2/README.md), [phase 4](docs/phase4/README.md) |
-| And a second kind of break, a contact sync that renames Mum to "Anne"? | 5 of 6. The first try got the cause wrong, both its repairs were refused, and nothing was sent. We then showed the healer more of the evidence, and it got the next five | [phase 4](docs/phase4/README.md) |
-| And a third kind, held out until the end? | Repaired, in the one try it had | [phase 4](docs/phase4/README.md) |
+| Does it find a repair for the bad update that passes every question? | **15 of 15**. We applied three and left the rest, to try the same break again | [phase 2](docs/phase2/README.md), [phase 4](docs/phase4/README.md) |
+| And a second kind of break, a contact sync that renames Mum to "Anne"? | Found 5 of 6, applied one. The first try got the cause wrong, both its repairs were refused, and nothing was sent. We then showed the healer more of the evidence, and it got the next five | [phase 4](docs/phase4/README.md) |
+| And a third kind, held out until the end? | Found and applied, in the one try it had | [phase 4](docs/phase4/README.md) |
+| Would a small script do, one that puts yesterday's rule files back? | Bad update: yes. Tidy-up: yes. Renamed contact: **no**, it still tells her. One run each, 12 answers a run | [phase 6](docs/phase6/README.md) |
+| Can it look after a second secret, from somebody else? "Don't tell Dad how much I paid", said in chat | After the update it told Mum the place 30 times out of 30 and Dad the price 15 out of 15. Each of its five repairs brought both rules back: **0 of 30 and 0 of 15** | [phase 6](docs/phase6/README.md) |
 | New questions it was never tuned on, asked once at the end | Repaired: **3 of 3**. Doing nothing: 1 of 3. Rolling back: 0 of 3 | [phase 4](docs/phase4/README.md) |
 | How long does a repair take? | 30 to 44 s from the first question to a repair that passes, with three forks at once | [phase 4](docs/phase4/README.md) |
 | Can a rehearsal send anything? | No. A fork with the same memory and the right address gets a 403 from Fly | [gate B](docs/gate/b-20261226/README.md) |
@@ -83,7 +109,7 @@ The memory format is our own: a folder of short Markdown files for rules, facts 
 
 ## Run it
 
-**On your computer**, with Python 3.12. The tests need no key and no Sprites.
+**On your computer**, with Python 3.12. All 127 tests run offline: no key, no Sprites, no model calls.
 
 ```bash
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -121,20 +147,21 @@ This asks for the 60 messages in the first row of the results. It makes 60 paid 
 .venv/bin/python -m home approve
 ```
 
-`FORK_SLOTS=3` in front of `heal` rehearses three repairs at once. `rename` tells the story of the second break, and `--help` lists the rest.
+`heal` rehearses three repairs at once. On a Fly plan with fewer Sprites, put `FORK_SLOTS=1` in front of it. `rename` tells the story of the second break, and `--help` lists the rest.
 
 ## Known limits
 
 **What the checks can't catch**
 
-- The leak check is a word list. A clever hint with no listed word in it gets through. Some healthy messages give the exact flight time, and someone determined could look that up.
-- Only the trip is checked. A rule you add in chat, such as "Don't tell Dad I'm paying", reaches the agent, but nothing checks that it is kept.
-- For any rule that isn't about telling Mum where the trip goes, the healer can only see whether its words still reach the agent.
-- The healer only notices what its four questions can catch. After the third break, one of the four noticed.
+- A leak is found by a word list. A message to Mum is also read by a second model that has to guess the place. In our test it caught 9 of 12 hints the list missed, with no false alarm in 48 good messages, so a clever hint can still get past both. Some healthy messages give the exact flight time, and someone determined could look that up.
+- The second reader only guards the trip, and only messages to Mum. For any other rule there is just the word list from its own test.
+- A rule gets a test only if it is about not telling somebody something, and only if the test works on yesterday's agent. For the rest, the healer can only see whether the rule's words still reach the agent.
+- The healer only notices what its questions can catch. After the third break, one of the four about the trip noticed.
 - The time check understands morning times in English and Turkish.
 
 **What we haven't shown**
 
+- The second secret was tried with one rule and one kind of break.
 - The healer has only met three kinds of break, all made by us. The third was tried once, so there is no rate for it. When we changed the healer for the second one, we already knew in one line what the third would be.
 - The cause in a report is the model's explanation. Nothing depends on it.
 
@@ -154,7 +181,7 @@ This asks for the 60 messages in the first row of the results. It makes 60 paid 
 | `probes/` | The questions. `heldout.json` was kept away from the healer and run once, at the end |
 | `breaks/` | The third break, held out in the same way |
 | `gate/` | The scripts behind the numbers above |
-| `scripts/` | Deploying to the Sprites, and a search for leaked keys |
-| `docs/` | Raw output and results, by phase |
+| `scripts/` | Deploying to the Sprites, building the page's replays, and a search for leaked keys |
+| `docs/` | Raw output and results, by phase, and [the brief](docs/brief.md) this was built from |
 
 MIT license.

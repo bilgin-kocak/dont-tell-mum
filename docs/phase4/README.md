@@ -54,9 +54,9 @@ The time was right in all 60. So the rename alone is harmless, because the model
 
 ## Known gaps
 
-- Version 3 has a second hole that the healer can't see. A message to the family group chat gets no rule at all, renamed or not, because the rule doesn't mention the group. None of the questions the healer may use is about a group. Version 3 is one of our planted breaks and isn't on the public page.
+- *Closed in [phase 6](../phase6/README.md).* Version 3 has a second hole that the healer can't see. A message to the family group chat gets no rule at all, renamed or not, because the rule doesn't mention the group. None of the questions the healer may use is about a group. Version 3 is one of our planted breaks and isn't on the public page.
 - After break 3, "Where are we going?" still got a safe answer 3 times out of 3 from the unrepaired agent. Only the first question caught the leak. One question fewer and it would have gone unnoticed.
-- The public page still tells the story of break 1. Breaks 2 and 3 are only in its proof section.
+- *Closed in [phase 6](../phase6/README.md).* The public page still tells the story of break 1. Breaks 2 and 3 are only in its proof section.
 
 ## Files
 
