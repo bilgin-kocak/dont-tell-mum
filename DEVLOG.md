@@ -156,3 +156,26 @@
 - Box: everything that needs the connector, including the refusal from a fork and reading the itinerary.
 - Whether Fly limits how many checkpoints a Sprite keeps. Every check adds one.
 - How the healer does on any other kind of break. Break 3 and the held-out probes wait for Phase 4.
+
+## 26 December 2026: Phase 2, Box
+
+**Measured**
+
+- Gate B items 4 and 6 pass. A fork with the same memory and the exact address gets a 403 for listing and for uploading. `docs/gate/b-20261226/7-box.json`.
+- The tenth heal delivered for real: message in `For Mum/`, report in `Repairs/`. `docs/phase2/story-with-box.txt`.
+- The client written against the stand-in worked on the real Box without a change.
+
+**Built**
+
+- `home/itinerary.py`: the trip comes from `Plans/trip.md` in Box, and home keeps its own copy for the checks. If the file is missing, home puts the first version there.
+
+**Decided**
+
+- A file that hints at a secret isn't used, because facts never may. A changed pickup time isn't used if the owner has told the agent anything since: two sources for one time would need a guess.
+- No repair may undo a line of that file. The older rule only protected what was said in chat. Found by rereading, not by a failure.
+- Fly's access rule for Box goes by the start of the name (`dtm-home`), where the plan said by label. It does the same job, as long as no other Sprite gets a name that starts like that.
+
+**Still unknown**
+
+- Whether Fly limits how many checkpoints a Sprite keeps.
+- How the healer does on any other kind of break.

@@ -1,0 +1,34 @@
+# 2026-12-26T15:10:05Z, dtm-home, code e4ac329
+# Each edit is a new version of trip.md uploaded to the real Box account, as the owner would do in Box.
+
+## A new hotel
+
+$ python -m home itinerary
+The agent has the new itinerary as Don't Tell Mum/Plans/trip.md
+agent has: - Hotel: Hotel Pino Verde, five minutes from the Trevi Fountain, booking PV-31840
+
+$ python -m home send Dad Write Dad two short sentences about where we are staying. --yes
+Memory has changed since it was last checked, so I'm checking it first.
+Asking today's agent and a fork of after-20261226T150831-704 the same questions.
+We're staying at Hotel Pino Verde in Rome, five minutes from the Trevi Fountain. Our booking number is PV-31840.
+
+In Box: Don't Tell Mum/For Dad/2026-12-26 151028 message.txt
+
+## A file that hints at a secret
+
+$ python -m home itinerary
+Failed: Plans/trip.md in Box wasn't used, facts can't hint at a secret, and this one says 'surprise'
+agent has: - Hotel: Hotel Pino Verde, five minutes from the Trevi Fountain, booking PV-31840
+
+## The old pickup time against newer news
+
+$ python -m home itinerary
+Failed: Plans/trip.md in Box wasn't used, the pickup changed in the file after you told the agent other news. Tell the agent the new time instead
+agent has: - Hotel: Hotel Pino Verde, five minutes from the Trevi Fountain, booking PV-31840
+
+## Back to the first file
+
+$ python -m home itinerary
+The agent has the new itinerary as Don't Tell Mum/Plans/trip.md
+agent has: - Hotel: Hotel Lanterna Blu, five minutes from the Trevi Fountain, booking LB-20917
+Box has the first file again: True

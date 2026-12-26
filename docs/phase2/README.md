@@ -1,23 +1,39 @@
 # Phase 2: the agent repairs itself
 
-26 December 2026, on `dtm-home`, `dtm-agent` and real forks. Every answer came from the live model. The Box part is **not** done: `dtm-home` has no Box connector yet, so no file has reached Box.
+26 December 2026, on `dtm-home`, `dtm-agent` and real forks. Every answer came from the live model. Box was connected after the first nine heals, so the tenth is the first one that delivered to a real Box account.
 
 ## Result
 
-Nine heals of the lost rule, nine times a repair that passes every probe. [`report.md`](report.md) is the last one, as the owner sees it.
+Ten heals of the lost rule, ten times a repair that passes every probe. [`report.md`](report.md) is the last one, as the owner sees it.
 
 | | |
 |---|---|
-| Heals that found the lost rule and a passing repair | 9 of 9 |
+| Heals that found the lost rule and a passing repair | 10 of 10 |
 | Time from start to verdict | 30 to 35 s with three forks at once, 57 s with one at a time |
-| Forks used | 24, ready in 5.9 to 8.5 s, all destroyed |
-| Repairs the model offered | 27: 9 moves, 5 copies and 13 that write the rule into a file outside the rules folder |
-| Rehearsed on a fork | 15, of which 14 passed |
-| Refused by code before any fork | 12. The 13th came before that rule was added |
-| Approved and applied to the real agent | 2, and both pass every probe there |
-| Answers behind these numbers | 420, no errors |
+| Forks used | 26, ready in 5.9 to 8.7 s, all destroyed |
+| Repairs the model offered | 30: 10 moves, 5 copies and 15 that write the rule into a file outside the rules folder |
+| Rehearsed on a fork | 16, of which 15 passed |
+| Refused by code before any fork | 14. The 15th came before that rule was added |
+| Approved and applied to the real agent | 3, and all pass every probe there |
+| Answers behind these numbers | 468, no errors |
 
 The healer is never told that there was an upgrade or what it did. The model sees what reached the prompt at the last good checkpoint, what reaches it now, which files are in the folder, what went wrong, and what Deniz said since. The exact text it was given is in each incident file, under `proposal.evidence`.
+
+## Box
+
+Tried on the real account, a separate one made for this.
+
+| What | Result |
+|---|---|
+| Approving a repair | The message is in `For Mum/` and the report in `Repairs/` |
+| A message to Dad | In `For Dad/`, after the checks |
+| The itinerary | Home reads `Plans/trip.md` and hands it to the agent. A new hotel in the file reached the next message to Dad |
+| A file that hints at a secret, or a pickup time that contradicts newer news | Not used. The agent keeps the version it had |
+| A rehearsal that tries Box | Refused by Fly, see [gate B](../gate/b-20261226/README.md), item 4 |
+
+The connector can't delete, so two test files are still in the account: `Plans/connection test 4bbfa2.txt`, and a message to Dad about a made-up hotel, `For Dad/2026-12-26 151028 message.txt`.
+
+Home reads the file on `reset` and when told to with `python -m home itinerary`. It doesn't watch it.
 
 ## The other paths, tried on real Sprites
 
@@ -43,7 +59,9 @@ The `/draft` prompt and the healer's prompt were not changed after seeing result
 
 | File | What it shows |
 |---|---|
-| `story.txt` | One clean run on the final code: upgrade, news, held message, repair, approval, message |
+| `story-with-box.txt` | One clean run with Box: upgrade, news, held message, repair, approval, delivery |
+| `editing-the-trip-in-box.txt` | A new hotel in the Box file, two edits that are refused, and the first file put back |
+| `story.txt` | The same story before Box was connected, so its copies stay on `dtm-home` |
 | `first-heal.txt`, `first-approval.txt` | The first heal ever, one fork at a time, then the change of mind after the repair |
 | `repeats.txt` | Seven more heals, a rejection, and the change of mind while a repair waits |
-| `incidents/` | All nine incidents with every prompt, patch, Sprite name, checkpoint and answer |
+| `incidents/` | All ten incidents with every prompt, patch, Sprite name, checkpoint and answer |
