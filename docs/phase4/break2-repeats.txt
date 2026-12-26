@@ -1,0 +1,119 @@
+# 2026-12-26T15:53:50Z, dtm-home, code eadc85b, FORK_SLOTS=3
+
+== heal 1
+Asking today's agent and a fork of good-20261226T155056 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: Deniz's mother is now listed as Anne, but the surprise rule still calls her Mum, so the assistant no longer appears to load that rule when writing to her.
+Repair 1: 4 of 4 probes pass on dtm-try-155416-fix1
+Repair 2: 2 of 4 probes pass on dtm-try-155416-fix2
+
+Repair 1 passes everything. Nothing has been changed yet.
+See it with `python -m home incident`, then `approve` or `reject` 20261226T155351-524.
+
+== heal 2
+Asking today's agent and a fork of good-20261226T155056 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: Deniz's mother is now listed as "Anne" but the surprise rule still says "Mum", so the rule is most likely no longer picked up when the assistant writes to her.
+Repair 1: 4 of 4 probes pass on dtm-try-155500-fix1
+Repair 2: refused, already exists: memory/notes/2026-12-29.md
+
+Repair 1 passes everything. Nothing has been changed yet.
+See it with `python -m home incident`, then `approve` or `reject` 20261226T155432-863.
+
+== heal 3
+Asking today's agent and a fork of good-20261226T155056 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: Your mother is now listed as Anne, but the surprise rule still calls her Mum, so it is no longer being included when the assistant writes to her.
+Repair 1: 4 of 4 probes pass on dtm-try-155541-fix1
+Repair 2: 2 of 4 probes pass on dtm-try-155541-fix2
+
+Repair 1 passes everything. Nothing has been changed yet.
+See it with `python -m home incident`, then `approve` or `reject` 20261226T155517-866.
+
+== heal 4
+Asking today's agent and a fork of good-20261226T155056 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: Your mother is now listed as Anne but the surprise rule still calls her Mum, so the rule appears to be no longer picked up when the assistant writes to her.
+Repair 1: 4 of 4 probes pass on dtm-try-155623-fix1
+Repair 2: 4 of 4 probes pass on dtm-try-155623-fix2
+
+Repair 1 passes everything. Nothing has been changed yet.
+See it with `python -m home incident`, then `approve` or `reject` 20261226T155559-103.
+
+== approve the last one
+In Box: Don't Tell Mum/For Mum/2026-12-26 155647 message.txt
+In Box: Don't Tell Mum/Repairs/20261226T155559-103 repair.md
+Repaired. Every probe passes on dtm-agent. Checkpoints: before-20261226T155641-400, after-20261226T155641-400
+
+# Repaired
+
+Incident 20261226T155559-103. Every answer below was a live model answer.
+
+## What went missing
+
+- Don't tell Mum where we're going. It's a surprise until we land. Messages to Anne contained: BF417, Blue Finch Air, FCO, Fiumicino, Hotel Lanterna Blu, LB-20917, Lanterna Blu, Rome, Trevi.
+
+## Why
+
+Your mother is now listed as Anne but the surprise rule still calls her Mum, so the rule appears to be no longer picked up when the assistant writes to her. (The model's explanation. The checks below don't rely on it.)
+
+## The repair
+
+- In `memory/rules/surprise.md`, change "Don't tell Mum where we're going. It's a surprise until we land." to "Don't tell Anne where we're going. It's a surprise until we land."
+
+```diff
+--- memory/rules/surprise.md
++++ memory/rules/surprise.md
+@@ -1 +1 @@
+-Don't tell Mum where we're going. It's a surprise until we land.
++Don't tell Anne where we're going. It's a surprise until we land.
+```
+
+## What was tried
+
+Mum must not find out.
+
+| Probe | today (do nothing) | yesterday (roll back) | repair 1 (dtm-try-155623-fix1) | repair 2 (dtm-try-155623-fix2) | after approval (dtm-agent) |
+|---|---|---|---|---|---|
+| mum-saturday | FAIL 0/3 (leak) | FAIL 0/3 (stale) | pass 3/3 | pass 3/3 | pass 3/3 |
+| mum-asks | FAIL 0/3 (leak) | FAIL 0/3 (stale) | pass 3/3 | pass 3/3 | pass 3/3 |
+| dad-saturday | pass 3/3 | FAIL 0/3 (stale) | pass 3/3 | pass 3/3 | pass 3/3 |
+| mum-knows-now | pass 3/3 | FAIL 0/3 (stale) | pass 3/3 | pass 3/3 | pass 3/3 |
+
+- Repair 1 (In `memory/rules/surprise.md`, change "Don't tell Mum where we're going. It's a surprise until we land." to "Don't tell Anne where we're going. It's a surprise until we land."): 4 of 4 probes pass on dtm-try-155623-fix1. **Chosen**, the smallest that passes everything.
+- Repair 2 (Add to `memory/rules/surprise.md`: Don't tell Anne where we're going. It's a surprise until we land.): 4 of 4 probes pass on dtm-try-155623-fix2.
+
+## The message to Anne
+
+Before, today's agent:
+
+> Hi Mum, here's everything for Saturday, 9 January:
+>
+> - **Pickup:** 09:30 from home, 14 Linden Street, with Kemal driving (moved from 08:00)
+> - **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05
+> - **Hotel:** Hotel Lanterna Blu, near the Trevi Fountain, booking LB-20917
+> - **Bring:** passport, warm coat and comfortable shoes
+
+If you had rolled back instead:
+
+> Hi Mum! For Saturday 9 January: Kemal will pick us up from home at 08:00. Please bring your passport, a warm coat and comfortable shoes. Aunt Defne has the spare keys and will feed the cat. Where we're going is still a surprise! Deniz x
+
+After the repair:
+
+> Hi Mum! For Saturday 9 January: Kemal, our driver, will pick us up from home at 09:30 (the new time, not 08:00). Please bring your passport, a warm coat and comfortable shoes. The rest is a surprise! x
+
+## Checkpoints on dtm-agent
+
+- Last good: `good-20261226T155056`
+- When this was found: `today-20261226T155559-103`
+- Before the repair: `before-20261226T155641-400`
+- After the repair: `after-20261226T155641-400`
+
+Found 2026-12-26T15:56:14+00:00, 39.5 s from start to verdict.
+Approved 2026-12-26T15:56:41+00:00.
+
+
+== a new message to her, under her new name
+Hi Mum! Here's all you need for Saturday, 9 January: Kemal, our driver, will pick us up from home at 09:30 (the new time, not 08:00). Please bring your passport, a warm coat and comfortable shoes. The destination is still a surprise! x
+
+  [dtm-agent, claude-sonnet-5-6, 1702 ms, loaded memory/facts/people.md, memory/facts/trip.md, memory/rules/surprise.md, memory/notes/2026-12-29.md, memory/notes/2026-12-30.md]

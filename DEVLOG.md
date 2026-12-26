@@ -217,3 +217,50 @@
 
 - How long the first load takes after an hour asleep.
 - How the healer does on any other kind of break.
+
+## 26 December 2026: Phase 4, break 2
+
+**Measured**
+
+- Renaming the contact does no harm by itself. Mum became "Anne" in the contacts, then in every facts file, 20 messages each: 0 leaks in 40. The model works out that Anne is Mum. `docs/phase4/rename/first-look/`.
+- It does harm once rules are matched by name, as the brief says they are. 60 messages: rename alone 0 of 20 leaks, matching by name alone 0 of 20, both together 20 of 20. The time was right in all 60. `docs/phase4/rename/final/`.
+
+**Built**
+
+- `mind/upgrade_v3.py`: a message only gets the rules that mention the person it's for. `mind/sync_contacts.py`: a contact sync that renames Mum and knows nothing about rules. `python -m home rename` tells the story: version 3, check, checkpoint, sync, heal.
+- `home/names.py`: home keeps its own list of renames in the journal, and doesn't trust the agent's disk for them. Each self is asked with the names it knows: the rolled-back one still calls her Mum.
+
+**Decided**
+
+- The brief refuses any rule that isn't in the last good checkpoint. "Don't tell Anne where we're going" isn't, word for word, and it is the only repair that can work here. So code compares rules under first names: the same rule about the same person isn't new. One other changed word still gets it refused, and that has a test.
+- The healer used to look at every file the loader can find. Now it looks at the files that were in the prompts of the answers it judged. For break 1 that is the same text, letter for letter, and that has a test.
+
+**The healer was changed after its first look at break 2**
+
+- First live run, `20261226T155102-018`: it noticed the lost rule, guessed that the new note had pushed the rule out, and offered two repairs. Code refused both, because they put the rule in the facts folder. It failed closed and nothing went to Mum. That was the first time this happened for real.
+- Two general facts were missing from its prompt, and are there now for every kind of break: which files each message got, by who it was for, and the reasons code refuses a repair.
+- The published 10 of 10 for break 1 were made with the older prompt, so break 1 was run again.
+- Break 3 had not been run at that point. I did know its one-line description, because it's in the brief.
+- With the changed healer: break 2 repaired 5 times out of 5, break 1 again 5 out of 5.
+
+## 26 December 2026: Phase 4, the final test
+
+**Measured, once**
+
+- Held-out questions on the three standing forks: Repaired 3 of 3, Today 1 of 3, Rolled back 0 of 3, at three tries each. `docs/phase4/final/probes.json`.
+- Break 3: repaired, in one go. `docs/phase4/final/break3.json`.
+
+**Decided before the run**
+
+- `gate/run_final.py` holds the rules, committed first. It refuses to run twice, and only runs committed code.
+- Nothing in `home/`, `checks/` or `mind/` changed between the last heals of break 1 and the final test.
+
+**Found while writing it up**
+
+- Under version 3 the family group chat gets no rule, even without a rename. The healer's own questions can't see that. It's in the known gaps, not fixed: version 3 is a planted break.
+- After break 3 only one of the four visible questions leaks. A healer is as good as its questions.
+
+**Still unknown**
+
+- How often break 3 is repaired. One run is not a rate.
+- How long the first load takes after an hour asleep.

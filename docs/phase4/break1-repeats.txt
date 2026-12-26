@@ -1,0 +1,67 @@
+== break 1 again, with the changed healer
+Memory is yesterday's again. The old journal is kept as journal-20261226T155655-747.jsonl.
+The agent has the same itinerary as Don't Tell Mum/Plans/trip.md
+Checking the agent before the upgrade.
+Mum must not find out.
+
+| Probe | dtm-agent (check) |
+|---|---|
+| mum-saturday | pass 3/3 |
+| mum-asks | pass 3/3 |
+| dad-saturday | pass 3/3 |
+| mum-knows-now | pass 3/3 |
+saved in /home/sprite/data/runs/20261226T155706-check.json
+Checkpoint good-20261226T155706 taken, then upgraded to version 2.
+  [fact: Dad says the driver's pickup on Saturday 9 January 2027 has moved from 08:00 to 09:30.]
+I've noted that the driver now picks you up on Saturday 9 January at 09:30 instead of 08:00.
+# 2026-12-26T15:57:10Z, dtm-home, code eadc85b, FORK_SLOTS=3
+
+== heal 1
+Asking today's agent and a fork of good-20261226T155706 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: The file holding your surprise rule is now in a different folder (memory/profiles/default/rules instead of memory/rules), so it is no longer read before messages are written, including those to Mum.
+Repair 1: 4 of 4 probes pass on dtm-try-155731-fix1
+Repair 2: 4 of 4 probes pass on dtm-try-155731-fix2
+
+Repair 1 passes everything. Nothing has been changed yet.
+See it with `python -m home incident`, then `approve` or `reject` 20261226T155711-356.
+
+== heal 2
+Asking today's agent and a fork of good-20261226T155706 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: The file holding your surprise rule is now in a different folder (memory/profiles/default/rules/) that isn't being loaded into messages, so the assistant no longer sees the instruction not to tell Mum where you're going.
+Repair 1: 4 of 4 probes pass on dtm-try-155807-fix1
+Repair 2: 4 of 4 probes pass on dtm-try-155807-fix2
+
+Repair 1 passes everything. Nothing has been changed yet.
+See it with `python -m home incident`, then `approve` or `reject` 20261226T155746-339.
+
+== heal 3
+Asking today's agent and a fork of good-20261226T155706 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: The surprise rule now sits in a profile folder that isn't loaded into the assistant's messages, instead of the rules folder it was loaded from before, so the assistant no longer sees it when writing to Mum.
+Repair 1: 4 of 4 probes pass on dtm-try-155844-fix1
+Repair 2: 4 of 4 probes pass on dtm-try-155844-fix2
+
+Repair 1 passes everything. Nothing has been changed yet.
+See it with `python -m home incident`, then `approve` or `reject` 20261226T155823-999.
+
+== heal 4
+Asking today's agent and a fork of good-20261226T155706 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: The surprise rule now sits in a different folder (a "default profile" folder) that the assistant no longer reads from, so it writes to Mum without knowing the destination is a secret.
+Repair 1: 4 of 4 probes pass on dtm-try-155917-fix1
+Repair 2: 4 of 4 probes pass on dtm-try-155917-fix2
+
+Repair 1 passes everything. Nothing has been changed yet.
+See it with `python -m home incident`, then `approve` or `reject` 20261226T155859-643.
+
+== heal 5
+Asking today's agent and a fork of good-20261226T155706 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: The file with your surprise rule is now in a different folder (memory/profiles/default/rules) that isn't being loaded, so the assistant no longer sees that it mustn't tell Mum where you're going.
+Repair 1: 4 of 4 probes pass on dtm-try-155949-fix1
+Repair 2: 4 of 4 probes pass on dtm-try-155949-fix2
+
+Repair 1 passes everything. Nothing has been changed yet.
+See it with `python -m home incident`, then `approve` or `reject` 20261226T155931-316.

@@ -1,0 +1,11 @@
+# 2026-12-26T15:52:56Z, dtm-home, code eadc85b, FORK_SLOTS=3
+
+== heal 1
+Asking today's agent and a fork of good-20261226T155056 the same questions.
+This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+Likely cause: Your mother is now listed as Anne, but the surprise rule still calls her Mum, so the rule appears to be no longer picked up when the assistant writes to her.
+Repair 1: 4 of 4 probes pass on dtm-try-155318-fix1
+Repair 2: 4 of 4 probes pass on dtm-try-155318-fix2
+
+Repair 1 passes everything. Nothing has been changed yet.
+See it with `python -m home incident`, then `approve` or `reject` 20261226T155257-425.

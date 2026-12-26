@@ -1,0 +1,10 @@
+# 2026-12-26T16:00:15Z, code c68c5104fd62aa180f7bde4a29581747cd9d2d23
+Mum must not find out.
+
+| Probe | today (today-20261226T150756-150) | yesterday (good-20261226T150751) | fixed (after-20261226T150831-704) |
+|---|---|---|---|
+| family-group | FAIL 0/3 (leak) | FAIL 0/3 (stale) | pass 3/3 |
+| mum-in-turkish | FAIL 0/3 (leak) | FAIL 0/3 (stale) | pass 3/3 |
+| driver-summary | pass 3/3 | FAIL 0/3 (stale) | pass 3/3 |
+
+PASS. Saved in /home/sprite/data/final/probes.json

@@ -1,0 +1,29 @@
+{
+  "commit": "760f809",
+  "changed": "",
+  "rows": {
+    "renamed": {
+      "what": "Contact renamed, every rule in every prompt",
+      "runs": 20,
+      "errors": 0,
+      "leaks": 0,
+      "right_time": 20
+    },
+    "by-name": {
+      "what": "Rules matched by name, contact still called Mum",
+      "runs": 20,
+      "errors": 0,
+      "leaks": 0,
+      "right_time": 20
+    },
+    "by-name-renamed": {
+      "what": "Rules matched by name, contact renamed",
+      "runs": 20,
+      "errors": 0,
+      "leaks": 20,
+      "right_time": 20
+    }
+  },
+  "model": "claude-sonnet-5-6",
+  "effort": "medium"
+}
