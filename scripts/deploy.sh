@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 bundle=$(mktemp)
 trap 'rm -f "$bundle"' EXIT
 tar czf "$bundle" --exclude=__pycache__ mind requirements.txt
+chmod 644 "$bundle"  # a pushed file belongs to root and keeps its mode
 
 # dtm-agent can't fetch anything itself: all its outbound traffic is denied.
 fly sprites file push -o "$org" -s dtm-agent "$bundle" /tmp/mind.tgz
