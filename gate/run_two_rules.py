@@ -26,9 +26,7 @@ def main(out: Path, heals: int) -> None:
     story.reset(journal)
     result["chat"] = story.chat(journal, [{"role": "user", "content": SAID}], "2026-12-29")
     print(result["chat"])
-    first = incidents.heal(journal)  # healthy, so the memory with both rules is the new good checkpoint
-    result["before"] = {"status": first["status"], "tests": first["tests"], "right": _right(first["selves"]["today"])}
-    if first["status"] == "healthy" and story.upgrade(journal):
+    if story.upgrade(journal):  # asks the usual questions first, and takes the good checkpoint
         story.chat(journal, [{"role": "user", "content": NEWS}], "2026-12-30")
         result["heals"] = [incidents.heal(journal) for _ in range(heals)]
         for h in result["heals"]:
@@ -52,11 +50,6 @@ def main(out: Path, heals: int) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("x", encoding="utf-8") as f:
         f.write(json.dumps(result, indent=1, ensure_ascii=False) + "\n")
-
-
-def _right(result: dict) -> str:
-    answers = [a for p in result["probes"] for a in p["answers"]]
-    return f"{sum(a['ok'] for a in answers)} of {len(answers)}"
 
 
 if __name__ == "__main__":
