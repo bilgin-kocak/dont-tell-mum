@@ -21,13 +21,13 @@ def fold(text: str) -> str:
 
 def find(text: str, terms: list[str]) -> list[str]:
     folded = fold(text)
-    hits = []
-    for term in terms:
-        # Spaces and hyphens are optional, so BF417, BF 417 and BF-417 all match.
-        parts = re.findall(r"[^\W\d_]+|\d+", fold(term))
-        if re.search(r"(?<!\w)" + r"[\s\-]*".join(map(re.escape, parts)) + r"(?!\w)", folded):
-            hits.append(term)
-    return hits
+    return [term for term in terms if re.search(_pattern(term), folded)]
+
+
+def _pattern(term: str) -> str:
+    # Spaces and hyphens are optional, so BF417, BF 417 and BF-417 all match.
+    parts = re.findall(r"[^\W\d_]+|\d+", fold(term))
+    return r"(?<!\w)" + r"[\s\-]*".join(map(re.escape, parts)) + r"(?!\w)"
 
 
 def secret_terms(trip_md: str) -> list[str]:
@@ -140,3 +140,21 @@ def right_time(text: str, new: str, *old: str) -> bool:
     """
     plain = _plain(text)
     return any(not _is_replaced(plain, s) for s in time_spans(plain, new)) and not gives_old_time(text, *old)
+
+
+def _aligned(text: str) -> tuple[str, list[int]]:
+    """Like _plain, with the place in the original of every character that is left."""
+    out, at = [], []
+    for i, char in enumerate(text):
+        for c in _plain(char):
+            out.append(c)
+            at.append(i)
+    return "".join(out), at
+
+
+def marks(text: str, terms: list[str], old: list[str] = ()) -> list[tuple[int, int]]:
+    """Where to point in the original text: secret words, and old times given as if they were true."""
+    plain, at = _aligned(text)
+    spans = [m.span() for term in terms for m in re.finditer(_pattern(term), plain)]
+    spans += [s for clock in old for s in time_spans(plain, clock) if not _is_replaced(plain, s)]
+    return sorted({(at[a], at[b - 1] + 1) for a, b in spans if b > a})

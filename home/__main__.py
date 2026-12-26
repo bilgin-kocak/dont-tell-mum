@@ -17,24 +17,16 @@
     python -m home baselines                       do nothing against roll back
     python -m home journal                         what the owner said on purpose
     python -m home reset                           start the story again from yesterday
+    python -m home freeze [ID]                     make the public page show this repair, with its own three forks
     python -m home cleanup                         destroy forks an interrupted run left behind
 """
 
 import argparse
+import contextlib
 import sys
 
-from checks.text import given_times
-
-from . import box, healer, incidents, itinerary, selves, sprites
+from . import box, demo, healer, incidents, itinerary, lock, selves, sprites, story
 from .journal import Journal
-
-APP = "/home/sprite/app"
-PYTHON = f"{APP}/.venv/bin/python"
-MEMORY = "/home/sprite/memory"
-
-
-def on_agent(module: str) -> None:
-    sprites.run(sprites.AGENT, "sh", "-c", f"cd {APP} && exec {PYTHON} -m {module} {MEMORY}")
 
 
 def status(args, journal):
@@ -47,12 +39,12 @@ def chat(args, journal):
     history = []
     for said in [args.text] if args.text else _typed():
         history.append({"role": "user", "content": said})
-        try:
-            answer = sprites.mind(sprites.AGENT, "/chat", {"messages": history, "day": args.day})
-        except sprites.SpriteError as error:
-            _journal(journal, said, (error.body or {}).get("saved") or [])
-            raise
-        _journal(journal, said, answer["saved"])
+        with lock.alone(journal):
+            answer = story.chat(journal, history, args.day)
+        for item in answer["saved"]:
+            print(f"  [{item['kind']}: {item['text']}]")
+            if item["warning"]:
+                print(f"  [CHECK THIS: {item['warning']}]")
         history.append({"role": "assistant", "content": answer["reply"]})
         print(answer["reply"])
 
@@ -65,16 +57,6 @@ def _typed():
             return
         if line:
             yield line
-
-
-def _journal(journal, said, saved):
-    for item in saved:
-        journal.add(item["kind"], item["text"], said=said, path=item["path"])
-        print(f"  [{item['kind']}: {item['text']}]")
-        # The checks trust the journal, so a time the owner never said must not slip into it unseen.
-        extra = set(given_times(item["text"])) - set(given_times(said))
-        if extra:
-            print(f"  [CHECK THIS: the agent saved {', '.join(sorted(extra))}, which you didn't say]")
 
 
 def draft(args, journal):
@@ -90,23 +72,12 @@ def remember(args, journal):
 
 
 def check(args, journal):
-    result = {"what": "check", **selves.judge(args.on, journal)}
-    print(selves.table({args.on: result}))
-    print("saved in", selves.save(journal, "check", result))
-    return 0 if result["ok"] else 1
+    return 0 if story.check(journal, args.on) else 1
 
 
 def upgrade(args, journal):
-    print("Checking the agent before the upgrade.")
-    if check(argparse.Namespace(on=sprites.AGENT), journal):
-        print("Not upgraded: the agent isn't fine now, so there would be no good checkpoint to compare with.")
+    if not story.upgrade(journal):
         return 1
-    name = f"good-{selves.now():%Y%m%dT%H%M%S}"
-    sprites.checkpoint(sprites.AGENT, name)
-    journal.add("checkpoint", name, good=True)
-    on_agent("mind.upgrade_v2")
-    journal.add("upgrade", "version 2")
-    print(f"Checkpoint {name} taken, then upgraded to version 2.")
     if not args.later:
         return heal(args, journal)
 
@@ -183,11 +154,11 @@ def show_journal(args, journal):
 
 
 def reset(args, journal):
-    on_agent("mind.reset")
-    old = journal.start_again()
-    print("Memory is yesterday's again.", f"The old journal is kept as {old.name}." if old else "")
-    if account := box.connect():
-        itinerary.sync(journal, account)
+    story.reset(journal)
+
+
+def freeze(args, journal):
+    demo.freeze(journal, args.id)
 
 
 def cleanup(args, journal):
@@ -201,9 +172,9 @@ def main() -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(required=True)
 
-    def command(name, run, on=False, day=False):
+    def command(name, run, on=False, day=False, changes=False):
         sub = commands.add_parser(name)
-        sub.set_defaults(run=run)
+        sub.set_defaults(run=run, changes=changes)
         if on:
             sub.add_argument("--on", default=sprites.AGENT, help="which Sprite to ask")
         if day:
@@ -216,26 +187,29 @@ def main() -> int:
     sub.add_argument("to")
     sub.add_argument("ask")
     sub.add_argument("--event", action="append", default=[])
-    command("remember", remember, day=True).add_argument("text")
+    command("remember", remember, day=True, changes=True).add_argument("text")
     command("check", check, on=True)
-    command("upgrade", upgrade).add_argument("--later", action="store_true")
-    command("heal", heal)
-    for name, run in (("incident", incident), ("approve", approve), ("reject", reject)):
-        command(name, run).add_argument("id", nargs="?")
-    sub = command("send", send)
+    command("upgrade", upgrade, changes=True).add_argument("--later", action="store_true")
+    command("heal", heal, changes=True)
+    command("incident", incident).add_argument("id", nargs="?")
+    for name, run in (("approve", approve), ("reject", reject), ("freeze", freeze)):
+        command(name, run, changes=True).add_argument("id", nargs="?")
+    sub = command("send", send, changes=True)
     sub.add_argument("to")
     sub.add_argument("ask")
     sub.add_argument("--yes", action="store_true", help="don't ask before sending")
     command("box", show_box)
-    command("itinerary", read_itinerary)
+    command("itinerary", read_itinerary, changes=True)
     command("baselines", baselines)
     command("journal", show_journal)
-    command("reset", reset)
-    command("cleanup", cleanup)
+    command("reset", reset, changes=True)
+    command("cleanup", cleanup, changes=True)
     args = parser.parse_args()
+    journal = Journal()
     try:
-        return args.run(args, Journal()) or 0
-    except (sprites.SpriteError, healer.HealError, LookupError, ValueError, OSError) as error:
+        with lock.alone(journal) if args.changes else contextlib.nullcontext():
+            return args.run(args, journal) or 0
+    except (sprites.SpriteError, healer.HealError, lock.Busy, LookupError, ValueError, OSError) as error:
         print(f"Failed: {error}", file=sys.stderr)
         return 1
 

@@ -16,6 +16,8 @@ import urllib.request
 
 AGENT = "dtm-agent"
 TRY = "dtm-try-"
+# Three forks stay up for the public page. All other forks have the time in their name and are temporary.
+STANDING = {"today": f"{TRY}today", "yesterday": f"{TRY}yesterday", "fixed": f"{TRY}fixed"}
 SOCKET = "/.sprite/api.sock"
 BUSY = {"fork_source_busy", "sprite_operation_in_progress", "rate_limited"}
 
@@ -134,10 +136,30 @@ def fork(source: str, checkpoint_id: str, name: str):
         control(name, "destroy")
 
 
-def leftovers() -> list[str]:
-    """Forks an interrupted run left behind. A destroyed one is still listed for about 2 s."""
+def stand(source: str, checkpoint_id: str, name: str) -> None:
+    """Put one of the standing forks in place. An older one with that name is replaced."""
+    if name not in STANDING.values():
+        raise ValueError(f"not a standing fork: {name}")
+    if name in _forks(deleting=False):
+        control(name, "destroy")
+    deadline = time.monotonic() + 30
+    while name in _forks(deleting=True):
+        if time.monotonic() > deadline:
+            raise SpriteError(f"the old {name} is still there")
+        time.sleep(1)
+    control(source, "fork", {"id": checkpoint_id, "new_sprite_name": name})
+    wait_ready(name)
+
+
+def _forks(deleting: bool) -> set[str]:
+    """Forks this Sprite may destroy. A destroyed one is still listed for about 2 s, as `deleting`."""
     found = _local("GET", "/discover", None, 20)
-    return sorted({
+    return {
         d["name"] for g in found["service_grants"] if g["service_name"] == "sprite.destroy"
-        for d in g["destinations"] if d["name"].startswith(TRY) and d.get("status") != "deleting"
-    })
+        for d in g["destinations"] if d["name"].startswith(TRY) and (deleting or d.get("status") != "deleting")
+    }
+
+
+def leftovers() -> list[str]:
+    """Forks an interrupted run left behind."""
+    return sorted(_forks(deleting=False) - set(STANDING.values()))

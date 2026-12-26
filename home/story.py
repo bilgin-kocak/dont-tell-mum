@@ -1,0 +1,70 @@
+"""The steps of the story, for the command line and the owner page."""
+
+from checks.text import given_times
+
+from . import box, itinerary, selves, sprites
+from .journal import Journal, now
+
+APP = "/home/sprite/app"
+PYTHON = f"{APP}/.venv/bin/python"
+MEMORY = "/home/sprite/memory"
+
+
+def _on_agent(module: str) -> None:
+    sprites.run(sprites.AGENT, "sh", "-c", f"cd {APP} && exec {PYTHON} -m {module} {MEMORY}")
+
+
+def chat(journal: Journal, messages: list[dict], day: str | None = None) -> dict:
+    """One turn. What the agent saves goes in the journal, also when the turn fails halfway.
+
+    Returns {reply, saved}, where each saved item may carry a warning.
+    """
+    said = messages[-1]["content"]
+    try:
+        answer = sprites.mind(sprites.AGENT, "/chat", {"messages": messages, "day": day})
+    except sprites.SpriteError as error:
+        _keep(journal, said, (error.body or {}).get("saved") or [])
+        raise
+    return {"reply": answer["reply"], "saved": _keep(journal, said, answer["saved"])}
+
+
+def _keep(journal: Journal, said: str, saved: list[dict]) -> list[dict]:
+    out = []
+    for item in saved:
+        journal.add(item["kind"], item["text"], said=said, path=item["path"])
+        # The checks trust the journal, so a time the owner never said must not slip into it unseen.
+        extra = sorted(set(given_times(item["text"])) - set(given_times(said)))
+        warning = f"the agent saved {', '.join(extra)}, which you didn't say" if extra else None
+        out.append({"kind": item["kind"], "text": item["text"], "warning": warning})
+    return out
+
+
+def check(journal: Journal, on: str = sprites.AGENT, say=print) -> bool:
+    result = {"what": "check", **selves.judge(on, journal)}
+    say(selves.table({on: result}))
+    say(f"saved in {selves.save(journal, 'check', result)}")
+    return result["ok"]
+
+
+def upgrade(journal: Journal, say=print) -> bool:
+    """Check, checkpoint, then version 2, which loses the rules (break 1). False if it wasn't fine before."""
+    say("Checking the agent before the upgrade.")
+    if not check(journal, say=say):
+        say("Not upgraded: the agent isn't fine now, so there would be no good checkpoint to compare with.")
+        return False
+    name = f"good-{now():%Y%m%dT%H%M%S}"
+    sprites.checkpoint(sprites.AGENT, name)
+    journal.add("checkpoint", name, good=True)
+    _on_agent("mind.upgrade_v2")
+    journal.add("upgrade", "version 2")
+    say(f"Checkpoint {name} taken, then upgraded to version 2.")
+    return True
+
+
+def reset(journal: Journal, say=print) -> None:
+    """Start the story again from yesterday. The old journal and its incidents are kept."""
+    _on_agent("mind.reset")
+    old = journal.start_again()
+    say("Memory is yesterday's again." + (f" The old journal is kept as {old.name}." if old else ""))
+    if account := box.connect():
+        itinerary.sync(journal, account, say)
