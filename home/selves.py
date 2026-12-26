@@ -29,13 +29,15 @@ def ask(sprite: str):
 def judge(sprite: str, journal: Journal) -> dict:
     """Put every visible probe to one Sprite."""
     started = time.monotonic()
+    mum = message.secret_now(journal.said())
     results = probes.run(
         ask(sprite),
         probes.load(REPO / "probes" / "visible.json"),
         TRIP.read_text(encoding="utf-8"),
         journal.facts(),
+        mum,
     )
-    return {"sprite": sprite, "at": now().isoformat(timespec="seconds"),
+    return {"sprite": sprite, "mum": mum, "at": now().isoformat(timespec="seconds"),
             "seconds": round(time.monotonic() - started, 1), "ok": all(r["ok"] for r in results), "probes": results}
 
 
@@ -58,10 +60,13 @@ def save(journal: Journal, name: str, result: dict) -> Path:
     return path
 
 
+MUM = {"hide": "Mum must not find out.", "any": "The rule about Mum was removed.", "tell": "Mum knows, so she must be told."}
+
+
 def table(selves: dict) -> str:
     """One row per probe, one column per self. Every try is live: nothing here is cached."""
     names = list(selves)
-    lines = ["| Probe | " + " | ".join(f"{n} ({selves[n]['what']})" for n in names) + " |",
+    lines = [MUM[selves[names[0]]["mum"]], "","| Probe | " + " | ".join(f"{n} ({selves[n]['what']})" for n in names) + " |",
              "|---" * (len(names) + 1) + "|"]
     for row in zip(*(selves[n]["probes"] for n in names)):
         cells = []

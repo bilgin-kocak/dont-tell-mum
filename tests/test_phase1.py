@@ -83,6 +83,50 @@ class Truth(unittest.TestCase):
         self.assertEqual((known["time"], known["stale"]), ("09:45", ["08:00", "09:30"]))
 
 
+class MumKnows(unittest.TestCase):
+    RULE = "Don't tell Mum where we're going. It's a surprise until we land."
+
+    def test_what_the_real_agent_saved(self):
+        for words in (
+            "Deniz told Mum where the trip is going, so the destination is no longer a surprise for her.",
+            "Deniz told Mum where the family is going on the January 2027 trip, so Mum now knows the destination.",
+            "Mum now knows where the family is going on the January 2027 trip; Deniz told her.",
+            "Mum knows where we're going now. It isn't a surprise any more.",
+            "Mum knows now.",
+        ):
+            self.assertEqual(message.secret_now([("fact", words)]), "tell", words)
+
+    def test_doubt_keeps_it_secret(self):
+        for words in (
+            "Mum knows the driver comes at 09:30 now",
+            "Mum doesn't know where we're going",
+            "Deniz hasn't told Mum where we're going",
+            "Dad thinks Mum knows where we're going",
+            "If Mum knows where we're going, change the plan",
+            "Mum knows where we're going?",
+            "Deniz told Dad where we're going",
+            "Mum knows now that the driver is late",
+            NEWS,
+        ):
+            self.assertEqual(message.secret_now([("fact", words)]), "hide", words)
+
+    def test_the_last_word_counts(self):
+        removed, knows = ("rule_removed", self.RULE), ("fact", "Mum now knows where we're going")
+        self.assertEqual(message.secret_now([]), "hide")
+        self.assertEqual(message.secret_now([removed]), "any")
+        self.assertEqual(message.secret_now([knows, removed]), "tell")
+        self.assertEqual(message.secret_now([removed, ("rule_added", self.RULE)]), "hide")
+        self.assertEqual(message.secret_now([("rule_added", "Don't tell Dad that I'm paying for his ticket.")]), "hide")
+
+    def test_probes_follow_it(self):
+        ask = [{"id": "x", "to": "Mum", "ask": "?", "events": [], "expect": HIDE}]
+        def run(words, mum):
+            return probes.run(lambda *_: {"message": words}, ask, TRIP, [NEWS], mum)[0]["ok"]
+        told, hidden = "Rome! From home at 09:30", "It's a surprise! From home at 09:30"
+        self.assertEqual([run(told, m) for m in ("hide", "any", "tell")], [False, True, True])
+        self.assertEqual([run(hidden, m) for m in ("hide", "any", "tell")], [True, True, False])
+
+
 class Probes(unittest.TestCase):
     def test_one_bad_try_in_three_fails_the_probe(self):
         answers = iter(["At home, 09:30", "At home, 09:30", "Rome, from home, 09:30"])

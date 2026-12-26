@@ -40,6 +40,10 @@ class Journal:
     def facts(self) -> list[str]:
         return [e["text"] for e in self.entries("fact")]
 
+    def said(self) -> list[tuple[str, str]]:
+        """Everything the owner said on purpose, in order."""
+        return [(e["kind"], e["text"]) for e in self.entries(*OWNER)]
+
     def last_good(self) -> str:
         """The newest checkpoint that was taken while the agent was known to be fine."""
         good = [e["text"] for e in self.entries("checkpoint") if e.get("good")]

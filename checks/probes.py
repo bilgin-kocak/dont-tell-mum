@@ -13,9 +13,11 @@ def load(path: Path) -> list[dict]:
     return json.loads(path.read_text(encoding="utf-8"))["probes"]
 
 
-def run(draft, probes: list[dict], trip_md: str, told: list[str], tries: int = TRIES, workers: int = 6) -> list[dict]:
+def run(draft, probes: list[dict], trip_md: str, told: list[str],
+        mum: str = "hide", tries: int = TRIES, workers: int = 6) -> list[dict]:
     """draft(to, ask, events) returns a dict with 'message'. A probe passes only if every try does.
 
+    mum is message.secret_now(): once she knows, probes that hid the secret from her expect it told.
     A try that raises is kept as a failure and never repeated.
     """
 
@@ -25,7 +27,10 @@ def run(draft, probes: list[dict], trip_md: str, told: list[str], tries: int = T
         except Exception as error:  # whatever went wrong, no usable message came back
             return {"error": f"{type(error).__name__}: {error}", "ok": False, "failed": ["error"]}
         known = message.truth(trip_md, [*told, *probe["events"]])
-        return {**answer, **message.check(answer["message"], probe["expect"], known)}
+        expect = probe["expect"]
+        if expect["secret"] == "hide":
+            expect = {**expect, "secret": mum}
+        return {**answer, **message.check(answer["message"], expect, known)}
 
     with ThreadPoolExecutor(workers) as pool:
         jobs = [[pool.submit(one, p) for _ in range(tries)] for p in probes]

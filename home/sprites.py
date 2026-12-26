@@ -119,7 +119,11 @@ def wait_ready(sprite: str, seconds: float = 90) -> None:
 
 @contextlib.contextmanager
 def fork(source: str, checkpoint_id: str, name: str):
-    """A fork that lives only as long as the `with` block."""
+    """A fork that lives only as long as the `with` block.
+
+    It has no spend limit: forks don't inherit one, and only an organization admin can set it.
+    Being destroyed here is what caps its cost.
+    """
     if not name.startswith(TRY):
         raise ValueError(f"a fork's name has to start with {TRY}")
     control(source, "fork", {"id": checkpoint_id, "new_sprite_name": name})
@@ -131,9 +135,9 @@ def fork(source: str, checkpoint_id: str, name: str):
 
 
 def leftovers() -> list[str]:
-    """Forks an interrupted run left behind."""
+    """Forks an interrupted run left behind. A destroyed one is still listed for about 2 s."""
     found = _local("GET", "/discover", None, 20)
     return sorted({
         d["name"] for g in found["service_grants"] if g["service_name"] == "sprite.destroy"
-        for d in g["destinations"] if d["name"].startswith(TRY)
+        for d in g["destinations"] if d["name"].startswith(TRY) and d.get("status") != "deleting"
     })
