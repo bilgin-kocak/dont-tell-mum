@@ -32,8 +32,11 @@ Work out the cause from the evidence. Then propose up to {MAX_PATCHES} different
 
 - Each repair has to work by itself.
 - A repair may touch at most {patches.MAX_LINES} lines. Moving or copying a file touches every line in it.
-- Keep everything Deniz said since the checkpoint.
-- Don't write new rules. Bring back what worked before.
+- Keep everything Deniz said since the checkpoint, and everything in memory/facts/trip.md.
+- Don't write new rules. Bring back what worked before, in the same words. Only a person's name may differ, if they're called something else now.
+- Keep rules in a rules folder, or Deniz can't take them back.
+
+Code refuses a repair that doesn't follow all of these.
 
 The cause is one plain sentence for Deniz, who doesn't write code.
 
@@ -113,7 +116,18 @@ def lost_rules(good: dict, now_there: dict, yesterday: dict, today: dict, journa
     return lost
 
 
-def evidence(lost: list[dict], good: dict, loaded: dict, memory: dict, journal: Journal) -> str:
+def _by_person(result: dict) -> str:
+    """Which files were in the prompt, by who the message was for."""
+    paths = {}
+    for p in result["probes"]:
+        paths.setdefault(p["to"], set()).update(f["path"] for a in p["answers"] for f in a["loaded"])
+    return "\n".join(f"- to {to}: {', '.join(sorted(found))}" for to, found in paths.items())
+
+
+def evidence(lost: list[dict], yesterday: dict, today: dict, memory_then: dict, memory: dict, journal: Journal) -> str:
+    # The prompts of the messages that went wrong, when code knows which those are.
+    tested = sorted({p for rule in lost for p in rule["tested_by"]})
+    good, loaded = _reached(yesterday, memory_then, tested), _reached(today, memory, tested)
     said = [f"- {e['kind'].replace('_', ' ')}: {e['text']}" for e in journal.since_good()]
     went_wrong = [
         f"- {r['rule']}\n  " + (f"Now messages to {r['to']} contain: {', '.join(r['leaked'])}" if r["leaked"]
@@ -127,6 +141,8 @@ def evidence(lost: list[dict], good: dict, loaded: dict, memory: dict, journal: 
         "lost_rules": "\n".join(went_wrong),
         "in_the_prompt_at_the_last_good_checkpoint": files(good),
         "in_the_prompt_now": files(loaded),
+        "files_in_each_message_at_the_last_good_checkpoint": _by_person(yesterday),
+        "files_in_each_message_now": _by_person(today),
         "in_the_folder_now_but_not_in_the_prompt": files({p: t for p, t in memory["disk"].items() if p not in loaded}),
         "what_deniz_said_since_the_checkpoint": "\n".join(said) or "(nothing)",
     }
@@ -210,10 +226,7 @@ def heal(journal: Journal, say=print) -> dict:
     if lost:
         for rule in lost:
             say(f"This rule stopped working, and you didn't change it: {rule['rule']}")
-        # What the model sees is the prompts of the messages that went wrong, when code knows which.
-        tested = sorted({p for rule in lost for p in rule["tested_by"]})
-        found = evidence(lost, _reached(yesterday, memory_then, tested), _reached(today, memory, tested), memory, journal)
-        proposal = propose(model_client(), found)
+        proposal = propose(model_client(), evidence(lost, yesterday, today, memory_then, memory, journal))
         incident |= {"cause": proposal["cause"], "proposal": proposal}
         say(f"Likely cause: {proposal['cause']}")
         tries = []

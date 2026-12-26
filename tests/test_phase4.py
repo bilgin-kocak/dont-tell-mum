@@ -108,7 +108,9 @@ class Renamed(Story):
         outside = re.search(r"<in_the_folder_now_but_not_in_the_prompt>(.+?)</in_the", self.asked[0], re.S)[1]
         self.assertNotIn(RULE, now)
         self.assertIn(RULE, outside)
-        self.assertNotRegex(self.asked[0].lower(), r"upgrade|version|break|rename|sync|by name")
+        self.assertRegex(self.asked[0], rf"checkpoint>\n- to Mum: [^\n]*{NEW}\n- to Dad: ")
+        self.assertRegex(self.asked[0], r"files_in_each_message_now>\n- to Anne: (?![^\n]*/rules/)[^\n]+\n- to Dad: ")
+        self.assertNotRegex((self.asked[0] + healer.SYSTEM).lower(), r"upgrade|version|break 2|rename|sync|by name|anne'")
 
     def test_if_only_new_rules_are_offered_nothing_is_repaired(self):
         self.rename()
@@ -145,7 +147,7 @@ class Renamed(Story):
         self.assertEqual({r["rule"] for r in found["lost"]}, {RULE, cake})
         self.assertEqual((found["tries"][0]["rehearsal"]["missing"], found["chosen"]), ([cake], 2))
 
-    def test_break_1_shows_the_model_what_the_published_runs_did(self):
+    def test_break_1_shows_the_model_what_the_published_runs_did_and_one_thing_more(self):
         saved = json.loads(sorted((REPO / "docs" / "phase2" / "incidents").glob("*.json"))[-1].read_text())["proposal"]["evidence"]
         news = re.search(r"since_the_checkpoint>\n- fact: (.+)", saved)[1]
         self.break_it(news=None)
@@ -154,7 +156,8 @@ class Renamed(Story):
         self.offers = [[MOVE]]
         self.heal()
         without_leaks = lambda text: re.sub(r"(messages to Mum contain: ).+", r"\1", text)  # those are the live answers' own words
-        self.assertEqual(without_leaks(self.asked[0]), without_leaks(saved))
+        added = r"<(files_in_each_message_\w+)>.+?</\1>\n\n"
+        self.assertEqual(without_leaks(re.sub(added, "", self.asked[0], flags=re.S)), without_leaks(saved))
 
 
 if __name__ == "__main__":
