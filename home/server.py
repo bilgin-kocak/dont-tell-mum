@@ -6,6 +6,7 @@ The public side can do three things: ask the three frozen forks for messages, wa
 fork try to reach Box. It can't write to any memory, and it never talks to dtm-agent.
 """
 
+import ipaddress
 import json
 import os
 import re
@@ -33,7 +34,7 @@ SAFE = {
 }
 COOKIE = "__Host-dtm-owner"
 FRESH = 10 * 60  # a preset answered this recently isn't asked again unless the visitor wants it live
-AT_ONCE, WAIT = 5, 6  # rounds, and seconds a visitor waits for one to end. Fly allows 16 calls at a time between Sprites
+AT_ONCE, WAIT = 4, 6  # rounds, and seconds a visitor waits for one to end. Fly allows 16 calls at a time, and a heal needs some
 WHY_RECORDED = {
     "minute": "You've asked a lot in the last minute, so these are recorded answers. Live ones are back in a moment.",
     "visitor": "You've used today's live answers, so these are recorded ones.",
@@ -190,7 +191,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def address(self) -> str:
         """Fly sets this header itself and drops a forged one. X-Forwarded-For can be forged."""
-        return self.headers.get("Fly-Client-IP") or self.client_address[0]
+        found = self.headers.get("Fly-Client-IP") or self.client_address[0]
+        # One household gets a whole IPv6 network, so that counts as one visitor.
+        return str(ipaddress.ip_network(f"{found}/64", strict=False)) if ":" in found else found
 
     def cookie(self) -> str | None:
         try:

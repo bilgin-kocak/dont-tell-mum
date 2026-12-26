@@ -205,6 +205,17 @@ class Website(Story):
         self.assertIn("weren't sent", notes[0])
         self.assertEqual(self.calls, [])
 
+    def test_visitors_are_told_apart_by_the_address_fly_reports(self):
+        with mock.patch.object(limits, "PER_MINUTE", 1):
+            def kinds(**headers):
+                body = self.ask("POST", "/api/ask", {"to": "Dad", "fresh": True}, **headers)[1]
+                return {json.loads(line).get("kind") for line in body.splitlines()} - {None}
+            self.assertEqual(kinds(**{"Fly-Client-IP": "198.51.100.7"}), {"live"})
+            self.assertEqual(kinds(**{"Fly-Client-IP": "198.51.100.7", "X-Forwarded-For": "203.0.113.9"}), {"recorded"})
+            self.assertEqual(kinds(**{"Fly-Client-IP": "2001:db8:1:2::1"}), {"live"})
+            self.assertEqual(kinds(**{"Fly-Client-IP": "2001:db8:1:2:ffff::9"}), {"recorded"})
+            self.assertEqual(kinds(**{"Fly-Client-IP": "2001:db8:1:3::1"}), {"live"})
+
     def test_a_fork_that_does_not_answer(self):
         self.fleet.offline.add("dtm-try-fixed")
         found, _ = self.lines(to="Mum")
