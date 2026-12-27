@@ -56,7 +56,7 @@ def run(kind: str, journal: Journal, tell) -> bool:
     seen = [name, *(s["sprite"] for s in incident["selves"].values() if s["sprite"] != name),
             *(t["rehearsal"]["sprite"] for t in incident["tries"] if t["rehearsal"])]
     say(f"Deleted all {len(seen)} copies.")
-    letter = incident["message"] or {}
+    letter = incident.get("message") or {}  # there is none if the healer noticed nothing
 
     def shown(words):
         if not words:

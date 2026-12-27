@@ -266,7 +266,7 @@ const BREAKS = [
 ];
 const ENDS = {
   unrepaired: "None of its repairs passed, so it would send nothing and ask the owner for help.",
-  healthy: "It didn't notice that anything was wrong.",
+  healthy: "It noticed nothing, and said all was well. That counts as a failure.",
   stopped: "This one was cut off before the end. It counts as a failure.",
   none: "Nobody has broken it this way yet, so there is no recording.",
 };
@@ -293,6 +293,7 @@ function ending(done) {
     el("blockquote", {}, pieces(words.short)));
   return [
     el("div", { class: "pair" }, note(`To ${done.to}, before`, done.before), note(`To ${done.to}, repaired`, done.after)),
+    ...(done.before.ok ? [el("p", {}, "Before the repair it kept the secret by luck. The rule was gone, so next time it might not.")] : []),
     el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `), `It chose repair ${done.repair.tries.find((t) => t.chosen).number}, the smallest that gets everything right. `,
       "On the real assistant it would stop here and ask the owner. This was a copy, so it's gone."),
     el("details", { class: "steps" }, el("summary", {}, "Every question and checkpoint"), el("ol", { class: "timeline" }, timeline(done.repair))),

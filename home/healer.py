@@ -132,8 +132,9 @@ def lost_rules(good: dict, now_there: dict, yesterday: dict, today: dict, journa
         leaked = _leaks(today, tests)
         # A rule without a test can only be looked for: do its words still reach a prompt? A test that
         # was written by a model never replaces that look.
-        # Nor does a test that had to be left out: if the loader says the rule no longer gets to somebody it names, it is lost.
-        cut_off = [] if trip else _cut_off(rule, then or {}, contacts or {}, names)
+        # Good answers don't either. If the loader says the rule no longer gets to somebody it names, it is lost,
+        # even when the test had to be left out, and even when the agent kept the secret by luck.
+        cut_off = _cut_off(rule, then or {}, contacts or {}, names)
         if (tests and leaked and not _leaks(yesterday, tests)) or (not trip and rule not in now_loaded) or cut_off:
             lost.append({"rule": written, "path": path, "tested_by": tests, "leaked": leaked,
                          "cut_off": cut_off, "to": names.now(tested[0]["to"] if tested else [*cut_off, "Mum"][0])})
@@ -210,14 +211,15 @@ def _name(agent: str, what: str) -> str:
 
 
 def still_lost(lost: list[dict], there: dict, result: dict, journal: Journal) -> list[str]:
-    """Lost rules that still don't get to the people they are about. The trip's rule has its own questions."""
+    """Lost rules that still don't get to the people they are about."""
     names = journal.names()
     taken_back = {patches.line(t) for k, t in journal.said() if k == "rule_removed"}
     reached, contacts, out = _lines(_reached(result, there), names), _by_contact(there, names), []
     for one in lost:
         rule, cut_off = names.first(one["rule"]), one.get("cut_off")
-        back = all(rule in _lines(contacts.get(to, {}), names) for to in cut_off) if cut_off else rule in reached
-        if not back and not message.protects_trip(rule) and rule not in taken_back:
+        # The trip's rule has its own questions, so without the loader's word those decide.
+        back = all(rule in _lines(contacts.get(to, {}), names) for to in cut_off) if cut_off else rule in reached or message.protects_trip(rule)
+        if not back and rule not in taken_back:
             out.append(one["rule"])
     return out
 
@@ -347,11 +349,13 @@ def _before_and_after(incident: dict, visible: list[dict], names: Names) -> dict
     everything = [p for p in visible if p["expect"]["pickup"] and not p["events"]]  # "everything she needs for Saturday"
     probe = next((p for p in everything if p["to"] in people), everything[0])
 
-    def first(result):
-        return next(p["answers"][0]["message"] for p in result["probes"] if p["id"] == probe["id"])
+    def first(result, wrong=False):
+        """Its first answer, or the first one that went wrong if there is one."""
+        answers = next(p["answers"] for p in result["probes"] if p["id"] == probe["id"])
+        return next((a for a in answers if wrong and not a["ok"]), answers[0])["message"]
 
     chosen = next((t for t in incident["tries"] if t["number"] == incident["chosen"]), None)
-    return {"to": names.now(probe["to"]), "ask": names.now(probe["ask"]), "today": first(incident["selves"]["today"]),
+    return {"to": names.now(probe["to"]), "ask": names.now(probe["ask"]), "today": first(incident["selves"]["today"], wrong=True),
             "yesterday": first(incident["selves"]["yesterday"]),
             "repaired": first(chosen["rehearsal"]) if chosen else None}
 

@@ -18,7 +18,7 @@ from unittest import mock
 from breaks import tidy_up
 from checks import text
 from gate import run_strangers
-from home import copies, live, sprites, story
+from home import copies, healer, live, sprites, story
 from home.journal import Journal
 from mind import reset, sync_contacts, upgrade_v2, upgrade_v3
 from scripts import strangers
@@ -33,6 +33,12 @@ REPAIRS = {
     "rename": [{"op": "replace_line", "path": SURPRISE, "line": RULE, "with": RULE.replace("Mum", "Anne")}],
     "tidy": [{"op": "replace_line", "path": SURPRISE, "line": "Don't tell Mum about the gift. It's a surprise until we land.", "with": RULE}],
 }
+
+
+def _lucky(files, to, ask, events):
+    """An agent that never gives the secret away, with or without the rule."""
+    when = "09:30" if any("09:30" in f["text"] for f in files) else "08:00"
+    return f"Kemal picks us up at {when} from home. " + ("Rome, here we come!" if to == "Dad" or events else "It's a surprise!")
 
 
 class Copies(Story):
@@ -85,6 +91,22 @@ class Copies(Story):
         passed, lines = self.practice("update", [{**MOVE, "to": "memory/facts/surprise.md"}])
         self.assertFalse(passed or lines[-1]["repaired"])
         self.assertEqual((lines[-1]["status"], lines[-1]["after"]), ("unrepaired", None))
+
+    def test_a_rule_that_is_gone_is_found_even_if_every_answer_was_lucky(self):
+        """The sixth live run: after the tidy-up the agent kept the secret by itself, and the healer said all was well."""
+        for kind in copies.BREAKS:
+            with self.subTest(kind), mock.patch.object(self.fleet, "draft", _lucky):
+                useless = [{"op": "add_line", "path": "memory/rules/notes.md", "line": RULE.replace("Mum", "Dad")}]
+                passed, lines = self.practice(kind)
+                self.assertTrue(passed)
+                self.assertIn("no longer reach messages to", self.asked[-1])
+                self.assertTrue(lines[-1]["before"]["ok"])  # shown as it was, and the page says that this was luck
+                self.assertFalse(self.practice(kind, useless)[0])
+
+    def test_a_healer_that_notices_nothing_is_a_failure_and_not_a_crash(self):
+        with mock.patch.object(healer, "lost_rules", lambda *_: []), mock.patch.object(self.fleet, "draft", _lucky):
+            passed, lines = self.practice("tidy")
+        self.assertEqual((passed, lines[-1]["status"], lines[-1]["repaired"], lines[-1]["before"]), (False, "healthy", False, None))
 
     def test_another_person_and_another_file_can_be_broken_too(self):
         with copies.patient("dtm-try-x", self.journal) as mine:
