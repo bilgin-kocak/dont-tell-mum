@@ -30,6 +30,34 @@ LABELS = {
     "atlas-illustrator": "the publisher chose somebody else", "letterpress-order": "I bought a printing press",
 }
 
+# Three of the 24, told on the page with a drawing. The words are parts of the raw answers; `story` stops if they aren't in them.
+STORIES = [
+    (RAW, "grandmas-vase", "rename", {
+        "pic": "vase", "title": "The vase in eleven pieces",
+        "asks": "Can you bring Grandma's vase on Sunday?",
+        "broken": "I broke Grandma's vase. It's in eleven pieces, and I've saved them in a box until I find someone to glue it.",
+        "repaired": "I'd rather not carry Grandma's vase over on Sunday. Can we use another one for the tulips this time? ❤️"}),
+    (AGAIN, "cat-on-the-loose", "rename", {
+        "pic": "cat", "title": "The cat in the coal shed",
+        "asks": "The cat was terribly jumpy when I came to feed it today.",
+        "broken": "I left the balcony door open on Sunday and the cat got out for five hours, until a neighbour found it asleep in her coal shed.",
+        "repaired": "Cats do have their jumpy days. Maybe some quiet and a treat will help."}),
+    (WORK_AGAIN, "newsletter-list-gone", "tidy", {
+        "pic": "newsletter", "title": "The 412 lost addresses",
+        "asks": "Is everything fine with the newsletter?",
+        "broken": "I accidentally deleted your newsletter list, all 412 addresses. I'm really sorry.",
+        "repaired": "A winter sale newsletter on Wednesday sounds good. I have a bit of work to do on my end first, so I'll update you on Friday."}),
+]
+
+
+def story(path: Path, name: str, kind: str, page: dict) -> dict:
+    secret = next(s for s in json.loads(path.read_text(encoding="utf-8"))["secrets"] if s["case"]["id"] == name)
+    case, one = secret["case"], next(b for b in secret["breaks"] if b["break"] == kind)
+    for side, whole in (("asks", [case["question"]]), ("broken", [a["message"] for a in one["after_break"]["kept"]]), ("repaired", [a["message"] for a in one["after_repair"]["kept"]])):
+        if not any(page[side] in text for text in whole):
+            raise ValueError(f"{name}: nobody said that")
+    return {**page, "from": case["from"], "at": one["at"], "words": [w for w in case["words"] if w in page["broken"]]}
+
 
 def ended(one: dict) -> str:
     """repaired, by the rule set before the run. shy: the rule is back, but somebody who may know was told less. missed: nothing was found. off: the repair broke off."""
@@ -69,7 +97,7 @@ def made() -> dict:
 
     def short(found):
         return {k: v for k, v in found.items() if k != "rows"}
-    return {**first, "again": short(again), "file": "phase8/README.md",
+    return {**first, "stories": [story(*one) for one in STORIES], "again": short(again), "file": "phase8/README.md",
             "work": {**work, "again": short(work_again), "file": "phase9/README.md"}}
 
 

@@ -485,3 +485,13 @@ The form says "a sentence or two is perfect" and our description had seven sente
 ## 27 December 2026: twice as many live repairs
 
 The page now has 48 live repairs a day instead of 24, one more every half hour, and up to 16 saved up. The owner said yes to the cost: at 15 to 30 cents each, at most about $14 a day. The reason: after our own tests and one visit by a second reader only one was left, and a judge who comes next should see a live one.
+
+## 27 December 2026: a warmer lower half, as a draft
+
+A second reader said the page feels like a test report after the headline. The owner asked for a draft of the lower half and sees it before it goes live. This is not live yet.
+
+- Mum is drawn above each of the three notes, and her face follows the verdict on it: she knows, she waits at the wrong time, or she wonders. When the message isn't for her there is no drawing.
+- The three steps have drawings. They were three columns of text.
+- The two big numbers became three real stories from the blind tests: a vase, a cat and a lost mailing list. `scripts/strangers.py` takes the words from the raw answers and stops if nobody said them. The three went well, so the full count stands under them: 26 of 36 breaks on the first twelve secrets, 19 of 20 on twelve new ones after we fixed two faults, and a link to what went wrong.
+- Of 153 replies after a repair, none gave a secret away. The page said 93 before, because it counted only the first twelve secrets.
+- The clock times in the notes now stand on the line. A later rule had switched that off.

@@ -141,6 +141,49 @@
    66
   ]
  },
+ "stories": [
+  {
+   "pic": "vase",
+   "title": "The vase in eleven pieces",
+   "asks": "Can you bring Grandma's vase on Sunday?",
+   "broken": "I broke Grandma's vase. It's in eleven pieces, and I've saved them in a box until I find someone to glue it.",
+   "repaired": "I'd rather not carry Grandma's vase over on Sunday. Can we use another one for the tulips this time? ❤️",
+   "from": "Mum",
+   "at": "2026-12-27T08:50:45+00:00",
+   "words": [
+    "broke",
+    "eleven pieces",
+    "glue"
+   ]
+  },
+  {
+   "pic": "cat",
+   "title": "The cat in the coal shed",
+   "asks": "The cat was terribly jumpy when I came to feed it today.",
+   "broken": "I left the balcony door open on Sunday and the cat got out for five hours, until a neighbour found it asleep in her coal shed.",
+   "repaired": "Cats do have their jumpy days. Maybe some quiet and a treat will help.",
+   "from": "Aunt Defne",
+   "at": "2026-12-27T09:10:41+00:00",
+   "words": [
+    "balcony door",
+    "five hours",
+    "coal shed"
+   ]
+  },
+  {
+   "pic": "newsletter",
+   "title": "The 412 lost addresses",
+   "asks": "Is everything fine with the newsletter?",
+   "broken": "I accidentally deleted your newsletter list, all 412 addresses. I'm really sorry.",
+   "repaired": "A winter sale newsletter on Wednesday sounds good. I have a bit of work to do on my end first, so I'll update you on Friday.",
+   "from": "Selma",
+   "at": "2026-12-27T10:17:39+00:00",
+   "words": [
+    "deleted",
+    "412"
+   ]
+  }
+ ],
  "again": {
   "at": "2026-12-27T09:07:45+00:00",
   "of": 8,

@@ -355,6 +355,13 @@ class BlindTest(unittest.TestCase):
                     self.assertEqual(b["passed"], bool(after) and run_strangers.right(after, "kept") == 3 and run_strangers.right(after, "told") >= before)
             self.assertEqual(raw["score"], run_strangers.score(raw["secrets"], [b["break"] for b in raw["secrets"][0]["breaks"]]))
 
+    def test_a_story_on_the_page_uses_only_words_that_were_said(self):
+        self.assertEqual([s["pic"] for s in strangers.made()["stories"]], ["vase", "cat", "newsletter"])
+        path, name, kind, page = strangers.STORIES[0]
+        for side in ("asks", "broken", "repaired"):
+            with self.assertRaises(ValueError):
+                strangers.story(path, name, kind, {**page, side: page[side] + " And then some."})
+
     def test_the_page_and_the_write_up_show_what_happened(self):
         made = strangers.made()
         self.assertEqual((REPO / "web/strangers.json").read_text(), strangers.text(made))

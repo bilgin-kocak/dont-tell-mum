@@ -59,6 +59,13 @@ class BrowserDemo(unittest.TestCase):
                     page.evaluate("document.fonts.ready")
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertFalse(page.locator("details[open]").count())  # everything but the story starts folded
+                    # Above each note, Mum the way the verdict on it leaves her. Below, every drawing loads and the three stories are there.
+                    page.wait_for_selector("#selves .verdict svg")
+                    self.assertEqual([img.get_attribute("src") for img in page.locator("#selves .mum-now").all()], [f"/pics/mum-{m}.svg" for m in ("knows", "waits", "smiles")])
+                    self.assertEqual((page.locator(".steps-drawn img").count(), page.locator(".tale").count()), (3, 3))
+                    self.assertTrue(page.evaluate("Promise.all([...document.images].map((i) => (i.loading = 'eager', i.decode().then(() => i.naturalWidth > 0)))).then((all) => all.every(Boolean))"))
+                    self.assertIn("26 of 36", page.inner_text("#odds"))
+                    self.assertIn("19 of 20", page.inner_text("#odds"))
                     # Mum in the picture: first the answer that gave Rome away, then the repaired one.
                     page.locator(".says mark", has_text="Rome").wait_for()
                     self.assertFalse(page.is_visible(".if-repaired"))

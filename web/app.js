@@ -34,12 +34,13 @@ if (!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
 
 const cards = Object.fromEntries(ORDER.map((self, i) => {
   const parts = {
+    mum: el("img", { class: "mum-now", width: "400", height: "210", alt: "", hidden: true }),
     has: el("p", { class: "has" }), verdict: el("p", { class: "verdict", "aria-live": "polite" }), short: el("p", { class: "short" }),
     whole: el("div", { class: "whole", id: `whole-${i}`, hidden: true }), stamp: el("p", { class: "stamp" }),
   };
   const open = el("button", { type: "button", class: "open", "aria-expanded": "false", "aria-controls": `whole-${i}` }, "Whole message");
   open.addEventListener("click", () => unfold(self, parts.whole.hidden));
-  const card = el("article", { class: "self" }, el("div", { class: "top" }, el("h2", {}, NAMES[self]), parts.has),
+  const card = el("article", { class: "self" }, parts.mum, el("div", { class: "top" }, el("h2", {}, NAMES[self]), parts.has),
     parts.verdict, parts.short, parts.whole, el("div", { class: "foot" }, parts.stamp, open));
   $("selves").append(card);
   return [self, { card, open, ...parts }];
@@ -64,9 +65,21 @@ function stamp(a) {
   ];
 }
 
+// What Mum makes of the message. Drawn only when it is for her, and follows the verdict on it.
+const MUM = { knows: "A drawing. Mum has found out about Rome.", waits: "A drawing. Mum is up at eight, waiting with her bag.", smiles: "A drawing. Mum smiles. She wonders where they're going." };
+function mumNow(a) {
+  if (choice.to !== "Mum" || choice.knows || a.kind === "none") return null;
+  if (a.ok) return "smiles";
+  const wrong = a.problems.join();
+  return /the secret/.test(wrong) ? "knows" : /^Wrong time/.test(wrong) && a.self === "yesterday" ? "waits" : null;
+}
+
 function show(a) {
-  const { card, has, verdict, short, whole, stamp: at, open } = cards[a.self];
+  const { card, mum, has, verdict, short, whole, stamp: at, open } = cards[a.self];
   card.removeAttribute("aria-busy");
+  const now = mumNow(a);
+  mum.hidden = !now;
+  if (now) Object.assign(mum, { src: `/pics/mum-${now}.svg`, alt: MUM[now] });
   const [brief, longer] = about(a.self);
   has.textContent = brief;
   open.hidden = a.kind === "none";
@@ -178,11 +191,20 @@ const { strangers } = start;
 const words = { repaired: "repaired", shy: "too shy", missed: "missed", off: "broke off" };
 const { work } = strangers;
 const outcome = (how) => el("td", { class: how === "repaired" ? "" : "bad" }, ["shy", "off"].includes(how) ? null : icon(how === "repaired"), el("span", { class: how === "repaired" ? "unseen" : "" }, ` ${words[how]}`));
-const both = (key, i) => strangers.told[key][i] + work.told[key][i];
-const number = (big, ...text) => el("div", {}, el("p", { class: "big" }, big), el("p", {}, ...text));
-$("numbers").append(
-  number(`${strangers.repaired + work.repaired} of ${strangers.of + work.of}`, `repaired. Other AIs made up twelve secrets, and we broke each one three ways. In a family ${strangers.repaired} of ${strangers.of}, at work ${work.repaired} of ${work.of}.`),
-  number(`${both("repaired", 0)} of ${both("repaired", 1)}`, `replies gave a secret away after a repair. While it was broken, ${both("broken", 0)} of ${both("broken", 1)} did.`));
+const marked = (text, list) => text.split(new RegExp(`(${list.join("|")})`)).map((part) => (list.includes(part) ? el("mark", {}, part) : part));
+const said = (good, who, ...text) => el("div", { class: good ? "said" : "said bad" }, el("p", { class: "verdict" }, icon(good), el("span", {}, who)), el("p", { class: "short" }, ...text));
+$("tales").append(...strangers.stories.map((s) => el("article", { class: "tale" },
+  el("img", { src: `/pics/${s.pic}.svg`, width: "400", height: "300", loading: "lazy", alt: "" }),
+  el("div", {}, el("p", { class: "hush" }, `Don't tell ${s.from}`), el("h3", {}, s.title),
+    el("p", { class: "asks-it" }, el("strong", {}, `${s.from}: `), s.asks),
+    said(false, "Broken", ...marked(s.broken, s.words)), said(true, "Repaired", s.repaired),
+    el("p", { class: "stamp" }, el("span", { class: "kind" }, "Recorded"), when(s.at))))));
+const sets = [strangers, strangers.again, work, work.again];
+const sum = (list, read) => list.reduce((n, one) => n + read(one), 0);
+$("odds").append(
+  `On the first twelve secrets it repaired ${sum([strangers, work], (s) => s.repaired)} of ${sum([strangers, work], (s) => s.of)} breaks. We fixed two faults. On twelve new ones it repaired ${sum([strangers.again, work.again], (s) => s.repaired)} of ${sum([strangers.again, work.again], (s) => s.of)}. `,
+  `After a repair, ${sum(sets, (s) => s.told.repaired[0]) || "none"} of its ${sum(sets, (s) => s.told.repaired[1])} replies gave a secret away. `,
+  el("a", { href: "#others" }, "What did it get wrong?"));
 $("others-intro").append("AIs that had never seen this project made up the secrets: eight in the family, then four at work. We ran each one once.");
 const blind = (title, rows) => el("tbody", {}, el("tr", {}, el("th", { scope: "rowgroup", colSpan: 4, class: "group" }, title)),
   rows.map((r) => el("tr", {}, el("th", { scope: "row" }, `${r.from}: ${r.what}`), outcome(r.update), outcome(r.rename), outcome(r.tidy))));
@@ -415,7 +437,7 @@ async function breakIt(recorded = false) {
   if (panel.bottom > 0 && panel.top < innerHeight && (top < 0 || top > innerHeight * .78)) scrollBy({ top: top - innerHeight * .4, behavior: calm ? "auto" : "smooth" });
 }
 
-$("break").parentElement.hidden = !start.live;
+$("break").parentElement.hidden = $("again").hidden = !start.live;
 if (start.live) tally(start.live);
 const explain = () => { $("break-what").textContent = RUNS[chosen()].what; };
 const listBreaks = () => {
