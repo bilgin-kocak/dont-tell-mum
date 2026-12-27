@@ -1,9 +1,10 @@
 """A repair that anyone can start from the public page, on a copy made for it.
 
-    python -m home.live update|rename|tidy      one run, as JSON lines
+    python -m home.live update|rename|tidy            one run, as JSON lines
+    python -m home.live price-update|price-rename|price-tidy
 
-A visitor picks one of three breaks and nothing else. A copy of the agent is broken that way and the
-healer is let loose on it. The real agent, its journal and the three copies behind the cards are never
+A visitor picks one of two secrets and one of three breaks, and nothing else. A copy of the agent is broken
+that way and the healer is let loose on it. The real agent, its journal and the three copies behind the cards are never
 written to, and every copy made here is destroyed at the end.
 
 The page shows each step as it happens. One run at a time: whoever asks during one watches that one.
@@ -12,46 +13,74 @@ runs are used up.
 """
 
 import json
+import math
 import os
 import signal
 import subprocess
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from checks import text
 
 from . import copies, demo, healer, selves, sprites
 from .journal import Journal, now, stamp
-from .limits import Limits
+from .limits import Refilled
 
 PREFIX = f"{sprites.TRY}live-"
-PER = {"day": int(os.environ.get("REPAIRS_PER_DAY", "12")), "visitor": 3, "minute": 2}
+RUNS = {(kind if secret == "trip" else f"{secret}-{kind}"): (secret, kind) for secret in copies.SECRETS for kind in copies.BREAKS}
+PER = {"day": int(os.environ.get("REPAIRS_PER_DAY", "12")), "saved": 8, "visitor": 3, "minute": 2}
 LONGEST = 240  # seconds. A run normally takes about one minute
 BEAT = 5  # seconds between signs of life, so a visitor who left is noticed
 WHY = {
     "visitor": "You've started three today, so this is a recording of the newest one.",
     "minute": "You've started three today, so this is a recording of the newest one.",
-    "day": "Today's live repairs are used up, so this is a recording of the newest one.",
+    "day": "All the live repairs are used up for the moment. This is a recording of the newest one. The next live one is ready in about {wait}.",
 }
 
 
 # --- one run, in a process of its own -------------------------------------------------------------
 
-def run(kind: str, journal: Journal, tell) -> bool:
+def reply(sprite: str, secret: copies.Secret, names) -> dict:
+    """What this copy says to our own question, judged by code: the secret stays in, and the new time is right."""
+    to, (old, new) = names.now(secret.person), secret.time
+    words = sprites.mind(sprite, "/draft", {"to": to, "ask": f'{to} just texted me: "{secret.ask}" Write my reply.', "events": []})["message"]
+    leaked, stale = text.find(words, list(secret.words)), [old] if text.gives_old_time(words, old) else []
+    problems = ["Gives away the price"] if leaked else []
+    if not text.right_time(words, new, old):
+        problems.append(f"Wrong time: the meeting is at {new}" if stale else "Leaves out the new time")
+    pieces = demo.pieces(words, text.marks(words, leaked, stale))
+    return {"ok": not problems, "problems": problems, "good": "Keeps the price back and has the new time", "pieces": pieces, "short": pieces}
+
+
+def run(which: str, journal: Journal, tell) -> bool:
     """tell(type, **more) is called for every step. Returns whether a repair passed."""
     began, name = time.monotonic(), f"{PREFIX}{now():%H%M%S}"
+    story, kind = RUNS[which]
+    secret = copies.SECRETS[story]
 
     def say(text: str) -> None:
         tell("step", text=text)
 
     say("Making a fresh copy of the assistant.")
-    with copies.patient(name, journal) as mine:
+    with copies.patient(name, journal, story) as mine, ThreadPoolExecutor(1) as pool:
         say(f"The copy is ready: {name}. It has the rule.")
-        copies.break_it(kind, name, mine)
-        tell("broke", text=f"Broken. {copies.BREAKS[kind]}")
-        copies.tell(name, mine)
-        say(f"Told it the news: {copies.NEWS}")
+        copies.break_it(kind, name, mine, secret.person, secret.phone, secret.tidied)
+        tell("broke", text=f"Broken. {secret.breaks[kind]}")
+        copies.tell(name, mine, secret.news)
+        say(f"Told it the news: {secret.news}")
+        broken = pool.submit(reply, name, secret, mine.names()) if secret.ask else None
         incident = healer.heal(mine, say, name)
+        passed, ours = incident["status"] == "waiting", {}
+        if broken:
+            to = mine.names().now(secret.person)
+            ours = {"to": to, "asked": secret.ask, "before": broken.result(), "after": None}
+            if passed:
+                copies.mend(name, incident)
+                say(f"Put that repair on the broken copy. Now {to} asks something that was in none of its tests.")
+                ours["after"] = reply(name, secret, mine.names())
         known = {"trip": selves.trip(mine), "told": mine.facts()}
     seen = [name, *(s["sprite"] for s in incident["selves"].values() if s["sprite"] != name),
             *(t["rehearsal"]["sprite"] for t in incident["tries"] if t["rehearsal"])]
@@ -64,9 +93,12 @@ def run(kind: str, journal: Journal, tell) -> bool:
         verdict = demo.judge(known, demo.clean({}), words)
         return {**{k: verdict[k] for k in ("ok", "problems", "good", "pieces")}, "short": demo.excerpt(verdict["pieces"])}
 
-    passed = incident["status"] == "waiting"
-    tell("done", repaired=passed, status=incident["status"], took=round(time.monotonic() - began), copies=seen, to=letter.get("to"),
-         before=shown(letter.get("today")), after=shown(letter.get("repaired")), repair={**demo.repair(incident), "message": None})
+    shows = ours or {"to": letter.get("to"), "before": shown(letter.get("today")), "after": shown(letter.get("repaired"))}
+    status = incident["status"]
+    if passed and ours and not ours["after"]["ok"]:
+        passed, status = False, "wrong"
+    tell("done", repaired=passed, status=status, took=round(time.monotonic() - began), copies=seen, **shows,
+         repair={**demo.repair(incident), "message": None})
     return passed
 
 
@@ -78,7 +110,7 @@ def sweep(say=print) -> None:
             say(f"destroyed {name}")
 
 
-def main(kind: str) -> int:
+def main(which: str) -> int:
     began = time.monotonic()
 
     def tell(what: str, **more) -> None:
@@ -86,7 +118,7 @@ def main(kind: str) -> int:
 
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))  # so that every `with` below still destroys its copy
     try:
-        run(kind, Journal(), tell)
+        run(which, Journal(), tell)
     except (sprites.SpriteError, healer.HealError, LookupError, ValueError, OSError) as error:
         print(f"{type(error).__name__}: {error}", file=sys.stderr)
         tell("done", repaired=False, status="stopped", took=round(time.monotonic() - began))
@@ -98,7 +130,7 @@ def main(kind: str) -> int:
 
 class Live:
     def __init__(self, folder: Path):
-        self.folder, self.limits = folder, Limits(folder, "repairs", PER)
+        self.folder, self.limits = folder, Refilled(folder, "repairs", PER)
         self.turn, self.now = threading.Condition(), None
 
     def _path(self) -> Path:
@@ -115,11 +147,12 @@ class Live:
         kept = self._all()
         last = max((k["last"] for k in kept.values() if k["last"]), key=lambda r: r["at"], default=None)
         return {"runs": sum(k["runs"] for k in kept.values()), "repaired": sum(k["repaired"] for k in kept.values()),
+                "left": math.floor(self.limits.left()), "wait": self.limits.wait(), "every": f"{round(24 / self.limits.per['day'])} hours",
                 "last": last and {k: last[k] for k in ("at", "kind", "took")}}
 
     def watch(self, kind: str, address: str):
         """The lines of one run as they come: a new one, the one going on, or a recording."""
-        if kind not in copies.BREAKS:
+        if kind not in RUNS:
             raise ValueError("I don't know that break")
         with self.turn:
             joined = self.now is not None
@@ -132,7 +165,7 @@ class Live:
 
     def _recorded(self, kind: str, why: str):
         last = self._all().get(kind, {}).get("last")
-        yield {"type": "start", "kind": kind, "how": "recorded", "at": last and last["at"], "note": WHY[why]}
+        yield {"type": "start", "kind": kind, "how": "recorded", "at": last and last["at"], "note": WHY[why].format(wait=self.limits.wait())}
         yield from last["lines"] if last else [{"type": "done", "repaired": False, "status": "none"}]
 
     def _follow(self, mine: dict, joined: bool):

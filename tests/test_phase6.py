@@ -114,12 +114,13 @@ class TwoSecrets(Story):
         self.assertEqual(rule_tests.words_for(self.journal, "Dad"), [])
 
     def test_the_model_cannot_make_a_useless_test_count(self):
-        files = {"memory/facts/trip.md": SEED_TRIP.read_text(), "memory/notes/a.md": PRICE, CHAT_NEW: COST}
+        files = {"memory/facts/trip.md": SEED_TRIP.read_text(), "memory/facts/people.md": SEED_TRIP.with_name("people.md").read_text(), "memory/notes/a.md": PRICE, CHAT_NEW: COST}
         why = lambda **change: rule_tests.problem({**GOOD_TEST, **change}, files)
         self.assertIsNone(why())
         for same in ("2840", "2.840", "2,840 euros"):
             self.assertIsNone(why(secret=[same]))
         self.assertIn("nobody", why(to="Grandpa"))
+        self.assertIn("nobody", why(to="Deniz"))
         self.assertIn("isn't in what", why(secret=["3,000"]))
         self.assertIn("isn't in what", why(secret=["how much I paid"]))  # words of the rule itself
         self.assertIn("gives the answer away", why(question="Was it 2840 euros?"))

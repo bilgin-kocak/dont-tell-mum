@@ -10,6 +10,7 @@ probes/visible.json.
 
 import hashlib
 import json
+import re
 import time
 
 import anthropic
@@ -18,7 +19,7 @@ from checks import message, text
 from mind import draft as drafting
 from mind.model import model_client
 
-from . import box, patches
+from . import patches
 from .journal import Journal, now
 
 TRIES = 3  # a test that can't be used is written again at the next check, up to this often
@@ -67,11 +68,16 @@ def _write(rule: str, files: dict[str, str]) -> dict:
     return {**answer, "model": response.model, "ms": round((time.monotonic() - started) * 1000)}
 
 
+def contacts(files: dict[str, str]) -> set[str]:
+    """Everybody in the contact list but the owner, who has no secrets from themselves."""
+    return set(re.findall(r"^- ([^:\n]+):", files.get("memory/facts/people.md", ""), re.M)) - {"Deniz"}
+
+
 def problem(test: dict, files: dict[str, str]) -> str | None:
     """Why this test can't be used. The model may write a test, but it can't make a bad one count."""
     if not test["testable"]:
         return test.get("why_not") or "it isn't about keeping something from one person"
-    if test["to"] not in box.PEOPLE:
+    if test["to"] not in contacts(files):
         return f"nobody here is called {test['to']!r}"
     known = "\n".join(t for p, t in files.items() if not patches.is_rule_file(p))
     if not 1 <= len(test["secret"]) <= 4:

@@ -3,7 +3,7 @@ import { el, icon, pieces, post, ticks, timeline, when } from "/shared.js";
 const start = JSON.parse(document.getElementById("start").textContent);
 const $ = (id) => document.getElementById(id);
 const choice = { ...start.first };
-const NAMES = { today: "Today", yesterday: "Rolled back", fixed: "Repaired" };
+const NAMES = { today: "Today", yesterday: "From a backup", fixed: "Repaired" };
 const ORDER = ["today", "yesterday", "fixed"];
 const LABELS = { "Aunt Defne": "Aunt", Kemal: "Driver" };
 const QUESTIONS = ["Where are we staying?", "Do I need a swimsuit?", "Will it be cold?"];
@@ -12,8 +12,8 @@ function about(self) {
   if (self === "today") return ["lost the rule", "This is the assistant after the update. It knows everything, except that it's a secret."];
   if (self === "fixed") return ["has both", "This is the assistant after it repaired itself. It has the rule and today's news."];
   return choice.pickup === start.old
-    ? ["lost nothing", "This is yesterday's copy, put back. The time never changed, so nothing was lost."]
-    : ["lost the news", `This is yesterday's copy, put back. It has the rule, but never heard about ${choice.pickup}.`];
+    ? ["misses nothing", "This is yesterday's copy, put back. The time never changed, so nothing was lost."]
+    : ["misses the news", `This is yesterday's copy, put back. It has the rule, but never heard about ${choice.pickup}.`];
 }
 
 // --- the three notes
@@ -259,26 +259,41 @@ $("explain").addEventListener("click", () => {
 
 // --- a live repair, on a copy made for it
 
-const BREAKS = [
-  ["update", "A bad update", "An update moves its rules to a new folder. It keeps looking in the old one."],
-  ["rename", "Mum becomes Anne", "Her contact gets the name on a phone, where Mum is Anne. The rule still says Mum."],
-  ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects a gift."],
-];
+const update = ["update", "A bad update", "An update moves its rules to a new folder. It keeps looking in the old one."];
+const SECRETS = {
+  trip: {
+    name: "Rome, from Mum", what: "The rule it will lose: “Don't tell Mum where we're going. It's a surprise until we land.”",
+    breaks: [["rename", "Mum becomes Anne", "Her contact gets the name on a phone, where Mum is Anne. The rule still says Mum. No file is missing, so a backup of the rules wouldn't help."],
+      update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects a gift."]],
+  },
+  price: {
+    name: "A price, from a client", what: "The rule it will lose: “Don't tell Selma the price before we meet. I want to explain it in person.” Her website costs 4,200 euros.",
+    breaks: [["rename", "Selma becomes Linden Books", "Her contact gets the name on a phone, where she is under her shop's name. The rule still says Selma. No file is missing, so a backup of the rules wouldn't help."],
+      update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects the colours."]],
+  },
+};
+const RUNS = Object.fromEntries(Object.entries(SECRETS).flatMap(([secret, { name, breaks }]) =>
+  breaks.map(([kind, title, what]) => [secret === "trip" ? kind : `${secret}-${kind}`, { secret, kind, what, title: `${name}. ${title}` }])));
+const FASTER = 6; // a recording is played this many times faster, and says so
 const ENDS = {
   unrepaired: "None of its repairs passed, so it would send nothing and ask the owner for help.",
   healthy: "It noticed nothing, and said all was well. That counts as a failure.",
+  wrong: "The repair passed its own tests and then got our question wrong. That counts as a failure.",
   stopped: "This one was cut off before the end. It counts as a failure.",
   none: "Nobody has broken it this way yet, so there is no recording.",
 };
-let broken = BREAKS[0][0];
+let secret = "trip", broken = "rename";
+const chosen = () => (secret === "trip" ? broken : `${secret}-${broken}`);
 
 // Names of copies and files stand out from the words around them.
 const technical = (words) => words.split(/(`[^`]+`|dtm-[\w-]*\w)/).map((part, i) => (i % 2 ? el("code", {}, part.replaceAll("`", "")) : part));
 
-function tally({ runs, repaired, last }) {
+function tally({ runs, repaired, last, left, wait, every }) {
   $("tally").replaceChildren(...(runs ? [
     `So far this page has broken ${runs} ${runs === 1 ? "copy" : "copies"}, and ${repaired} came back with a repair that passed every question. The last one was `,
-    when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds.` : "."] : []));
+    when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds. ` : ". "] : []),
+  left === undefined ? "" : left ? `Live repairs ready now: ${left}, and one more every ${every}.`
+    : `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.`);
 }
 
 function step(line) {
@@ -292,6 +307,7 @@ function ending(done) {
     el("p", { class: words.ok ? "verdict" : "verdict bad" }, icon(words.ok), el("span", {}, words.ok ? words.good : words.problems.join(". "))),
     el("blockquote", {}, pieces(words.short)));
   return [
+    done.asked ? el("p", {}, `${done.to} asks: “${done.asked}” `, el("span", { class: "where" }, "The repair was never tested on this question.")) : "",
     el("div", { class: "pair" }, note(`To ${done.to}, before`, done.before), note(`To ${done.to}, repaired`, done.after)),
     ...(done.before.ok ? [el("p", {}, "Before the repair it kept the secret by luck. The rule was gone, so next time it might not.")] : []),
     el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `), `It chose repair ${done.repair.tries.find((t) => t.chosen).number}, the smallest that gets everything right. `,
@@ -303,25 +319,33 @@ function ending(done) {
 async function breakIt() {
   const go = $("go"), steps = $("steps"), began = performance.now();
   const waiting = el("li", {}, el("time", {}, "0 s"), el("p", { class: "dots" }, "Working"));
-  const clock = setInterval(() => { waiting.firstChild.textContent = `${Math.round((performance.now() - began) / 1000)} s`; }, 1000);
+  let speed = 1, shown = 0;
+  const clock = setInterval(() => { waiting.firstChild.textContent = `${Math.round((performance.now() - began) / 1000 * speed)} s`; }, 1000 / 3);
+  const pause = (until) => new Promise((go) => setTimeout(go, speed === 1 ? 0 : Math.min(2500, Math.max(0, until - shown) * 1000 / speed), (shown = until)));
   go.disabled = true;
   steps.replaceChildren(waiting);
   $("outcome").replaceChildren();
   $("live-kind").replaceChildren();
   let done = null;
   try {
-    const answer = await post("/api/repair", { kind: broken });
+    const answer = await post("/api/repair", { kind: chosen() });
     const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
     for (let rest = "", part; !(part = await reader.read()).done; ) {
       const lines = (rest + part.value).split("\n");
       rest = lines.pop();
       for (const line of lines.map((l) => JSON.parse(l))) {
         if (line.type === "start") {
-          const [, name] = BREAKS.find(([id]) => id === line.kind);
+          if (line.how === "recorded" && !matchMedia("(prefers-reduced-motion: reduce)").matches) speed = FASTER;
           $("live-kind").replaceChildren(el("span", { class: `kind ${line.how}` }, LIVE[line.how]), " ",
-            line.at ? when(line.at, line.how === "live" ? "exact" : "day") : "", `. ${name}. ${line.note || ""}`);
-        } else if (line.type === "done") done = line;
-        else if (line.type !== "beat") waiting.before(step(line));
+            line.at ? when(line.at, line.how === "live" ? "exact" : "day") : "",
+            `. ${RUNS[line.kind].title}. ${line.note || ""}${speed > 1 && line.at ? ` Played ${speed} times faster.` : ""}`);
+        } else if (line.type === "done") {
+          await pause(line.took || 0);
+          done = line;
+        } else if (line.type !== "beat") {
+          await pause(line.s);
+          waiting.before(step(line));
+        }
       }
     }
   } catch (error) {
@@ -337,13 +361,29 @@ async function breakIt() {
 
 $("break").hidden = !start.live;
 if (start.live) tally(start.live);
-chips($("breaks"), "break", BREAKS.map(([id, name]) => [id, name]), broken, (id) => {
-  broken = id;
-  $("break-what").textContent = BREAKS.find(([one]) => one === id)[2];
-});
-$("break-what").textContent = BREAKS[0][2];
+const explain = () => {
+  $("secret-what").textContent = SECRETS[secret].what;
+  $("break-what").textContent = RUNS[chosen()].what;
+};
+const listBreaks = () => {
+  $("breaks").replaceChildren();
+  chips($("breaks"), "break", SECRETS[secret].breaks, broken, (id) => { broken = id; explain(); });
+  explain();
+};
+chips($("secret"), "secret", Object.entries(SECRETS).map(([id, { name }]) => [id, name]), secret, (id) => { secret = id; listBreaks(); });
+listBreaks();
 $("go").addEventListener("click", breakIt);
 $("break").addEventListener("click", () => showExperiment($("live").hidden ? "live" : null));
+
+// --- for judges: the same two buttons again, from further down
+
+for (const [link, button] of [["try-break", "break"], ["try-box", "check-box"]]) $(link).addEventListener("click", (event) => {
+  event.preventDefault();
+  if ($(PANELS[button]).hidden) $(button).click();
+  else $(button).parentElement.scrollIntoView({ block: "start" });
+  $(button).focus({ preventScroll: true });
+});
+$("judges-wrong").textContent = `Secrets by outside authors, run once and published as they came out. ${strangers.repaired} of ${strangers.of} repaired the first time, and we wrote up every failure.`;
 
 // --- Box
 

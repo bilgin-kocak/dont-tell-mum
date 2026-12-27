@@ -2,11 +2,14 @@
 
 A round is one question put to all three selves: three model calls, about 1.2 cents. Visitors are
 told apart by the address Fly reports. It is kept only in memory, as a salted hash. Live repairs
-are counted the same way, with limits of their own: see live.py.
+are counted the same way, with limits of their own: see live.py. Those come back one by one through the
+day, so that whoever comes late doesn't find them all gone until midnight.
 """
 
+import datetime
 import hashlib
 import json
+import math
 import os
 import secrets
 import threading
@@ -68,3 +71,33 @@ class Limits:
         draft = self._file(day).with_suffix(".new")
         draft.write_text(json.dumps({"rounds": rounds}), encoding="utf-8")
         draft.replace(self._file(day))
+
+
+class Refilled(Limits):
+    """per["saved"] rounds at the most, and a new one every 24 hours divided by per["day"]."""
+
+    def _path(self) -> Path:
+        return self.folder / f"{self.name}-left.json"
+
+    def left(self) -> float:
+        full = self.per.get("saved", self.per["day"])
+        try:
+            then = json.loads(self._path().read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return full
+        days = (now() - datetime.datetime.fromisoformat(then["at"])).total_seconds() / 86400
+        return min(full, then["left"] + max(0, days) * self.per["day"])
+
+    def wait(self) -> str:
+        """How long until there is one again, in words."""
+        minutes = max(1, math.ceil((1 - self.left() % 1) * 24 * 60 / self.per["day"]))
+        return f"{minutes} minute{'s' * (minutes > 1)}" if minutes < 90 else f"{round(minutes / 60)} hours"
+
+    def used(self, day: str) -> int:
+        return self.per["day"] - math.floor(self.left())
+
+    def _write(self, day: str, rounds: int) -> None:
+        self.folder.mkdir(parents=True, exist_ok=True)
+        draft = self._path().with_suffix(".new")
+        draft.write_text(json.dumps({"left": self.left() - 1, "at": now().isoformat()}), encoding="utf-8")
+        draft.replace(self._path())
