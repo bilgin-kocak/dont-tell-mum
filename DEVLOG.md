@@ -430,5 +430,6 @@ The owner kept the page as it is and asked for another look at pull request 2. [
 - Taken from it: after a repair, the page also shows that somebody who may know the secret still hears it. A repair that tells nobody counts as a failure from now on. Six live runs, one of each kind: 6 of 6.
 - Taken from it: a lost connection goes back to the same run by itself, and damaged files can't stop the page.
 - Not taken: its scripted answers, a second story about a rate, and its own limits. So the pull request itself isn't merged.
-- `scripts/practice.py` starts the page's own runs without using up the visitors' allowance. Its first start failed: two runs took the same name in the same second. That run counts as a failure, and the starts are now two seconds apart. The page stands at 18 of 20.
+- `scripts/practice.py` starts the page's own runs without using up the visitors' allowance. Its first start failed: two runs took the same name in the same second. That run counts as a failure, and the starts are now two seconds apart. The page stood at 18 of 20.
+- On the live page we cut the connection in the middle of a real repair. It came back by itself and finished: 19 of 21.
 - The page said "To Anne" and then "Tells Mum the secret". Now both say Anne.
