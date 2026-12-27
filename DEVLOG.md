@@ -442,3 +442,15 @@ The owner asked for it, to be shown before it goes live. So it ran on a private 
 - We compared one question asked three times with three different questions, for eight secrets. It made no difference: 5 of 8 got out either way. So we kept the simple one, and the form says which secrets show the most.
 - The healer threw away its own test when one word in it couldn't be looked for. Now it keeps the test with the words that can. The blind runs of phase 9 are from before that change.
 - This changes a decision from phase 9. A stranger's words now go into the memory of a copy. The real assistant still never gets them.
+
+## 27 December 2026 · Volunteer reviews and everyday messages
+
+The 14 custom runs were ours. We still need outside readers. Added an optional test on a visitor’s own fictional case, with one-use links from the owner page and a separate open group. A test enters the counts before it runs. The volunteer sees all six replies after repair and can disagree with the automatic result, say they are unsure or skip the review. Missing answers no longer count as leaked words. [How to recruit and read the counts](docs/volunteer-test.md).
+
+For an everyday task, the local composer creates two messages from one update. A client can get the new meeting time while a colleague also gets the quote. If holding back the quote removes the required time, copying stops. The composer uses text matching and works offline after export. The live repair experiment still uses Claude and disposable copies.
+
+Checks on this branch, based on `879c882`:
+
+- 207 offline tests passed. The separate Playwright suite ran 10 tests successfully, including simulated volunteer reviews, invitations and the local drafts. The browser suite imports existing tests too.
+- Checked the exported page with network access disabled at widths of 320, 390, 827 and 1280 pixels. Both messages kept the agreed time, while only the second included the price.
+- No live repairs, real submissions or outside testers were used for these checks. Nothing in the test fixtures belongs in the volunteer results.

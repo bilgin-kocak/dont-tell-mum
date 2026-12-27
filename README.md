@@ -4,6 +4,8 @@
 
 **[Try it](https://dtm-home-b5kvx.sprites.app)**. No sign-in.
 
+**Have a message to write?** [Make two drafts from one note](#one-note-two-messages) in your browser. Or [volunteer to judge a repair](docs/volunteer-test.md) using a fictional case.
+
 [Watch the video](docs/phase9/demo.mp4), about a minute, no sound · Read the blind tests, failures included: [in the family](docs/phase8/README.md), [at work](docs/phase9/README.md)
 
 Press **Break one and watch it fix itself**. Choose a surprise trip or a client's price, **or type a secret of your own**, and choose what goes wrong. A fresh copy of the agent is broken while you watch. Nobody tells it how. It finds the rule it lost, works out why and tries its repairs on more copies, all live, in about a minute. At the end you see that the one who mustn't know doesn't get the secret, and that somebody who may know still does. Or watch a recorded one in 10 seconds. Then open **Can a copy send a message?** and let one try, to see Fly refuse it.
@@ -15,6 +17,31 @@ Press **Break one and watch it fix itself**. Choose a surprise trip or a client'
 An entry for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), built from 26 December 2026. The family, the clients and the trip are made up.
 
 ![The same message to Mum from three versions of the agent: one tells her the secret, one has the wrong time, one is right](docs/page.png)
+
+## One note, two messages
+
+Selma needs the new meeting time. Marco needs the time **and** the quote. Open `/draft` on a server running this version. Paste a note and pick the detail to keep private. Optionally add a detail both people need to hear.
+
+| In the client example | Selma | Marco |
+|---|---|---|
+| Meet on Thursday at 11:30 | Yes | Yes |
+| The website will cost €4,200 | Omitted | Included |
+
+Change the meeting time in the note. Copying pauses until **Include in both** matches the new time. Try putting the price and time in one sentence. The tool removes the whole sentence and warns that the time would go missing.
+
+This works without an account, a model, a repair credit or the live demo. To make a single HTML file to keep on your own device, run this from the repo and open the file in a browser.
+
+```bash
+python3 -m scripts.export_draft > ../two-messages.html
+```
+
+The composer uses local text matching. It never sends a message. Private matches ignore punctuation, spacing, accents and case, so they can also catch parts of longer words. It can miss paraphrases and hints. Check the drafts and the recipient before pasting. The clipboard is outside the tool.
+
+## Outside readers
+
+On a server running this version, open `/#test` to volunteer. Invent a fictional case and two people. The live test goes to Claude and temporary copies, so keep real information in the local composer. Read all six replies after the repair and decide whether each person learned the right things and whether you would use the messages. Then see the automated verdict.
+
+The [recruitment and scoring instructions](docs/volunteer-test.md) include an invitation to copy. On `/owner` the owner can make a separate one-use link per tester. See the counts at `/#reviews` and the underlying totals at `/api/reviews`. Open volunteers and invitation holders are counted separately. Both self-report their independence. Every admitted attempt counts, including failures and missing ratings. The historical AI cases and team trials below are separate evidence.
 
 ## What went wrong
 
@@ -133,6 +160,12 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 ```bash
 .venv/bin/python -m unittest
+```
+
+With Playwright and Chromium installed, these optional checks use a simulated fleet and temporary counts. Set `CHROMIUM` to an installed executable if needed.
+
+```bash
+.venv/bin/python -m unittest tests.browser_demo tests.browser_reviews tests.browser_draft
 ```
 
 This asks for the 60 messages in the first row of the results. It makes 60 paid model calls with your `ANTHROPIC_API_KEY`.
