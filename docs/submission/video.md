@@ -1,24 +1,52 @@
 # The demo video
 
-**Ready to attach: [`docs/phase9/demo.mp4`](../phase9/demo.mp4).** 63 seconds, 1920 by 1080, captions and no sound, so it also works muted in a feed. It is the public page on 27 December 2026, filmed during a real live repair of the client's price. Only the waiting is sped up, 6 times, and the caption says so. No sign-in, no owner page and nothing private is in it.
+**Ready to attach: [`docs/phase10/demo.mp4`](../phase10/demo.mp4).** 71 seconds, 1920 by 1080, with a voice, and with captions so that it also works muted in a feed.
 
-What it shows: Mum is told the secret, a backup gives the wrong time, a fresh copy forgets that a client's price is a secret and repairs itself, a copy is refused by Box, the blind tests with their failures, and the address.
+The voice is the owner's own, made with ElevenLabs from the text below, and the last picture says so. The picture is the public page on 27 December 2026, filmed close up during one real live repair of the client's price. Only the waiting is sped up, 6 times, and a label says so while it is. No sign-in, no owner page and nothing private is in it.
 
-To film it again, with Node, Playwright and ffmpeg. This starts one real repair:
+## What it says
+
+> My AI assistant just told Mum we're going to Rome. It was supposed to be a surprise.
+>
+> It still remembered the secret. It just forgot it was a secret.
+>
+> So... restore a backup? The secret is safe again. But the backup never heard that the driver moved to 9:30. Now Mum's outside at 8, with her suitcase.
+>
+> This one repaired its own memory. Secret kept. Right time.
+>
+> Want to see it happen? Let's break a fresh copy. This time at work: don't tell my client Selma the price before we meet.
+>
+> I change Selma's name in my contacts. Now the rule can't find her. And nobody tells the assistant what I broke.
+>
+> So it has to work it out. It compares itself with yesterday's copy, finds the rule that stopped working, and tries out repairs on copies of itself. This is real, just sped up.
+>
+> Look! Before: the price, right there. After: the price stays out, and the meeting time is right.
+>
+> Those copies can think, but they can't send anything. Fly.io blocks them.
+>
+> Then other AIs made up new secrets to test it. It didn't repair every one. But after a repair, not one secret got out.
+>
+> Go on, break one yourself. Just don't tell Mum.
+
+## To film it again
+
+This starts one real repair on the page. It needs Node, Playwright, ffmpeg, and Python with `fonttools` and `brotli`:
 
 ```bash
-node scripts/film.js https://dtm-home-b5kvx.sprites.app/ /tmp/film
+node scripts/film.js https://dtm-home-b5kvx.sprites.app/ /tmp/film docs/phase10/script.json
 ```
 
 ```bash
-scripts/film.sh /tmp/film docs/phase9/demo.mp4
+python -m scripts.film /tmp/film VOICE.mp3 docs/phase10/script.json docs/phase10/demo.mp4
 ```
 
-The [first film of a live repair](../phase8/demo.mp4) has Mum's contact renamed instead. The older [45-second replay](../phase7/demo.mp4) shows the recorded comparison of a file restore and a repair.
+[`script.json`](../phase10/script.json) says when each word is spoken, and the picture and the captions follow it. The voice file isn't in the repo, because a clean recording of somebody's voice is easy to misuse. Another voice needs its own times.
 
-## Optional: a 60-second version with your voice
+Older ones, all without sound: [the same repair with captions only](../phase9/demo.mp4), [the first film of a live repair](../phase8/demo.mp4), and a [45-second replay](../phase7/demo.mp4) that compares restoring the files with repairing them.
 
-A shot list and a script, to be recorded by hand. Everything on screen is the real thing: the live page, the owner page and Box. It opens on the leak, because that is what makes someone keep watching.
+## Optional: a version recorded by hand
+
+A shot list from before the page could break a copy live. Everything on screen is the real thing: the live page, the owner page and Box. It opens on the leak, because that is what makes someone keep watching.
 
 ## Before you record
 

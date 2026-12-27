@@ -389,3 +389,20 @@ A fourth review ranked the entry first, with usefulness outside the family story
 - Later the same day: 24 live repairs a day, one an hour, so that judges find some. The owner said yes to that. All limits together come to about $11 a day if everything is used. The saved-up repairs had also made "0 a day" not switch them off. Fixed.
 - A recording is played 6 times faster and says so. Whoever has asked for less motion gets it at once.
 - The renamed contact is chosen first, because it is the break that a backup of the files can't repair.
+
+## 27 December 2026: Phase 10, a video with a voice
+
+The owner asked why the video had no voice and whether it makes anybody say wow. It was made silent so that it works muted in a feed, and it was clear, but it was a tour of a page. `docs/phase10/README.md` has the new one.
+
+**Tried and measured**
+
+- The owner's own voice, made with ElevenLabs. Two takes of the whole text, about 71 s each. The first is in the video.
+- The first check of the words was worthless: the service knew the text it had read, and gave it back word for word, stage directions included. So both takes went in again as plain files, to a transcriber without the text. It heard all 207 words of the first take as written. In the second it heard "changed" for "change".
+- It writes "Mom" for "Mum", even when the sound was spelled out for the voice. So it can't tell us which one is said. The owner has to listen.
+- Filmed on the public page twice, each time with a real repair: 52 s, then 63 s. The second is in the video. In the first the label covered a word of the page.
+
+**Decided**
+
+- The picture follows the voice: each line has a start time, and a live repair that takes longer moves the lines after it.
+- The captions have their own strip, so they never cover the page, and each word lights up as it is said.
+- The clean voice file stays out of the repo, because it could be used to copy the voice. The last picture says that the voice is made with ElevenLabs.
