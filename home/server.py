@@ -57,6 +57,10 @@ class Site:
         self.woken, self.box_lock, self.box_seen = 0.0, threading.Lock(), None
         self.live = Live(self.journal.folder / "public")
         self._demo = (None, None)
+        self.freelance = json.loads((WEB / "freelance.json").read_text(encoding="utf-8"))
+        # Public, dated runs shipped with the repo. No live data or quota needed for a replay.
+        runs = json.loads((WEB.parent / "docs/phase8/live-repairs.json").read_text(encoding="utf-8"))
+        self.recordings = {kind: data["last"] for kind, data in runs.items()}
 
     def demo(self) -> dict:
         changed = demo.path(self.journal).stat().st_mtime_ns
@@ -70,10 +74,12 @@ class Site:
         """What the page shows before anything is asked. All of it is recorded, and says so."""
         shown = self.demo()
         first = demo.clean({})
+        tally, latest = self.live.history()
         return {
             "people": list(demo.PEOPLE), "pickups": demo.PICKUPS, "first": first, "news": demo.NEWS, "old": demo.OLD,
             "max": demo.MAX_TEXT, "frozen_at": shown["at"], "selves": shown["selves"], "repair": shown["repair"]["id"],
-            "proof": self.proof, "replays": self.replays, "strangers": self.strangers, "live": self.live.tally(),
+            "proof": self.proof, "replays": self.replays, "strangers": self.strangers, "live": tally,
+            "freelance": self.freelance, "recordings": self.recordings | latest, "availability": self.live.available(),
             "answers": [_shown(a, "recorded") for a in shown["recorded"][demo.key(first)].values()],
         }
 

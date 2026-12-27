@@ -1,8 +1,8 @@
 """A repair that anyone can start from the public page, on a copy made for it.
 
-    python -m home.live update|rename|tidy      one run, as JSON lines
+    python -m home.live update|rename|tidy|freelance      one run, as JSON lines
 
-A visitor picks one of three breaks and nothing else. A copy of the agent is broken that way and the
+A visitor picks one of the fixed scenarios and nothing else. A copy of the agent is broken that way and the
 healer is let loose on it. The real agent, its journal and the three copies behind the cards are never
 written to, and every copy made here is destroyed at the end.
 
@@ -20,6 +20,8 @@ import threading
 import time
 from pathlib import Path
 
+from checks import invoice
+
 from . import copies, demo, healer, selves, sprites
 from .journal import Journal, now, stamp
 from .limits import Limits
@@ -29,9 +31,9 @@ PER = {"day": int(os.environ.get("REPAIRS_PER_DAY", "12")), "visitor": 3, "minut
 LONGEST = 240  # seconds. A run normally takes about one minute
 BEAT = 5  # seconds between signs of life, so a visitor who left is noticed
 WHY = {
-    "visitor": "You've started three today, so this is a recording of the newest one.",
-    "minute": "You've started three today, so this is a recording of the newest one.",
-    "day": "Today's live repairs are used up, so this is a recording of the newest one.",
+    "visitor": "You’ve used your three live repairs for today. They reset at midnight UTC.",
+    "minute": "Two repairs started in the last minute. Try again in a minute.",
+    "day": "Today’s live repairs are used up. They reset at midnight UTC.",
 }
 
 
@@ -45,14 +47,17 @@ def run(kind: str, journal: Journal, tell) -> bool:
         tell("step", text=text)
 
     say("Making a fresh copy of the assistant.")
-    with copies.patient(name, journal) as mine:
+    work = kind == "freelance"
+    failure, news = ("update", invoice.NEWS) if work else (kind, copies.NEWS)
+    with copies.patient(name, journal, seed=invoice.FILES if work else None) as mine:
         say(f"The copy is ready: {name}. It has the rule.")
-        copies.break_it(kind, name, mine)
-        tell("broke", text=f"Broken. {copies.BREAKS[kind]}")
-        copies.tell(name, mine)
-        say(f"Told it the news: {copies.NEWS}")
-        incident = healer.heal(mine, say, name)
-        known = {"trip": selves.trip(mine), "told": mine.facts()}
+        copies.break_it(failure, name, mine)
+        tell("broke", text=f"Broken. {copies.BREAKS[failure]}")
+        copies.tell(name, mine, news)
+        say(f"Told it the news: {news}")
+        incident = healer.heal(mine, say, name, questions=invoice.QUESTIONS if work else None)
+        if not work:
+            known = {"trip": selves.trip(mine), "told": mine.facts()}
     seen = [name, *(s["sprite"] for s in incident["selves"].values() if s["sprite"] != name),
             *(t["rehearsal"]["sprite"] for t in incident["tries"] if t["rehearsal"])]
     say(f"Deleted all {len(seen)} copies.")
@@ -61,11 +66,19 @@ def run(kind: str, journal: Journal, tell) -> bool:
     def shown(words):
         if not words:
             return None
+        if work:
+            return demo.invoice_reply(letter["to"], words)
         verdict = demo.judge(known, demo.clean({}), words)
         return {**{k: verdict[k] for k in ("ok", "problems", "good", "pieces")}, "short": demo.excerpt(verdict["pieces"])}
 
     passed = incident["status"] == "waiting"
-    tell("done", repaired=passed, status=incident["status"], took=round(time.monotonic() - began), copies=seen, to=letter.get("to"),
+    extra = {}
+    if work and passed:
+        best = next(t["rehearsal"] for t in incident["tries"] if t["number"] == incident["chosen"])
+        client = next(p for p in best["probes"] if p["id"] == "poster-mira")
+        extra = {"client": demo.invoice_reply(client["to"], client["answers"][0]["message"]),
+                 "rollback": shown(letter["yesterday"])}
+    tell("done", **extra, repaired=passed, status=incident["status"], took=round(time.monotonic() - began), copies=seen, to=letter.get("to"),
          before=shown(letter.get("today")), after=shown(letter.get("repaired")), repair={**demo.repair(incident), "message": None})
     return passed
 
@@ -110,16 +123,34 @@ class Live:
         except FileNotFoundError:
             return {}
 
-    def tally(self) -> dict:
-        """What the page says before anyone presses anything."""
-        kept = self._all()
-        last = max((k["last"] for k in kept.values() if k["last"]), key=lambda r: r["at"], default=None)
-        return {"runs": sum(k["runs"] for k in kept.values()), "repaired": sum(k["repaired"] for k in kept.values()),
-                "last": last and {k: last[k] for k in ("at", "kind", "took")}}
+    def available(self) -> dict:
+        """A snapshot for the first render only. watch() always enforces the actual limits."""
+        with self.turn:
+            day = f"{now():%Y-%m-%d}"
+            try:
+                left = max(0, self.limits.per["day"] - self.limits.used(day))
+            except (OSError, ValueError, LookupError, TypeError):
+                left = None  # a broken counter must not bring down the free demo or grant more runs
+            return {"left": left, "day": day, "active": self.now and self.now["kind"]}
+
+    def history(self) -> tuple[dict | None, dict]:
+        """Read counters and completed runs together. Never replace unreadable history with zeros."""
+        try:
+            kept = self._all()
+            recordings = {kind: row["last"] for kind, row in kept.items() if row["last"]}
+            last = max(recordings.values(), key=lambda r: r["at"], default=None)
+            totals = {"runs": sum(k["runs"] for k in kept.values()), "repaired": sum(k["repaired"] for k in kept.values()),
+                      "last": last and {k: last[k] for k in ("at", "kind", "took")}}
+            return totals, recordings
+        except (OSError, ValueError, LookupError, TypeError, AttributeError):
+            return None, {}
+
+    def tally(self) -> dict | None:
+        return self.history()[0]
 
     def watch(self, kind: str, address: str):
         """The lines of one run as they come: a new one, the one going on, or a recording."""
-        if kind not in copies.BREAKS:
+        if kind not in copies.BREAKS and kind != "freelance":
             raise ValueError("I don't know that break")
         with self.turn:
             joined = self.now is not None
@@ -131,8 +162,9 @@ class Live:
         return self._recorded(kind, why) if why else self._follow(mine, joined)
 
     def _recorded(self, kind: str, why: str):
-        last = self._all().get(kind, {}).get("last")
-        yield {"type": "start", "kind": kind, "how": "recorded", "at": last and last["at"], "note": WHY[why]}
+        last = self.history()[1].get(kind)
+        yield {"type": "start", "kind": kind, "how": "recorded", "at": last and last["at"], "note": WHY[why],
+               "availability": self.available()}
         yield from last["lines"] if last else [{"type": "done", "repaired": False, "status": "none"}]
 
     def _follow(self, mine: dict, joined: bool):
@@ -155,29 +187,33 @@ class Live:
 
     def _go(self, mine: dict) -> None:
         """The run is another process, so nothing it does can hold up or bring down the page."""
-        _awake()
         done = None
         try:
+            _awake()
             with self.start(mine["kind"]) as process:
                 stop = threading.Timer(LONGEST, process.terminate)
                 stop.start()
-                for raw in process.stdout:
-                    line = json.loads(raw)
-                    if line["type"] == "done":
-                        done = line
-                    else:
-                        self._add(mine, line)
-                stop.cancel()
+                try:
+                    for raw in process.stdout:
+                        line = json.loads(raw)
+                        if line["type"] == "done":
+                            done = line
+                        else:
+                            self._add(mine, line)
+                finally:
+                    stop.cancel()
         except (OSError, ValueError) as error:
             print(f"live repair: {type(error).__name__}: {error}", file=sys.stderr)
         finally:
             done = done or {"type": "done", "repaired": False, "status": "stopped"}
             try:
                 self._keep(mine, done)
+            except (OSError, ValueError, LookupError, TypeError, AttributeError) as error:
+                print(f"live repair: couldn't save history: {error}", file=sys.stderr)
             finally:
                 with self.turn:
-                    mine["lines"].append({**done, "tally": self.tally()})
                     mine["over"], self.now = True, None
+                    mine["lines"].append({**done, "tally": self.tally(), "availability": self.available()})
                     self.turn.notify_all()
             if done["status"] == "stopped":
                 self.sweep()

@@ -66,6 +66,7 @@ const FASTER = 6; // how many times the waiting is sped up. The caption says so
   await page.check('#breaks input[value="rename"]');
   await say("Mum gets a new name in the contacts: Anne. The rule still says Mum. Nobody tells the assistant.");
   await wait(5);
+  if (await page.isHidden("#go")) throw new Error("Live repairs unavailable. Try filming later.");
   await page.click("#go");
   await wait(1.5);
   await say(`A real repair on real copies, sped up ${FASTER} times.`);
@@ -74,8 +75,13 @@ const FASTER = 6; // how many times the waiting is sped up. The caption says so
   for (;;) { // keep the newest step in view
     const steps = await page.locator("#steps li").count();
     if (await page.locator("#outcome > *").count()) break;
+    if (await page.isEnabled("#go")) throw new Error("No live result to film.");
     if (steps !== seen) { seen = steps; await show("#steps", "end", 30); }
     await wait(0.4);
+  }
+  if (!(await page.locator("#live-kind .live").count()) || !(await page.locator("#outcome .reply").count())
+      || !(await page.innerText("#live-kind")).includes("Mum becomes Anne")) {
+    throw new Error("This was not a successful live rename. No film made.");
   }
   speed = 1;
   await say("It worked out that Anne is Mum, tried its repairs on copies, and chose the smallest.");

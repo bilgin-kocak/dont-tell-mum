@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Don't Tell Mum</title>
-<meta name="description" content="A family assistant that lost one rule: don't tell Mum. See how it got the rule back without forgetting the news.">
-<meta property="og:title" content="It still knows the secret. It forgot it was a secret.">
+<meta name="description" content="An AI assistant repairs a lost privacy rule without forgetting the new pickup time or the latest invoice.">
+<meta property="og:title" content="Break my AI’s memory. Watch it fix itself.">
 <meta property="og:description" content="Ask three versions of the same assistant to write to Mum. One spoils the surprise, one gets the time wrong, one repaired itself.">
 <meta property="og:image" content="https://dtm-home-b5kvx.sprites.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,8 +21,8 @@
 <header class="freezer">
   <div class="wrap">
     <p class="badge">Don't Tell Mum</p>
-    <h1><span>It still knows the secret.</span> <span>It forgot it was a secret.</span></h1>
-    <p class="intro">An update lost one rule: <strong>Rome is a surprise for Mum.</strong> Then pickup moved to <strong>09:30</strong>.</p>
+    <h1>Break my AI’s memory. Watch it fix itself.</h1>
+    <p class="intro">An update hid one rule. <strong>Don’t tell Mum about Rome.</strong> Can the assistant get it back and keep the new <strong>09:30</strong> pickup?</p>
   </div>
 </header>
 
@@ -30,21 +30,32 @@
   <noscript><p class="note">This page needs JavaScript to ask the assistant.</p></noscript>
 
   <form id="ask" class="play">
-    <section id="selves" class="selves" aria-label="The three messages"></section>
     <div class="shortcuts">
-      <button type="button" id="break" aria-controls="live" aria-expanded="false">Break a copy and watch it repair itself</button>
+      <button type="button" id="break" aria-controls="live" aria-expanded="false">Try a live repair</button>
       <button type="button" class="quiet" id="rename" aria-controls="comparison" aria-expanded="false">Rename Mum to Anne</button>
+      <button type="button" class="quiet" id="freelance" aria-controls="live" aria-expanded="false" hidden>Freelance invoice</button>
       <button type="button" class="quiet" id="check-box" aria-controls="box-check" aria-expanded="false">Test Box access</button>
     </div>
     <section id="live" class="experiment" aria-labelledby="live-title" hidden>
-      <h2 id="live-title">Break it yourself</h2>
-      <p>You get a fresh copy of the assistant, and you choose what goes wrong. Nobody tells it what you did. It has to notice, work out why and test its repair, live. That takes about a minute.</p>
+      <h2 id="live-title">Break a copy</h2>
       <div id="breaks" class="chips" role="radiogroup" aria-label="What goes wrong"></div>
       <p id="break-what"></p>
-      <button type="button" id="go">Break it now</button>
-      <p id="live-kind" class="where"></p>
-      <ol id="steps" class="steps-live" role="log" aria-label="What it is doing"></ol>
+      <div class="actions">
+        <button type="button" id="go">Start live repair</button>
+        <button type="button" class="quiet" id="watch" hidden>See recorded run</button>
+      </div>
+      <p id="capacity" class="where"></p>
+      <p id="live-kind" class="where" role="status"></p>
       <div id="outcome" role="status"></div>
+      <details id="log" class="steps" hidden>
+        <summary>Repair log</summary>
+        <ol id="steps" class="steps-live" role="log" aria-label="Repair steps"></ol>
+      </details>
+      <div id="invoice" hidden>
+        <p class="where"><strong>Instant example</strong> · Fictional job, scripted replies, no model calls</p>
+        <div class="chips" id="recipients" role="radiogroup" aria-label="Invoice recipient"></div>
+        <div id="invoice-notes" class="pair" aria-live="polite"></div>
+      </div>
       <p id="tally" class="where"></p>
     </section>
     <section id="box-check" class="experiment" aria-label="Box access check" hidden>
@@ -62,6 +73,7 @@
       <p class="where">Excerpts from the first replies. Scores count all four questions, asked three times each. The script tied the agent on the other two incidents.</p>
       <a href="#story-title" id="explain">See the repair and all three comparisons</a>
     </section>
+    <section id="selves" class="selves" aria-label="The three messages"></section>
     <p id="note" class="note" role="status" hidden></p>
     <div class="controls">
       <fieldset>
