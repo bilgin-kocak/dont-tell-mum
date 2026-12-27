@@ -1,8 +1,22 @@
 # The demo video
 
-[Watch the 45-second captioned replay](../phase7/demo.mp4). It uses the public interface with recorded responses and the [Box check](../phase7/box.json). No owner sign-in or private Box screen appears in the clip.
+**Ready to attach: [`docs/phase8/demo.mp4`](../phase8/demo.mp4).** Under a minute, 1920 by 1080, captions and no sound, so it also works muted in a feed. It is the public page on 27 December 2026, filmed during a real live repair of the renamed contact. Only the waiting is sped up, 6 times, and the caption says so. No sign-in, no owner page and nothing private is in it.
 
-## Optional 60-second live version
+What it shows: Mum is told the secret, rolling back gives the wrong time, a fresh copy is broken and repairs itself, a copy is refused by Box, the blind test with its failures, and the address.
+
+To film it again, with Node, Playwright and ffmpeg. This starts one real repair:
+
+```bash
+node scripts/film.js https://dtm-home-b5kvx.sprites.app/ /tmp/film
+```
+
+```bash
+scripts/film.sh /tmp/film docs/phase8/demo.mp4
+```
+
+The older [45-second replay](../phase7/demo.mp4) shows the recorded comparison of a file restore and a repair.
+
+## Optional: a 60-second version with your voice
 
 A shot list and a script, to be recorded by hand. Everything on screen is the real thing: the live page, the owner page and Box. It opens on the leak, because that is what makes someone keep watching.
 

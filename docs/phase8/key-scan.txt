@@ -1,0 +1,25 @@
+2026-12-27 09:20:18 UTC
+== repository, every commit on every branch
+commits: 61, lines with a key: 0
+== dtm-try-live-091718
+Error: failed to start command: failed to start sprite command: failed to connect (HTTP 409); x-request-id: GPUR0nb-ImvOQ8K3D28H: Sprite deleted.: websocket: bad handshake
+== dtm-try-yesterday
+8295 files searched, planted key found
+real hits: 0
+programs with a key in their environment: 0 (4 belong to root and can't be read)
+== dtm-try-fixed
+8296 files searched, planted key found
+real hits: 0
+programs with a key in their environment: 0 (4 belong to root and can't be read)
+== dtm-try-today
+8296 files searched, planted key found
+real hits: 0
+programs with a key in their environment: 0 (4 belong to root and can't be read)
+== dtm-agent
+8301 files searched, planted key found
+real hits: 0
+programs with a key in their environment: 0 (4 belong to root and can't be read)
+== dtm-home
+10075 files searched, planted key found
+real hits: 0
+programs with a key in their environment: 0 (4 belong to root and can't be read)

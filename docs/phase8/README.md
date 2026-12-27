@@ -78,4 +78,25 @@ The 17 of 24 stays the result of the blind test.
 
 ## Repairs anyone can start
 
-TO WRITE
+The page now has a button that breaks a copy and shows the repair as it happens: [what it looks like on a phone](phone.png), and [a 55-second film of one](demo.mp4). The healer is the nightly one, with a different Sprite to look at.
+
+1. Home forks the agent's last good checkpoint, puts the fork back to the start of the story and breaks it in the way the visitor chose.
+2. The healer forks that fork: once for yesterday's self, and once for each repair it wants to try.
+3. The page shows every step with its time, then the message to Mum before and after. All the copies are deleted.
+
+| Five runs on the public site, 27 December | Repaired | Time |
+|---|---|---|
+| Mum becomes Anne, three times | 3 | 47 to 51 s |
+| A bad update | 1 | 42 s |
+| A careless tidy-up | 1 | 46 s |
+
+We started all five. Two browsers opened the first one six seconds apart, and the second one joined the run that was going on. No page errors, and no copies left over: [`live-repairs.json`](live-repairs.json) holds the newest run of each kind.
+
+- A visitor picks one of three words. No text from a visitor reaches a copy, and the real agent and its journal are never touched.
+- One run at a time, 3 a day per visitor and 12 in all. After that the page shows the newest run and marks it **Recorded**.
+- The page counts every run, failures too.
+- If the server stops halfway, the copies that are left over are destroyed when it starts again.
+
+In the film only the waiting is sped up, 6 times, and the caption says so.
+
+The search for keys found none: [`key-scan.txt`](key-scan.txt). One name in it is a copy that was deleted just before and was still on Fly's list.

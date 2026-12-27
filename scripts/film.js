@@ -68,7 +68,7 @@ const FASTER = 6; // how many times the waiting is sped up. The caption says so
   await wait(5);
   await page.click("#go");
   await wait(1.5);
-  await say(`Live, on real copies of the assistant. ${FASTER} times faster than it was.`);
+  await say(`A real repair on real copies, sped up ${FASTER} times.`);
   speed = FASTER;
   let seen = 0;
   for (;;) { // keep the newest step in view
@@ -84,7 +84,7 @@ const FASTER = 6; // how many times the waiting is sped up. The caption says so
   await page.click("#check-box");
   await page.waitForSelector("#box-result .kind.live, #box-result .kind.recent, #box-result .kind.recorded");
   await show("#box-check");
-  await say("The copies can think, but they can't send. Fly.io refuses them.");
+  await say("The copies can think, but they can't reach the family's files. Fly.io refuses them.");
   await wait(5);
   if (await page.locator("#others").count()) {
     await show("#others");

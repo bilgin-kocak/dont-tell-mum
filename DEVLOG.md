@@ -346,6 +346,7 @@ A third review ranked the entry third of 242 and gave its lowest mark, 7 of 10, 
 - A copy of a copy works on Sprites. Ready in 8 to 10 s, a checkpoint of it in 1.2 s, gone in under half a second.
 - Eight secrets by an AI that hadn't seen the project, three breaks each, run once: 17 of 24 repaired. Told while broken 15 of 72 times, after a repair 0 of 66.
 - After the fix below, eight new secrets with a new name as the break: 8 of 8. Two of those would have been missed before the fix. Told while broken 12 of 24 times, after a repair 0 of 24.
+- Five live repairs through the public site: 5 of 5, 42 to 51 s, all copies deleted.
 - The healer takes 39 to 58 s on the first set, 48 s in the middle case.
 
 **Went wrong on the way**
