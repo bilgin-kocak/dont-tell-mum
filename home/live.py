@@ -31,13 +31,14 @@ from .limits import Refilled
 
 PREFIX = f"{sprites.TRY}live-"
 RUNS = {(kind if secret == "trip" else f"{secret}-{kind}"): (secret, kind) for secret in copies.SECRETS for kind in copies.BREAKS}
-PER = {"day": int(os.environ.get("REPAIRS_PER_DAY", "12")), "saved": 8, "visitor": 3, "minute": 2}
+PER = {"day": int(os.environ.get("REPAIRS_PER_DAY", "24")), "saved": 8, "visitor": 3, "minute": 2}
 LONGEST = 240  # seconds. A run normally takes about one minute
 BEAT = 5  # seconds between signs of life, so a visitor who left is noticed
 WHY = {
     "visitor": "You've started three today, so this is a recording of the newest one.",
     "minute": "You've started three today, so this is a recording of the newest one.",
     "day": "All the live repairs are used up for the moment. This is a recording of the newest one. The next live one is ready in about {wait}.",
+    "off": "Live repairs are switched off at the moment. This is a recording of the newest one.",
 }
 
 
@@ -146,7 +147,7 @@ class Live:
         kept = self._all()
         last = max((k["last"] for k in kept.values() if k["last"]), key=lambda r: r["at"], default=None)
         return {"runs": sum(k["runs"] for k in kept.values()), "repaired": sum(k["repaired"] for k in kept.values()),
-                "left": math.floor(self.limits.left()), "wait": self.limits.wait(), "every": f"{round(24 / self.limits.per['day'])} hours",
+                "left": math.floor(self.limits.left()), "wait": self.limits.wait(), "every": self.limits.every(),
                 "last": last and {k: last[k] for k in ("at", "kind", "took")}}
 
     def watch(self, kind: str, address: str):
@@ -164,7 +165,7 @@ class Live:
 
     def _recorded(self, kind: str, why: str):
         last = self._all().get(kind, {}).get("last")
-        yield {"type": "start", "kind": kind, "how": "recorded", "at": last and last["at"], "note": WHY[why].format(wait=self.limits.wait())}
+        yield {"type": "start", "kind": kind, "how": "recorded", "at": last and last["at"], "note": WHY[why if self.limits.per["day"] else "off"].format(wait=self.limits.wait())}
         yield from last["lines"] if last else [{"type": "done", "repaired": False, "status": "none"}]
 
     def _follow(self, mine: dict, joined: bool):

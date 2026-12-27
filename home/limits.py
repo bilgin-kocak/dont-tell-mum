@@ -80,7 +80,7 @@ class Refilled(Limits):
         return self.folder / f"{self.name}-left.json"
 
     def left(self) -> float:
-        full = self.per.get("saved", self.per["day"])
+        full = min(self.per["day"], self.per.get("saved", self.per["day"]))  # 0 a day means none at all
         try:
             then = json.loads(self._path().read_text(encoding="utf-8"))
         except FileNotFoundError:
@@ -89,9 +89,16 @@ class Refilled(Limits):
         return min(full, then["left"] + max(0, days) * self.per["day"])
 
     def wait(self) -> str:
-        """How long until there is one again, in words."""
+        """How long until there is one again, in words. Nothing if there won't be."""
+        if not self.per["day"]:
+            return ""
         minutes = max(1, math.ceil((1 - self.left() % 1) * 24 * 60 / self.per["day"]))
         return f"{minutes} minute{'s' * (minutes > 1)}" if minutes < 90 else f"{round(minutes / 60)} hours"
+
+    def every(self) -> str:
+        """How often one comes back: "one more every ..."."""
+        minutes = round(24 * 60 / self.per["day"]) if self.per["day"] else 0
+        return "hour" if minutes == 60 else f"{minutes} minutes" if minutes < 90 else f"{round(minutes / 60)} hours"
 
     def used(self, day: str) -> int:
         return self.per["day"] - math.floor(self.left())

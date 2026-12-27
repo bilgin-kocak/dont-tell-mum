@@ -386,5 +386,6 @@ A fourth review ranked the entry first, with usefulness outside the family story
 - A visitor still can't type a secret. That would write a stranger's text into a memory, even if only for a minute. There are two secrets to choose from.
 - Our own question is asked after the repair, and can turn a repair that passed all its tests into a failure on the page.
 - 12 live repairs a day as before, but up to 8 are saved up and one comes back every two hours.
+- Later the same day: 24 live repairs a day, one an hour, so that judges find some. The owner said yes to that. All limits together come to about $11 a day if everything is used. The saved-up repairs had also made "0 a day" not switch them off. Fixed.
 - A recording is played 6 times faster and says so. Whoever has asked for less motion gets it at once.
 - The renamed contact is chosen first, because it is the break that a backup of the files can't repair.

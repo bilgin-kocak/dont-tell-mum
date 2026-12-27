@@ -155,6 +155,15 @@ class Allowance(unittest.TestCase):
         again = limits.Refilled(self.some.folder, "repairs", self.per)  # it survives a restart
         self.assertEqual([again.take("b"), again.take("b")], [None, "day"])
 
+    def test_how_often_one_comes_back_is_said_in_words(self):
+        for day, words in ((24, "hour"), (12, "2 hours"), (48, "30 minutes")):
+            self.per["day"] = day
+            self.assertEqual(self.some.every(), words)
+
+    def test_zero_a_day_switches_them_off(self):
+        self.per["day"] = 0
+        self.assertEqual((self.some.left(), self.some.take("a"), self.some.wait()), (0, "day", ""))
+
     def test_no_more_are_saved_up_than_that(self):
         self.some.take("a")
         self.later(60 * 24 * 7)

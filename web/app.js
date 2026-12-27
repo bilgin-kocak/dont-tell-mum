@@ -297,7 +297,7 @@ function tally({ runs, repaired, last, left, wait, every }) {
     `So far this page has broken ${runs} ${runs === 1 ? "copy" : "copies"}, and ${repaired} came back with a repair that passed every question. The last one was `,
     when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds. ` : ". "] : []),
   left === undefined ? "" : left ? `Live repairs ready now: ${left}, and one more every ${every}.`
-    : `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.`);
+    : wait ? `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.` : "Live repairs are switched off. You'll see the newest recording.");
 }
 
 function step(line) {

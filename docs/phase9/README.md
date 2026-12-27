@@ -82,7 +82,7 @@ The 9 of 12 stays the result of the blind test. This run shows that the cause of
 
 ## The other two things the review asked for
 
-**Judges shouldn't find the live repairs used up.** There were 12 a day, all gone at once if somebody was quick, and then none until midnight. Now up to 8 are saved up and one comes back every two hours. That is still 12 a day. If none is left, the page plays the newest recording of the same break, 6 times faster than it happened. It says that it is a recording, when it was made, how fast it is played and when the next live one is ready.
+**Judges shouldn't find the live repairs used up.** There were 12 a day, all gone at once if somebody was quick, and then none until midnight. Now up to 8 are saved up and one comes back every two hours. That is still 12 a day. Later on 27 December we raised it to 24 a day, one every hour, for the days when the judges are looking. If none is left, the page plays the newest recording of the same break, 6 times faster than it happened. It says that it is a recording, when it was made, how fast it is played and when the next live one is ready.
 
 **Say what it is at once.** The page opens with "My AI remembered the secret. It forgot it was a secret." The renamed contact is now the break that is chosen when you open the panel, because putting a file back can't repair it. A link at the top leads judges to three things to try, what Sprites are used for, and what is real, recorded or made up.
 
