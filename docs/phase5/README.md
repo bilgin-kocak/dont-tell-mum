@@ -11,7 +11,7 @@
 | An approved message appears in the right Box folder | **Yes**, in `For Mum/` | [`story-with-box.txt`](../phase2/story-with-box.txt), [`owner-page.txt`](../phase3/owner-page.txt) |
 | Gate, baseline and held-out numbers are published with raw outputs | **Yes** | [gate](../gate/a-2026-12-26T112232Z/NOTES.md), [baselines](../phase1/README.md), [final test](../phase4/README.md) |
 | No key or token in the repository, the logs or any Sprite's disk | **None found**. No exception for a scoped token was needed | [`key-scan.txt`](key-scan.txt) |
-| The link still works after an hour asleep, and we know how long the first load takes | **Not measured yet**. After 15 minutes asleep the page took 2.3 s, and the first three live answers 12.1 s more | [`first-load.txt`](../phase3/first-load.txt) |
+| The link still works after an hour asleep, and we know how long the first load takes | **Yes**, measured on 27 December. After 3 hours 24 minutes asleep the page took 2.8 s, and the first three live answers 6.0 s more. One try | [`first-load.txt`](../phase3/first-load.txt) |
 | A card is on the Fly account, so the demo stays up through judging on 4 to 7 January | **Only the account's owner can see this** | |
 
 ## What the key scan covers

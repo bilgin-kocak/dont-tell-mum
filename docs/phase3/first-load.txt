@@ -15,3 +15,12 @@ first load:  200, first byte 2.307385 s, all of it 2.332892 s (connecting took 0
   today: live, ok=false, model time 2496 ms
 three live answers: 200, 12.116215 s
 second load: 200, all of it 0.185627 s
+
+dtm-home and its three forks asleep for 3 hours 24 minutes (last running at 00:22:59 UTC, status: suspended)
+2026-12-27 03:47:35 UTC
+first load:  200, first byte 2.760260 s, all of it 2.789459 s (connecting took 0.321152 s)
+  today: live, ok=false, model time 2097 ms
+  fixed: live, ok=true, model time 2222 ms
+  yesterday: live, ok=false, model time 2259 ms
+three live answers: 200, 6.012164 s
+second load: 200, all of it 0.166602 s

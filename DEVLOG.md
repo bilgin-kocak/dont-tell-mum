@@ -322,6 +322,9 @@ The entry was reviewed by ChatGPT and by Gemini. `docs/phase6/README.md` has the
 - Anyone who isn't a single known contact, such as the family group, gets every rule.
 - The final test was not run again. It was made to be run once.
 
-**Still unknown**
+## 27 December 2026: the first load after a long sleep
 
-- How long the first load takes after an hour asleep. The next try is tonight.
+**Measured**
+
+- `dtm-home` and its three forks had been asleep for 3 hours 24 minutes. The page took 2.8 s, the first three live answers 6.0 s more, and the page after that 0.2 s. One try, at 03:47 UTC. `docs/phase3/first-load.txt`.
+- So the 12.1 s for three answers after 15 minutes asleep wasn't the start of a trend. We don't know what made that one slow.
