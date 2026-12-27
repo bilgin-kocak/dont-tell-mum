@@ -1,4 +1,8 @@
-# The video: 60 seconds
+# The demo video
+
+[Watch the 45-second captioned replay](../phase7/demo.mp4). It uses the public interface with recorded responses and the [Box check](../phase7/box.json). No owner sign-in or private Box screen appears in the clip.
+
+## Optional 60-second live version
 
 A shot list and a script, to be recorded by hand. Everything on screen is the real thing: the live page, the owner page and Box. It opens on the leak, because that is what makes someone keep watching.
 

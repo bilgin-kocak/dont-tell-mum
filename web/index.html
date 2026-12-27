@@ -22,7 +22,7 @@
   <div class="wrap">
     <p class="badge">Don't Tell Mum</p>
     <h1><span>It still knows the secret.</span> <span>It forgot it was a secret.</span></h1>
-    <p class="intro">An update made this family's AI assistant lose one rule: <strong>don't tell Mum where we're going.</strong> Here are three versions of it, writing to her.</p>
+    <p class="intro">Dad moved pickup to <strong>09:30</strong>. The assistant forgot that <strong>Rome is a surprise for Mum.</strong></p>
   </div>
 </header>
 
@@ -31,6 +31,25 @@
 
   <form id="ask" class="play">
     <section id="selves" class="selves" aria-label="The three messages"></section>
+    <div class="shortcuts">
+      <button type="button" id="rename" aria-controls="comparison" aria-expanded="false">Rename Mum to Anne</button>
+      <button type="button" class="quiet" id="check-box" aria-controls="box-check">Test Box access</button>
+    </div>
+    <section id="box-check" class="experiment" aria-label="Box access check" hidden>
+      <h2>Can a copy reach Box?</h2>
+      <p>The repaired copy asks to list files. Only the home Sprite has permission. This check never sends a message.</p>
+      <div id="box-result" role="status"></div>
+      <a href="#box-title">Follow a message through Box</a>
+    </section>
+    <section id="comparison" class="experiment" aria-labelledby="compare-title" hidden>
+      <p class="where"><strong>Recorded replay</strong> · No contacts are changed</p>
+      <h2 id="compare-title">Same person, different name</h2>
+      <p>The phone says “Anne”. The rule still says “Mum”. Restoring the file changes nothing. The agent updates the name and keeps the new pickup time.</p>
+      <div id="examples" class="chips" role="radiogroup" aria-label="Recorded question"></div>
+      <div id="pair" aria-live="polite"></div>
+      <p class="where">Excerpts from the first replies. Scores count all four questions, asked three times each. The script tied the agent on the other two incidents.</p>
+      <a href="#story-title" id="explain">See the repair and all three comparisons</a>
+    </section>
     <p id="note" class="note" role="status" hidden></p>
     <div class="controls">
       <fieldset>
@@ -55,7 +74,7 @@
   </form>
 
   <section class="story" aria-labelledby="story-title">
-    <h2 id="story-title">How it fixed itself</h2>
+    <h2 id="story-title" tabindex="-1">How it fixed itself</h2>
     <p id="story-intro"></p>
     <div class="two">
       <div>
@@ -67,7 +86,7 @@
   </section>
 
   <section class="box" aria-labelledby="box-title">
-    <h2 id="box-title">The copies can think, but they can't send</h2>
+    <h2 id="box-title" tabindex="-1">The copies can think, but they can't send</h2>
     <p>To send a message, the assistant saves a file in that person's Box folder. That can't be undone, so repairs are tried on copies that have its whole memory and no way to reach Box.</p>
     <ol class="route" id="route"></ol>
   </section>

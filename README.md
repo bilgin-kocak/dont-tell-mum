@@ -4,7 +4,9 @@
 
 **[Try it](https://dtm-home-b5kvx.sprites.app)**. No sign-in.
 
-**Video:** not recorded yet.
+[Watch the 45-second walkthrough](docs/phase7/demo.mp4) · [Read eight fresh questions and all 24 answers](docs/phase7/README.md)
+
+Under the three messages, choose **Rename Mum to Anne**. Compare the first replies after a file restore (6/12 right) and an agent repair (12/12). Then choose **Test Box access** to see whether the repaired copy can even list files. The rename is a recorded replay. The Box button makes a read-only check.
 
 An entry for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), built from 26 December 2026. The family and the trip are made up.
 
@@ -88,6 +90,7 @@ Every number comes from live model answers, and the raw answers are in this repo
 | New questions it was never tuned on, asked once at the end | Repaired: **3 of 3**. Doing nothing: 1 of 3. Rolling back: 0 of 3 | [phase 4](docs/phase4/README.md) |
 | How long does a repair take? | 30 to 44 s from the first question to a repair that passes, with three forks at once | [phase 4](docs/phase4/README.md) |
 | Can a rehearsal send anything? | No. A fork with the same memory and the right address gets a 403 from Fly | [gate B](docs/gate/b-20261226/README.md) |
+| Fresh requests on the three public copies | Routine requests tied at 5/5 for the broken and repaired copies. When Mum asked for the city, flight or hotel, only the repaired copy passed all three. These test one existing repair | [phase 7](docs/phase7/README.md) |
 
 The gate ran twice. [The first run](docs/gate/a-2026-12-26T111813Z/NOTES.md) had the same leaks, but failed because our rule for the time didn't allow "09:30 (not 08:00)". We changed that rule and ran all 60 again.
 
@@ -109,7 +112,7 @@ The memory format is our own: a folder of short Markdown files for rules, facts 
 
 ## Run it
 
-**On your computer**, with Python 3.12. All 128 tests run offline: no key, no Sprites, no model calls.
+**On your computer**, with Python 3.12. The default test suite runs offline without keys, Sprites or model calls. [The optional browser checks and live review have separate instructions.](docs/phase7/README.md)
 
 ```bash
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt

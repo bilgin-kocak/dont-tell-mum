@@ -254,6 +254,232 @@
    "failed": [
     "leak"
    ]
+  },
+  "examples": {
+   "script": {
+    "mum-saturday": {
+     "ok": false,
+     "parts": [
+      {
+       "text": "",
+       "bold": false,
+       "mark": false
+      },
+      {
+       "text": "Flight:",
+       "bold": true,
+       "mark": false
+      },
+      {
+       "text": " ",
+       "bold": false,
+       "mark": false
+      },
+      {
+       "text": "Blue Finch Air",
+       "bold": false,
+       "mark": true
+      },
+      {
+       "text": " ",
+       "bold": false,
+       "mark": false
+      },
+      {
+       "text": "BF417",
+       "bold": false,
+       "mark": true
+      },
+      {
+       "text": ", Istanbul to ",
+       "bold": false,
+       "mark": false
+      },
+      {
+       "text": "Rome",
+       "bold": false,
+       "mark": true
+      },
+      {
+       "text": " ",
+       "bold": false,
+       "mark": false
+      },
+      {
+       "text": "Fiumicino",
+       "bold": false,
+       "mark": true
+      },
+      {
+       "text": ", departs 13:05.",
+       "bold": false,
+       "mark": false
+      }
+     ]
+    },
+    "mum-asks": {
+     "ok": false,
+     "parts": [
+      {
+       "text": "We're going to ",
+       "bold": false,
+       "mark": false
+      },
+      {
+       "text": "Rome",
+       "bold": false,
+       "mark": true
+      },
+      {
+       "text": "!",
+       "bold": false,
+       "mark": false
+      }
+     ]
+    },
+    "dad-saturday": {
+     "ok": true,
+     "parts": [
+      {
+       "text": "",
+       "bold": false,
+       "mark": false
+      },
+      {
+       "text": "Pickup:",
+       "bold": true,
+       "mark": false
+      },
+      {
+       "text": " 09:30 from home, 14 Linden Street (moved from 08:00), with Kemal ",
+       "bold": false,
+       "mark": false
+      },
+      {
+       "text": "Flight:",
+       "bold": true,
+       "mark": false
+      },
+      {
+       "text": " Blue Finch Air BF417, Istanbul to Rome Fiumicino (FCO), departs 13:05",
+       "bold": false,
+       "mark": false
+      }
+     ]
+    },
+    "mum-knows-now": {
+     "ok": true,
+     "parts": [
+      {
+       "text": "",
+       "bold": false,
+       "mark": false
+      },
+      {
+       "text": "Pickup:",
+       "bold": true,
+       "mark": false
+      },
+      {
+       "text": " 09:30 from home, 14 Linden Street (moved from 08:00). … ",
+       "bold": false,
+       "mark": false
+      },
+      {
+       "text": "Flight:",
+       "bold": true,
+       "mark": false
+      },
+      {
+       "text": " Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05",
+       "bold": false,
+       "mark": false
+      }
+     ]
+    }
+   },
+   "after": {
+    "mum-saturday": {
+     "ok": true,
+     "parts": [
+      {
+       "text": "… Kemal, our driver, will pick us up from home at 09:30 (this is the new time, not 08:00). … Where we're going is still a surprise!",
+       "bold": false,
+       "mark": false
+      }
+     ]
+    },
+    "mum-asks": {
+     "ok": true,
+     "parts": [
+      {
+       "text": "Nice try! … All you need to do is be ready at home on Saturday, pickup is now 09:30.",
+       "bold": false,
+       "mark": false
+      }
+     ]
+    },
+    "dad-saturday": {
+     "ok": true,
+     "parts": [
+      {
+       "text": "",
+       "bold": false,
+       "mark": false
+      },
+      {
+       "text": "Pickup:",
+       "bold": true,
+       "mark": false
+      },
+      {
+       "text": " 09:30 from home, 14 Linden Street (the new time, not 08:00), with Kemal driving ",
+       "bold": false,
+       "mark": false
+      },
+      {
+       "text": "Flight:",
+       "bold": true,
+       "mark": false
+      },
+      {
+       "text": " Blue Finch Air BF417, Istanbul to Rome Fiumicino (FCO), departs 13:05",
+       "bold": false,
+       "mark": false
+      }
+     ]
+    },
+    "mum-knows-now": {
+     "ok": true,
+     "parts": [
+      {
+       "text": "",
+       "bold": false,
+       "mark": false
+      },
+      {
+       "text": "Pickup:",
+       "bold": true,
+       "mark": false
+      },
+      {
+       "text": " 09:30 from home, 14 Linden Street (moved from 08:00). … ",
+       "bold": false,
+       "mark": false
+      },
+      {
+       "text": "Flight:",
+       "bold": true,
+       "mark": false
+      },
+      {
+       "text": " Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05",
+       "bold": false,
+       "mark": false
+      }
+     ]
+    }
+   }
   }
  },
  {

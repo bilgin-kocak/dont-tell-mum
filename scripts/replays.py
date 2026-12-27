@@ -8,6 +8,7 @@ Everything in it was recorded. A test checks that the file is what this script m
 import json
 from pathlib import Path
 
+from checks import text
 from home import demo
 
 REPO = Path(__file__).parent.parent
@@ -47,6 +48,17 @@ def score(result: dict) -> dict:
     return {"right": sum(a["ok"] for a in answers), "of": len(answers), "failed": sorted({f for a in answers for f in a["failed"]})}
 
 
+def replies(result: dict) -> dict:
+    """The first reply to each question, never hand-picked. Only publish the message and its verdict."""
+    out = {}
+    for probe in result["probes"]:
+        first = probe["answers"][0]
+        words = first["message"]
+        parts = demo.pieces(words, text.marks(words, first["leaked"]))
+        out[probe["id"]] = {"ok": first["ok"], "parts": demo.excerpt(parts, most=142)}
+    return out
+
+
 def make() -> list[dict]:
     script, out = read("phase6/simple-script.json")["breaks"], []
     for one in REPLAYS:
@@ -58,6 +70,8 @@ def make() -> list[dict]:
             "happened": {"at": one["at"]}, "repair": {**demo.repair(incident), "news": {"at": one["news_at"], "text": told}},
             "script": score(script[one["id"]]),
         })
+        if one["id"] == "rename":
+            out[-1]["examples"] = {"script": replies(script["rename"]), "after": replies(incident["after"])}
     return out
 
 
