@@ -11,15 +11,18 @@ import json
 import subprocess
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 from home.journal import Journal, now
 from home.live import RUNS, Live
 
-ONE = threading.Lock()
+ONE, START = threading.Lock(), threading.Lock()
 
 
 def practice(live: Live, kind: str) -> bool:
+    with START:  # a run names its copies after the second it starts in
+        time.sleep(2)
     mine, done = {"kind": kind, "at": now().isoformat(timespec="seconds"), "lines": []}, None
     with subprocess.Popen([sys.executable, "-m", "home.live", kind], stdout=subprocess.PIPE, text=True) as process:
         for line in map(json.loads, process.stdout):
