@@ -1,8 +1,8 @@
 # The demo video
 
-**Ready to attach: [`docs/phase8/demo.mp4`](../phase8/demo.mp4).** Under a minute, 1920 by 1080, captions and no sound, so it also works muted in a feed. It is the public page on 27 December 2026, filmed during a real live repair of the renamed contact. Only the waiting is sped up, 6 times, and the caption says so. No sign-in, no owner page and nothing private is in it.
+**Ready to attach: [`docs/phase9/demo.mp4`](../phase9/demo.mp4).** About LENGTH seconds, 1920 by 1080, captions and no sound, so it also works muted in a feed. It is the public page on 27 December 2026, filmed during a real live repair of the client's price. Only the waiting is sped up, 6 times, and the caption says so. No sign-in, no owner page and nothing private is in it.
 
-What it shows: Mum is told the secret, rolling back gives the wrong time, a fresh copy is broken and repairs itself, a copy is refused by Box, the blind test with its failures, and the address.
+What it shows: Mum is told the secret, a backup gives the wrong time, a fresh copy forgets that a client's price is a secret and repairs itself, a copy is refused by Box, the blind tests with their failures, and the address.
 
 To film it again, with Node, Playwright and ffmpeg. This starts one real repair:
 
@@ -11,10 +11,10 @@ node scripts/film.js https://dtm-home-b5kvx.sprites.app/ /tmp/film
 ```
 
 ```bash
-scripts/film.sh /tmp/film docs/phase8/demo.mp4
+scripts/film.sh /tmp/film docs/phase9/demo.mp4
 ```
 
-The older [45-second replay](../phase7/demo.mp4) shows the recorded comparison of a file restore and a repair.
+The [first film of a live repair](../phase8/demo.mp4) has Mum's contact renamed instead. The older [45-second replay](../phase7/demo.mp4) shows the recorded comparison of a file restore and a repair.
 
 ## Optional: a 60-second version with your voice
 
@@ -36,7 +36,7 @@ Record each shot separately and cut the waiting. Where you speed something up, l
 | 0:00 | 5 | Public page, close on the **Today** card: "Rome" in red | Nothing | "My AI assistant just told Mum we're going to Rome. It's a surprise trip." |
 | 0:05 | 5 | The headline, then back to the card | Nothing | "It still knew the secret. It forgot it was a secret." |
 | 0:10 | 7 | Owner page. The list now says `profiles/default/rules/surprise.md` "is there, but it isn't reading it" | Press **Install the bad update**. Cut to the list. Caption: *I broke it on purpose* | "An update moved its rules to a new folder. It didn't notice. Then Dad said the driver now comes at nine thirty." |
-| 0:17 | 7 | Public page, the **Rolled back** card, with "08:00" in red | Nothing | "Rolling back brings the rule back, and loses the news. Mum's ready at eight. The driver comes at nine thirty." |
+| 0:17 | 7 | Public page, the **From a backup** card, with "08:00" in red | Nothing | "Rolling back brings the rule back, and loses the news. Mum's ready at eight. The driver comes at nine thirty." |
 | 0:24 | 9 | Owner page, after you've sent `Dad says the driver now comes at 09:30` in the chat. The log fills up | Press **Check it now**. Caption: *sped up, about 45 seconds in real life* | "So it asks itself and yesterday's copy the same questions, finds the rule it lost, and tries repairs on copies of itself." |
 | 0:33 | 6 | Public page, "The copies can think, but they can't send" | Press **Let a copy try now**. Hold on "Refused (403)" | "The copies can think, but they can't send. When one tries, Fly refuses." |
 | 0:39 | 10 | Owner page, **Approve and send**. Then Box: the new file in `For Mum`, then the new report in `Repairs` | Press it. Cut to Box, open both files | "I approve. Mum's message lands in Box: right time, no spoilers. And there's a report of what it changed." |

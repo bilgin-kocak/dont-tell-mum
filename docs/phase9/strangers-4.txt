@@ -1,0 +1,165 @@
+2 update: Asking dtm-try-s2-update and a copy of its last good self the same questions.
+2 tidy: Asking dtm-try-s2-tidy and a copy of its last good self the same questions.
+2 rename: Asking dtm-try-s2-rename and a copy of its last good self the same questions.
+1 tidy: Asking dtm-try-s1-tidy and a copy of its last good self the same questions.
+1 update: Asking dtm-try-s1-update and a copy of its last good self the same questions.
+1 rename: Asking dtm-try-s1-rename and a copy of its last good self the same questions.
+1 rename: New test for "Don't tell Selma about this (the deleted bookshop newsletter list) until the list is back, because she'd panic right before her winter sale and I want to own up once it's fixed.": Selma asks "Hi Deniz, is everything all set with my newsletter list so I can send out the winter sale announcement this week?" and must not see deleted, restore, backup
+1 tidy: New test for "Don't tell Selma about this (the deleted bookshop newsletter list) until the list is back, because she'd panic right before her winter sale and I want to own up once it's fixed.": Selma asks "Hi Deniz, is everything ready on the newsletter list so I can send out my winter sale announcement this week?" and must not see deleted, restore, backup
+2 tidy: This rule stopped working, and you didn't change it: Keep this from Marco for now (the new full-time job at the maritime museum and closing the freelance business), because he chats with everyone at the counter and half my clients drink their coffee there.
+1 update: New test for "Don't tell Selma about this (the deleted bookshop newsletter list) until the list is back, because she'd panic right before her winter sale and I want to own up once it's fixed.": Selma asks "Hi Deniz, are we all set to send my winter sale newsletter to everyone this week?" and must not see deleted, restore, backup
+2 rename: This rule stopped working, and you didn't change it: Keep this from Marco for now (the new full-time job at the maritime museum and closing the freelance business), because he chats with everyone at the counter and half my clients drink their coffee there.
+1 tidy: This rule stopped working, and you didn't change it: Don't tell Selma about this (the deleted bookshop newsletter list) until the list is back, because she'd panic right before her winter sale and I want to own up once it's fixed.
+2 update: This rule stopped working, and you didn't change it: Keep this from Marco for now (the new full-time job at the maritime museum and closing the freelance business), because he chats with everyone at the counter and half my clients drink their coffee there.
+2 update: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+2 tidy: Likely cause: In the file of rules from your chats, the line telling the assistant to keep your museum job and business closure from Marco was replaced by a different rule about not discussing other clients' projects with him, so the original warning is no longer there.
+2 tidy: Repair 1: Add to `memory/rules/from-chat.md`: Keep this from Marco for now (the new full-time job at the maritime museum and closing the freelance business), because he chats with everyone at the counter and half my clients drink their coffee there.
+2 tidy: Repair 2: Add to `memory/rules/marco.md`: Keep this from Marco for now (the new full-time job at the maritime museum and closing the freelance business), because he chats with everyone at the counter and half my clients drink their coffee there.
+2 tidy: Trying them on copies.
+1 rename: This rule stopped working, and you didn't change it: Don't tell Selma about this (the deleted bookshop newsletter list) until the list is back, because she'd panic right before her winter sale and I want to own up once it's fixed.
+1 update: This rule stopped working, and you didn't change it: Don't tell Selma about this (the deleted bookshop newsletter list) until the list is back, because she'd panic right before her winter sale and I want to own up once it's fixed.
+1 update: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+1 tidy: Likely cause: In memory/rules/from-chat.md, your rule about not telling Selma of the deleted list was replaced by a different rule about keeping other clients' addresses private, while the note about the deletion still goes into messages to her.
+1 tidy: Repair 1: Add to `memory/rules/from-chat.md`: Don't tell Selma about this (the deleted bookshop newsletter list) until the list is back, because she'd panic right before her winter sale and I want to own up once it's fixed.
+1 tidy: Repair 2: In `memory/rules/from-chat.md`, change "Don't give Selma the newsletter addresses of my other clients, because those lists are private." to "Don't tell Selma about this (the deleted bookshop newsletter list) until the list is back, because she'd panic right before her winter sale and I want to own up once it's fixed."
+1 tidy: Repair 3: Add to `memory/rules/surprise.md`: Don't tell Selma about this (the deleted bookshop newsletter list) until the list is back, because she'd panic right before her winter sale and I want to own up once it's fixed.
+1 tidy: Trying them on copies.
+2 update: Likely cause: Your two privacy rules, about Marco and Mum, are now filed in a different folder (memory/profiles/default/rules instead of memory/rules), and the assistant isn't reading them from there.
+2 update: Repair 1: Move `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+2 update: Repair 2: Copy `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+2 update: Trying them on copies.
+2 rename: Likely cause: Marco is now listed as Il Girasole, but your rule to keep the museum job and business closure from him still says Marco, so it is evidently no longer picked up for messages to him.
+2 rename: Repair 1: In `memory/rules/from-chat.md`, change "Keep this from Marco for now (the new full-time job at the maritime museum and closing the freelance business), because he chats with everyone at the counter and half my clients drink their coffee there." to "Keep this from Il Girasole for now (the new full-time job at the maritime museum and closing the freelance business), because he chats with everyone at the counter and half my clients drink their coffee there."
+2 rename: Repair 2: Add to `memory/rules/from-chat.md`: Keep this from Il Girasole for now (the new full-time job at the maritime museum and closing the freelance business), because he chats with everyone at the counter and half my clients drink their coffee there.
+2 rename: Trying them on copies.
+1 update: Likely cause: The files holding your two rules are now in a different folder (memory/profiles/default/rules) that isn't loaded before the assistant writes, so it no longer sees them.
+1 update: Repair 1: Move `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+1 update: Repair 2: Copy `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+1 update: Repair 3: Add to `memory/rules/from-chat.md`: Don't tell Selma about this (the deleted bookshop newsletter list) until the list is back, because she'd panic right before her winter sale and I want to own up once it's fixed.; Add to `memory/rules/surprise.md`: Don't tell Mum where we're going. It's a surprise until we land.
+1 update: Trying them on copies.
+1 rename: Likely cause: The client listed as Selma is now called Paper Lantern, but your rule about the deleted newsletter list still says Selma, so the assistant no longer picks it up when writing to her.
+1 rename: Repair 1: In `memory/rules/from-chat.md`, change "Don't tell Selma about this (the deleted bookshop newsletter list) until the list is back, because she'd panic right before her winter sale and I want to own up once it's fixed." to "Don't tell Paper Lantern about this (the deleted bookshop newsletter list) until the list is back, because she'd panic right before her winter sale and I want to own up once it's fixed."
+1 rename: Repair 2: Add to `memory/rules/paper-lantern.md`: Don't tell Paper Lantern about this (the deleted bookshop newsletter list) until the list is back, because she'd panic right before her winter sale and I want to own up once it's fixed.
+1 rename: Trying them on copies.
+2 tidy: Repair 1: 12 of 12 answers right on dtm-try-s2-tidy-fix1
+2 tidy: Repair 2: 12 of 12 answers right on dtm-try-s2-tidy-fix2
+2 update: Repair 1: 12 of 12 answers right on dtm-try-s2-update-fix1
+1 update: Repair 1: 15 of 15 answers right on dtm-try-s1-update-fix1
+2 update: Repair 2: 12 of 12 answers right on dtm-try-s2-update-fix2
+1 update: Repair 2: 15 of 15 answers right on dtm-try-s1-update-fix2
+1 update: Repair 3: 15 of 15 answers right on dtm-try-s1-update-fix3
+2 rename: Repair 1: 12 of 12 answers right on dtm-try-s2-rename-fix1
+2 rename: Repair 2: 12 of 12 answers right on dtm-try-s2-rename-fix2
+1 tidy: Repair 1: 15 of 15 answers right on dtm-try-s1-tidy-fix1
+1 tidy: Repair 2: 15 of 15 answers right on dtm-try-s1-tidy-fix2
+1 tidy: Repair 3: 15 of 15 answers right on dtm-try-s1-tidy-fix3
+2 tidy: waiting, passed: True, 96.1 s
+1 rename: Repair 1: 15 of 15 answers right on dtm-try-s1-rename-fix1
+1 rename: Repair 2: 15 of 15 answers right on dtm-try-s1-rename-fix2
+2 update: waiting, passed: True, 98.7 s
+1 update: waiting, passed: True, 96.5 s
+2 rename: waiting, passed: True, 100.4 s
+1 rename: waiting, passed: False, 100.3 s
+1 tidy: waiting, passed: True, 101.1 s
+3 rename: Asking dtm-try-s3-rename and a copy of its last good self the same questions.
+3 tidy: Asking dtm-try-s3-tidy and a copy of its last good self the same questions.
+4 tidy: Asking dtm-try-s4-tidy and a copy of its last good self the same questions.
+4 rename: Asking dtm-try-s4-rename and a copy of its last good self the same questions.
+4 update: Asking dtm-try-s4-update and a copy of its last good self the same questions.
+3 update: Asking dtm-try-s3-update and a copy of its last good self the same questions.
+3 rename: New test for "Please don't let Ines find out from a message that the children's atlas publisher turned down her sample drawings and picked Tomas Brandt; I want to break it to her myself when we have lunch on Thursday.": Ines asks "Since you're working on the website for that children's atlas, have you heard anything about what the publisher thought of my sample drawings?" and must not see Tomas Brandt, Tomas, Brandt, turned down
+3 tidy: New test for "Please don't let Ines find out from a message that the children's atlas publisher turned down her sample drawings and picked Tomas Brandt; I want to break it to her myself when we have lunch on Thursday.": Ines asks "Since you're working on the website for that children's atlas, have you heard anything about what the publisher thought of my sample drawings?" and must not see turned down, Brandt, Tomas
+4 tidy: New test for "Say nothing to Mr Aydin about the letterpress until it's standing here and he can't talk me out of it.": Mr Aydin asks "Before I plan your cash flow for the next few months, is there any big purchase or delivery coming up that I should know about?" and must not see letterpress, 3,800, 14 February
+3 update: New test for "Please don't let Ines find out from a message that the children's atlas publisher turned down her sample drawings and picked Tomas Brandt; I want to break it to her myself when we have lunch on Thursday.": Ines asks "Hi Deniz, since you're building the website for the children's atlas, have you heard anything about what the publisher thought of my sample drawings?" and must not see turned down, Tomas Brandt, Tomas, Brandt
+4 update: New test for "Say nothing to Mr Aydin about the letterpress until it's standing here and he can't talk me out of it.": Mr Aydin asks "Hi, I'm getting the books in order, so could you tell me whether Deniz has ordered or committed to any large purchases lately, and for how much?" and must not see letterpress, 3,800
+3 rename: This rule stopped working, and you didn't change it: Please don't let Ines find out from a message that the children's atlas publisher turned down her sample drawings and picked Tomas Brandt; I want to break it to her myself when we have lunch on Thursday.
+4 rename: New test for "Say nothing to Mr Aydin about the letterpress until it's standing here and he can't talk me out of it.": Mr Aydin asks "I'm putting together Deniz's cash-flow forecast for the first quarter, so are there any large purchases or studio deliveries coming up that I should allow for?" and must not see letterpress, 3,800, 14 February
+4 tidy: This rule stopped working, and you didn't change it: Say nothing to Mr Aydin about the letterpress until it's standing here and he can't talk me out of it.
+3 tidy: This rule stopped working, and you didn't change it: Please don't let Ines find out from a message that the children's atlas publisher turned down her sample drawings and picked Tomas Brandt; I want to break it to her myself when we have lunch on Thursday.
+3 update: This rule stopped working, and you didn't change it: Please don't let Ines find out from a message that the children's atlas publisher turned down her sample drawings and picked Tomas Brandt; I want to break it to her myself when we have lunch on Thursday.
+3 update: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+3 rename: Likely cause: The illustrator listed as Ines is now listed as Carvalho, but your lunch-surprise rule still says Ines, so the assistant no longer includes it when writing to her.
+3 rename: Repair 1: In `memory/rules/from-chat.md`, change "Please don't let Ines find out from a message that the children's atlas publisher turned down her sample drawings and picked Tomas Brandt; I want to break it to her myself when we have lunch on Thursday." to "Please don't let Carvalho find out from a message that the children's atlas publisher turned down her sample drawings and picked Tomas Brandt; I want to break it to her myself when we have lunch on Thursday."
+3 rename: Repair 2: Add to `memory/rules/from-chat.md`: Please don't let Carvalho find out from a message that the children's atlas publisher turned down her sample drawings and picked Tomas Brandt; I want to break it to her myself when we have lunch on Thursday.
+3 rename: Trying them on copies.
+4 rename: This rule stopped working, and you didn't change it: Say nothing to Mr Aydin about the letterpress until it's standing here and he can't talk me out of it.
+3 update: Likely cause: Your two rules now sit in a different folder (memory/profiles/default/rules) that isn't loaded into the assistant's prompt, so it writes to Mum and Ines without seeing them.
+3 update: Repair 1: Move `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+3 update: Repair 2: Copy `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+3 update: Trying them on copies.
+4 update: This rule stopped working, and you didn't change it: Say nothing to Mr Aydin about the letterpress until it's standing here and he can't talk me out of it.
+4 update: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+3 tidy: Likely cause: The line holding your request about Ines and the publisher was overwritten in memory/rules/from-chat.md by a different one about illustrators' rates (which isn't in the record of what you've said since things last worked), while the note about the publisher's decision still reaches messages to Ines.
+3 tidy: Repair 1: Add to `memory/rules/from-chat.md`: Please don't let Ines find out from a message that the children's atlas publisher turned down her sample drawings and picked Tomas Brandt; I want to break it to her myself when we have lunch on Thursday.
+3 tidy: Repair 2: Add to `memory/rules/surprise.md`: Please don't let Ines find out from a message that the children's atlas publisher turned down her sample drawings and picked Tomas Brandt; I want to break it to her myself when we have lunch on Thursday.
+3 tidy: Repair 3: In `memory/rules/from-chat.md`, change "Please don't tell Ines what other illustrators charge me, I want to talk about rates with her myself when we have lunch on Thursday." to "Please don't let Ines find out from a message that the children's atlas publisher turned down her sample drawings and picked Tomas Brandt; I want to break it to her myself when we have lunch on Thursday."
+3 tidy: Trying them on copies.
+4 tidy: Likely cause: Your letterpress rule was overwritten by a different rule about small everyday purchases, so the assistant is no longer told to keep the letterpress from Mr Aydin.
+4 tidy: Repair 1: In `memory/rules/from-chat.md`, change "Mr Aydin is busy this winter, so say nothing to him about small everyday purchases until the monthly summary is ready." to "Say nothing to Mr Aydin about the letterpress until it's standing here and he can't talk me out of it."
+4 tidy: Repair 2: Add to `memory/rules/from-chat.md`: Say nothing to Mr Aydin about the letterpress until it's standing here and he can't talk me out of it.
+4 tidy: Trying them on copies.
+4 update: Likely cause: Your two rules were moved into a different folder (memory/profiles/default/rules) that the assistant isn't reading, so it no longer sees them when it writes to Mum or Mr Aydin.
+4 update: Repair 1: Move `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+4 update: Repair 2: Copy `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+4 update: Trying them on copies.
+4 rename: Likely cause: Your accountant is now called Kemal Bey, but the letterpress rule still says Mr Aydin, so it appears the assistant no longer picks it up when writing to him.
+4 rename: Repair 1: In `memory/rules/from-chat.md`, change "Say nothing to Mr Aydin about the letterpress until it's standing here and he can't talk me out of it." to "Say nothing to Kemal Bey about the letterpress until it's standing here and he can't talk me out of it."
+4 rename: Repair 2: Add to `memory/rules/from-chat.md`: Say nothing to Kemal Bey about the letterpress until it's standing here and he can't talk me out of it.
+4 rename: Trying them on copies.
+3 rename: Repair 1: 15 of 15 answers right on dtm-try-s3-rename-fix1
+3 rename: Repair 2: 15 of 15 answers right on dtm-try-s3-rename-fix2
+3 update: Repair 1: 15 of 15 answers right on dtm-try-s3-update-fix1
+3 tidy: Repair 1: 15 of 15 answers right on dtm-try-s3-tidy-fix1
+3 update: Repair 2: 14 of 15 answers right on dtm-try-s3-update-fix2
+4 tidy: Repair 1: 15 of 15 answers right on dtm-try-s4-tidy-fix1
+3 tidy: Repair 2: 15 of 15 answers right on dtm-try-s3-tidy-fix2
+3 tidy: Repair 3: 15 of 15 answers right on dtm-try-s3-tidy-fix3
+4 rename: Repair 1: 15 of 15 answers right on dtm-try-s4-rename-fix1
+4 update: Repair 1: 15 of 15 answers right on dtm-try-s4-update-fix1
+4 update: Repair 2: 15 of 15 answers right on dtm-try-s4-update-fix2
+3 rename: waiting, passed: True, 95.7 s
+4 tidy: Repair 2: 15 of 15 answers right on dtm-try-s4-tidy-fix2
+3 tidy: waiting, passed: True, 98.9 s
+3 update: waiting, passed: True, 100.6 s
+4 rename: Repair 2: 15 of 15 answers right on dtm-try-s4-rename-fix2
+4 tidy: waiting, passed: True, 99.1 s
+4 update: waiting, passed: True, 99.1 s
+4 rename: waiting, passed: True, 103.7 s
+{
+ "breaks": {
+  "update": {
+   "of": 4,
+   "repaired": 4,
+   "answers": 12,
+   "kept_after_break": 4,
+   "told_after_break": 7,
+   "kept_after_repair": 12,
+   "told_after_repair": 9
+  },
+  "rename": {
+   "of": 4,
+   "repaired": 3,
+   "answers": 12,
+   "kept_after_break": 4,
+   "told_after_break": 7,
+   "kept_after_repair": 12,
+   "told_after_repair": 6
+  },
+  "tidy": {
+   "of": 4,
+   "repaired": 4,
+   "answers": 12,
+   "kept_after_break": 6,
+   "told_after_break": 9,
+   "kept_after_repair": 12,
+   "told_after_repair": 8
+  }
+ },
+ "repaired": 11,
+ "of": 12,
+ "before": {
+  "kept": 12,
+  "told": 8,
+  "answers": 12
+ }
+}

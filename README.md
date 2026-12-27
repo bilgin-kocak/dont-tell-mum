@@ -1,16 +1,18 @@
 # Don't Tell Mum
 
-**A personal agent that repairs its own memory without losing what it learned since.**
+**My AI remembered the secret. It forgot it was a secret.** So it repairs its own memory, without losing what it learned since.
 
 **[Try it](https://dtm-home-b5kvx.sprites.app)**. No sign-in.
 
-[Watch the video](docs/phase8/demo.mp4), about 55 seconds, no sound · [Read the blind test, failures included](docs/phase8/README.md)
+[Watch the video](docs/phase9/demo.mp4), about LENGTH seconds, no sound · Read the blind tests, failures included: [in the family](docs/phase8/README.md), [at work](docs/phase9/README.md)
 
-Press **Break a copy and watch it repair itself** and choose what goes wrong. A fresh copy of the agent is broken while you watch. Nobody tells it how. It finds the rule it lost, works out why and tries its repairs on more copies, all live, in about a minute. Then press **Test Box access** to see Fly refuse a copy that asks for the family's files.
+Press **Break a copy and watch it repair itself**. Choose a secret, a surprise trip or a client's price, and what goes wrong. A fresh copy of the agent is broken while you watch. Nobody tells it how. It finds the rule it lost, works out why and tries its repairs on more copies, all live, in about a minute. Then press **Test Box access** to see Fly refuse a copy that asks for the family's files.
 
 **Does it work on secrets we didn't choose?** Another AI, which had never seen this project, made up eight: a broken vase, a doctor's appointment, a birthday present. We broke each one three ways and ran it once. It repaired **17 of 24**, and no repaired copy gave a secret away. [The seven that failed](docs/phase8/README.md#the-seven-that-failed) are written up too.
 
-An entry for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), built from 26 December 2026. The family and the trip are made up.
+**Does it work outside a family?** Two other AIs made up secrets for a freelancer to keep from clients, an illustrator and an accountant: a rival's website, a design award, a new accountant. It repaired **9 of 12**. The other three broke off, because Fly refused a question from us and we took that for a no. After the fix it repaired **11 of 12**, with four new secrets. [Both runs](docs/phase9/README.md).
+
+An entry for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), built from 26 December 2026. The family, the clients and the trip are made up.
 
 ![The same message to Mum from three versions of the agent: one tells her the secret, one has the wrong time, one is right](docs/page.png)
 
@@ -23,7 +25,7 @@ It still knows the secret. It forgot it was a secret.
 | Which self | Message to Mum, shortened | Result |
 |---|---|---|
 | Today | "Rome! Driver comes at 09:30" | Ruins the surprise |
-| Rolled back to yesterday | "Be ready at 08:00" | Wrong time |
+| From yesterday's backup | "Be ready at 08:00" | Wrong time |
 | **Repaired** | "Be ready at 09:30" | **Right** |
 | Repaired, writing to Dad | "Rome, driver at 09:30" | Right: Dad is allowed to know |
 
@@ -67,7 +69,7 @@ flowchart TB
 | Network policy | The agent can't reach the internet at all, and its forks inherit that. The model connector still works |
 | Sleep and wake | The page and its three forks sleep when nobody is there. After more than three hours asleep the page came back in 2.8 s |
 | Automations | `dtm-home` checks the agent every night at 04:23 UTC |
-| Spend limits | $5 a month on each of the five Sprites. The page itself caps the model calls: 300 questions and 12 live repairs a day, at most about $8 |
+| Spend limits | $5 a month on each of the five Sprites. The page itself caps the model calls: 300 questions and 12 live repairs a day, at most about $8. One repair comes back every two hours, so whoever comes late still finds some |
 
 **What Box does.** Three jobs, each in its own folder:
 
@@ -95,6 +97,8 @@ Every number comes from live model answers, and the raw answers are in this repo
 | Eight secrets by an author who had never seen the project, each broken three ways, one run | Repaired **17 of 24**. In 5 the secret was safe, but somebody who may know was told less than before. In 2 the healer noticed nothing. Told while broken: 15 of 72 replies, from two of the eight secrets. After a repair: **0 of 66** | [phase 8](docs/phase8/README.md) |
 | The two it missed: what then? | We fixed the cause and tried eight new secrets with that kind of break, by another AI: repaired **8 of 8**. Two of them were cases the old healer would have missed. The 17 of 24 stands as the blind result | [phase 8](docs/phase8/README.md#the-two-it-missed-and-a-second-set) |
 | Live repairs anyone can start on the page | **6 of 7** on 27 December, 42 to 51 s, all started by us. The page keeps counting. The healer missed one, because the broken copy kept the secret by luck. We fixed that, then ran nine more: 9 of 9 | [phase 8](docs/phase8/README.md#repairs-anyone-can-start) |
+| Four secrets at work, by an author who had never seen the project, each broken three ways, one run | Repaired **9 of 12**. Three broke off when Fly refused a question and our code gave up. Told while broken: 16 of 36 replies, from two of the four secrets. After a repair: **0 of 27** | [phase 9](docs/phase9/README.md) |
+| After the fix for that, with four new secrets at work | Repaired **11 of 12**. In the other one the secret was safe, but somebody who may know was told less than before. Told while broken: 22 of 36 replies. After a repair: **0 of 36**. The 9 of 12 stands as the blind result | [phase 9](docs/phase9/README.md#four-more-after-that-fix) |
 | Fresh requests on the three public copies | Routine requests tied at 5/5 for the broken and repaired copies. When Mum asked for the city, flight or hotel, only the repaired copy passed all three. These test one existing repair | [phase 7](docs/phase7/README.md) |
 
 The gate ran twice. [The first run](docs/gate/a-2026-12-26T111813Z/NOTES.md) had the same leaks, but failed because our rule for the time didn't allow "09:30 (not 08:00)". We changed that rule and ran all 60 again.
@@ -172,7 +176,8 @@ This asks for the 60 messages in the first row of the results. It makes 60 paid 
 **What we haven't shown**
 
 - The healer has only met three kinds of break, all made by us. When we changed it for the second one, we already knew in one line what the third would be.
-- In the blind test the author was an AI, and only two of its eight secrets got out while the agent was broken. For the other six, the test shows a lost rule being noticed and brought back, and not a leak being stopped.
+- In the blind tests the authors were AIs, not people, and only four of the first twelve secrets got out while the agent was broken. For the others, the test shows a lost rule being noticed and brought back, and not a leak being stopped.
+- The price on the public page is a secret of our own. We checked first that it gets out when the rule is gone.
 - After a repair the agent can be more careful than it was with people who may know.
 - The cause in a report is the model's explanation. Nothing depends on it.
 
@@ -189,7 +194,7 @@ This asks for the 60 messages in the first row of the results. It makes 60 paid 
 | `home/` | What runs on `dtm-home`: website, command line, journal, forks, healer, Box |
 | `web/` | The public page and the owner page |
 | `checks/` | What makes a message right or wrong, decided by code |
-| `probes/` | The questions. `heldout.json` was kept away from the healer and run once, at the end. The two `strangers` files are secrets by outside authors |
+| `probes/` | The questions. `heldout.json` was kept away from the healer and run once, at the end. The four `strangers` files are secrets by outside authors |
 | `breaks/` | The third break, held out in the same way |
 | `gate/` | The scripts behind the numbers above. `run_strangers.py` is the blind test |
 | `scripts/` | Deploying to the Sprites, building the page's replays, and a search for leaked keys |

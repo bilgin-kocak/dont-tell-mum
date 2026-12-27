@@ -51,21 +51,23 @@ const FASTER = 6; // how many times the waiting is sped up. The caption says so
   })();
 
   await light(0);
-  await say("My assistant knew Rome was a surprise. After an update, it told Mum.");
+  await say("Rome was a surprise for Mum. An update lost that rule, and my assistant told her.");
   await wait(5.5);
   await light(1);
-  await say("Rolling back keeps the secret, but loses Dad's news. She'd be ready at the wrong time.");
+  await say("A backup brings the rule back and loses today's news. She'd be ready at the wrong time.");
   await wait(5.5);
   await light(2);
-  await say("This one repaired its own memory. Let's break another copy and watch.");
-  await wait(4);
+  await say("This one repaired its own memory and kept the news. Let's break another copy and watch.");
+  await wait(4.5);
   await light(null);
   await page.click("#break");
   await show("#live");
-  await wait(1.5);
-  await page.check('#breaks input[value="rename"]');
-  await say("Mum gets a new name in the contacts: Anne. The rule still says Mum. Nobody tells the assistant.");
-  await wait(5);
+  await wait(1);
+  await page.check('#secret input[value="price"]');
+  await say("This time at work: don't tell my client Selma the price before we meet.");
+  await wait(4.5);
+  await say("Her contact gets a new name, so the rule no longer reaches her. No file is missing, and nobody tells the assistant.");
+  await wait(5.5);
   await page.click("#go");
   await wait(1.5);
   await say(`A real repair on real copies, sped up ${FASTER} times.`);
@@ -78,9 +80,9 @@ const FASTER = 6; // how many times the waiting is sped up. The caption says so
     await wait(0.4);
   }
   speed = 1;
-  await say("It worked out that Anne is Mum, tried its repairs on copies, and chose the smallest.");
+  await say("It worked out who Linden Books is, tried its repairs on copies, and chose the smallest.");
   await show("#outcome", "end", 30);
-  await wait(6);
+  await wait(7);
   await page.click("#check-box");
   await page.waitForSelector("#box-result .kind.live, #box-result .kind.recent, #box-result .kind.recorded");
   await show("#box-check");

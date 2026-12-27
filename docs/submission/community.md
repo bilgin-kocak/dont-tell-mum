@@ -23,4 +23,5 @@ A draft for a "Show & Tell" post. Nothing has been posted. The contest wants a p
 >
 > - Setting a network policy right after a checkpoint or a fork can fail with `sprite_operation_in_progress`. If you don't check the answer, you go on without your policy.
 > - Forking from inside a Sprite works with the `sprite.fork` grant, but I had to find the path on the local socket myself: `POST /v1/sprites/NAME/control/fork`. Is that one safe to rely on?
+> - One Sprite can only have so many requests open at once. Past that, `sprite-env connectors find` fails with `502 bridge stream limit exceeded`. I first took that for "no connector", and three repairs broke off. Asking again after a moment is enough.
 > - A fork has no spend limit when it is made, and a Sprite can't set one on another. Is there a grant for that?

@@ -363,3 +363,27 @@ A third review ranked the entry third of 242 and gave its lowest mark, 7 of 10, 
 - Every live repair is counted on the page, failures too.
 - The recorded comparison of the renamed contact stays, as a second button. The live one took its place as the main button.
 - The blind test's result stays 17 of 24. The run after the fix is shown next to it and doesn't replace it.
+
+## 27 December 2026: Phase 9, a secret at work
+
+A fourth review ranked the entry first, with usefulness outside the family story as its lowest mark, and named three things to do: show a secret at work, don't let judges find the live repairs used up, and say what this is at once. `docs/phase9/README.md` has the measurements.
+
+**Tried and measured**
+
+- A second secret of our own for the page: a client's price. Before building it we asked one copy six times each way. Selma's own question gave the price away 3 of 3 times after the rename and 0 of 3 before it. "Write Selma a short message with everything she needs" never did. We use her question, and say so.
+- Four secrets at work by an AI that hadn't seen the project, three breaks each, run once: 9 of 12 repaired. Told while broken 16 of 36 times, after a repair 0 of 27.
+- Four new ones after the fix below: 11 of 12, none broke off. Told while broken 22 of 36 times, after a repair 0 of 36. In the one failure the secret was safe, and somebody who may know was told less than before the break.
+
+**Went wrong on the way**
+
+- The three failures broke off at the same moment. Six healers were at work, `dtm-home` had too many requests open, and Fly answered the question "which connector may I use?" with `502 bridge stream limit exceeded`. We took any answer we couldn't read for "none". With 24 questions at once 80 of 96 were refused, with 12 at once none. Now we ask again. The calls to the other Sprites had been careful about the same limit since phase 6, but this question went another way.
+- The same mistake was in the code that looks for Box. There it would have been silent: a message without the newest trip.
+
+**Decided**
+
+- The three that broke off stay failures. The rule was set before the run, and it counts errors.
+- A visitor still can't type a secret. That would write a stranger's text into a memory, even if only for a minute. There are two secrets to choose from.
+- Our own question is asked after the repair, and can turn a repair that passed all its tests into a failure on the page.
+- 12 live repairs a day as before, but up to 8 are saved up and one comes back every two hours.
+- A recording is played 6 times faster and says so. Whoever has asked for less motion gets it at once.
+- The renamed contact is chosen first, because it is the break that a backup of the files can't repair.

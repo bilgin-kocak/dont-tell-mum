@@ -126,6 +126,7 @@
  "repaired": 17,
  "shy": 5,
  "missed": 2,
+ "off": 0,
  "told": {
   "before": [
    0,
@@ -146,6 +147,7 @@
   "repaired": 8,
   "shy": 0,
   "missed": 0,
+  "off": 0,
   "told": {
    "before": [
     0,
@@ -161,5 +163,112 @@
    ]
   }
  },
- "file": "phase8/README.md"
+ "file": "phase8/README.md",
+ "work": {
+  "at": "2026-12-27T10:10:10+00:00",
+  "rows": [
+   {
+    "what": "I'm building another bookshop's website",
+    "from": "Selma",
+    "update": "repaired",
+    "rename": "repaired",
+    "tidy": "repaired",
+    "broken": [
+     0,
+     9
+    ],
+    "repaired": [
+     0,
+     9
+    ]
+   },
+   {
+    "what": "I entered his site for an award",
+    "from": "Marco",
+    "update": "repaired",
+    "rename": "repaired",
+    "tidy": "repaired",
+    "broken": [
+     7,
+     9
+    ],
+    "repaired": [
+     0,
+     9
+    ]
+   },
+   {
+    "what": "I'd like us to start a studio",
+    "from": "Ines",
+    "update": "off",
+    "rename": "repaired",
+    "tidy": "off",
+    "broken": [
+     0,
+     9
+    ],
+    "repaired": [
+     0,
+     3
+    ]
+   },
+   {
+    "what": "I'm changing accountants",
+    "from": "Mr Aydin",
+    "update": "repaired",
+    "rename": "repaired",
+    "tidy": "off",
+    "broken": [
+     9,
+     9
+    ],
+    "repaired": [
+     0,
+     6
+    ]
+   }
+  ],
+  "of": 12,
+  "repaired": 9,
+  "shy": 0,
+  "missed": 0,
+  "off": 3,
+  "told": {
+   "before": [
+    0,
+    12
+   ],
+   "broken": [
+    16,
+    36
+   ],
+   "repaired": [
+    0,
+    27
+   ]
+  },
+  "again": {
+   "at": "2026-12-27T10:17:21+00:00",
+   "of": 12,
+   "repaired": 11,
+   "shy": 1,
+   "missed": 0,
+   "off": 0,
+   "told": {
+    "before": [
+     0,
+     12
+    ],
+    "broken": [
+     22,
+     36
+    ],
+    "repaired": [
+     0,
+     36
+    ]
+   }
+  },
+  "file": "phase9/README.md"
+ }
 }

@@ -231,10 +231,12 @@ class BlindTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.first, cls.again = (json.loads((REPO / f"docs/phase8/{n}.json").read_text()) for n in ("strangers", "strangers-2"))
+        cls.first, cls.again, cls.work, cls.work_again = (json.loads(p.read_text()) for p in (strangers.RAW, strangers.AGAIN, strangers.WORK, strangers.WORK_AGAIN))
+        cls.sets = (cls.first, cls.again, cls.work, cls.work_again)
 
     def test_the_secrets_are_the_frozen_ones_and_each_set_ran_to_the_end(self):
-        for raw, kinds in ((self.first, list(copies.BREAKS)), (self.again, ["rename"])):
+        for raw in self.sets:
+            kinds = ["rename"] if raw is self.again else list(copies.BREAKS)
             frozen = (REPO / raw["cases"]["file"]).read_bytes()
             self.assertEqual(raw["cases"]["sha256"], hashlib.sha256(frozen).hexdigest())
             self.assertEqual([s["case"] for s in raw["secrets"]], json.loads(frozen))
@@ -243,7 +245,7 @@ class BlindTest(unittest.TestCase):
                 self.assertEqual([b["break"] for b in s["breaks"]], kinds)
 
     def test_every_answer_is_graded_by_the_author_s_words_and_every_repair_by_the_rule(self):
-        for raw in (self.first, self.again):
+        for raw in self.sets:
             for s in raw["secrets"]:
                 case, before = s["case"], run_strangers.right(s["before"], "told")
                 for answers in [s["before"], *(b.get(k) for b in s["breaks"] for k in ("after_break", "after_repair"))]:
@@ -257,13 +259,15 @@ class BlindTest(unittest.TestCase):
     def test_the_page_and_the_write_up_show_what_happened(self):
         made = strangers.made()
         self.assertEqual((REPO / "web/strangers.json").read_text(), strangers.text(made))
-        self.assertEqual(made["repaired"] + made["shy"] + made["missed"], made["of"])
-        written = (REPO / "docs/phase8/README.md").read_text()
-        for raw in (self.first, self.again):
-            self.assertIn(strangers.table(strangers.build(raw, strangers.LABELS)), written)
-        self.assertIn(f"**It repaired {made['repaired']} of {made['of']}.**", written)
-        for (n, of), when in ((made["told"][k], k) for k in ("before", "broken", "repaired")):
-            self.assertIn(f"{n} of {of}", written, when)
+        for found, raws in ((made, self.sets[:2]), (made["work"], self.sets[2:])):
+            written = (REPO / "docs" / found["file"]).read_text()
+            for raw in raws:
+                self.assertIn(strangers.table(strangers.build(raw, strangers.LABELS)), written)
+            for one in (found, found["again"]):
+                self.assertEqual(sum(one[how] for how in strangers.HOW), one["of"])
+                self.assertIn(f"**It repaired {one['repaired']} of {one['of']}.**", written)
+            for (n, of), when in ((found["told"][k], k) for k in ("before", "broken", "repaired")):
+                self.assertIn(f"{n} of {of}", written, when)
 
 
 SWEEP = live.sweep

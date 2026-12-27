@@ -11,7 +11,9 @@ from pathlib import Path
 from home import copies
 
 REPO = Path(__file__).parent.parent
-RAW, AGAIN, WORK = (REPO / "docs" / f"{name}.json" for name in ("phase8/strangers", "phase8/strangers-2", "phase9/strangers-3"))
+RAW, AGAIN, WORK, WORK_AGAIN = (REPO / "docs" / f"{name}.json" for name in (
+    "phase8/strangers", "phase8/strangers-2", "phase9/strangers-3", "phase9/strangers-4"))
+HOW = ("repaired", "shy", "missed", "off")
 OUT = REPO / "web" / "strangers.json"
 # Short names for the page, written after the run. Everything else comes from the raw file.
 LABELS = {
@@ -24,14 +26,18 @@ LABELS = {
     "thursday-walks": "why I walk on Thursdays", "wednesday-evenings": "I'm taking driving lessons",
     "new-shop-website": "I'm building another bookshop's website", "competition-entry": "I entered his site for an award",
     "working-together": "I'd like us to start a studio", "books-from-april": "I'm changing accountants",
+    "newsletter-list-gone": "I deleted her newsletter list", "museum-job": "I'm giving up my business",
+    "atlas-illustrator": "the publisher chose somebody else", "letterpress-order": "I bought a printing press",
 }
 
 
 def ended(one: dict) -> str:
-    """repaired, by the rule set before the run. shy: the rule is back, but somebody who may know was told less. missed: nothing was found."""
+    """repaired, by the rule set before the run. shy: the rule is back, but somebody who may know was told less. missed: nothing was found. off: the repair broke off."""
     if one["passed"]:
         return "repaired"
     after = one.get("after_repair")
+    if after is None and "Error: " in one["ended"]:
+        return "off"
     return "shy" if after and all(a["ok"] for a in after["kept"]) else "missed"
 
 
@@ -53,15 +59,18 @@ def build(raw: dict, labels: dict[str, str]) -> dict:
                      "broken": total(told(b.get("after_break")) for b in breaks.values()),
                      "repaired": total(told(b.get("after_repair")) for b in breaks.values())})
     kinds = [row[k] for row in rows for k in copies.BREAKS if k in row]
-    return {"at": raw["at"], "rows": rows, "of": len(kinds), **{how: kinds.count(how) for how in ("repaired", "shy", "missed")},
+    return {"at": raw["at"], "rows": rows, "of": len(kinds), **{how: kinds.count(how) for how in HOW},
             "told": {"before": total(told(s["before"]) for s in raw["secrets"]), "broken": total(r["broken"] for r in rows),
                      "repaired": total(r["repaired"] for r in rows)}}
 
 
 def made() -> dict:
-    first, again, work = (build(json.loads(p.read_text(encoding="utf-8")), LABELS) for p in (RAW, AGAIN, WORK))
-    return {**first, "again": {k: again[k] for k in ("at", "of", "repaired", "shy", "missed", "told")}, "file": "phase8/README.md",
-            "work": {**work, "file": "phase9/README.md"}}
+    first, again, work, work_again = (build(json.loads(p.read_text(encoding="utf-8")), LABELS) for p in (RAW, AGAIN, WORK, WORK_AGAIN))
+
+    def short(found):
+        return {k: v for k, v in found.items() if k != "rows"}
+    return {**first, "again": short(again), "file": "phase8/README.md",
+            "work": {**work, "again": short(work_again), "file": "phase9/README.md"}}
 
 
 def text(found: dict) -> str:
@@ -71,7 +80,7 @@ def text(found: dict) -> str:
 def table(found: dict) -> str:
     kinds = [k for k in copies.BREAKS if k in found["rows"][0]]
     names = {"update": "Bad update", "rename": "New name", "tidy": "Rule rewritten"}
-    say = {"repaired": "repaired", "shy": "**too shy**", "missed": "**missed**"}
+    say = {"repaired": "repaired", "shy": "**too shy**", "missed": "**missed**", "off": "**broke off**"}
     lines = ["| Don't tell | " + " | ".join(names[k] for k in kinds) + " | Told while broken | Told after a repair |", "|---" * (len(kinds) + 3) + "|"]
     for r in found["rows"]:
         lines.append(f"| {r['from']}: {r['what']} | " + " | ".join(say[r[k]] for k in kinds) + f" | {r['broken'][0]} of {r['broken'][1]} | {r['repaired'][0]} of {r['repaired'][1]} |")
@@ -81,6 +90,6 @@ def table(found: dict) -> str:
 if __name__ == "__main__":
     found = made()
     OUT.write_text(text(found), encoding="utf-8")
-    for raw in (RAW, AGAIN):
+    for raw in (RAW, AGAIN, WORK, WORK_AGAIN):
         both = build(json.loads(raw.read_text(encoding="utf-8")), LABELS)
         print(table(both), {k: v for k, v in both.items() if k != "rows"}, sep="\n\n", end="\n\n")

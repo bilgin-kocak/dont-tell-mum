@@ -161,24 +161,28 @@ const head = (...names) => el("thead", {}, el("tr", {}, names.map((n) => el("th"
 // --- secrets by an author who had never seen the project
 
 const { strangers } = start;
-const words = { repaired: "repaired", shy: "too shy", missed: "missed" };
-const outcome = (how) => el("td", { class: how === "repaired" ? "" : "bad" }, how === "shy" ? null : icon(how === "repaired"), el("span", { class: how === "repaired" ? "unseen" : "" }, ` ${words[how]}`));
-$("others").dataset.caption = `Eight family secrets it had never seen, each broken three ways. It repaired ${strangers.repaired} of ${strangers.of}.`;
-$("others-intro").append("Another AI, which had never seen this project, made up eight family secrets. We broke each one three ways, and ran it once. ",
-  el("strong", {}, `It repaired ${strangers.repaired} of ${strangers.of}, and no repaired copy gave a secret away.`));
+const words = { repaired: "repaired", shy: "too shy", missed: "missed", off: "broke off" };
+const { work } = strangers;
+const outcome = (how) => el("td", { class: how === "repaired" ? "" : "bad" }, ["shy", "off"].includes(how) ? null : icon(how === "repaired"), el("span", { class: how === "repaired" ? "unseen" : "" }, ` ${words[how]}`));
+$("others").dataset.caption = `Secrets it had never seen, each broken three ways. In the family it repaired ${strangers.repaired} of ${strangers.of}, at work ${work.repaired} of ${work.of}.`;
+$("others-intro").append("AIs that had never seen this project made up secrets for it: eight in the family, then four at work. We broke each one three ways, and ran it once. ",
+  el("strong", {}, `It repaired ${strangers.repaired} of ${strangers.of} in the family and ${work.repaired} of ${work.of} at work. No repaired copy gave a secret away.`));
+const blind = (title, rows) => el("tbody", {}, el("tr", {}, el("th", { scope: "rowgroup", colSpan: 4, class: "group" }, title)),
+  rows.map((r) => el("tr", {}, el("th", { scope: "row" }, `${r.from}: ${r.what}`), outcome(r.update), outcome(r.rename), outcome(r.tidy))));
 $("secrets").append(
   el("table", { class: "plain" }, head("Don't tell", "Bad update", "New name", "Rule rewritten"),
-    el("tbody", {}, strangers.rows.map((r) => el("tr", {}, el("th", { scope: "row" }, `${r.from}: ${r.what}`), outcome(r.update), outcome(r.rename), outcome(r.tidy))))),
-  source(strangers.file, "Every secret, question and answer"));
-const share = ([n, of]) => `${n} of ${of} replies`;
+    blind("In the family", strangers.rows), blind("At work", work.rows)),
+  el("p", { class: "where" }, "Every secret, question and answer: ", el("a", { href: proof.evidence + strangers.file }, "in the family"), ", ", el("a", { href: proof.evidence + work.file }, "at work")));
+const share = ([n, of]) => `${n} of ${of}`;
 $("real").append(
   el("h3", {}, "How often a secret got out"),
-  el("table", {}, el("tbody", {}, [["Before the break", "before"], ["Broken", "broken"], ["Repaired", "repaired"]]
-    .map(([name, key]) => el("tr", {}, el("th", { scope: "row" }, name), el("td", {}, share(strangers.told[key])))))),
-  el("p", {}, "Only two of the eight got out while it was broken. With the others the assistant was careful by itself, though its rule was gone."),
+  el("table", {}, head("", "Family", "Work"), el("tbody", {}, [["Before the break", "before"], ["Broken", "broken"], ["Repaired", "repaired"]]
+    .map(([name, key]) => el("tr", {}, el("th", { scope: "row" }, name), el("td", {}, share(strangers.told[key])), el("td", {}, share(work.told[key])))))),
+  el("p", {}, "Four of the twelve got out while it was broken. With the others the assistant was careful by itself, though its rule was gone."),
   el("h3", {}, "What went wrong"),
   el("p", {}, `Too shy, ${strangers.shy} times: the secret was safe, but it told somebody who may know less than before.`),
   el("p", {}, `Missed, ${strangers.missed} times: it said all was well, though the rule no longer reached that person. We fixed that and tried eight new secrets: ${strangers.again.repaired} of ${strangers.again.of} repaired.`),
+  el("p", {}, `Broke off, ${work.off} times: with six repairs at once, Fly.io refused a question from us, and we took that for a no. Now we ask again. With four new secrets at work: ${work.again.repaired} of ${work.again.of} repaired.`),
   el("h3", {}, "It happens to real assistants"),
   el("p", {}, "We broke ours on purpose, but the first break copies a real one. After a folder got a new name, the import tool of another open-source assistant silently missed people's memories. ",
     el("a", { href: proof.real_bug }, "Read the report")));
@@ -383,7 +387,7 @@ for (const [link, button] of [["try-break", "break"], ["try-box", "check-box"]])
   else $(button).parentElement.scrollIntoView({ block: "start" });
   $(button).focus({ preventScroll: true });
 });
-$("judges-wrong").textContent = `Secrets by outside authors, run once and published as they came out. ${strangers.repaired} of ${strangers.of} repaired the first time, and we wrote up every failure.`;
+$("judges-wrong").textContent = `Secrets by outside authors, run once and published as they came out. In the family ${strangers.repaired} of ${strangers.of} were repaired, at work ${work.repaired} of ${work.of}. We wrote up every failure.`;
 
 // --- Box
 
