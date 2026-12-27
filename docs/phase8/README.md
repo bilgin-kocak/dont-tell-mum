@@ -114,4 +114,4 @@ How we checked it:
 
 In the film only the waiting is sped up, 6 times, and the caption says so.
 
-The search for keys found none: [`key-scan.txt`](key-scan.txt). One name in it is a copy that was deleted just before and was still on Fly's list.
+The search for keys found none: [`key-scan.txt`](key-scan.txt). It covers every commit and all five Sprites.
