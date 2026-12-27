@@ -433,3 +433,12 @@ The owner kept the page as it is and asked for another look at pull request 2. [
 - `scripts/practice.py` starts the page's own runs without using up the visitors' allowance. Its first start failed: two runs took the same name in the same second. That run counts as a failure, and the starts are now two seconds apart. The page stood at 18 of 20.
 - On the live page we cut the connection in the middle of a real repair. It came back by itself and finished: 19 of 21.
 - The page said "To Anne" and then "Tells Mum the secret". Now both say Anne.
+
+## 27 December 2026: a secret of your own
+
+The owner asked for it, to be shown before it goes live. So it is on the working branch and on a private preview, and not on `main` or the public page. [Phase 12](docs/phase12/README.md).
+
+- 14 runs with secrets we made up: 14 repaired. The broken copy gave the secret away in 11. The other three sound like secrets by themselves, so the assistant kept them without a rule.
+- We compared one question asked three times with three different questions, for eight secrets. It made no difference: 5 of 8 got out either way. So we kept the simple one, and the form says which secrets show the most.
+- The healer threw away its own test when one word in it couldn't be looked for. Now it keeps the test with the words that can. The blind runs of phase 9 are from before that change.
+- This changes a decision from phase 9. A stranger's words now go into the memory of a copy. The real assistant still never gets them.
