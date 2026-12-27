@@ -134,7 +134,8 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 /* A live repair on a copy */
 .pick { display: flex; flex-wrap: wrap; gap: .65rem 2.2rem; }
 #own { flex: 1 1 100%; max-width: 44rem; }
-#own label:first-child { margin-top: .2rem; }
+#own > label:first-child { margin-top: .2rem; }
+#own .names { margin-top: .75rem; }
 #own p { margin-top: .6rem; }
 #own .where { margin-top: .2rem; }
 .names { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0 .9rem; }
