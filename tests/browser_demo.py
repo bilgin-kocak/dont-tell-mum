@@ -59,6 +59,11 @@ class BrowserDemo(unittest.TestCase):
                     page.evaluate("document.fonts.ready")
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertFalse(page.locator("details[open]").count())  # everything but the story starts folded
+                    # Mum in the picture: first the answer that gave Rome away, then the repaired one.
+                    page.locator(".says mark", has_text="Rome").wait_for()
+                    self.assertFalse(page.is_visible(".if-repaired"))
+                    page.click(".moods [data-mood=repaired]")
+                    self.assertEqual((page.is_visible(".if-broken"), page.is_visible(".if-repaired"), page.is_visible(".gasp")), (False, True, False))
                     page.click("#break")
                     page.check('#breaks input[value="rename"]')
                     page.click("#go")

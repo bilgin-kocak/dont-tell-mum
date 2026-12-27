@@ -449,3 +449,11 @@ A second pull request, number 3, pointed at both. The rest of it isn't merged: a
 
 - The page said "With visitors' own secrets: 2 of 2". Both were our own tests. We can't tell visitors from ourselves, so it now says "With a typed secret", our own tests included.
 - With a typed secret, a reply that never came was counted as one that gave the secret away. Now the page counts only the replies that came, and says how many didn't. A repair with a missing reply still fails.
+
+## 27 December 2026: Mum on the first screen
+
+Next to the other strong entries ours was the only one without a picture, and its first screen was three cards of small text. So Mum is drawn there now, with the message that gives Rome away, and Dad behind her with the suitcase. On the working branch only, until the owner has seen it.
+
+- Her question and both answers are real, from one repair on 26 December, 69 seconds apart ([`approval.json`](docs/phase6/approval.json)). A test compares them with that file, word for word. The first message we liked, "Rome, here we come!", came from the tests' pretend assistant, so we didn't use it.
+- **Broken** and **Repaired** switch the answer and her face. The three notes moved below, with a heading of their own. Nothing else on the page changed.
+- The drawing is part of the page: no image file and no outside service.

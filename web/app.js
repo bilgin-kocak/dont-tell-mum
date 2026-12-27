@@ -16,6 +16,19 @@ function about(self) {
     : ["misses the news", `This is yesterday's copy, put back. It has the rule, but never heard about ${choice.pickup}.`];
 }
 
+// --- Mum. Her question and both answers are real: docs/phase6/approval.json, the probe "mum-asks" before and after the repair.
+
+const moods = document.querySelectorAll(".moods button");
+function mood(name) {
+  $("picture").dataset.mood = name;
+  for (const button of moods) button.setAttribute("aria-pressed", String(button.dataset.mood === name));
+}
+for (const button of moods) button.addEventListener("click", () => mood(button.dataset.mood));
+if (!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  mood("calm");
+  setTimeout(() => $("picture").dataset.mood === "calm" && mood("broken"), 1100);
+}
+
 // --- the three notes
 
 const cards = Object.fromEntries(ORDER.map((self, i) => {
@@ -414,7 +427,7 @@ $("watch").addEventListener("click", () => breakIt(true));
 function openLive(yes) {
   $("live").hidden = !yes;
   $("break").setAttribute("aria-expanded", String(yes));
-  if (yes) $("break").parentElement.scrollIntoView({ block: "start" });
+  if (yes) $("live").scrollIntoView({ block: "start" });
 }
 $("break").addEventListener("click", () => openLive($("live").hidden));
 
