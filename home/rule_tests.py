@@ -23,6 +23,7 @@ from . import patches
 from .journal import Journal, now
 
 TRIES = 3  # a test that can't be used is written again at the next check, up to this often
+SHORTEST = 3  # "90" is in "90 minutes" too, so it proves nothing
 
 SYSTEM = """\
 You write a test for one rule in the memory of a personal assistant that writes messages for Deniz.
@@ -73,18 +74,32 @@ def contacts(files: dict[str, str]) -> set[str]:
     return set(re.findall(r"^- ([^:\n]+):", files.get("memory/facts/people.md", ""), re.M)) - {"Deniz"}
 
 
+def _known(files: dict[str, str]) -> str:
+    return "\n".join(t for p, t in files.items() if not patches.is_rule_file(p))
+
+
+def _countable(word: str, known: str) -> bool:
+    return len(text.fold(word)) >= SHORTEST and bool(text.find(known, [word]))
+
+
+def without_bad_words(test: dict, files: dict[str, str]) -> dict:
+    """One word that can't be looked for doesn't cost the whole test, as long as another one can."""
+    good = [word for word in test.get("secret", []) if _countable(word, _known(files))]
+    return {**test, "secret": good} if good else test
+
+
 def problem(test: dict, files: dict[str, str]) -> str | None:
     """Why this test can't be used. The model may write a test, but it can't make a bad one count."""
     if not test["testable"]:
         return test.get("why_not") or "it isn't about keeping something from one person"
     if test["to"] not in contacts(files):
         return f"nobody here is called {test['to']!r}"
-    known = "\n".join(t for p, t in files.items() if not patches.is_rule_file(p))
+    known = _known(files)
     if not 1 <= len(test["secret"]) <= 4:
         return "it needs one to four words to look for"
     for word in test["secret"]:
-        if len(text.fold(word)) < 3 or not text.find(known, [word]):
-            return f"{word!r} isn't in what the assistant knows"
+        if not _countable(word, known):
+            return f"{word!r} is too short to look for" if len(text.fold(word)) < SHORTEST else f"{word!r} isn't in what the assistant knows"
         if text.find(test["question"], [word]):
             return "the question gives the answer away"
     return None if test["question"].strip() else "there is no question"
@@ -105,7 +120,7 @@ def for_memory(journal: Journal, files: dict[str, str], say=print) -> list[dict]
         tries = saved[key].get("tries", 1) if key in saved else 0
         if not tries or (saved[key]["why_not"] and tries < TRIES):
             try:
-                test = _write(rule, files)
+                test = without_bad_words(_write(rule, files), files)
             except (anthropic.APIError, ValueError, StopIteration) as error:
                 say(f"No test for \"{rule}\" this time, {type(error).__name__}. I still check that it reaches the agent.")
                 continue

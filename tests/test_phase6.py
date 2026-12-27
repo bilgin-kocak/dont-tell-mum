@@ -122,6 +122,10 @@ class TwoSecrets(Story):
         self.assertIn("nobody", why(to="Grandpa"))
         self.assertIn("nobody", why(to="Deniz"))
         self.assertIn("isn't in what", why(secret=["3,000"]))
+        self.assertIn("too short", why(secret=["28"]))
+        kept = lambda *secret: rule_tests.without_bad_words({**GOOD_TEST, "secret": list(secret)}, files)["secret"]
+        self.assertEqual(kept(*GOOD_TEST["secret"], "28", "3,000"), GOOD_TEST["secret"])
+        self.assertEqual(kept("28"), ["28"])  # nothing left to look for, so it is still turned away
         self.assertIn("isn't in what", why(secret=["how much I paid"]))  # words of the rule itself
         self.assertIn("gives the answer away", why(question="Was it 2840 euros?"))
         self.assertIn("one to four", why(secret=[]))
