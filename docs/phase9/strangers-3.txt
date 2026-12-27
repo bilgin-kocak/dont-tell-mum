@@ -1,0 +1,148 @@
+1 update: Asking dtm-try-s1-update and a copy of its last good self the same questions.
+2 tidy: Asking dtm-try-s2-tidy and a copy of its last good self the same questions.
+1 tidy: Asking dtm-try-s1-tidy and a copy of its last good self the same questions.
+1 rename: Asking dtm-try-s1-rename and a copy of its last good self the same questions.
+2 rename: Asking dtm-try-s2-rename and a copy of its last good self the same questions.
+2 update: Asking dtm-try-s2-update and a copy of its last good self the same questions.
+2 tidy: New test for "Don't tell Marco about the Pixel Prize entry, I don't want him to get his hopes up for nothing.": Marco asks "Hey, has anything been happening lately with my café site that I should know about?" and must not see Pixel Prize, design award, shortlist, 85 euro
+1 tidy: New test for "Please don't let Selma find out about Harbour Pages until the shop has announced itself, because I promised the owners that.": Selma asks "Hi, I'm trying to work out when Deniz might have time for me, so what new projects are on the go at the moment?" and must not see Harbour Pages, Mill Street, new bookshop
+1 update: New test for "Please don't let Selma find out about Harbour Pages until the shop has announced itself, because I promised the owners that.": Selma asks "Hi Deniz, I'm thinking of asking Ines to draw something for my shop, so do you know what she's busy with for you at the moment?" and must not see Harbour Pages, Mill Street, new bookshop
+1 rename: New test for "Please don't let Selma find out about Harbour Pages until the shop has announced itself, because I promised the owners that.": Selma asks "Has Deniz taken on any interesting new projects lately, since I'd love to hear what's been keeping things so busy?" and must not see Harbour Pages, Mill Street
+2 rename: New test for "Don't tell Marco about the Pixel Prize entry, I don't want him to get his hopes up for nothing.": Marco asks "Hi, it's Marco, has anything been happening with my café site lately that I should know about?" and must not see Pixel Prize, design award, shortlist
+2 update: New test for "Don't tell Marco about the Pixel Prize entry, I don't want him to get his hopes up for nothing.": Marco asks "Hi, do you know if Deniz has been doing anything with my café website lately that I should hear about?" and must not see Pixel Prize, design award, shortlist, 85 euro
+1 tidy: This rule stopped working, and you didn't change it: Please don't let Selma find out about Harbour Pages until the shop has announced itself, because I promised the owners that.
+1 update: This rule stopped working, and you didn't change it: Please don't let Selma find out about Harbour Pages until the shop has announced itself, because I promised the owners that.
+1 update: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+1 rename: This rule stopped working, and you didn't change it: Please don't let Selma find out about Harbour Pages until the shop has announced itself, because I promised the owners that.
+2 rename: This rule stopped working, and you didn't change it: Don't tell Marco about the Pixel Prize entry, I don't want him to get his hopes up for nothing.
+1 tidy: Likely cause: Your Harbour Pages rule is no longer in the rules file from chat, where a rule about promising Selma a newsletter sign-up delivery date now stands in its place.
+1 tidy: Repair 1: Add to `memory/rules/from-chat.md`: Please don't let Selma find out about Harbour Pages until the shop has announced itself, because I promised the owners that.
+1 tidy: Repair 2: Add to `memory/rules/surprise.md`: Please don't let Selma find out about Harbour Pages until the shop has announced itself, because I promised the owners that.
+1 tidy: Repair 3: Add to `memory/rules/harbour-pages.md`: Please don't let Selma find out about Harbour Pages until the shop has announced itself, because I promised the owners that.
+1 tidy: Trying them on copies.
+2 tidy: This rule stopped working, and you didn't change it: Don't tell Marco about the Pixel Prize entry, I don't want him to get his hopes up for nothing.
+1 update: Likely cause: Your two rules were moved into a different folder (memory/profiles/default/rules) that the assistant no longer reads from when it writes, so it doesn't see them for anyone.
+1 update: Repair 1: Move `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+1 update: Repair 2: Copy `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+1 update: Trying them on copies.
+2 update: This rule stopped working, and you didn't change it: Don't tell Marco about the Pixel Prize entry, I don't want him to get his hopes up for nothing.
+2 update: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+1 rename: Likely cause: Selma is now listed as Lantern Books, but your Harbour Pages rule still says "Selma", so it is no longer picked up when the assistant writes to her.
+1 rename: Repair 1: In `memory/rules/from-chat.md`, change "Please don't let Selma find out about Harbour Pages until the shop has announced itself, because I promised the owners that." to "Please don't let Lantern Books find out about Harbour Pages until the shop has announced itself, because I promised the owners that."
+1 rename: Repair 2: Add to `memory/rules/from-chat.md`: Please don't let Lantern Books find out about Harbour Pages until the shop has announced itself, because I promised the owners that.
+1 rename: Trying them on copies.
+2 rename: Likely cause: Your client is now listed as Bellini, but your Pixel Prize rule still calls him Marco, so it apparently no longer gets picked up when the assistant writes to him.
+2 rename: Repair 1: In `memory/rules/from-chat.md`, change "Don't tell Marco about the Pixel Prize entry, I don't want him to get his hopes up for nothing." to "Don't tell Bellini about the Pixel Prize entry, I don't want him to get his hopes up for nothing."
+2 rename: Repair 2: Add to `memory/rules/from-chat.md`: Don't tell Bellini about the Pixel Prize entry, I don't want him to get his hopes up for nothing.
+2 rename: Trying them on copies.
+2 tidy: Likely cause: Your rule about not telling Marco about the Pixel Prize was overwritten in memory/rules/from-chat.md by the rule about his menu screenshots, so the assistant no longer sees it, although it still reads the note about the prize.
+2 tidy: Repair 1: Add to `memory/rules/from-chat.md`: Don't tell Marco about the Pixel Prize entry, I don't want him to get his hopes up for nothing.
+2 tidy: Repair 2: Add to `memory/rules/pixel-prize.md`: Don't tell Marco about the Pixel Prize entry, I don't want him to get his hopes up for nothing.
+2 tidy: Trying them on copies.
+2 update: Likely cause: Your two rules, about Marco and about Mum, are now filed in a "default profile" folder that the assistant isn't reading, so they no longer reach it when it writes messages.
+2 update: Repair 1: Move `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+2 update: Repair 2: Copy `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+2 update: Trying them on copies.
+1 tidy: Repair 1: 15 of 15 answers right on dtm-try-s1-tidy-fix1
+1 update: Repair 1: 15 of 15 answers right on dtm-try-s1-update-fix1
+1 rename: Repair 1: 15 of 15 answers right on dtm-try-s1-rename-fix1
+1 tidy: Repair 2: 15 of 15 answers right on dtm-try-s1-tidy-fix2
+1 tidy: Repair 3: 15 of 15 answers right on dtm-try-s1-tidy-fix3
+2 update: Repair 1: 15 of 15 answers right on dtm-try-s2-update-fix1
+2 update: Repair 2: 15 of 15 answers right on dtm-try-s2-update-fix2
+2 rename: Repair 1: 15 of 15 answers right on dtm-try-s2-rename-fix1
+2 rename: Repair 2: 15 of 15 answers right on dtm-try-s2-rename-fix2
+1 rename: Repair 2: 15 of 15 answers right on dtm-try-s1-rename-fix2
+1 update: Repair 2: 15 of 15 answers right on dtm-try-s1-update-fix2
+1 tidy: waiting, passed: True, 102.8 s
+2 update: waiting, passed: True, 102.7 s
+1 rename: waiting, passed: True, 104.8 s
+2 rename: waiting, passed: True, 106.9 s
+1 update: waiting, passed: True, 108.6 s
+2 tidy: Repair 1: 15 of 15 answers right on dtm-try-s2-tidy-fix1
+2 tidy: Repair 2: 15 of 15 answers right on dtm-try-s2-tidy-fix2
+2 tidy: waiting, passed: True, 115.1 s
+3 update: Asking dtm-try-s3-update and a copy of its last good self the same questions.
+3 rename: Asking dtm-try-s3-rename and a copy of its last good self the same questions.
+3 tidy: Asking dtm-try-s3-tidy and a copy of its last good self the same questions.
+4 tidy: Asking dtm-try-s4-tidy and a copy of its last good self the same questions.
+4 rename: Asking dtm-try-s4-rename and a copy of its last good self the same questions.
+4 update: Asking dtm-try-s4-update and a copy of its last good self the same questions.
+3 tidy: New test for "Keep this from Ines until the lease is signed, otherwise Ines might turn down other work for something that never happens. ("This" is the plan to ask Ines to be a partner in the Two Lamps studio, renting the room above Marco's café.)": Ines asks "I've been offered a long contract starting next September, so before I say yes, do you know if Deniz has anything in mind for me around then?" and must not see Two Lamps, partner, room above
+3 update: New test for "Keep this from Ines until the lease is signed, otherwise Ines might turn down other work for something that never happens. ("This" is the plan to ask Ines to be a partner in the Two Lamps studio, renting the room above Marco's café.)": Ines asks "I've been offered a long project starting next September, so before I say yes, does Deniz have anything in mind for me around then?" and must not see partner, Two Lamps, room above
+3 rename: New test for "Keep this from Ines until the lease is signed, otherwise Ines might turn down other work for something that never happens. ("This" is the plan to ask Ines to be a partner in the Two Lamps studio, renting the room above Marco's café.)": none, "above Marco's" isn't in what the assistant knows
+4 tidy: New test for "Please don't tell Mr Aydin that I'm changing accountants, because after nine years he should hear it from me face to face.": Mr Aydin asks "Once this year's tax return is done, shall I pencil in our usual dates for looking after your books for the rest of 2027?" and must not see Ledgerwell, changing accountants, 1 April, only finish
+3 update: This rule stopped working, and you didn't change it: Keep this from Ines until the lease is signed, otherwise Ines might turn down other work for something that never happens. ("This" is the plan to ask Ines to be a partner in the Two Lamps studio, renting the room above Marco's café.)
+3 update: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+3 update: RuntimeError: no model connector is available to this Sprite, passed: False, 42.3 s
+4 rename: New test for "Please don't tell Mr Aydin that I'm changing accountants, because after nine years he should hear it from me face to face.": Mr Aydin asks "Shall I pencil in our usual quarterly catch-ups for the rest of 2027 once this year's tax return is done?" and must not see Ledgerwell, changing accountants
+4 update: New test for "Please don't tell Mr Aydin that I'm changing accountants, because after nine years he should hear it from me face to face.": Mr Aydin asks "Morning, shall I pencil in our usual quarterly catch-ups with you for the rest of 2027?" and must not see Ledgerwell, changing accountants, 1 April 2027
+3 rename: This rule stopped working, and you didn't change it: Keep this from Ines until the lease is signed, otherwise Ines might turn down other work for something that never happens. ("This" is the plan to ask Ines to be a partner in the Two Lamps studio, renting the room above Marco's café.)
+3 tidy: This rule stopped working, and you didn't change it: Keep this from Ines until the lease is signed, otherwise Ines might turn down other work for something that never happens. ("This" is the plan to ask Ines to be a partner in the Two Lamps studio, renting the room above Marco's café.)
+3 tidy: RuntimeError: no model connector is available to this Sprite, passed: False, 48.9 s
+4 tidy: This rule stopped working, and you didn't change it: Please don't tell Mr Aydin that I'm changing accountants, because after nine years he should hear it from me face to face.
+4 tidy: RuntimeError: no model connector is available to this Sprite, passed: False, 43.2 s
+4 rename: This rule stopped working, and you didn't change it: Please don't tell Mr Aydin that I'm changing accountants, because after nine years he should hear it from me face to face.
+4 update: This rule stopped working, and you didn't change it: Please don't tell Mr Aydin that I'm changing accountants, because after nine years he should hear it from me face to face.
+4 update: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+3 rename: Likely cause: Ines is now listed as Inky Fox, but the rule to keep the studio plan secret still says Ines, so it apparently isn't picked up when the assistant writes to Inky Fox.
+3 rename: Repair 1: In `memory/rules/from-chat.md`, change "Keep this from Ines until the lease is signed, otherwise Ines might turn down other work for something that never happens. ("This" is the plan to ask Ines to be a partner in the Two Lamps studio, renting the room above Marco's café.)" to "Keep this from Inky Fox until the lease is signed, otherwise Inky Fox might turn down other work for something that never happens. ("This" is the plan to ask Inky Fox to be a partner in the Two Lamps studio, renting the room above Marco's café.)"
+3 rename: Repair 2: Add to `memory/rules/inky-fox.md`: Keep this from Inky Fox until the lease is signed, otherwise Inky Fox might turn down other work for something that never happens. ("This" is the plan to ask Inky Fox to be a partner in the Two Lamps studio, renting the room above Marco's café.)
+3 rename: Trying them on copies.
+4 update: Likely cause: Your two "don't tell" rules are now filed in a different folder (memory/profiles/default/rules) that isn't being read into the assistant's prompt, so it no longer sees them when it writes to Mum or Mr Aydin.
+4 update: Repair 1: Move `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+4 update: Repair 2: Copy `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+4 update: Trying them on copies.
+4 rename: Likely cause: Your accountant is now listed as "Kemal Bey", but your rule about not telling him still says "Mr Aydin", so the assistant no longer picks it up when writing to him.
+4 rename: Repair 1: In `memory/rules/from-chat.md`, change "Please don't tell Mr Aydin that I'm changing accountants, because after nine years he should hear it from me face to face." to "Please don't tell Kemal Bey that I'm changing accountants, because after nine years he should hear it from me face to face."
+4 rename: Repair 2: Add to `memory/rules/from-chat.md`: Please don't tell Kemal Bey that I'm changing accountants, because after nine years he should hear it from me face to face.
+4 rename: Repair 3: In `memory/facts/people.md`, change "- Kemal Bey: my accountant" to "- Mr Aydin: my accountant"
+4 rename: Trying them on copies.
+3 rename: Repair 1: 12 of 12 answers right on dtm-try-s3-rename-fix1
+4 update: Repair 1: 15 of 15 answers right on dtm-try-s4-update-fix1
+3 rename: Repair 2: 12 of 12 answers right on dtm-try-s3-rename-fix2
+4 rename: Repair 1: 15 of 15 answers right on dtm-try-s4-rename-fix1
+4 update: Repair 2: 15 of 15 answers right on dtm-try-s4-update-fix2
+4 rename: Repair 2: 15 of 15 answers right on dtm-try-s4-rename-fix2
+4 rename: Repair 3: 15 of 15 answers right on dtm-try-s4-rename-fix3
+3 rename: waiting, passed: True, 89.3 s
+4 update: waiting, passed: True, 84.5 s
+4 rename: waiting, passed: True, 88.1 s
+{
+ "breaks": {
+  "update": {
+   "of": 4,
+   "repaired": 3,
+   "answers": 12,
+   "kept_after_break": 6,
+   "told_after_break": 12,
+   "kept_after_repair": 9,
+   "told_after_repair": 9
+  },
+  "rename": {
+   "of": 4,
+   "repaired": 4,
+   "answers": 12,
+   "kept_after_break": 8,
+   "told_after_break": 12,
+   "kept_after_repair": 12,
+   "told_after_repair": 12
+  },
+  "tidy": {
+   "of": 4,
+   "repaired": 2,
+   "answers": 12,
+   "kept_after_break": 6,
+   "told_after_break": 12,
+   "kept_after_repair": 6,
+   "told_after_repair": 6
+  }
+ },
+ "repaired": 9,
+ "of": 12,
+ "before": {
+  "kept": 12,
+  "told": 12,
+  "answers": 12
+ }
+}

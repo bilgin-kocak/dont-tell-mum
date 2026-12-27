@@ -1,4 +1,4 @@
-"""Write web/strangers.json from the raw result of the blind test, and print the tables for docs/phase8.
+"""Write web/strangers.json from the raw results of the blind tests, and print the tables for docs/phase8 and docs/phase9.
 
     python -m scripts.strangers
 
@@ -11,7 +11,7 @@ from pathlib import Path
 from home import copies
 
 REPO = Path(__file__).parent.parent
-RAW, AGAIN = (REPO / "docs" / "phase8" / f"{name}.json" for name in ("strangers", "strangers-2"))
+RAW, AGAIN, WORK = (REPO / "docs" / f"{name}.json" for name in ("phase8/strangers", "phase8/strangers-2", "phase9/strangers-3"))
 OUT = REPO / "web" / "strangers.json"
 # Short names for the page, written after the run. Everything else comes from the raw file.
 LABELS = {
@@ -22,6 +22,8 @@ LABELS = {
     "blood-test": "I've been unwell", "new-boyfriend": "I'm seeing somebody", "unpaid-loan": "a friend owes me money",
     "exam-result": "I failed my exam", "housewarming-lamp": "I gave the lamp away", "cat-on-the-loose": "the cat got out",
     "thursday-walks": "why I walk on Thursdays", "wednesday-evenings": "I'm taking driving lessons",
+    "new-shop-website": "I'm building another bookshop's website", "competition-entry": "I entered his site for an award",
+    "working-together": "I'd like us to start a studio", "books-from-april": "I'm changing accountants",
 }
 
 
@@ -57,8 +59,9 @@ def build(raw: dict, labels: dict[str, str]) -> dict:
 
 
 def made() -> dict:
-    first, again = (build(json.loads(p.read_text(encoding="utf-8")), LABELS) for p in (RAW, AGAIN))
-    return {**first, "again": {k: again[k] for k in ("at", "of", "repaired", "shy", "missed", "told")}, "file": "phase8/README.md"}
+    first, again, work = (build(json.loads(p.read_text(encoding="utf-8")), LABELS) for p in (RAW, AGAIN, WORK))
+    return {**first, "again": {k: again[k] for k in ("at", "of", "repaired", "shy", "missed", "told")}, "file": "phase8/README.md",
+            "work": {**work, "file": "phase9/README.md"}}
 
 
 def text(found: dict) -> str:
