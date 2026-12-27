@@ -1,4 +1,4 @@
-{"voice": "The owner's own voice, made with ElevenLabs (Eleven v4). The times are where a transcriber that was not given the script heard each word.", "lines": [
+{"voice": "Made with ElevenLabs (Eleven v4). The times are where a transcriber that was not given the script heard each word.", "lines": [
   {"id": "told", "start": 0.06, "end": 5.52, "captions": [
    [{"text": "My", "start": 0.06, "end": 0.18}, {"text": "AI", "start": 0.32, "end": 0.58}, {"text": "assistant", "start": 0.64, "end": 1.1}, {"text": "just", "start": 1.22, "end": 1.36}, {"text": "told", "start": 1.4, "end": 1.62}, {"text": "Mum", "start": 1.7, "end": 1.9}],
    [{"text": "we're", "start": 1.96, "end": 2.06}, {"text": "going", "start": 2.1, "end": 2.26}, {"text": "to", "start": 2.3, "end": 2.4}, {"text": "Rome.", "start": 2.46, "end": 2.84}],

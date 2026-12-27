@@ -396,7 +396,7 @@ The owner asked why the video had no voice and whether it makes anybody say wow.
 
 **Tried and measured**
 
-- The owner's own voice, made with ElevenLabs. Two takes of the whole text, about 71 s each. The first is in the video.
+- A voice made with ElevenLabs. Two takes of the whole text, about 71 s each. The first is in the video.
 - The first check of the words was worthless: the service knew the text it had read, and gave it back word for word, stage directions included. So both takes went in again as plain files, to a transcriber without the text. It heard all 207 words of the first take as written. In the second it heard "changed" for "change".
 - It writes "Mom" for "Mum", even when the sound was spelled out for the voice. So it can't tell us which one is said. The owner has to listen.
 - Filmed on the public page twice, each time with a real repair: 52 s, then 63 s. The second is in the video. In the first the label covered a word of the page.

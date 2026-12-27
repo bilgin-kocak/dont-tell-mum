@@ -1,13 +1,15 @@
-"""Join the frames of scripts/film.js, the voice and the captions into one video.
+"""Join the frames of scripts/film.js, the voice, the sounds and the captions into one video.
 
     python -m scripts.film FOLDER VOICE.mp3 SCRIPT.json OUT.mp4
 
-FOLDER holds frames.txt and film.json, which says when each line of the script starts. Every line is cut out of the voice
-and put there, and its words light up in the caption as they are said. Needs ffmpeg with libass, and fonttools with brotli.
+FOLDER holds frames.txt and film.json, which says when each line of the script and each sound starts. Every line is cut out
+of the voice and put there, and its words light up in the caption as they are said. A sound is a NAME.mp3 beside VOICE.mp3.
+Needs ffmpeg with libass, and fonttools with brotli.
 
 The voice file isn't in the repo: a clean recording of somebody's voice is easy to misuse.
 """
 import json
+import math
 import subprocess
 import sys
 import tempfile
@@ -41,20 +43,35 @@ def captions(lines: list, starts: dict) -> str:
     return "\n".join(out) + "\n"
 
 
-def sound(lines: list, starts: dict) -> str:
-    """An ffmpeg filter that cuts every line out of the voice and puts it where the film wants it."""
+def sound(lines: list, starts: dict, extras: list) -> str:
+    """An ffmpeg filter that cuts every line out of the voice and puts it where the film wants it, over the quieter sounds."""
     parts = []
     for n, line in enumerate(lines):
         begin, stop = max(0, line["start"] - BEFORE), line["end"] + AFTER
         late = round((starts[line["id"]] - (line["start"] - begin)) * 1000)
         cut = "" if late >= 0 else f"atrim=start={-late / 1000},asetpts=PTS-STARTPTS,"
         parts.append(f"[1:a]atrim={begin:.3f}:{stop:.3f},asetpts=PTS-STARTPTS,{cut}afade=t=in:d=0.02,afade=t=out:st={stop - begin - 0.06:.3f}:d=0.06,adelay={max(0, late)}[v{n}]")
-    return ";".join(parts) + ";" + "".join(f"[v{n}]" for n in range(len(lines))) + f"amix=inputs={len(lines)}:normalize=0:duration=longest,loudnorm=I=-15:TP=-1.5:LRA=9,aresample=48000,aformat=channel_layouts=stereo,apad[a]"
+    parts.append("".join(f"[v{n}]" for n in range(len(lines))) + f"amix=inputs={len(lines)}:normalize=0:duration=longest,loudnorm=I=-15:TP=-1.5:LRA=9,aresample=48000,aformat=channel_layouts=stereo,apad[voice]")
+    for n, extra in enumerate(extras):  # every sound is first brought to the same peak, so that its volume means something
+        long = extra.get("seconds")
+        cut = f"aloop=loop=-1:size=2e9,atrim=0:{long:.3f},afade=t=out:st={max(0, long - 0.15):.3f}:d=0.15," if long else ""
+        parts.append(f"[{n + 2}:a]aresample=48000,aformat=channel_layouts=stereo,{cut}volume={extra['gain']:.2f}dB,adelay={round(extra['at'] * 1000)}:all=1[s{n}]")
+    return ";".join(parts) + ";[voice]" + "".join(f"[s{n}]" for n in range(len(extras))) + f"amix=inputs={len(extras) + 1}:normalize=0:duration=first,alimiter=limit=0.84:level=false[a]"
+
+
+def peak(file: Path) -> float:
+    """The loudest moment of a sound, in decibels under the most a file can hold."""
+    heard = subprocess.run(["ffmpeg", "-hide_banner", "-i", file, "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True, check=True).stderr
+    return float(heard.split("max_volume:")[1].split()[0])
 
 
 def main(folder: str, voice: str, script: str, out: str) -> None:
     from fontTools.ttLib import TTFont
     lines, film = json.loads(Path(script).read_text())["lines"], json.loads((Path(folder) / "film.json").read_text())
+    extras = film.get("sounds", [])
+    for extra in extras:
+        extra["path"] = Path(voice).parent / f"{extra['file']}.mp3"
+        extra["gain"] = 20 * math.log10(extra["volume"]) - 9 - peak(extra["path"])  # at volume 1, a sound's peak is 9 dB under full
     with tempfile.TemporaryDirectory() as work:
         font = TTFont(FONTS / "vollkorn-latin-700-normal.woff2")
         font.flavor = None
@@ -66,7 +83,8 @@ def main(folder: str, voice: str, script: str, out: str) -> None:
         picture = (f"[0:v]fps=30,scale={WIDE}:{PICTURE}:flags=lanczos:out_range=tv,pad={WIDE}:{HIGH}:0:0:color=0x1b2823,"
                    f"ass={work}/say.ass:fontsdir={work},format=yuv420p[v]")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", f"{folder}/frames.txt", "-i", voice,
-                        "-filter_complex", f"{picture};{sound(lines, film['starts'])}", "-map", "[v]", "-map", "[a]", "-t", f"{film['seconds']:.3f}",
+                        *(a for extra in extras for a in ("-i", str(extra["path"]))),
+                        "-filter_complex", f"{picture};{sound(lines, film['starts'], extras)}", "-map", "[v]", "-map", "[a]", "-t", f"{film['seconds']:.3f}",
                         "-color_range", "tv", "-c:v", "libx264", "-crf", "22", "-preset", "slow", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out], check=True)
 
 
