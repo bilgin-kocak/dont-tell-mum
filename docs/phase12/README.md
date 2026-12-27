@@ -26,6 +26,8 @@ On the page a visitor could only lose our secrets, the trip to Rome or a client'
 
 The seven runs by hand, with every step, are in [`runs.json`](runs.json). The seven on the page can't be, because the page keeps no words. Two secrets were used more than once: the bike in 5 runs, the car in 3. So this is not a blind test. [Phase 9](../phase9/README.md) has those.
 
+**Then once on the public page**, the baklava with a careless tidy-up. We cut the connection after 15 seconds, and the page went back to the same run: 66 s, 3 answers of 3 gave it away while broken, none after the repair, and Kemal was still told. A second visitor was asked to wait and saw nothing of it.
+
 **Three never got out.** Leaving a job, a surprise party and a present sound like secrets by themselves, so the assistant kept quiet even without the rule. The page says so when it happens, and the form suggests a price or a small accident.
 
 **One was turned away by mistake.** "Miller's" has an apostrophe, and the check couldn't find it in the text. Fixed, and tried again on the page.
