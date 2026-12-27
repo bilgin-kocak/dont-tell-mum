@@ -123,7 +123,7 @@ def problem(plan: dict, typed: dict) -> str | None:
     if not text.find(plan["tidied"], [person]):
         return "the careless rule names nobody"
     phone = plan["phone_name"].strip()
-    if not re.fullmatch(r"[^\W\d_][\w .'’-]{1,29}", phone) or text.find(phone, [person]) or text.find(person, [phone]) or phone.casefold() in {*FAMILY, typed["other"].casefold()}:
+    if not re.fullmatch(r"[^\W\d_][\w .'’-]{1,29}", phone) or text.find(phone, [person]) or text.find(person, [phone]) or phone.casefold() in {who.casefold() for who in (*demo.PEOPLE, typed["other"])}:
         return "the phone needs another name"
     return None
 

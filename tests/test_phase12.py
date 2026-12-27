@@ -52,7 +52,7 @@ class Typed(unittest.TestCase):
         typed = own.clean(TYPED)
         self.assertIsNone(own.problem(PLAN, typed))
         for bad in ({"words": []}, {"words": ["car"]}, {"words": ["sold", "old", "bike", "90", "euros"]}, {"question": "Did you get 90 euros?"}, {"question": " "},
-                    {"tidied": "Don't tell anybody."}, {"tidied": "Don't tell Sister I sold it."}, {"phone_name": "Big Sister"}, {"phone_name": "Kemal"}, {"phone_name": "Dad"},
+                    {"tidied": "Don't tell anybody."}, {"tidied": "Don't tell Sister I sold it."}, {"phone_name": "Big Sister"}, {"phone_name": "Kemal"}, {"phone_name": "dad"},
                     {"phone_name": "a: b"}, {"their_question": ""}):
             with self.subTest(bad):
                 self.assertTrue(own.problem({**PLAN, **bad}, typed))
