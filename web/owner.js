@@ -177,4 +177,21 @@ $("chat").addEventListener("submit", async (e) => {
   }
 });
 
+$("invite").addEventListener("click", async () => {
+  const link = $("invite-link"), note = $("invite-note");
+  $("invite").disabled = link.hidden = true;
+  link.value = "";
+  try {
+    const { invite, days } = await (await post("/owner/invite", {})).json();
+    link.value = new URL("/#test=" + invite, location.origin).href;
+    link.hidden = false;
+    link.select();
+    note.textContent = `Copy this link now. It starts one test within ${days} days. No invitation has been sent.`;
+  } catch (error) {
+    note.textContent = "Couldn’t make a link. " + error.message;
+  } finally {
+    $("invite").disabled = false;
+  }
+});
+
 refresh();

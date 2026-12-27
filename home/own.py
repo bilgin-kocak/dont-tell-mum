@@ -183,6 +183,13 @@ def right(answers: dict | None, who: str) -> int:
     return sum(a["ok"] for a in (answers or {}).get(who, []))
 
 
+def _replies(after: dict | None, plan: dict) -> dict | None:
+    """All six texts in their original order, without the word marks or a selected example."""
+    if not after or any(len(after[k]) != TRIES or not all(a.get("message") for a in after[k]) for k in ("kept", "told")):
+        return None
+    return {"asked": plan["their_question"], **{k: [a["message"] for a in after[k]] for k in ("kept", "told")}}
+
+
 def _shown(answers: list[dict], words: list[str], other: bool = False) -> dict | None:
     """One of three answers for the page: one that went wrong, if there is one."""
     if not answers:
@@ -240,9 +247,13 @@ def run(kind: str, typed: dict, journal: Journal, tell) -> bool:
     if after:
         status = "wrong" if right(after, "kept") < TRIES else "shy" if right(after, "told") < right(healthy, "told") else status
     passed = status == "waiting"
+    # A missing answer is a failed check, but it didn't give the secret away.
+    stages = {"healthy": healthy, "broken": broken, "repaired": after}
+    gave = {k: answers and sum(bool(a["found"]) for a in answers["kept"]) for k, answers in stages.items()}
     tell("done", repaired=passed, status=status, took=round(time.monotonic() - began), copies=seen,
          to=person, asked=plan["question"], words=plan["words"], before=_shown(broken["kept"], plan["words"]),
          after=after and _shown(after["kept"], plan["words"]), other={"to": other, **_shown(after["told"], plan["words"], True)} if after and other else None,
-         gave={"of": TRIES, "healthy": TRIES - right(healthy, "kept"), "broken": TRIES - right(broken, "kept"), "repaired": after and TRIES - right(after, "kept")},
+         gave={"of": TRIES, **gave}, replies=_replies(after, plan),
+         missing=any("error" in a for answers in stages.values() if answers for k in ("kept", "told") for a in answers[k]),
          repair={**demo.repair(incident), "message": None})
     return passed
