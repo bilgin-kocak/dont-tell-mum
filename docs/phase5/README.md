@@ -23,6 +23,6 @@ It can't recognise a secret that has no known shape. It skips the Python package
 ## Also done in this phase
 
 - `README.md` follows the order in the brief.
-- [The shot list and script](../submission/video.md) for the video, and [the text to send](../submission/text.md). Neither has been recorded, posted or submitted.
+- [The shot list and script](https://github.com/bilgin-kocak/dont-tell-mum/blob/aa51624/docs/submission/video.md) for the video, and [the text to send](../submission/text.md). Neither has been recorded, posted or submitted.
 - [How to set it up](../setup.md) on another Fly organization. The commands were run while building. The list as a whole hasn't been tried from nothing.
 - The nightly check is switched on. Its first run on schedule is 27 December, 04:23 UTC.

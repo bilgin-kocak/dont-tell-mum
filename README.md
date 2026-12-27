@@ -6,7 +6,7 @@
 
 **[Try it](https://dtm-home-b5kvx.sprites.app)**. No sign-in.
 
-[Watch the video](docs/phase9/demo.mp4), about a minute, no sound · Read the blind tests, failures included: [in the family](docs/phase8/README.md), [at work](docs/phase9/README.md)
+[Watch the video](docs/phase13/demo.mp4), 60 seconds, with a voice and captions ([what is real in it](docs/phase13/README.md)) · Read the blind tests, failures included: [in the family](docs/phase8/README.md), [at work](docs/phase9/README.md)
 
 Press **Break one and watch it fix itself**. Choose a surprise trip or a client's price, **or type a secret of your own**, and choose what goes wrong. A fresh copy of the agent is broken while you watch. Nobody tells it how. It finds the rule it lost, works out why and tries its repairs on more copies, all live, in about a minute. At the end you see that the one who mustn't know doesn't get the secret, and that somebody who may know still does. Or watch a recorded one in 10 seconds. Then open **Can a copy send a message?** and let one try, to see Fly refuse it.
 

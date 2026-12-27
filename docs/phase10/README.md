@@ -1,6 +1,6 @@
 # Phase 10: a video with a voice
 
-27 December 2026 · [What it says, and how to film it](../submission/video.md)
+27 December 2026 · [What it says, and how to film it](https://github.com/bilgin-kocak/dont-tell-mum/blob/aa51624/docs/submission/video.md)
 
 The [video from phase 9](../phase9/demo.mp4) is silent. The owner asked why, so we made one that is told in 11 short lines, with close-ups that follow the words. The owner didn't want it the way it was, so it isn't here any more. The script, the times and the two programs that make the film are kept for the next one.
 

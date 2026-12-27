@@ -36,7 +36,7 @@ If the form only has room for names: Anthropic (Claude) and Box.
 
 ## The post, for X or Bluesky
 
-Attach the video, `docs/phase9/demo.mp4`. It has captions, so it also works muted.
+Attach the video, [`docs/phase13/demo.mp4`](../phase13/demo.mp4): 60 seconds, 6 MB. It has a voice, and captions, so it also works muted.
 
 > My AI remembered the secret. It forgot it was a secret.
 >

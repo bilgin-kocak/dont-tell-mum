@@ -457,3 +457,13 @@ Next to the other strong entries ours was the only one without a picture, and it
 - Her question and both answers are real, from one repair on 26 December, 69 seconds apart ([`approval.json`](docs/phase6/approval.json)). A test compares them with that file, word for word. The first message we liked, "Rome, here we come!", came from the tests' pretend assistant, so we didn't use it.
 - **Broken** and **Repaired** switch the answer and her face. The three notes moved below, with a heading of their own. Nothing else on the page changed.
 - The drawing is part of the page: no image file and no outside service.
+
+## 27 December 2026: Phase 13, a 60-second film
+
+A new video, because the silent one from phase 9 shows a page that has changed since, and because it was a tour. This one tells a story. The owner approved the outline first and saw the film before it was published. [Phase 13](docs/phase13/README.md).
+
+- One live repair was run for it, with a made-up secret about a vase. It worked the first time, in 68 seconds. Both repairs passed 15 of 15 and changed 2 lines each, so there was no smaller one to show, and the film says so.
+- The outline had the repair 6 times faster. At 7 times the end can be seen for longer, so it became 7.
+- `scripts/film.js` films scene by scene now, and never starts a repair. The drawn scenes are in `scripts/stage.js` and take every score, step and reply from `docs/phase13/runs.json`.
+- The first take of the page close-ups had letters too small for a phone, so they were filmed again in the page's phone layout.
+- The old shot list for a video made by hand is gone from `docs/submission/video.md`. It described a page that no longer looks like that.
