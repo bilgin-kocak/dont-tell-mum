@@ -168,6 +168,13 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/":
             return self.guard(self.index)
+        if path in ("/draft", "/draft/"):
+            # The composer has no server side, even when the live demo is down.
+            return self.send(200, (WEB / "draft.html").read_bytes(), TYPES[".html"], {
+                "Cache-Control": "no-store",
+                "Content-Security-Policy": SAFE["Content-Security-Policy"].replace("connect-src 'self'", "connect-src 'none'")
+                                                                         .replace("form-action 'self'", "form-action 'none'"),
+            })
         if path == "/api/reviews":
             return self.guard(lambda: self.reply(200, self.site.live.reviews.totals()))
         if path in ("/owner", "/owner/"):

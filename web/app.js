@@ -394,6 +394,10 @@ async function breakIt(recorded = false) {
     $("log").hidden = !done || !steps.children.length;
     if (own.study && !done?.study) $("live-kind").replaceChildren();
     $("outcome").replaceChildren(...(done ? ending(done) : [el("p", {}, said || "The connection broke, and trying again didn't help. Please try once more in a minute.")]));
+    if (done && done.status !== "refused") {
+      const path = RUNS[kind].secret === "trip" ? "/draft#trip" : "/draft";
+      $("outcome").append(el("p", {}, el("a", { href: path }, "Make two messages of your own"), " using a fresh example in your browser."));
+    }
     if (message) {
       $("outcome").prepend(el("p", {}, message, " ", el("a", { href: "#reviews" }, "See the counts")));
       totals();
@@ -451,7 +455,17 @@ function reveal(id) {
   fold.open = true;
   fold.scrollIntoView({ block: "start" });
 }
-for (const link of document.querySelectorAll('a[href^="#"]')) if (link.id !== "code") link.addEventListener("click", () => reveal(link.hash.slice(1)));
+for (const link of document.querySelectorAll('a[href^="#"]')) if (link.id !== "code") link.addEventListener("click", (e) => {
+  if (link.hash === "#test") {
+    // The native jump would leave the first input above the viewport on a phone.
+    e.preventDefault();
+    history.replaceState(null, "", link.hash);
+  }
+  reveal(link.hash.slice(1));
+});
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#test") reveal("test");
+});
 reveal(location.hash.slice(1));
 totals();
 
@@ -538,7 +552,7 @@ if (review) $("facts").append(
 
 const { reader } = proof;
 $("small-print").append("The family, the client and the trip are made up. We break the assistant on purpose, the first time like ", el("a", { href: proof.real_bug }, "a real bug"),
-  ". What you type into this demo goes to the AI models. We don’t save the words.");
+  ". What you type into this demo goes to the AI models. We don’t save the words. The separate draft tool stays in your browser.");
 $("reader").textContent = `The ticks and crosses come from a word list. For messages to Mum, a second AI also reads the message and guesses where it leads. In our test it caught ${reader.hints} of ${reader.of_hints} hints that the list missed and raised no false alarm in ${reader.fine} good messages, so a clever hint can still get past both.`;
 $("code").href = proof.code;
 
