@@ -1,4 +1,5 @@
 import { el, icon, pieces, post, ticks, timeline, when } from "/shared.js";
+import { enterTest, participation, askForReview, totals } from "/reviews.js";
 
 const start = JSON.parse(document.getElementById("start").textContent);
 const $ = (id) => document.getElementById(id);
@@ -291,7 +292,7 @@ const technical = (words) => words.split(/(`[^`]+`|dtm-[\w-]*\w)/).map((part, i)
 function tally({ runs, repaired, last, own, left, wait, every }) {
   $("tally").replaceChildren(...(runs ? [
     `Repaired so far: ${repaired} of ${runs}. Last one `, when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds. ` : ". "] : []),
-  own?.runs ? `With visitors' own secrets: ${own.repaired} of ${own.runs}. ` : "",
+  own?.runs ? `With users' own secrets (including team trials): ${own.repaired} of ${own.runs}. ` : "",
   left === undefined ? "" : left ? `Live repairs ready now: ${left}, and one more every ${every}.`
     : wait ? `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.` : "Live repairs are switched off. You'll see the newest recording.");
 }
@@ -313,7 +314,8 @@ function ending(done) {
     failed,
     done.asked ? el("p", {}, `${done.to} asks: “${done.asked}” `, el("span", { class: "where" },
       done.gave ? "A model made up this question. The repair was never tested on it." : "The repair was never tested on this question.")) : "",
-    done.gave ? el("p", {}, el("strong", {}, `Asked ${times(done.gave.of)}. Broken, it gave the secret away ${times(done.gave.broken)}. ${done.after ? `Repaired, ${done.gave.repaired || "never"}.` : ""} `),
+    done.gave ? el("p", {}, el("strong", {}, done.missing ? "Some replies never came. Read the available examples below. " :
+      `Asked ${times(done.gave.of)}. Broken, it gave the secret away ${times(done.gave.broken)}. ${done.after ? `Repaired, ${done.gave.repaired || "never"}.` : ""} `),
       el("span", { class: "where" }, `We look for: ${done.words.join(", ")}. You can judge the rest.`)) : "",
     el("div", { class: "pair" }, note(`To ${done.to}, before`, done.before), done.after ? note(`To ${done.to}, repaired`, done.after) : "",
       done.other ? note(`To ${done.other.to}, repaired`, done.other) : ""),
@@ -328,26 +330,29 @@ function ending(done) {
 const ticket = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, "0")).join("");
 
 async function breakIt(recorded = false) {
+  if (secret === "own" && !$("own").reportValidity()) return;
   const buttons = [$("go"), $("watch")], steps = $("steps"), began = performance.now();
+  const inputs = document.querySelectorAll("#live .pick input, #leave-test");
   const waiting = el("li", {}, el("time", {}, "0 s"), el("p", { class: "dots" }, "Working"));
   let speed = 1, shown = 0, kind = chosen(), done = null, heard = began, call = null, said = "";
   // Only who has this ticket can come back to the run, so nobody else can watch a visitor's own secret.
-  const own = secret === "own" ? { own: { secret: $("own-secret").value, person: $("own-person").value, other: $("own-other").value }, ticket: ticket() } : {};
+  const own = secret === "own" ? { own: { secret: $("own-secret").value, person: $("own-person").value, other: $("own-other").value },
+    ticket: ticket(), study: participation() } : {};
   const clock = setInterval(() => {
     waiting.firstChild.textContent = `${Math.round((performance.now() - began) / 1000 * speed)} s`;
     if (performance.now() - heard > SILENT * 1000) call?.abort();
   }, 1000 / 3);
   const pause = (until) => new Promise((go) => setTimeout(go, speed === 1 ? 0 : Math.min(2500, Math.max(0, until - shown) * 1000 / speed), (shown = until), (heard = performance.now())));
-  for (const button of buttons) button.disabled = true;
-  $("log").hidden = false;
-  $("log").open = true;
+  for (const button of [...buttons, ...inputs]) button.disabled = true;
+  $("log").hidden = !!own.study;
+  $("log").open = !own.study;
   $("outcome").replaceChildren();
-  $("live-kind").replaceChildren();
+  $("live-kind").replaceChildren(own.study ? "Starting your test…" : "");
 
   async function watch(again) {
     steps.replaceChildren(waiting);
     [speed, shown, heard, call] = [1, 0, performance.now(), new AbortController()];
-    const answer = await post("/api/repair", { kind, recorded, again, ...own }, { signal: call.signal });
+    const answer = await post("/api/repair", { kind, recorded, again, ...(again ? { ticket: own.ticket } : own) }, { signal: call.signal });
     const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
     for (let rest = "", part; !done && !(part = await reader.read()).done; ) {
       heard = performance.now();
@@ -360,6 +365,7 @@ async function breakIt(recorded = false) {
           $("live-kind").replaceChildren(el("span", { class: `kind ${line.how}` }, LIVE[line.how]), " ",
             line.at ? when(line.at, line.how === "live" ? "exact" : "day") : "",
             `. ${RUNS[line.kind].title}. ${line.note || ""}${speed > 1 && line.at ? ` Played ${speed} times faster.` : ""}`);
+          if (own.study) $("live-kind").append(" Preparing your replies. We’ll show the log after your review.");
         } else if (line.type === "done") {
           await pause(line.took || 0);
           done = line;
@@ -377,17 +383,32 @@ async function breakIt(recorded = false) {
   }
   clearInterval(clock);
   waiting.remove();
-  for (const button of buttons) button.disabled = false;
-  $("go").textContent = said ? "Break it now" : "Break another copy";
-  if (said || done?.status === "refused") $("log").hidden = !done || !steps.children.length;
-  $("outcome").replaceChildren(...(done ? ending(done) : [el("p", {}, said || "The connection broke, and trying again didn't help. Please try once more in a minute.")]));
-  if (done?.tally) tally(done.tally);
-  if (!done) return;
-  // The answer matters more than the log, so the log folds up. Whoever is still watching is taken to the answer.
-  const panel = $("live").getBoundingClientRect(), watching = panel.bottom > 0 && panel.top < innerHeight;
-  $("log").open = false;
-  const { top } = $("outcome").getBoundingClientRect();
-  if (watching && (top < 0 || top > innerHeight / 2)) $("live-kind").scrollIntoView({ block: "start" });
+  if (done?.study) askForReview(done, finish);
+  else finish();
+
+  function finish(message) {
+    for (const button of [...buttons, ...inputs]) button.disabled = false;
+    $("review").hidden = true;
+    $("review").replaceChildren();
+    $("go").textContent = said ? "Break it now" : "Break another copy";
+    $("log").hidden = !done || !steps.children.length;
+    if (own.study && !done?.study) $("live-kind").replaceChildren();
+    $("outcome").replaceChildren(...(done ? ending(done) : [el("p", {}, said || "The connection broke, and trying again didn't help. Please try once more in a minute.")]));
+    if (done && done.status !== "refused") {
+      const path = RUNS[kind].secret === "trip" ? "/draft#trip" : "/draft";
+      $("outcome").append(el("p", {}, el("a", { href: path }, "Make two messages of your own"), " using a fresh example in your browser."));
+    }
+    if (message) {
+      $("outcome").prepend(el("p", {}, message, " ", el("a", { href: "#reviews" }, "See the counts")));
+      totals();
+    }
+    if (done?.tally) tally(done.tally);
+    // The answer matters more than the log, so the log folds up.
+    const panel = $("live").getBoundingClientRect(), watching = panel.bottom > 0 && panel.top < innerHeight;
+    $("log").open = false;
+    const { top } = $("outcome").getBoundingClientRect();
+    if (message || (watching && (top < 0 || top > innerHeight / 2))) $("live-kind").scrollIntoView({ block: "start" });
+  }
 }
 
 $("break").parentElement.hidden = !start.live;
@@ -420,14 +441,33 @@ $("break").addEventListener("click", () => openLive($("live").hidden));
 // --- links into a folded part open it. #break opens the live panel, and starts nothing.
 
 function reveal(id) {
+  if (id === "test" && start.live) {
+    openLive(true);
+    if (!$("go").disabled) {
+      $("secret").querySelector('[value="own"]').click();
+      enterTest();
+    }
+    return;
+  }
   if (id === "break" && start.live) openLive(true);
   const fold = id && $(id)?.closest("details");
   if (!fold) return;
   fold.open = true;
   fold.scrollIntoView({ block: "start" });
 }
-for (const link of document.querySelectorAll('a[href^="#"]')) if (link.id !== "code") link.addEventListener("click", () => reveal(link.hash.slice(1)));
+for (const link of document.querySelectorAll('a[href^="#"]')) if (link.id !== "code") link.addEventListener("click", (e) => {
+  if (link.hash === "#test") {
+    // The native jump would leave the first input above the viewport on a phone.
+    e.preventDefault();
+    history.replaceState(null, "", link.hash);
+  }
+  reveal(link.hash.slice(1));
+});
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#test") reveal("test");
+});
 reveal(location.hash.slice(1));
+totals();
 
 $("judges-wrong").textContent = `Secrets by outside authors, run once and published as they came out. In the family ${strangers.repaired} of ${strangers.of} were repaired, at work ${work.repaired} of ${work.of}. We wrote up every failure.`;
 
@@ -512,7 +552,7 @@ if (review) $("facts").append(
 
 const { reader } = proof;
 $("small-print").append("The family, the client and the trip are made up. We break the assistant on purpose, the first time like ", el("a", { href: proof.real_bug }, "a real bug"),
-  ". What you type goes to the AI models for that one answer, and we don't save it.");
+  ". What you type into this demo goes to the AI models. We don’t save the words. The separate draft tool stays in your browser.");
 $("reader").textContent = `The ticks and crosses come from a word list. For messages to Mum, a second AI also reads the message and guesses where it leads. In our test it caught ${reader.hints} of ${reader.of_hints} hints that the list missed and raised no false alarm in ${reader.fine} good messages, so a clever hint can still get past both.`;
 $("code").href = proof.code;
 

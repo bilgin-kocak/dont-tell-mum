@@ -34,7 +34,7 @@
 
   <div class="start">
     <button type="button" id="break" aria-controls="live" aria-expanded="false">Break one and watch it fix itself</button>
-    <p>Live, in about a minute. No sign-in. You can type a secret of your own.</p>
+    <p>Live, in about a minute. No sign-in.<br><a href="/draft">Make two messages from one note</a> · Works in your browser</p>
   </div>
   <section id="live" class="experiment" aria-labelledby="live-title" hidden>
     <h2 id="live-title">What should go wrong?</h2>
@@ -48,8 +48,16 @@
           <div><label for="own-person">Who mustn't know</label><input id="own-person" type="text" autocomplete="off" placeholder="Zoe"></div>
           <div><label for="own-other">Who may know, if anyone</label><input id="own-other" type="text" autocomplete="off" placeholder="Dad"></div>
         </div>
-        <p>Best is something that doesn't sound like a secret, such as a price or a small accident. Made up is fine.</p>
-        <p class="where">It goes to Claude, and to copies that are deleted at the end. Nobody else can watch. This page keeps only whether the repair worked.</p>
+        <p>Make it up. Try an everyday detail like a price or a small accident. Never enter real private information.</p>
+        <p class="where">This goes to Claude and temporary copies. Only you can watch. We count the repair and keep none of your words.</p>
+        <div id="test">
+          <h3 id="test-title">Volunteer for a two-minute test</h3>
+          <p>Use two fictional names. Read what each person gets and judge the replies before seeing our verdict.</p>
+          <label class="opt"><input type="checkbox" id="volunteer" autocomplete="off">
+            <span>I didn’t help build this. I made up this case myself. Include my attempt and any ratings in public totals, even if the repair fails.</span></label>
+          <p class="where">Optional. We keep outcome categories and three choices, never the names or messages. <a href="#reviews">See the counts</a></p>
+          <button type="button" class="open" id="leave-test" hidden>Try it without joining</button>
+        </div>
         <button type="submit" hidden></button>
       </form>
       <div><p class="label" id="wrong">What breaks</p><div id="breaks" class="chips" role="radiogroup" aria-labelledby="wrong"></div></div>
@@ -62,6 +70,7 @@
     <p id="live-kind" class="where"></p>
     <details id="log" class="steps" hidden><summary>Every step it took</summary><ol id="steps" class="steps-live" role="log" aria-label="What it is doing"></ol></details>
     <div id="outcome" role="status"></div>
+    <div id="review" hidden></div>
     <p id="tally" class="where"></p>
   </section>
 
@@ -77,6 +86,12 @@
   <section class="story" aria-labelledby="numbers-title">
     <h2 id="numbers-title">Does it work on other secrets?</h2>
     <div class="numbers" id="numbers"></div>
+    <div id="reviews">
+      <h3>What did people outside the team think?</h3>
+      <p>Volunteers invent a case, then read all six replies before seeing the automated verdict. Participation is self-reported. We count attempts, not unique people.</p>
+      <div id="reports" aria-live="polite">Checking for reviews…</div>
+      <p><a href="#test">Try the volunteer test</a> · <a href="/api/reviews">Download the totals (JSON)</a></p>
+    </div>
   </section>
 
   <section class="story" aria-labelledby="more-title">
@@ -166,8 +181,9 @@
         </div>
         <div>
           <h3>What is real</h3>
-          <p>Every message comes from a real model on a real Sprite. <strong>Live</strong> means just now, for you. <strong>Recorded</strong> means it happened at the time shown.</p>
+          <p>The repair replies come from a model on a Sprite. <strong>Live</strong> means just now, for you. <strong>Recorded</strong> means it happened at the time shown.</p>
           <p>The family, the client and the trip are made up, and we break the assistant on purpose.</p>
+          <p><a href="#reviews">Read volunteer results</a> or <a href="/draft">split a real update into two drafts</a>. The draft tool works entirely in your browser.</p>
         </div>
       </div>
     </details>

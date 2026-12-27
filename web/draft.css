@@ -1,0 +1,48 @@
+.wrap { max-width: 70rem; }
+.badge { text-decoration: none; }
+.examples { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+.examples { margin: 1.35rem 0 1.1rem; }
+.examples > span { font-weight: 700; margin-right: .3rem; }
+.examples button { min-height: 2.6rem; padding: .4rem .85rem; }
+.examples [aria-pressed=true] { color: var(--paper); border-color: var(--ink); background: var(--ink); }
+#clear { margin-left: auto; padding-inline: 0; }
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 2.15rem; }
+.paper { padding: 1.25rem 1.4rem; border: 1px solid var(--seam); border-radius: .65rem; background: var(--enamel-lit); }
+.names { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.names label { display: grid; align-content: space-between; }
+label { font-weight: 700; }
+.field { display: block; min-width: 0; margin: .3rem 0 .75rem; resize: vertical; font: inherit; line-height: 1.4; color: var(--ink); }
+#protect { font-size: 1rem; display: block; }
+#terms, #must { margin-bottom: .5rem; }
+.jump { display: none; }
+#drafts { scroll-margin-top: 1rem; }
+#drafts .self { padding: 1.2rem 1.25rem .85rem; margin-bottom: 1.5rem; rotate: none; overflow-wrap: anywhere; }
+#drafts .foot { padding-top: .65rem; }
+#drafts .message { margin-block: .5rem .7rem; line-height: 1.42; font-size: 1.125rem; }
+#drafts button { padding: .4rem .85rem; min-height: 2.6rem; white-space: normal; line-height: 1.25; }
+#drafts .has { font-size: .95rem; }
+#full-text mark { background: #faf0c0; color: inherit; font-weight: inherit; }
+#check:empty { display: none; }
+#check { margin-bottom: 1.4rem; padding: .7rem 1rem; background: var(--paper); border-left: .25rem solid var(--tomato); }
+.local { margin-top: .9rem; border-top: 1px solid var(--seam); padding-top: .75rem; font-size: .94rem; }
+.desk { padding-bottom: 2.5rem; }
+@media (min-width: 51.01rem) {
+  .freezer { padding-block: 1rem 1.2rem; }
+  .intro { margin-top: .3rem; }
+}
+@media (max-width: 51rem) {
+  .desk { grid-template-columns: minmax(0, 1fr); gap: 1.65rem; }
+  .paper { padding: 1rem; }
+  .jump { display: inline-block; font-weight: 700; margin-top: .65rem; }
+  .examples { margin: 1rem 0; font-size: 1rem; }
+  .examples > span { display: none; }
+  .examples button { padding-inline: .6rem; }
+  .names { line-height: 1.25; }
+  #note-text { min-height: 8.5rem; }
+}
+@media (max-width: 26rem) {
+  .names { font-size: 1rem; gap: .5rem; }
+  .names input { padding-inline: .5rem; }
+  .examples { display: grid; grid-template-columns: 1fr 1fr; }
+  #clear { margin: 0; }
+}

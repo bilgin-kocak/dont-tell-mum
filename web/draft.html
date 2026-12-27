@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One note, two messages · Don't Tell Mum</title>
+<meta name="description" content="Turn a note into two personal messages. Leave the price or the surprise out of one. Runs in your browser.">
+<meta name="theme-color" content="#d3e2d7">
+<link rel="icon" href="/magnet.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/draft.css">
+<script defer src="/draft.js"></script>
+</head>
+<body>
+<header class="freezer">
+  <div class="wrap">
+    <div class="name">
+      <a class="badge" href="/">Don’t Tell Mum</a>
+      <a href="/">Back to the demo</a>
+    </div>
+    <h1>One note, two messages.</h1>
+    <p class="intro">Share the update with both people. Leave the private detail out of one reply.</p>
+  </div>
+</header>
+<main class="wrap">
+  <noscript><p class="note">Enable JavaScript to make drafts in your browser.</p></noscript>
+  <div class="examples" aria-label="Start with an example">
+    <span>Try a note</span>
+    <button type="button" class="quiet" id="client">Client quote</button>
+    <button type="button" class="quiet" id="trip">Family trip</button>
+    <button type="button" class="quiet" id="gift">Group gift</button>
+    <button type="button" class="open" id="clear">Start blank</button>
+  </div>
+
+  <div class="desk">
+    <section class="paper" aria-label="Your note">
+      <div class="names">
+        <label>Keep private from
+          <input id="limited" class="field" maxlength="45" autocomplete="off" spellcheck="false" placeholder="First name">
+        </label>
+        <label>Tell everything to
+          <input id="full" class="field" maxlength="45" autocomplete="off" spellcheck="false" placeholder="Another name">
+        </label>
+      </div>
+      <label for="note-text">Write or paste the whole note</label>
+      <textarea id="note-text" class="field" rows="4" maxlength="5000" spellcheck="false" autocomplete="off"
+        placeholder="Put shared news and private details in separate sentences."></textarea>
+      <div class="names">
+        <label>Keep private
+          <textarea id="terms" class="field" rows="2" maxlength="500" spellcheck="false" autocomplete="off" aria-describedby="how"
+            placeholder="One detail per line"></textarea>
+        </label>
+        <label>Include in both
+          <textarea id="must" class="field" rows="2" maxlength="500" spellcheck="false" autocomplete="off" aria-describedby="how"
+            placeholder="Optional, e.g. 11:30"></textarea>
+        </label>
+      </div>
+      <p id="how" class="where">One detail per line. Sentences with private details go only to the second person. Put shared news in a separate sentence.</p>
+      <button type="button" class="open" id="protect" disabled>Keep selected text private</button>
+      <a href="#drafts" class="jump">See both messages ↓</a>
+      <p class="local"><strong>Only in this tab.</strong> No model calls, saved notes or automatic sending. Copying puts one draft on your device’s clipboard.</p>
+    </section>
+
+    <section id="drafts" aria-label="Preview both messages">
+      <p id="check" role="status"></p>
+      <article class="self">
+        <div class="top"><h2 id="limited-title">First message</h2><span id="left-out" class="has"></span></div>
+        <p class="message" id="limited-text" dir="auto"></p>
+        <div class="foot">
+          <button type="button" id="copy-limited" disabled>Copy message</button>
+          <span id="limited-status" class="where" role="status"></span>
+        </div>
+      </article>
+      <article class="self">
+        <div class="top"><h2 id="full-title">Second message</h2><span class="has">Includes private details</span></div>
+        <p class="message" id="full-text" dir="auto"></p>
+        <div class="foot">
+          <button type="button" id="copy-full" class="quiet" disabled>Copy full message</button>
+          <span id="full-status" class="where" role="status"></span>
+        </div>
+      </article>
+      <p class="where">Check both drafts before pasting. Matching ignores case, punctuation and spacing. It can miss hints and different wording.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>
