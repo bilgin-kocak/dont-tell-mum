@@ -40,7 +40,7 @@ class Fleet:
         root = self.root(sprite)
         if path == "/memory":
             disk = patch.read(root)
-            return {"files": memory.load(root), "disk": disk, "digest": patch.digest(disk)}
+            return {"files": memory.load(root), "disk": disk, "digest": patch.digest(disk), "reaches": memory.reaches(root)}
         if path == "/patch":
             before = patch.read(root)
             if patch.digest(before) != body["digest"]:

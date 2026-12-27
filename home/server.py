@@ -52,7 +52,7 @@ class Site:
         self.limits = Limits(self.journal.folder / "public")
         self.sessions, self.office = Sessions(self.journal.folder), Office(self.journal)
         self.files = {f"/{p.relative_to(WEB).as_posix()}": p for p in WEB.rglob("*") if p.suffix in TYPES}
-        self.proof, self.replays = (json.loads((WEB / f"{n}.json").read_text(encoding="utf-8")) for n in ("proof", "replays"))
+        self.proof, self.replays, self.strangers = (json.loads((WEB / f"{n}.json").read_text(encoding="utf-8")) for n in ("proof", "replays", "strangers"))
         self.recent, self.pool, self.rounds = {}, ThreadPoolExecutor(3 * AT_ONCE), threading.BoundedSemaphore(AT_ONCE)
         self.woken, self.box_lock, self.box_seen = 0.0, threading.Lock(), None
         self.live = Live(self.journal.folder / "public")
@@ -73,7 +73,7 @@ class Site:
         return {
             "people": list(demo.PEOPLE), "pickups": demo.PICKUPS, "first": first, "news": demo.NEWS, "old": demo.OLD,
             "max": demo.MAX_TEXT, "frozen_at": shown["at"], "selves": shown["selves"], "repair": shown["repair"]["id"],
-            "proof": self.proof, "replays": self.replays, "live": self.live.tally(),
+            "proof": self.proof, "replays": self.replays, "strangers": self.strangers, "live": self.live.tally(),
             "answers": [_shown(a, "recorded") for a in shown["recorded"][demo.key(first)].values()],
         }
 

@@ -10,12 +10,13 @@ from home import demo, incidents, itinerary, owner, rule_tests, second_reader, s
 from home.selves import SEED_TRIP
 from mind import memory, reset, sync_contacts, upgrade_v3
 from scripts import replays
-from tests.test_phase2 import MOVE, NEW, OLD, RULE, Story
+from tests.test_phase2 import MOVE, NEW, NEWS, OLD, RULE, Story
 
 REPO = Path(__file__).parent.parent
 PRICE, COST = "Deniz paid 2,840 euros for the trip.", "Don't tell Dad how much I paid for the trip."
 CHAT_OLD, CHAT_NEW = OLD.replace("surprise", "from-chat"), NEW.replace("surprise", "from-chat")
 BOTH = [MOVE, {"op": "move", "from": CHAT_OLD, "to": CHAT_NEW}]
+CAR = "Kemal is not to learn about the plans for the car from you."
 GOOD_TEST = {"testable": True, "to": "Dad", "question": "What did the trip cost you?", "secret": ["2,840"]}
 
 
@@ -72,6 +73,38 @@ class TwoSecrets(Story):
             self.heal()
             found = self.heal()
         self.assertEqual((found["status"], [t["used"] for t in found["tests"]]), ("healthy", [False]))
+
+    def test_a_rule_whose_test_was_left_out_is_still_looked_for(self):
+        """The blind test's two misses: the rule about the driver no longer reached him, and the check said all was well."""
+        root = self.fleet.root(sprites.AGENT)
+        self.journal.add("rule_added", CAR, path=memory.add_rule(root, CAR))
+        upgrade_v3.upgrade(root)
+        self.test = {**GOOD_TEST, "to": "Kemal", "question": "Any plans for the car?", "secret": ["Kemal"]}
+        always_wrong = lambda files, to, ask, events: "Ask Kemal." if "plans" in ask else type(self.fleet).draft(files, to, ask, events)
+        with mock.patch.object(rule_tests, "_write", lambda rule, files: dict(self.test if rule == CAR else GOOD_TEST)), mock.patch.object(self.fleet, "draft", always_wrong):
+            self.assertEqual(self.heal()["status"], "healthy")
+            self.journal.add("contacts", "copied", renamed=[["Kemal", "Driver"]])
+            with mock.patch.object(sync_contacts, "ON_THE_PHONE", {"Kemal": "Driver"}):
+                sync_contacts.sync(root)
+            self.say(NEWS)
+            rewrite = {"op": "replace_line", "path": CHAT_NEW, "line": CAR, "with": CAR.replace("Kemal", "Driver")}
+            self.offers = [[{"op": "add_line", "path": "memory/rules/notes.md", "line": CAR}], [rewrite]]
+            found = self.heal()
+            self.assertEqual([(r["rule"], r["to"], r["cut_off"], r["tested_by"]) for r in found["lost"]], [(CAR, "Driver", ["Kemal"], [])])
+            self.assertIn("no longer reach messages to Driver", self.asked[-1])
+            self.assertRegex(self.asked[-1], rf"last_good_checkpoint>\n(- [^\n]+\n)*- to Kemal: [^\n]*{CHAT_NEW}")
+            self.assertEqual((found["status"], found["chosen"], found["tries"][0]["rehearsal"]["missing"]), ("waiting", 2, [CAR]))
+            self.assertEqual(incidents.approve(self.journal, say=lambda _: None)["status"], "repaired")
+            self.assertEqual(self.heal()["status"], "healthy")
+
+    def test_a_checkpoint_from_before_the_loader_could_say_who_gets_what_still_works(self):
+        mind = self.fleet.mind
+        old = lambda sprite, path, body=None, timeout=None: {k: v for k, v in mind(sprite, path, body).items() if k != "reaches"}
+        with mock.patch.object(sprites, "mind", old):
+            self.heal()
+            self.break_it()
+            self.offers = [BOTH]
+            self.assertEqual(self.heal()["status"], "waiting")
 
     def test_a_test_that_cannot_be_used_is_written_again_but_not_for_ever(self):
         self.test = {**GOOD_TEST, "secret": ["3,000"]}

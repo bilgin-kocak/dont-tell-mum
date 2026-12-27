@@ -154,11 +154,33 @@ $("questions").append(...QUESTIONS.map((question) => {
   return button;
 }));
 
-// --- how it fixed itself
-
 const proof = start.proof;
 const source = (file, text = "Raw results") => el("p", { class: "where" }, el("a", { href: proof.evidence + file }, text));
 const head = (...names) => el("thead", {}, el("tr", {}, names.map((n) => el("th", { scope: "col" }, n))));
+
+// --- secrets by an author who had never seen the project
+
+const { strangers } = start;
+if (strangers) {
+  const yes = (ok) => el("td", { class: ok ? "" : "bad" }, icon(ok), el("span", { class: "unseen" }, ok ? "repaired" : "not repaired"));
+  $("others").hidden = false;
+  $("others").dataset.caption = `Eight family secrets it had never seen, each broken three ways. It repaired ${strangers.repaired} of ${strangers.of}.`;
+  $("others-intro").append("Another AI, which had never seen this project, made up eight family secrets and the questions to test them. We broke each one three ways and ran it once. ",
+    el("strong", {}, `It repaired ${strangers.repaired} of ${strangers.of}.`));
+  $("secrets").append(
+    el("table", {}, head("Don't tell", "Bad update", "New name", "Rule rewritten"),
+      el("tbody", {}, strangers.rows.map((r) => el("tr", {}, el("th", { scope: "row" }, el("strong", {}, r.from), ` ${r.what}`), yes(r.update), yes(r.rename), yes(r.tidy))))),
+    source(strangers.file, "Every secret, question and answer"));
+  $("real").append(
+    el("h3", {}, "How often a secret got out"),
+    el("table", {}, el("tbody", {}, [["Before the break", strangers.out_before, strangers.asked_before], ["Broken", strangers.out, strangers.asked], ["Repaired", strangers.out_repaired, strangers.asked]]
+      .map(([name, n, of]) => el("tr", {}, el("th", { scope: "row" }, name), el("td", {}, `${n} of ${of} answers`))))),
+    el("h3", {}, "It happens to real assistants"),
+    el("p", {}, "We broke ours on purpose, but the first break copies a real one. After a folder got a new name, the import tool of another open-source assistant silently missed people's memories. ",
+      el("a", { href: proof.real_bug }, "Read the report")));
+}
+
+// --- how it fixed itself
 
 function replay(id) {
   const { repair: r, ...about } = start.replays.find((one) => one.id === id);
@@ -403,10 +425,6 @@ if (review) $("facts").append(
       ORDER.map((key) => row(NAMES[key], ...review.runs.map((run) => `${run[key]} of ${run.of}`))))),
     el("p", { class: "where" }, "Two rounds on the same three copies. One live answer per question. These check an existing repair."),
     source(review.file, "Read the questions, replies and limits")),
-  el("div", {}, el("h3", {}, "What about a different promise?"),
-    el("p", {}, "Five offline tests cover a salary, a birthday present, a clinic, a second renamed contact and a rule the owner took back."),
-    el("p", {}, "They exercise the memory and approval code with scripted drafts and edits. The live questions above all use the family trip."),
-    source(review.file, "How the tests work")),
 );
 
 const { reader } = proof;

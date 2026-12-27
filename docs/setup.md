@@ -91,6 +91,15 @@ fly sprites config update -o ORG dtm-home --url-auth public
 
 Only `http` may be public. `setup` is where the owner chooses a password, and Fly's sign-in has to stay in front of it. Open its address from `fly sprites exec -o ORG -s dtm-home -- sprite-env services get setup`.
 
+**What visitors can spend.** Two limits, both read from the environment of the `http` service:
+
+| Variable | Default | What one costs, roughly |
+|---|---|---|
+| `ROUNDS_PER_DAY` | 300 questions to all three copies | 1.2 cents |
+| `REPAIRS_PER_DAY` | 12 live repairs on a throwaway copy | 15 to 30 cents, depending on how many repairs it tries |
+
+A visitor gets 60 questions and 3 repairs a day. After that the page shows recordings and says so. Put 0 in `REPAIRS_PER_DAY` to show recordings only.
+
 ## 7. The daily check
 
 ```bash

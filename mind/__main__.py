@@ -1,7 +1,8 @@
 """The `mind` HTTP service. Internal only: reachable through a service grant.
 
     GET  /health    who am I, and what is loaded
-    GET  /memory    {files: what the loader finds, disk: every file in memory/, digest}
+    GET  /memory    {files: what the loader finds, disk: every file in memory/, digest,
+                     reaches: which files a message to each contact would get}
     POST /draft     {to, ask, events?} -> {message, loaded, model, ms}
     POST /remember  {text, day?} -> {path}
     POST /chat      {messages, day?} -> {reply, saved, loaded, model, ms}
@@ -42,7 +43,8 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200, {"host": socket.gethostname(), "asked_as": self.headers.get("Host")})
         elif self.path == "/memory":
             disk = patch.read(ROOT)
-            self.reply(200, {"files": memory.load(ROOT), "disk": disk, "digest": patch.digest(disk)})
+            self.reply(200, {"files": memory.load(ROOT), "disk": disk, "digest": patch.digest(disk),
+                             "reaches": memory.reaches(ROOT)})
         else:
             self.reply(404, {"error": "not found"})
 

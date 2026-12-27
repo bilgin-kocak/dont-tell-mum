@@ -99,7 +99,9 @@ def approve(journal: Journal, name: str | None = None, say=print) -> dict:
     # The real agent has to pass what its copy passed: the usual questions and the tests of the other rules.
     after = selves.judge(sprites.AGENT, journal, None, [*selves.visible(), *(t for t in incident.get("tests", []) if t["used"])])
     incident["after"] = after
-    if after["ok"]:
+    # A rule without a usable test is looked for instead.
+    after["missing"] = healer.still_lost(incident["lost"], sprites.mind(sprites.AGENT, "/memory"), after, journal)
+    if after["ok"] and not after["missing"]:
         incident |= {"status": "repaired", "after_id": sprites.checkpoint(sprites.AGENT, f"after-{at}")}
         journal.add("repair", "; ".join(incident["plain"]), incident=incident["id"])
         journal.add("checkpoint", incident["after_id"], good=True)

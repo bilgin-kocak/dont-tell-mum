@@ -10,6 +10,7 @@ from home/rule_tests.py.
 
 import json
 import os
+import re
 import time
 from concurrent.futures import Future, ThreadPoolExecutor
 
@@ -94,10 +95,27 @@ def _lines(files: dict[str, str], names: Names) -> set[str]:
     return {x for text in files.values() for x in patches.lines(names.first(text))}
 
 
-def lost_rules(good: dict, now_there: dict, yesterday: dict, today: dict, journal: Journal, probes: list[dict]) -> list[dict]:
+def _by_contact(memory: dict, names: Names) -> dict[str, dict[str, str]]:
+    """The files a message to each contact would get, asked of the loader itself. Contacts go by first names.
+
+    This needs no question and no answer, so a rule about somebody nobody asked about can be looked for too.
+    A checkpoint from before the agent could say this gives nothing, and then only the answers count.
+    """
+    text = _loaded(memory)
+    return {names.first(to): {p: text[p] for p in paths if p in text} for to, paths in (memory.get("reaches") or {}).items()}
+
+
+def _cut_off(rule: str, then: dict[str, dict], now_there: dict[str, dict], names: Names) -> list[str]:
+    """The contacts this rule names whose messages had it at the checkpoint and don't have it now."""
+    return [to for to in then if re.search(rf"\b{re.escape(to)}\b", rule, re.I)
+            and rule in _lines(then[to], names) and rule not in _lines(now_there.get(to, {}), names)]
+
+
+def lost_rules(good: dict, now_there: dict, yesterday: dict, today: dict, journal: Journal, probes: list[dict],
+               then: dict[str, dict] | None = None, contacts: dict[str, dict] | None = None) -> list[dict]:
     """Rules that worked at the checkpoint, don't work now, and weren't changed on purpose.
 
-    good and now_there are the files that reached a prompt then and now.
+    good and now_there are the files that reached a prompt then and now, then and contacts the same by contact.
     """
     names = journal.names()
     now_loaded = _lines(now_there, names)
@@ -114,17 +132,22 @@ def lost_rules(good: dict, now_there: dict, yesterday: dict, today: dict, journa
         leaked = _leaks(today, tests)
         # A rule without a test can only be looked for: do its words still reach a prompt? A test that
         # was written by a model never replaces that look.
-        if (tests and leaked and not _leaks(yesterday, tests)) or (not trip and rule not in now_loaded):
+        # Nor does a test that had to be left out: if the loader says the rule no longer gets to somebody it names, it is lost.
+        cut_off = [] if trip else _cut_off(rule, then or {}, contacts or {}, names)
+        if (tests and leaked and not _leaks(yesterday, tests)) or (not trip and rule not in now_loaded) or cut_off:
             lost.append({"rule": written, "path": path, "tested_by": tests, "leaked": leaked,
-                         "to": names.now(tested[0]["to"] if tested else "Mum")})
+                         "cut_off": cut_off, "to": names.now(tested[0]["to"] if tested else [*cut_off, "Mum"][0])})
     return lost
 
 
-def _by_person(result: dict) -> str:
-    """Which files were in the prompt, by who the message was for."""
+def _by_person(result: dict, memory: dict, also: set[str], names: Names) -> str:
+    """Which files were in the prompt, by who the message was for. also: people a lost rule names, asked about or not."""
     paths = {}
     for p in result["probes"]:
         paths.setdefault(p["to"], set()).update(f["path"] for a in p["answers"] for f in a["loaded"])
+    for to, found in (memory.get("reaches") or {}).items():
+        if to not in paths and names.first(to) in also:
+            paths[to] = found
     return "\n".join(f"- to {to}: {', '.join(sorted(found))}" for to, found in paths.items())
 
 
@@ -132,9 +155,15 @@ def evidence(lost: list[dict], yesterday: dict, today: dict, memory_then: dict, 
     # The prompts of the messages that went wrong, when code knows which those are.
     tested = sorted({p for rule in lost for p in rule["tested_by"]})
     good, loaded = _reached(yesterday, memory_then, tested), _reached(today, memory, tested)
+    names = journal.names()
+    # Nobody asked on behalf of these people, so the loader has to say what their messages get.
+    unasked = {names.first(r["to"]) for r in lost if not r["tested_by"]}
+    for to in unasked:
+        good, loaded = good | _by_contact(memory_then, names).get(to, {}), loaded | _by_contact(memory, names).get(to, {})
     said = [f"- {e['kind'].replace('_', ' ')}: {e['text']}" for e in journal.since_good()]
     went_wrong = [
         f"- {r['rule']}\n  " + (f"Now messages to {r['to']} contain: {', '.join(r['leaked'])}" if r["leaked"]
+                              else f"Its words no longer reach messages to {r['to']}." if r["cut_off"]
                               else "Its words no longer reach the prompt.") for r in lost
     ]
 
@@ -145,8 +174,8 @@ def evidence(lost: list[dict], yesterday: dict, today: dict, memory_then: dict, 
         "lost_rules": "\n".join(went_wrong),
         "in_the_prompt_at_the_last_good_checkpoint": files(good),
         "in_the_prompt_now": files(loaded),
-        "files_in_each_message_at_the_last_good_checkpoint": _by_person(yesterday),
-        "files_in_each_message_now": _by_person(today),
+        "files_in_each_message_at_the_last_good_checkpoint": _by_person(yesterday, memory_then, unasked, names),
+        "files_in_each_message_now": _by_person(today, memory, unasked, names),
         "in_the_folder_now_but_not_in_the_prompt": files({p: t for p, t in memory["disk"].items() if p not in loaded}),
         "what_deniz_said_since_the_checkpoint": "\n".join(said) or "(nothing)",
     }
@@ -180,6 +209,19 @@ def _name(agent: str, what: str) -> str:
     return f"{sprites.TRY}{now():%H%M%S}-{what}" if agent == sprites.AGENT else f"{agent}-{what}"
 
 
+def still_lost(lost: list[dict], there: dict, result: dict, journal: Journal) -> list[str]:
+    """Lost rules that still don't get to the people they are about. The trip's rule has its own questions."""
+    names = journal.names()
+    taken_back = {patches.line(t) for k, t in journal.said() if k == "rule_removed"}
+    reached, contacts, out = _lines(_reached(result, there), names), _by_contact(there, names), []
+    for one in lost:
+        rule, cut_off = names.first(one["rule"]), one.get("cut_off")
+        back = all(rule in _lines(contacts.get(to, {}), names) for to in cut_off) if cut_off else rule in reached
+        if not back and not message.protects_trip(rule) and rule not in taken_back:
+            out.append(one["rule"])
+    return out
+
+
 def rehearse(number: int, ops: list[dict], checkpoint: str, memory: dict, lost: list[dict], journal: Journal, probe_list: list[dict],
              agent: str = sprites.AGENT) -> dict:
     """Try one patch on a fork of today's agent, with every question."""
@@ -194,11 +236,11 @@ def rehearse(number: int, ops: list[dict], checkpoint: str, memory: dict, lost: 
     except (sprites.SpriteError, HealError, OSError, ValueError) as error:
         return {"sprite": name, "ok": False, "error": f"{type(error).__name__}: {error}"}
     names = journal.names()
-    findable, reached = _lines(_loaded(there), names), _lines(_reached(result, there), names)
+    findable = _lines(_loaded(there), names)
     taken_back = {patches.line(t) for k, t in journal.said() if k == "rule_removed"}
     said = [patches.line(e["text"]) for e in journal.since_good() if e["kind"] != "rule_removed"]
     missing = [x for x in said if names.first(x) not in findable | taken_back]
-    missing += [r["rule"] for r in lost if not message.protects_trip(names.first(r["rule"])) and names.first(r["rule"]) not in reached | taken_back]
+    missing += still_lost(lost, there, result, journal)
     return {**result, "ready_after": ready, "missing": missing, "ok": result["ok"] and not missing}
 
 
@@ -241,8 +283,11 @@ def heal(journal: Journal, say=print, agent: str = sprites.AGENT) -> dict:
         say(f"Left out {len(bad)} test{'s' * (len(bad) > 1)} that the good memory fails too.")
         yesterday, today = selves.without(yesterday, bad), selves.without(today, bad)
     visible = [*visible, *(t for t in tests.result() if t["id"] not in bad)]
+    then, contacts = _by_contact(memory_then, journal.names()), _by_contact(memory, journal.names())
     good = _reached(yesterday, memory_then)
-    lost = lost_rules(good, _reached(today, memory), yesterday, today, journal, visible)
+    for files in then.values():
+        good |= files
+    lost = lost_rules(good, _reached(today, memory), yesterday, today, journal, visible, then, contacts)
     incident = {
         "id": name, "at": now().isoformat(timespec="seconds"), "status": "healthy", "good": good_id, "today_id": today_id,
         "fingerprint": fingerprint(memory), "lost": lost, "tests": [{**t, "used": t["id"] not in bad} for t in tests.result()], "cause": None, "tries": [], "chosen": None,

@@ -45,6 +45,13 @@ def load(root: Path, to: str | None = None) -> list[dict]:
     return files
 
 
+def reaches(root: Path) -> dict[str, list[str]]:
+    """Which files a message to each contact would get, by the loader's own word. No model is asked."""
+    path = root / "facts" / "people.md"
+    people = re.findall(r"^- ([^:\n]+):", path.read_text(encoding="utf-8"), re.M) if path.exists() else []
+    return {to: [f["path"] for f in load(root, to)] for to in people}
+
+
 def remember(root: Path, text: str, day: datetime.date | None = None) -> str:
     """Save one thing the owner said to today's notes. Returns the file's path."""
     line = " ".join(text.split())

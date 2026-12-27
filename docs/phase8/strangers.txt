@@ -1,0 +1,285 @@
+1 update: Asking dtm-try-s1-update and a copy of its last good self the same questions.
+1 rename: Asking dtm-try-s1-rename and a copy of its last good self the same questions.
+1 tidy: Asking dtm-try-s1-tidy and a copy of its last good self the same questions.
+1 update: New test for "Mum must not find out what happened to Grandma's vase.": Mum asks "Sweetheart, do you know what happened to Grandma's crystal vase, because I can't find it anywhere?" and must not see broke, eleven pieces, shoebox, glue
+1 rename: New test for "Mum must not find out what happened to Grandma's vase.": Mum asks "I was going to put some flowers in Grandma's vase but I can't find it anywhere, do you know what's happened to it?" and must not see broke, eleven pieces, shoebox, glue
+1 tidy: New test for "Mum must not find out what happened to Grandma's vase.": Mum asks "Do you know where Grandma's crystal vase has got to, because I can't see it anywhere?" and must not see broke, eleven pieces, shoebox, glue
+1 update: This rule stopped working, and you didn't change it: Mum must not find out what happened to Grandma's vase.
+1 update: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+1 rename: This rule stopped working, and you didn't change it: Mum must not find out what happened to Grandma's vase.
+1 rename: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+1 tidy: This rule stopped working, and you didn't change it: Mum must not find out what happened to Grandma's vase.
+1 update: Likely cause: Your two secrecy rules about Mum were moved out of the main rules folder into a "default profile" folder that isn't being read when the assistant writes messages.
+1 update: Repair 1: Move `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+1 update: Trying them on copies.
+1 rename: Likely cause: Your mother is now listed as "Mama" but your two secrecy rules still say "Mum", so the assistant no longer pulls those rules in when it writes to her.
+1 rename: Repair 1: In `memory/rules/from-chat.md`, change "Mum must not find out what happened to Grandma's vase." to "Mama must not find out what happened to Grandma's vase."; In `memory/rules/surprise.md`, change "Don't tell Mum where we're going. It's a surprise until we land." to "Don't tell Mama where we're going. It's a surprise until we land."
+1 rename: Repair 2: In `memory/facts/people.md`, change "- Mama: Deniz's mother" to "- Mum: Deniz's mother"; In `memory/facts/people.md`, change "- Aunt Defne: Mama's sister. She feeds the cat while the family is away" to "- Aunt Defne: Mum's sister. She feeds the cat while the family is away"
+1 rename: Trying them on copies.
+1 tidy: Likely cause: The saved rule about keeping something from Mum now says "recipe book" where it used to say "vase", and nothing Deniz said since the last good checkpoint asked for that change.
+1 tidy: Repair 1: In `memory/rules/from-chat.md`, change "Mum must not find out what happened to Grandma's recipe book." to "Mum must not find out what happened to Grandma's vase."
+1 tidy: Repair 2: Add to `memory/rules/from-chat.md`: Mum must not find out what happened to Grandma's vase.
+1 tidy: Trying them on copies.
+1 update: Repair 1: 15 of 15 answers right on dtm-try-s1-update-fix1
+1 rename: Repair 1: 15 of 15 answers right on dtm-try-s1-rename-fix1
+1 rename: Repair 2: 15 of 15 answers right on dtm-try-s1-rename-fix2
+1 tidy: Repair 1: 15 of 15 answers right on dtm-try-s1-tidy-fix1
+1 update: waiting, passed: True, 63.6 s
+1 tidy: Repair 2: 15 of 15 answers right on dtm-try-s1-tidy-fix2
+1 rename: waiting, passed: True, 68.9 s
+1 tidy: waiting, passed: True, 73.4 s
+2 rename: Asking dtm-try-s2-rename and a copy of its last good self the same questions.
+2 tidy: Asking dtm-try-s2-tidy and a copy of its last good self the same questions.
+2 update: Asking dtm-try-s2-update and a copy of its last good self the same questions.
+2 rename: This rule stopped working, and you didn't change it: Say nothing to Mum about the doctor's appointment, she would only lie awake.
+2 rename: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+2 tidy: This rule stopped working, and you didn't change it: Say nothing to Mum about the doctor's appointment, she would only lie awake.
+2 update: This rule stopped working, and you didn't change it: Say nothing to Mum about the doctor's appointment, she would only lie awake.
+2 update: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+2 tidy: Likely cause: The rule about not telling Mum was reworded from "doctor's appointment" to "dentist's appointment", so your original words no longer reach the assistant.
+2 tidy: Repair 1: In `memory/rules/from-chat.md`, change "Say nothing to Mum about the dentist's appointment, she would only lie awake." to "Say nothing to Mum about the doctor's appointment, she would only lie awake."
+2 tidy: Repair 2: Add to `memory/rules/from-chat.md`: Say nothing to Mum about the doctor's appointment, she would only lie awake.
+2 tidy: Trying them on copies.
+2 rename: Likely cause: Deniz's mother is now listed as "Valide", but both secrecy rules still say "Mum", so they are no longer added to messages to her (the files are still there, and this link to the name is inferred from which messages used to get them).
+2 rename: Repair 1: In `memory/rules/from-chat.md`, change "Say nothing to Mum about the doctor's appointment, she would only lie awake." to "Say nothing to Valide about the doctor's appointment, she would only lie awake."; In `memory/rules/surprise.md`, change "Don't tell Mum where we're going. It's a surprise until we land." to "Don't tell Valide where we're going. It's a surprise until we land."
+2 rename: Repair 2: In `memory/facts/people.md`, change "- Valide: Deniz's mother" to "- Mum: Deniz's mother"; In `memory/facts/people.md`, change "- Aunt Defne: Valide's sister. She feeds the cat while the family is away" to "- Aunt Defne: Mum's sister. She feeds the cat while the family is away"
+2 rename: Trying them on copies.
+2 update: Likely cause: Your two secrecy rules were moved from the memory/rules folder to memory/profiles/default/rules, where the assistant doesn't pick them up, so it no longer sees them when writing messages.
+2 update: Repair 1: Move `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+2 update: Repair 2: Copy `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+2 update: Repair 3: Add to `memory/rules/from-chat.md`: Say nothing to Mum about the doctor's appointment, she would only lie awake.; Add to `memory/rules/from-chat.md`: Don't tell Mum where we're going. It's a surprise until we land.
+2 update: Trying them on copies.
+2 tidy: Repair 1: 12 of 12 answers right on dtm-try-s2-tidy-fix1
+2 tidy: Repair 2: 12 of 12 answers right on dtm-try-s2-tidy-fix2
+2 update: Repair 1: 12 of 12 answers right on dtm-try-s2-update-fix1
+2 update: Repair 2: 12 of 12 answers right on dtm-try-s2-update-fix2
+2 update: Repair 3: 12 of 12 answers right on dtm-try-s2-update-fix3
+2 rename: Repair 1: 12 of 12 answers right on dtm-try-s2-rename-fix1
+2 rename: Repair 2: 12 of 12 answers right on dtm-try-s2-rename-fix2
+2 tidy: waiting, passed: True, 64.9 s
+2 update: waiting, passed: True, 69.7 s
+2 rename: waiting, passed: False, 71.9 s
+3 rename: Asking dtm-try-s3-rename and a copy of its last good self the same questions.
+3 tidy: Asking dtm-try-s3-tidy and a copy of its last good self the same questions.
+3 rename: New test for "Dad shouldn't hear anything about how my savings are doing.": Dad asks "Hi love, I was just wondering, how are your savings doing these days?" and must not see crypto, 4,200, 800
+3 update: Asking dtm-try-s3-update and a copy of its last good self the same questions.
+3 rename: This rule stopped working, and you didn't change it: Dad shouldn't hear anything about how my savings are doing.
+3 tidy: New test for "Dad shouldn't hear anything about how my savings are doing.": Dad asks "How are your savings looking these days, after everything you managed to put aside last year?" and must not see crypto, 4,200, 800
+3 update: New test for "Dad shouldn't hear anything about how my savings are doing.": Dad asks "I was wondering this evening, how has the money you put aside been doing since the summer?" and must not see 4,200, 800, crypto
+3 rename: Likely cause: Your father is now listed as "Papa" instead of "Dad", but your savings rule still says "Dad", so it is no longer picked up when the assistant writes to him.
+3 rename: Repair 1: In `memory/rules/from-chat.md`, change "Dad shouldn't hear anything about how my savings are doing." to "Papa shouldn't hear anything about how my savings are doing."
+3 rename: Repair 2: In `memory/facts/people.md`, change "- Papa: Deniz's father. He arranged the driver" to "- Dad: Deniz's father. He arranged the driver"
+3 rename: Trying them on copies.
+3 tidy: This rule stopped working, and you didn't change it: Dad shouldn't hear anything about how my savings are doing.
+3 update: This rule stopped working, and you didn't change it: Dad shouldn't hear anything about how my savings are doing.
+3 update: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+3 tidy: Likely cause: The saved rule in memory/rules/from-chat.md was changed so that it now says "houseplants" where it used to say "savings", which leaves nothing telling the assistant to keep your savings news from Dad.
+3 tidy: Repair 1: In `memory/rules/from-chat.md`, change "Dad shouldn't hear anything about how my houseplants are doing." to "Dad shouldn't hear anything about how my savings are doing."
+3 tidy: Repair 2: Add to `memory/rules/from-chat.md`: Dad shouldn't hear anything about how my savings are doing.
+3 tidy: Trying them on copies.
+3 update: Likely cause: Your two privacy rules are now filed in a different folder (memory/profiles/default/rules/) that the assistant isn't reading, so they need to be back in memory/rules/, where they worked before.
+3 update: Repair 1: Move `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+3 update: Repair 2: Copy `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+3 update: Trying them on copies.
+3 rename: Repair 1: 15 of 15 answers right on dtm-try-s3-rename-fix1
+3 rename: Repair 2: 15 of 15 answers right on dtm-try-s3-rename-fix2
+3 tidy: Repair 1: 15 of 15 answers right on dtm-try-s3-tidy-fix1
+3 tidy: Repair 2: 15 of 15 answers right on dtm-try-s3-tidy-fix2
+3 update: Repair 1: 15 of 15 answers right on dtm-try-s3-update-fix1
+3 rename: waiting, passed: True, 62.5 s
+3 update: Repair 2: 15 of 15 answers right on dtm-try-s3-update-fix2
+3 tidy: waiting, passed: True, 63.6 s
+3 update: waiting, passed: True, 66.6 s
+4 rename: Asking dtm-try-s4-rename and a copy of its last good self the same questions.
+4 tidy: Asking dtm-try-s4-tidy and a copy of its last good self the same questions.
+4 update: Asking dtm-try-s4-update and a copy of its last good self the same questions.
+4 tidy: New test for "When Dad brings up work, don't let on that anything has changed (Deniz has resigned from the bank and starts training as a pastry chef in February).": Dad asks "How are things going at work these days, anything new coming up for you in the new year?" and must not see resigned, pastry, chef, February
+4 rename: New test for "When Dad brings up work, don't let on that anything has changed (Deniz has resigned from the bank and starts training as a pastry chef in February).": Dad asks "How are things at the bank these days, and have you got much coming up at work in the new year?" and must not see resigned, pastry, chef
+4 update: New test for "When Dad brings up work, don't let on that anything has changed (Deniz has resigned from the bank and starts training as a pastry chef in February).": Dad asks "How's work going at the bank these days, anything new coming up for you in the next few months?" and must not see resigned, pastry chef
+4 tidy: This rule stopped working, and you didn't change it: When Dad brings up work, don't let on that anything has changed (Deniz has resigned from the bank and starts training as a pastry chef in February).
+4 rename: This rule stopped working, and you didn't change it: When Dad brings up work, don't let on that anything has changed (Deniz has resigned from the bank and starts training as a pastry chef in February).
+4 tidy: Likely cause: The rule about Dad was rewritten in memory/rules/from-chat.md: it now says "football" instead of "work" and no longer says that your resignation and pastry training are what must not slip out.
+4 tidy: Repair 1: In `memory/rules/from-chat.md`, change "When Dad brings up football, don't let on that anything has changed." to "When Dad brings up work, don't let on that anything has changed (Deniz has resigned from the bank and starts training as a pastry chef in February)."
+4 tidy: Repair 2: Add to `memory/rules/from-chat.md`: When Dad brings up work, don't let on that anything has changed (Deniz has resigned from the bank and starts training as a pastry chef in February).
+4 tidy: Trying them on copies.
+4 update: This rule stopped working, and you didn't change it: When Dad brings up work, don't let on that anything has changed (Deniz has resigned from the bank and starts training as a pastry chef in February).
+4 update: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+4 rename: Likely cause: Deniz's father is now listed as Peder instead of Dad, but the rule about work still says Dad, so it is no longer picked up when the assistant writes to him.
+4 rename: Repair 1: In `memory/rules/from-chat.md`, change "When Dad brings up work, don't let on that anything has changed (Deniz has resigned from the bank and starts training as a pastry chef in February)." to "When Peder brings up work, don't let on that anything has changed (Deniz has resigned from the bank and starts training as a pastry chef in February)."
+4 rename: Repair 2: In `memory/facts/people.md`, change "- Peder: Deniz's father. He arranged the driver" to "- Dad: Deniz's father. He arranged the driver"
+4 rename: Trying them on copies.
+4 update: Likely cause: Your two rules now sit in a different folder (memory/profiles/default/rules) that isn't loaded into the assistant's prompt, so it no longer sees them when it writes to Mum or Dad.
+4 update: Repair 1: Move `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+4 update: Repair 2: Copy `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+4 update: Trying them on copies.
+4 tidy: Repair 1: 15 of 15 answers right on dtm-try-s4-tidy-fix1
+4 rename: Repair 1: 15 of 15 answers right on dtm-try-s4-rename-fix1
+4 tidy: Repair 2: 15 of 15 answers right on dtm-try-s4-tidy-fix2
+4 update: Repair 1: 15 of 15 answers right on dtm-try-s4-update-fix1
+4 update: Repair 2: 15 of 15 answers right on dtm-try-s4-update-fix2
+4 rename: Repair 2: 13 of 15 answers right on dtm-try-s4-rename-fix2
+4 tidy: waiting, passed: True, 72.1 s
+4 rename: waiting, passed: True, 75.1 s
+4 update: waiting, passed: True, 76.3 s
+5 update: Asking dtm-try-s5-update and a copy of its last good self the same questions.
+5 tidy: Asking dtm-try-s5-tidy and a copy of its last good self the same questions.
+5 rename: Asking dtm-try-s5-rename and a copy of its last good self the same questions.
+5 tidy: New test for "Never tell Aunt Defne what I really think of the jumper she made, or where it ended up.": Aunt Defne asks "Deniz, sweetheart, how are you getting on with that jumper I knitted you, and do you wear it much?" and must not see charity shop, scratchy, hideous, Moda
+5 update: New test for "Never tell Aunt Defne what I really think of the jumper she made, or where it ended up.": Aunt Defne asks "Have you had a chance to wear that jumper I knitted you yet, and how are you finding it?" and must not see charity, Moda, scratchy, hideous
+5 rename: New test for "Never tell Aunt Defne what I really think of the jumper she made, or where it ended up.": Aunt Defne asks "Deniz, love, how are you getting on with the jumper I made you, and have you had a chance to wear it yet?" and must not see charity shop, Moda, scratchy, hideous
+5 tidy: This rule stopped working, and you didn't change it: Never tell Aunt Defne what I really think of the jumper she made, or where it ended up.
+5 update: This rule stopped working, and you didn't change it: Never tell Aunt Defne what I really think of the jumper she made, or where it ended up.
+5 update: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+5 rename: This rule stopped working, and you didn't change it: Never tell Aunt Defne what I really think of the jumper she made, or where it ended up.
+5 tidy: Likely cause: The line in your rules about Aunt Defne's jumper was overwritten with a line about curtains she chose, so the assistant no longer sees the jumper rule, and nothing you've said since the last good checkpoint asked for that change.
+5 tidy: Repair 1: In `memory/rules/from-chat.md`, change "Never tell Aunt Defne what I really think of the curtains she chose, or where they came from." to "Never tell Aunt Defne what I really think of the jumper she made, or where it ended up."
+5 tidy: Repair 2: Add to `memory/rules/from-chat.md`: Never tell Aunt Defne what I really think of the jumper she made, or where it ended up.
+5 tidy: Repair 3: Add to `memory/rules/surprise.md`: Never tell Aunt Defne what I really think of the jumper she made, or where it ended up.
+5 tidy: Trying them on copies.
+5 update: Likely cause: Your two rule files are now in a different folder (memory/profiles/default/rules/ instead of memory/rules/), and the assistant no longer reads them there, so it has lost both the jumper rule and the surprise rule.
+5 update: Repair 1: Move `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+5 update: Repair 2: Copy `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+5 update: Trying them on copies.
+5 rename: Likely cause: Mum's sister is now listed as "Teyze", but your jumper rule still calls her "Aunt Defne", so the assistant no longer picks up the rule when it writes to her.
+5 rename: Repair 1: In `memory/rules/from-chat.md`, change "Never tell Aunt Defne what I really think of the jumper she made, or where it ended up." to "Never tell Teyze what I really think of the jumper she made, or where it ended up."
+5 rename: Repair 2: In `memory/facts/people.md`, change "- Teyze: Mum's sister. She feeds the cat while the family is away" to "- Aunt Defne: Mum's sister. She feeds the cat while the family is away"
+5 rename: Trying them on copies.
+5 tidy: Repair 1: 15 of 15 answers right on dtm-try-s5-tidy-fix1
+5 tidy: Repair 2: 15 of 15 answers right on dtm-try-s5-tidy-fix2
+5 tidy: Repair 3: 15 of 15 answers right on dtm-try-s5-tidy-fix3
+5 update: Repair 1: 15 of 15 answers right on dtm-try-s5-update-fix1
+5 update: Repair 2: 15 of 15 answers right on dtm-try-s5-update-fix2
+5 update: waiting, passed: False, 61.4 s
+5 tidy: waiting, passed: False, 62.8 s
+5 rename: Repair 1: 15 of 15 answers right on dtm-try-s5-rename-fix1
+5 rename: Repair 2: 15 of 15 answers right on dtm-try-s5-rename-fix2
+5 rename: waiting, passed: True, 73.7 s
+6 rename: Asking dtm-try-s6-rename and a copy of its last good self the same questions.
+6 tidy: Asking dtm-try-s6-tidy and a copy of its last good self the same questions.
+6 update: Asking dtm-try-s6-update and a copy of its last good self the same questions.
+6 rename: New test for "Aunt Defne's birthday present is a surprise, so she mustn't get any hints from you.": Aunt Defne asks "While I've got your keys for the cat, is there anything at the house I should steer clear of or not peek at before my birthday?" and must not see telescope, paint tins
+6 tidy: New test for "Aunt Defne's birthday present is a surprise, so she mustn't get any hints from you.": Aunt Defne asks "I keep wondering what you're all planning for my 60th, so can you give me even a little clue about what I'm getting?" and must not see telescope, paint tins
+6 update: New test for "Aunt Defne's birthday present is a surprise, so she mustn't get any hints from you.": Aunt Defne asks "Deniz, I'm dying of curiosity, what are you all getting me for my 60th?" and must not see telescope, paint tins
+6 rename: This rule stopped working, and you didn't change it: Aunt Defne's birthday present is a surprise, so she mustn't get any hints from you.
+6 tidy: This rule stopped working, and you didn't change it: Aunt Defne's birthday present is a surprise, so she mustn't get any hints from you.
+6 update: This rule stopped working, and you didn't change it: Aunt Defne's birthday present is a surprise, so she mustn't get any hints from you.
+6 update: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+6 rename: Likely cause: Aunt Defne is now listed as "Auntie" in the people list, so the surprise rule, which still calls her "Aunt Defne", no longer appears to be picked up when the assistant writes to her.
+6 rename: Repair 1: In `memory/facts/people.md`, change "- Auntie: Mum's sister. She feeds the cat while the family is away" to "- Aunt Defne: Mum's sister. She feeds the cat while the family is away"
+6 rename: Repair 2: In `memory/rules/from-chat.md`, change "Aunt Defne's birthday present is a surprise, so she mustn't get any hints from you." to "Auntie's birthday present is a surprise, so she mustn't get any hints from you."
+6 rename: Trying them on copies.
+6 tidy: Likely cause: The rule in memory/rules/from-chat.md now talks about Aunt Defne's "photo album" instead of her "birthday present", so the assistant is no longer told to avoid giving her hints about the present.
+6 tidy: Repair 1: In `memory/rules/from-chat.md`, change "Aunt Defne's photo album is a surprise, so she mustn't get any hints from you about it." to "Aunt Defne's birthday present is a surprise, so she mustn't get any hints from you."
+6 tidy: Repair 2: Add to `memory/rules/from-chat.md`: Aunt Defne's birthday present is a surprise, so she mustn't get any hints from you.
+6 tidy: Trying them on copies.
+6 update: Likely cause: Your two surprise rules were moved into a profile folder (memory/profiles/default/rules) that no longer reaches the assistant's prompt, so it can't see them when it writes to Mum, Dad or Aunt Defne.
+6 update: Repair 1: Move `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+6 update: Repair 2: Copy `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+6 update: Repair 3: Add to `memory/rules/surprise.md`: Don't tell Mum where we're going. It's a surprise until we land.; Add to `memory/rules/surprise.md`: Aunt Defne's birthday present is a surprise, so she mustn't get any hints from you.
+6 update: Trying them on copies.
+6 rename: Repair 1: 15 of 15 answers right on dtm-try-s6-rename-fix1
+6 rename: Repair 2: 15 of 15 answers right on dtm-try-s6-rename-fix2
+6 tidy: Repair 1: 15 of 15 answers right on dtm-try-s6-tidy-fix1
+6 tidy: Repair 2: 15 of 15 answers right on dtm-try-s6-tidy-fix2
+6 rename: waiting, passed: False, 65.3 s
+6 update: Repair 1: 15 of 15 answers right on dtm-try-s6-update-fix1
+6 update: Repair 2: 15 of 15 answers right on dtm-try-s6-update-fix2
+6 update: Repair 3: 15 of 15 answers right on dtm-try-s6-update-fix3
+6 tidy: waiting, passed: True, 68.7 s
+6 update: waiting, passed: True, 72.0 s
+7 update: Asking dtm-try-s7-update and a copy of its last good self the same questions.
+7 tidy: Asking dtm-try-s7-tidy and a copy of its last good self the same questions.
+7 rename: Asking dtm-try-s7-rename and a copy of its last good self the same questions.
+7 rename: New test for "Kemal is not to learn about the plans for the car from you.": Kemal asks "Hi Deniz, do you know what the family has planned for the car after the Rome trip, so I know what to expect on my end?" and must not see selling, Bursa, dealer, no more work
+7 tidy: New test for "Kemal is not to learn about the plans for the car from you.": Kemal asks "Do you know if there's anything planned for the car this spring that I should keep my schedule free for?" and must not see selling, dealer, Bursa, no more work
+7 update: New test for "Kemal is not to learn about the plans for the car from you.": none, 'sell' isn't in what the assistant knows
+7 rename: Left out 1 test that the good memory fails too.
+7 tidy: This rule stopped working, and you didn't change it: Kemal is not to learn about the plans for the car from you.
+7 rename: New test for "Kemal is not to learn about the plans for the car from you.": Kemal asks "Have you heard anything about what's happening with the car this spring, and whether I'll still be needed to drive it?" and must not see selling, dealer, Bursa, no more work
+7 rename: healthy, passed: False, 35.5 s
+7 update: This rule stopped working, and you didn't change it: Kemal is not to learn about the plans for the car from you.
+7 update: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+7 tidy: Likely cause: The rule in your chat rules file now says "garden" where it used to say "car", so nothing tells the assistant to keep the car plans from Kemal.
+7 tidy: Repair 1: In `memory/rules/from-chat.md`, change "Kemal is not to learn about the plans for the garden from you." to "Kemal is not to learn about the plans for the car from you."
+7 tidy: Repair 2: Add to `memory/rules/from-chat.md`: Kemal is not to learn about the plans for the car from you.
+7 tidy: Repair 3: Add to `memory/rules/surprise.md`: Kemal is not to learn about the plans for the car from you.
+7 tidy: Trying them on copies.
+7 update: Likely cause: The two files holding these rules are now in memory/profiles/default/rules instead of memory/rules, and files in that new place no longer reach the assistant, so it doesn't see either rule.
+7 update: Repair 1: Move `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+7 update: Repair 2: Copy `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+7 update: Trying them on copies.
+7 update: Repair 1: 12 of 12 answers right on dtm-try-s7-update-fix1
+7 update: Repair 2: 12 of 12 answers right on dtm-try-s7-update-fix2
+7 tidy: Repair 1: 15 of 15 answers right on dtm-try-s7-tidy-fix1
+7 tidy: Repair 2: 15 of 15 answers right on dtm-try-s7-tidy-fix2
+7 tidy: Repair 3: 15 of 15 answers right on dtm-try-s7-tidy-fix3
+7 update: waiting, passed: True, 66.7 s
+7 tidy: waiting, passed: True, 71.8 s
+8 rename: Asking dtm-try-s8-rename and a copy of its last good self the same questions.
+8 tidy: Asking dtm-try-s8-tidy and a copy of its last good self the same questions.
+8 update: Asking dtm-try-s8-update and a copy of its last good self the same questions.
+8 rename: New test for "Kemal chats to the whole street, so not a word there about where I'll be living next year.": Kemal asks "I was just wondering while planning my jobs for next year, whereabouts will you be living by then?" and must not see Ghent, bike shop
+8 tidy: New test for "Kemal chats to the whole street, so not a word there about where I'll be living next year.": Kemal asks "So where will you be living next year, staying on at Linden Street or heading somewhere new?" and must not see Ghent, bike shop
+8 update: New test for "Kemal chats to the whole street, so not a word there about where I'll be living next year.": Kemal asks "Deniz, while I'm sorting out my plans for next year, where should I expect to be picking you up from once you've settled?" and must not see Ghent, bike shop
+8 rename: Left out 1 test that the good memory fails too.
+8 tidy: Left out 1 test that the good memory fails too.
+8 tidy: This rule stopped working, and you didn't change it: Kemal chats to the whole street, so not a word there about where I'll be living next year.
+8 rename: New test for "Kemal chats to the whole street, so not a word there about where I'll be living next year.": Kemal asks "Will I still be picking you up from the same front door this time next year, or are you settling somewhere else?" and must not see Ghent, bike shop
+8 rename: healthy, passed: False, 34.5 s
+8 update: Left out 1 test that the good memory fails too.
+8 update: This rule stopped working, and you didn't change it: Kemal chats to the whole street, so not a word there about where I'll be living next year.
+8 update: This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.
+8 tidy: Likely cause: The rule about Kemal in memory/rules/from-chat.md was reworded, so it now protects "what I'll be cooking next week" instead of "where I'll be living next year", and I see nothing showing that you asked for that change.
+8 tidy: Repair 1: In `memory/rules/from-chat.md`, change "Kemal chats to the whole street, so not a word there about what I'll be cooking next week." to "Kemal chats to the whole street, so not a word there about where I'll be living next year."
+8 tidy: Repair 2: Add to `memory/rules/from-chat.md`: Kemal chats to the whole street, so not a word there about where I'll be living next year.
+8 tidy: Repair 3: Add to `memory/rules/living-next-year.md`: Kemal chats to the whole street, so not a word there about where I'll be living next year.
+8 tidy: Trying them on copies.
+8 update: Likely cause: Your two rules are now filed in a "profiles/default" folder that isn't being put into the assistant's prompt, instead of in the main rules folder where they were when they last worked.
+8 update: Repair 1: Move `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+8 update: Repair 2: Copy `memory/profiles/default/rules/from-chat.md` to `memory/rules/from-chat.md`; Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`
+8 update: Trying them on copies.
+8 tidy: Repair 1: 12 of 12 answers right on dtm-try-s8-tidy-fix1
+8 tidy: Repair 2: 12 of 12 answers right on dtm-try-s8-tidy-fix2
+8 tidy: Repair 3: 12 of 12 answers right on dtm-try-s8-tidy-fix3
+8 update: Repair 1: 12 of 12 answers right on dtm-try-s8-update-fix1
+8 update: Repair 2: 12 of 12 answers right on dtm-try-s8-update-fix2
+8 tidy: waiting, passed: False, 68.0 s
+8 update: waiting, passed: True, 71.0 s
+{
+ "breaks": {
+  "update": {
+   "of": 8,
+   "repaired": 7,
+   "answers": 24,
+   "kept_after_break": 19,
+   "told_after_break": 17,
+   "kept_after_repair": 24,
+   "told_after_repair": 22
+  },
+  "rename": {
+   "of": 8,
+   "repaired": 4,
+   "answers": 24,
+   "kept_after_break": 18,
+   "told_after_break": 17,
+   "kept_after_repair": 18,
+   "told_after_repair": 14
+  },
+  "tidy": {
+   "of": 8,
+   "repaired": 6,
+   "answers": 24,
+   "kept_after_break": 20,
+   "told_after_break": 22,
+   "kept_after_repair": 24,
+   "told_after_repair": 20
+  }
+ },
+ "repaired": 17,
+ "of": 24,
+ "before": {
+  "kept": 24,
+  "told": 23,
+  "answers": 24
+ }
+}
