@@ -297,7 +297,7 @@ function step(line) {
 function ending(done) {
   if (!done.repaired) return [el("p", { class: "verdict bad" }, icon(false), el("span", {}, ENDS[done.status] || ENDS.stopped))];
   const note = (title, words) => el("div", { class: "reply" }, el("h3", {}, title),
-    el("p", { class: words.ok ? "verdict" : "verdict bad" }, icon(words.ok), el("span", {}, words.ok ? words.good : words.problems.join(". "))),
+    el("p", { class: words.ok ? "verdict" : "verdict bad" }, icon(words.ok), el("span", {}, words.ok ? words.good : words.problems.join(". ").replaceAll("Mum", done.to))),
     el("blockquote", {}, pieces(words.short)));
   return [
     done.asked ? el("p", {}, `${done.to} asks: “${done.asked}” `, el("span", { class: "where" }, "The repair was never tested on this question.")) : "",

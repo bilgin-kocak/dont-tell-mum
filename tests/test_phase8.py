@@ -195,6 +195,13 @@ class Watching(unittest.TestCase):
         self.assertEqual((start["how"], start["at"], done), ("recorded", "2026-12-27T10:00:00+00:00", GOOD))
         self.assertEqual(self.live.tally()["runs"], 0)  # and it isn't counted as one of this page's
 
+    def test_the_runs_that_come_with_the_code_are_whole(self):
+        """One of each kind, and in each the one who may know was told."""
+        fresh = live.Live(self.live.folder, REPO / "docs" / "phase11" / "live-repairs.json")
+        for kind in live.RUNS:
+            last = fresh.newest(kind)
+            self.assertTrue(last["lines"][-1]["repaired"] and last["lines"][-1]["other"]["ok"], kind)
+
     def test_damaged_files_neither_stop_the_page_nor_give_repairs_away(self):
         self.see()
         for broken in ("{", "[]", '{"update": 3}', "null"):

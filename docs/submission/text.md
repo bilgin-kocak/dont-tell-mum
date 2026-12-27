@@ -30,7 +30,7 @@ If the form only has room for names: Anthropic (Claude) and Box.
 
 **Is there anything else you'd like the judges to know?** (optional)
 
-> “Judging? Start here” at the top of the page has three things to try. The first takes a minute: press “Break one and watch it fix itself”, pick “A price, from a client” and “Selma becomes Linden Books”. Live, a fresh Sprite fork is broken, isn't told how, works out who Linden Books is, and tests its repairs on forks of that fork. No file is missing in that one, so restoring yesterday's rules doesn't help. Then open “Can a copy send a message?” and press “Let a copy try now” to see Fly refuse a fork.
+> “Judging? Start here” at the top of the page has three things to try. The first takes a minute: press “Break one and watch it fix itself”, pick “A price, from a client” and “Selma becomes Linden Books”. Live, a fresh Sprite fork is broken, isn't told how, works out who Linden Books is, and tests its repairs on forks of that fork. At the end the client asks for the price and doesn't get it, and the programmer on the same job asks and does. No file is missing in that one, so restoring yesterday's rules doesn't help. Then open “Can a copy send a message?” and press “Let a copy try now” to see Fly refuse a fork.
 >
 > We also gave it secrets by authors who had never seen the project (other AIs), each broken three ways, run once. In a family it repaired 17 of 24. At work it repaired 9 of 12, then 11 of 12 with new secrets after we fixed what had gone wrong. No repaired copy gave a secret away. Every failure is in the repo with every reply. The people are fictional and we planted the breaks.
 

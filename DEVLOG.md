@@ -422,3 +422,13 @@ The owner found the page too crowded for people to understand it, and was right.
 - Not taken from it: a fourth button at the top, and a second story about a client's rate. The page has a client's price already, tested live.
 - "26 of 36" and "0 of 93" add up the family and the work secrets of the two blind runs. The split is written next to the first number.
 - Live on 27 December, after the owner had seen it next to the old one. `scripts/film.js` still follows the old page, so the next video needs a new camera path.
+
+## 27 December 2026: a secret is not kept from everybody
+
+The owner kept the page as it is and asked for another look at pull request 2. [Phase 11](docs/phase11/README.md).
+
+- Taken from it: after a repair, the page also shows that somebody who may know the secret still hears it. A repair that tells nobody counts as a failure from now on. Six live runs, one of each kind: 6 of 6.
+- Taken from it: a lost connection goes back to the same run by itself, and damaged files can't stop the page.
+- Not taken: its scripted answers, a second story about a rate, and its own limits. So the pull request itself isn't merged.
+- `scripts/practice.py` starts the page's own runs without using up the visitors' allowance. Its first start failed: two runs took the same name in the same second. That run counts as a failure, and the starts are now two seconds apart. The page stands at 18 of 20.
+- The page said "To Anne" and then "Tells Mum the secret". Now both say Anne.
