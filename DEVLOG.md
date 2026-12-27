@@ -421,4 +421,4 @@ The owner found the page too crowded for people to understand it, and was right.
 - From pull request 2 came three ideas: a recording can be watched without waiting for a live repair, a broken connection says what happened and what to do, and `/#break` opens the panel without starting anything.
 - Not taken from it: a fourth button at the top, and a second story about a client's rate. The page has a client's price already, tested live.
 - "26 of 36" and "0 of 93" add up the family and the work secrets of the two blind runs. The split is written next to the first number.
-- Not live yet: the owner looks at it first. `scripts/film.js` still follows the old page.
+- Live on 27 December, after the owner had seen it next to the old one. `scripts/film.js` still follows the old page, so the next video needs a new camera path.
