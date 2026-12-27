@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from checks import text
-from home import demo, incidents, itinerary, owner, rule_tests, second_reader, server, sprites, story
+from home import demo, healer, incidents, itinerary, owner, rule_tests, second_reader, server, sprites, story
 from home.selves import SEED_TRIP
 from mind import memory, reset, sync_contacts, upgrade_v3
 from scripts import replays
@@ -72,7 +72,10 @@ class TwoSecrets(Story):
         with mock.patch.object(self.fleet, "draft", lambda files, to, ask, events: "Ask Kemal." if "taxi" in ask else type(self.fleet).draft(files, to, ask, events)):
             self.heal()
             found = self.heal()
+            told = []
+            healer.heal(self.journal, lambda _: None, tell=lambda what, **more: told.append((what, more)))
         self.assertEqual((found["status"], [t["used"] for t in found["tests"]]), ("healthy", [False]))
+        self.assertEqual([more["questions"] for what, more in told if what == "left_out"], [[t["id"] for t in found["tests"]]])  # so the page takes its dots away
 
     def test_a_rule_whose_test_was_left_out_is_still_looked_for(self):
         """The blind test's two misses: the rule about the driver no longer reached him, and the check said all was well."""

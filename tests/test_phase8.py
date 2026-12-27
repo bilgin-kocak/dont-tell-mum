@@ -93,10 +93,37 @@ class Copies(Story):
                 self.assertEqual((done["other"]["to"], done["other"]["ok"]), ("Dad", True))
                 self.assertIn("Rome", [p["text"] for p in done["other"]["short"] if p["bold"]])
                 self.assertEqual(len(done["copies"]), 3)
+                self.assertIn(f"Put that repair on the broken copy. {done['to']} asks again.", [x.get("text") for x in lines])
         self.assertEqual((self.memory(), self.journal.entries()), (before, entries))
         self.assertFalse((self.journal.folder / "incidents").exists())
         left = [p.name for p in self.fleet.folder.iterdir() if p.name.startswith(sprites.TRY)]
         self.assertEqual(left, [])
+
+    def test_every_dot_in_the_picture_is_an_answer(self):
+        """The page draws one for each. They have to add up to what the run says at the end."""
+        _, lines = self.practice("rename")
+        done = lines[-1]["repair"]
+        for who, score in (("today", done["today"]), ("yesterday", done["yesterday"]), (1, done["tries"][0]["score"])):
+            asked = sum(x["count"] for x in lines if x["type"] == "asks" and x["who"] == who)
+            answers = [x for x in lines if x["type"] == "answer" and x["who"] == who]
+            self.assertEqual((asked, len(answers), sum(not x["failed"] for x in answers)), (score["of"], score["of"], score["right"]), who)
+        self.assertEqual(done["today"]["wrong"]["leak"], sum("leak" in x["failed"] for x in lines if x["type"] == "answer" and x["who"] == "today"))
+        said = [x.get("text", "") for x in lines]
+        self.assertLess(next(i for i, s in enumerate(said) if " answers right on " in s), said.index("Repair 1 wins: the smallest change that gets everything right."))
+
+    def test_a_repaired_copy_that_still_tells_mum_is_a_failure(self):
+        """The repair is put on the broken copy, and she asks once more. Only then it counts."""
+        real, mended = self.fleet.draft, []
+
+        def draft(files, to, ask, events):
+            return "Rome, here we come! Kemal is at home at 09:30." if mended else real(files, to, ask, events)
+
+        def mend(name, incident):
+            mended.append(name)
+
+        with mock.patch.object(self.fleet, "draft", draft), mock.patch.object(copies, "mend", mend):
+            passed, lines = self.practice("update")
+        self.assertEqual((passed, lines[-1]["status"], lines[-1]["after"]["ok"], len(mended)), (False, "wrong", False, 1))
 
     def test_the_healer_is_not_told_which_break_it_was(self):
         for kind in copies.BREAKS:
@@ -194,12 +221,16 @@ class Watching(unittest.TestCase):
         start, *_, done = self.live.watch("tidy", "a", True)
         self.assertEqual((start["how"], start["at"], done), ("recorded", "2026-12-27T10:00:00+00:00", GOOD))
         self.assertEqual(self.live.tally()["runs"], 0)  # and it isn't counted as one of this page's
+        for at, shown in (("2026-12-27T09:00:00+00:00", "2026-12-27T10:00:00+00:00"), ("2026-12-27T11:00:00+00:00", "2026-12-27T11:00:00+00:00")):
+            self.live._path().write_text(json.dumps({"tidy": {"runs": 1, "repaired": 1, "last": {"at": at, "lines": [STEP, GOOD]}}}))
+            self.assertEqual(self.live.newest("tidy")["at"], shown)  # the newer one of the two
 
     def test_the_runs_that_come_with_the_code_are_whole(self):
         """One of each kind, and in each the one who may know was told."""
-        fresh = live.Live(self.live.folder, REPO / "docs" / "phase11" / "live-repairs.json")
+        fresh = live.Live(self.live.folder, REPO / "docs" / "phase14" / "live-repairs.json")
         for kind in live.RUNS:
             last = fresh.newest(kind)
+            self.assertTrue(any(x["type"] == "answer" for x in last["lines"]), kind)
             self.assertTrue(last["lines"][-1]["repaired"] and last["lines"][-1]["other"]["ok"], kind)
 
     def test_damaged_files_neither_stop_the_page_nor_give_repairs_away(self):

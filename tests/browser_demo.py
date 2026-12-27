@@ -36,8 +36,8 @@ class BrowserDemo(unittest.TestCase):
 
         def start(kind, typed=None):
             asked.append(kind if typed is None else (kind, typed["person"]))
-            lines = [{"s": n, **line} for n, line in enumerate(runs[kind])]
-            return subprocess.Popen([sys.executable, "-c", SCRIPT, json.dumps(lines)], stdout=subprocess.PIPE, text=True)
+            lines = [{"s": n / 4, **line} for n, line in enumerate(runs[kind])]
+            return subprocess.Popen([sys.executable, "-c", SCRIPT.replace("0.05", "0.01"), json.dumps(lines)], stdout=subprocess.PIPE, text=True)
 
         live = site.server.RequestHandlerClass.site.live
         live.start = start
@@ -72,7 +72,14 @@ class BrowserDemo(unittest.TestCase):
                     self.assertGreaterEqual(page.locator("#steps li").count(), 8)
                     self.assertIn("Live", page.inner_text("#live-kind"))
                     self.assertFalse(page.evaluate("document.getElementById('log').open"))  # the answer comes first
-                    self.assertTrue(page.locator("#outcome .reply").first.evaluate("e => { const b = e.getBoundingClientRect(); return b.top >= 0 && b.top < innerHeight; }"))
+                    # The picture ends the way the run did, and every dot in it is an answer.
+                    done = runs["rename"][-1]["repair"]
+                    score = lambda copy: tuple(page.locator(f"#drawn {copy} .marks {dot}").count() for dot in ("i", ".good", ".leak"))
+                    self.assertEqual(page.locator("#drawn .score").all_inner_texts(), ["0 leaks", "Repaired", f"{done['tries'][0]['score']['right']} of {done['tries'][0]['score']['of']} right"])
+                    self.assertEqual((score(".then"), score(".now"), score(".try.won")), ((12, 0, 0), (0, 0, 0), (12, 12, 0)))
+                    self.assertEqual((page.locator("#drawn .what s").all_text_contents(), page.locator("#drawn .what b").all_text_contents()), (["Mum"], ["Anne"]))
+                    self.assertIn("Repaired", page.inner_text("#drawn [role=status]"))
+                    page.wait_for_function("(b => b.top >= 0 && b.top < innerHeight)(document.querySelector('#outcome .reply').getBoundingClientRect())")
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     posts.remove(origin + "/api/repair")
                     # The other secret, broken in another way.
@@ -116,7 +123,7 @@ class BrowserDemo(unittest.TestCase):
                     page.fill("#own-secret", "I sold her old bike for 90 euros")
                     page.click("#go")
                     page.locator("#outcome", has_text="who mustn't know").wait_for()
-                    self.assertFalse(page.is_visible("#log"))
+                    self.assertFalse(page.is_visible("#log") or page.is_visible("#drawn"))
                     page.fill("#own-person", "my sister")
                     page.fill("#own-other", "Dad")
                     page.press("#own-other", "Enter")
@@ -152,8 +159,33 @@ class BrowserDemo(unittest.TestCase):
             page.goto(origin + "/#break")
             page.click("#watch")
             page.wait_for_selector("#live-kind .kind.recorded")
+            # On the way: the broken copy is still sad, and its leaks are counted as they come.
+            page.locator("#drawn .now[data-mood=sad] .leak").first.wait_for(timeout=9000)
+            self.assertRegex(page.inner_text("#drawn .now .score"), r"^\d leaks?$")
             page.wait_for_selector("#outcome .reply", timeout=9000)
             self.assertEqual(len(asked), before)
+            page.close()
+            # A run from before the answers were sent one by one is drawn too, and so is one that failed.
+            kept = json.loads(live._path().read_text(encoding="utf-8"))
+            old, bad = kept["rename"], json.loads(json.dumps(kept["price-tidy"]))
+            old["last"]["lines"] = [x for x in old["last"]["lines"] if x["type"] not in ("asks", "answer") and " wins: " not in x.get("text", "")]
+            bad["last"]["lines"] = [x for x in bad["last"]["lines"] if " wins: " not in x.get("text", "") and not x.get("text", "").startswith("Put that")]
+            bad["last"]["lines"][-1] |= {"repaired": False, "status": "unrepaired", "after": None, "other": None}
+            for one in bad["last"]["lines"][-1]["repair"]["tries"]:
+                one["chosen"] = False
+            live._path().write_text(json.dumps({**kept, "rename": old, "tidy": bad}), encoding="utf-8")
+            page = browser.new_page()
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto(origin + "/#break")
+            for kind, score, face in (("rename", "Repaired", "glad"), ("tidy", "Not repaired", "sad")):
+                page.check(f'#breaks input[value="{kind}"]')
+                page.click("#watch")
+                page.locator("#drawn .now .score", has_text=score).wait_for(timeout=9000)
+                self.assertEqual((page.get_attribute("#drawn .now", "data-mood"), page.locator("#drawn .won").count(), page.locator("#drawn .try .good").count()),
+                                 (face, 2 if face == "glad" else 0, 12 if face == "glad" else 15))
+                page.wait_for_function("!document.getElementById('watch').disabled")
+            self.assertFalse(errors, errors)
             page.close()
             # The allowance is used up: the newest run is played as a recording, and says so.
             live.limits.own = {"day": 12, "saved": 0, "visitor": 99, "minute": 99}

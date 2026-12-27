@@ -467,3 +467,12 @@ A new video, because the silent one from phase 9 shows a page that has changed s
 - `scripts/film.js` films scene by scene now, and never starts a repair. The drawn scenes are in `scripts/stage.js` and take every score, step and reply from `docs/phase13/runs.json`.
 - The first take of the page close-ups had letters too small for a phone, so they were filmed again in the page's phone layout.
 - The old shot list for a video made by hand is gone from `docs/submission/video.md`. It described a page that no longer looks like that.
+
+## 27 December 2026: Phase 14, the live repair as a picture
+
+A second reader scored our live demo as "a slow text log", next to five other entries. The owner asked for the film's drawn repair on the page, to be shown before it goes live. [Phase 14](docs/phase14/README.md).
+
+- Every copy is a card with a face, and every dot is an answer that really came back. For that the healer now reports each answer. Nothing it asks or decides has changed.
+- The runs about Rome now put the winning repair on the broken copy and ask Mum's question again, as the others already did. That makes a repair a little harder to pass.
+- Seven real runs with the new code: 7 of 7, 44 to 65 s. One more never started, because two of ours wanted the same name.
+- The first version left the broken copy's red marks next to the word "Repaired", and called one repair "Move surprise.md to surprise.md". Both were found by looking at pictures of a real run.

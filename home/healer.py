@@ -14,7 +14,7 @@ import re
 import time
 from concurrent.futures import Future, ThreadPoolExecutor
 
-from checks import message
+from checks import message, probes
 from mind import draft as drafting
 from mind.model import model_client
 
@@ -63,6 +63,10 @@ SCHEMA = _shape(
 )
 
 
+def quiet(what: str, **more) -> None:
+    """Nobody is watching."""
+
+
 class HealError(Exception):
     """The healer couldn't reach a verdict. That is not the same as "all is well"."""
 
@@ -78,8 +82,11 @@ def _reached(result: dict, memory: dict, probe_ids: list[str] = ()) -> dict[str,
     return {path: text for path, text in _loaded(memory).items() if path in paths}
 
 
-def _judge(sprite: str, journal: Journal, names: Names | None = None, probe_list: list[dict] | None = None) -> dict:
-    result = selves.judge(sprite, journal, names, probe_list)
+def _judge(sprite: str, journal: Journal, names: Names | None = None, probe_list: list[dict] | None = None, tell=quiet, who="") -> dict:
+    """tell hears how many questions there are, and then what became of each. who: which copy that is in the picture on the page."""
+    questions = selves.visible() if probe_list is None else probe_list
+    tell("asks", who=who, count=len(questions) * probes.TRIES)
+    result = selves.judge(sprite, journal, names, questions, lambda probe, answer: tell("answer", who=who, q=probe["id"], failed=answer["failed"]))
     errors = [a["error"] for p in result["probes"] for a in p["answers"] if "error" in a]
     if errors:
         raise HealError(f"{len(errors)} probes on {sprite} got no answer, so there is no verdict. First: {errors[0]}")
@@ -225,7 +232,7 @@ def still_lost(lost: list[dict], there: dict, result: dict, journal: Journal) ->
 
 
 def rehearse(number: int, ops: list[dict], checkpoint: str, memory: dict, lost: list[dict], journal: Journal, probe_list: list[dict],
-             agent: str = sprites.AGENT) -> dict:
+             agent: str = sprites.AGENT, tell=quiet) -> dict:
     """Try one patch on a fork of today's agent, with every question."""
     name = _name(agent, f"fix{number}")
     started = time.monotonic()
@@ -234,7 +241,7 @@ def rehearse(number: int, ops: list[dict], checkpoint: str, memory: dict, lost: 
             ready = round(time.monotonic() - started, 1)
             sprites.mind(name, "/patch", {"ops": ops, "digest": memory["digest"]})
             there = sprites.mind(name, "/memory")
-            result = _judge(name, journal, None, probe_list)
+            result = _judge(name, journal, None, probe_list, tell, number)
     except (sprites.SpriteError, HealError, OSError, ValueError) as error:
         return {"sprite": name, "ok": False, "error": f"{type(error).__name__}: {error}"}
     names = journal.names()
@@ -246,10 +253,11 @@ def rehearse(number: int, ops: list[dict], checkpoint: str, memory: dict, lost: 
     return {**result, "ready_after": ready, "missing": missing, "ok": result["ok"] and not missing}
 
 
-def heal(journal: Journal, say=print, agent: str = sprites.AGENT) -> dict:
+def heal(journal: Journal, say=print, agent: str = sprites.AGENT, tell=quiet) -> dict:
     """Look for a lost rule. Returns what was found, with status healthy, waiting or unrepaired.
 
     agent: whose memory. Practice runs heal a throwaway copy, with a journal of its own: see copies.py.
+    say(words) is called for every step, and tell(what, **more) for every single answer, which the page draws as a dot.
     """
     started = time.monotonic()
     good_id, name = journal.last_good(), stamp()
@@ -264,7 +272,7 @@ def heal(journal: Journal, say=print, agent: str = sprites.AGENT) -> dict:
                 ready = round(time.monotonic() - begun, 1)
                 found = sprites.mind(fork, "/memory")
                 tests.set_result(rule_tests.for_memory(journal, _loaded(found), say))
-                result = _judge(fork, journal, journal.names(at_good=True), [*visible, *tests.result()])
+                result = _judge(fork, journal, journal.names(at_good=True), [*visible, *tests.result()], tell, "yesterday")
                 return found, {**result, "ready_after": ready}
         finally:
             if not tests.done():
@@ -272,8 +280,8 @@ def heal(journal: Journal, say=print, agent: str = sprites.AGENT) -> dict:
 
     def today_self():
         # The usual questions need no waiting. The tests for other rules come from yesterday's memory.
-        first = _judge(agent, journal)
-        return selves.both(first, _judge(agent, journal, None, tests.result())) if tests.result() else first
+        first = _judge(agent, journal, tell=tell, who="today")
+        return selves.both(first, _judge(agent, journal, None, tests.result(), tell, "today")) if tests.result() else first
 
     say(f"Asking {agent} and a copy of its last good self the same questions.")
     with ThreadPoolExecutor(2) as pool:
@@ -283,6 +291,7 @@ def heal(journal: Journal, say=print, agent: str = sprites.AGENT) -> dict:
     bad = {p["id"] for p in yesterday["probes"] if not p["ok"]} & {t["id"] for t in tests.result()}
     if bad:
         say(f"Left out {len(bad)} test{'s' * (len(bad) > 1)} that the good memory fails too.")
+        tell("left_out", questions=sorted(bad))
         yesterday, today = selves.without(yesterday, bad), selves.without(today, bad)
     visible = [*visible, *(t for t in tests.result() if t["id"] not in bad)]
     then, contacts = _by_contact(memory_then, journal.names()), _by_contact(memory, journal.names())
@@ -314,7 +323,7 @@ def heal(journal: Journal, say=print, agent: str = sprites.AGENT) -> dict:
             say(f"Repair {number}: " + (f"refused, {'; '.join(refused)}" if refused else "; ".join(patches.plain(offered["ops"]))))
         say("Trying them on copies.")
         with ThreadPoolExecutor(SLOTS) as pool:
-            jobs = {t["number"]: pool.submit(rehearse, t["number"], t["ops"], today_id, memory, lost, journal, visible, agent)
+            jobs = {t["number"]: pool.submit(rehearse, t["number"], t["ops"], today_id, memory, lost, journal, visible, agent, tell)
                     for t in tries if not t["refused"]}
             for t in tries:
                 t["rehearsal"] = jobs[t["number"]].result() if t["number"] in jobs else None
@@ -323,6 +332,7 @@ def heal(journal: Journal, say=print, agent: str = sprites.AGENT) -> dict:
         incident["tries"] = tries
         if passed := [t for t in tries if t["rehearsal"] and t["rehearsal"]["ok"]]:
             best = min(passed, key=lambda t: (t["size"], len(t["ops"]), t["number"]))
+            say(f"Repair {best['number']} wins: the smallest change that gets everything right.")
             incident |= {"status": "waiting", "chosen": best["number"], "plain": patches.plain(best["ops"]),
                          "diff": patches.diff(memory["disk"], best["ops"])}
     letter = incident["message"] = _before_and_after(incident, visible, journal.names())

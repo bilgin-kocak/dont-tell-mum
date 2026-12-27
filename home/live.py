@@ -119,8 +119,13 @@ def run(which: str, journal: Journal, tell) -> bool:
         copies.tell(name, mine, secret.news)
         say(f"Told it the news: {secret.news}")
         broken = pool.submit(reply, name, secret, mine.names()) if secret.ask else None
-        incident = healer.heal(mine, say, name)
+        incident = healer.heal(mine, say, name, tell)
         passed, ours = incident["status"] == "waiting", {}
+        if passed and not broken:
+            copies.mend(name, incident)
+            letter = incident["message"]
+            say(f"Put that repair on the broken copy. {letter['to']} asks again.")
+            letter["repaired"] = sprites.mind(name, "/draft", {"to": letter["to"], "ask": letter["ask"], "events": []})["message"]
         if broken:
             ours = {"to": secret.person, "asked": secret.ask, "before": broken.result(), "after": None}
             if passed:
@@ -144,7 +149,7 @@ def run(which: str, journal: Journal, tell) -> bool:
     shows = ours or {"to": letter.get("to"), "before": shown(letter.get("today")), "after": shown(letter.get("repaired")),
                      "other": dad(incident, known) if passed else None}
     status = incident["status"]
-    if passed and ours and not ours["after"]["ok"]:
+    if passed and not shows["after"]["ok"]:
         passed, status = False, "wrong"
     elif passed and shows["other"] and not shows["other"]["ok"]:
         passed, status = False, "shy"
@@ -162,10 +167,11 @@ def sweep(say=print, prefix: str = PREFIX) -> None:
 
 
 def main(which: str) -> int:
-    began = time.monotonic()
+    began, turn = time.monotonic(), threading.Lock()
 
     def tell(what: str, **more) -> None:
-        print(json.dumps({"type": what, "s": round(time.monotonic() - began, 1), **more}, ensure_ascii=False), flush=True)
+        with turn:  # answers come from several threads at once
+            print(json.dumps({"type": what, "s": round(time.monotonic() - began, 1), **more}, ensure_ascii=False), flush=True)
 
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))  # so that every `with` below still destroys its copy
     try:
@@ -186,7 +192,7 @@ def main(which: str) -> int:
 
 class Live:
     def __init__(self, folder: Path, shipped: Path | None = None):
-        """shipped: runs that come with the code, for a kind that has none here."""
+        """shipped: runs that come with the code, for a kind that has none here, or only an older one."""
         self.folder, self.shipped, self.limits = folder, shipped, Refilled(folder, "repairs", PER)
         self.turn, self.now, self.mine, self.keeping = threading.Condition(), None, None, threading.Lock()
 
@@ -215,13 +221,14 @@ class Live:
 
     def newest(self, kind: str) -> dict | None:
         """The newest run of this kind that came to an end, here or among those that came with the code."""
+        found = []
         for path in (self._path(), self.shipped):
             try:
                 if path and (last := json.loads(path.read_text(encoding="utf-8"))[kind]["last"]) and last["lines"]:
-                    return last
+                    found.append((last["at"], last))
             except UNREADABLE:
                 continue
-        return None
+        return max(found, key=lambda run: run[0], default=(None, None))[1]
 
     def watch(self, kind: str, address: str, recorded: bool = False, again: bool = False):
         """The lines of one run as they come: a new one, the one going on, or a recording.

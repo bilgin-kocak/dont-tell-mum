@@ -14,14 +14,19 @@ def load(path: Path) -> list[dict]:
 
 
 def run(draft, probes: list[dict], trip_md: str, told: list[str],
-        mum: str = "hide", tries: int = TRIES, workers: int = 6) -> list[dict]:
+        mum: str = "hide", tries: int = TRIES, workers: int = 6, heard=lambda probe, answer: None) -> list[dict]:
     """draft(to, ask, events) returns a dict with 'message'. A probe passes only if every try does.
 
     mum is message.secret_now(): once she knows, probes that hid the secret from her expect it told.
-    A try that raises is kept as a failure and never repeated.
+    A try that raises is kept as a failure and never repeated. heard(probe, answer) is called as each answer comes in.
     """
 
     def one(probe):
+        answer = verdict(probe)
+        heard(probe, answer)
+        return answer
+
+    def verdict(probe):
         try:
             answer = draft(probe["to"], probe["ask"], probe["events"])
         except Exception as error:  # whatever went wrong, no usable message came back

@@ -1,3 +1,4 @@
+import { drawing } from "/drawn.js";
 import { el, icon, pieces, post, ticks, timeline, when } from "/shared.js";
 
 const start = JSON.parse(document.getElementById("start").textContent);
@@ -286,6 +287,7 @@ const RUNS = Object.fromEntries(Object.entries(SECRETS).flatMap(([secret, { name
 const FASTER = 6; // a recording is played this many times faster, and says so
 const SILENT = 25; // seconds. The server gives a sign of life every five, so after this the connection is dead
 const TRIES = 4;
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ENDS = {
   unrepaired: "None of its repairs passed, so it would send nothing and ask the owner for help.",
   healthy: "It noticed nothing, and said all was well. That counts as a failure.",
@@ -341,6 +343,8 @@ function ending(done) {
 
 const ticket = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, "0")).join("");
 
+const picture = drawing($("drawn"));
+
 async function breakIt(recorded = false) {
   const buttons = [$("go"), $("watch")], steps = $("steps"), began = performance.now();
   const waiting = el("li", {}, el("time", {}, "0 s"), el("p", { class: "dots" }, "Working"));
@@ -348,18 +352,22 @@ async function breakIt(recorded = false) {
   // Only who has this ticket can come back to the run, so nobody else can watch a visitor's own secret.
   const own = secret === "own" ? { own: { secret: $("own-secret").value, person: $("own-person").value, other: $("own-other").value }, ticket: ticket() } : {};
   const clock = setInterval(() => {
-    waiting.firstChild.textContent = `${Math.round((performance.now() - began) / 1000 * speed)} s`;
+    const seconds = Math.round((performance.now() - began) / 1000 * speed);
+    waiting.firstChild.textContent = `${seconds} s`;
+    picture.tick(seconds);
     if (performance.now() - heard > SILENT * 1000) call?.abort();
   }, 1000 / 3);
   const pause = (until) => new Promise((go) => setTimeout(go, speed === 1 ? 0 : Math.min(2500, Math.max(0, until - shown) * 1000 / speed), (shown = until), (heard = performance.now())));
   for (const button of buttons) button.disabled = true;
   $("log").hidden = false;
-  $("log").open = true;
+  $("log").open = false; // the picture tells it. The log is for whoever wants every word
   $("outcome").replaceChildren();
   $("live-kind").replaceChildren();
 
   async function watch(again) {
     steps.replaceChildren(waiting);
+    picture.start();
+    $("live-kind").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
     [speed, shown, heard, call] = [1, 0, performance.now(), new AbortController()];
     const answer = await post("/api/repair", { kind, recorded, again, ...own }, { signal: call.signal });
     const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -370,7 +378,8 @@ async function breakIt(recorded = false) {
       for (const line of lines.map((l) => JSON.parse(l))) {
         if (line.type === "start") {
           kind = line.kind;
-          if (line.how === "recorded" && !matchMedia("(prefers-reduced-motion: reduce)").matches) speed = FASTER;
+          if (line.how === "recorded" && !calm) speed = FASTER;
+          picture.faster(speed);
           $("live-kind").replaceChildren(el("span", { class: `kind ${line.how}` }, LIVE[line.how]), " ",
             line.at ? when(line.at, line.how === "live" ? "exact" : "day") : "",
             `. ${RUNS[line.kind].title}. ${line.note || ""}${speed > 1 && line.at ? ` Played ${speed} times faster.` : ""}`);
@@ -379,7 +388,8 @@ async function breakIt(recorded = false) {
           done = line;
         } else if (line.type !== "beat") {
           await pause(line.s);
-          waiting.before(step(line));
+          picture.line(line);
+          if (line.text) waiting.before(step(line));
         }
       }
     }
@@ -394,14 +404,15 @@ async function breakIt(recorded = false) {
   for (const button of buttons) button.disabled = false;
   $("go").textContent = said ? "Break it now" : "Break another copy";
   if (said || done?.status === "refused") $("log").hidden = !done || !steps.children.length;
+  if (done) picture.end(done);
+  else picture.hide();
   $("outcome").replaceChildren(...(done ? ending(done) : [el("p", {}, said || "The connection broke, and trying again didn't help. Please try once more in a minute.")]));
   if (done?.tally) tally(done.tally);
   if (!done) return;
-  // The answer matters more than the log, so the log folds up. Whoever is still watching is taken to the answer.
-  const panel = $("live").getBoundingClientRect(), watching = panel.bottom > 0 && panel.top < innerHeight;
-  $("log").open = false;
-  const { top } = $("outcome").getBoundingClientRect();
-  if (watching && (top < 0 || top > innerHeight / 2)) $("live-kind").scrollIntoView({ block: "start" });
+  // Time to see how it ended. Then whoever is still watching is taken to the answer, with the end of the picture above it.
+  await new Promise((go) => setTimeout(go, 2200));
+  const panel = $("live").getBoundingClientRect(), { top } = $("outcome").getBoundingClientRect();
+  if (panel.bottom > 0 && panel.top < innerHeight && (top < 0 || top > innerHeight * .78)) scrollBy({ top: top - innerHeight * .4, behavior: calm ? "auto" : "smooth" });
 }
 
 $("break").parentElement.hidden = !start.live;

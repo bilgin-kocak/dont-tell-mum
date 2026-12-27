@@ -161,6 +161,7 @@ class Own(test_phase8.Copies):
     # Written for the trip, and tried on it in test_phase8.
     test_a_check_ends_when_yesterday_s_copy_cannot_start = None
     test_a_repair_that_does_not_work_is_reported_as_one = None
+    test_a_repaired_copy_that_still_tells_mum_is_a_failure = None  # it has one of its own, about another secret
     test_a_rule_that_is_gone_is_found_even_if_every_answer_was_lucky = None
     test_a_healer_that_notices_nothing_is_a_failure_and_not_a_crash = None
     test_another_person_and_another_file_can_be_broken_too = None

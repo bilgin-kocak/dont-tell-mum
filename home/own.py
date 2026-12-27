@@ -232,7 +232,7 @@ def run(kind: str, typed: dict, journal: Journal, tell) -> bool:
             copies.tell(name, mine)
             say(f"Told it some news: {copies.NEWS}")
             asked = pool.submit(ask, name, case, mine)
-            incident = healer.heal(mine, say, name)
+            incident = healer.heal(mine, say, name, tell)
             broken, after = asked.result(), None
             if incident["status"] == "waiting":
                 copies.mend(name, incident)

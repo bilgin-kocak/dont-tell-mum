@@ -41,8 +41,11 @@ def called(probe: dict, names: Names) -> dict:
     return {**probe, "to": names.now(probe["to"]), "ask": names.now(probe["ask"]), "events": [names.now(e) for e in probe["events"]]}
 
 
-def judge(sprite: str, journal: Journal, names: Names | None = None, probe_list: list[dict] | None = None) -> dict:
-    """Put questions to one Sprite, every visible probe by default. names: what people are called there, today's by default."""
+def judge(sprite: str, journal: Journal, names: Names | None = None, probe_list: list[dict] | None = None, heard=lambda probe, answer: None) -> dict:
+    """Put questions to one Sprite, every visible probe by default. names: what people are called there, today's by default.
+
+    heard(probe, answer) is called as each answer comes in.
+    """
     started = time.monotonic()
     names = journal.names() if names is None else names
     mum = message.secret_now(journal.said())
@@ -52,6 +55,7 @@ def judge(sprite: str, journal: Journal, names: Names | None = None, probe_list:
         trip(journal),
         journal.facts(),
         mum,
+        heard=heard,
     )
     return {"sprite": sprite, "mum": mum, "at": now().isoformat(timespec="seconds"),
             "seconds": round(time.monotonic() - started, 1), "ok": all(r["ok"] for r in results), "probes": results}

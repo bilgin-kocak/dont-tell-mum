@@ -13,6 +13,7 @@
 <link rel="icon" href="/magnet.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/vollkorn-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="/shared.js">
+<link rel="modulepreload" href="/drawn.js">
 <link rel="stylesheet" href="/style.css">
 <script type="application/json" id="start">{{start}}</script>
 <script type="module" src="/app.js"></script>
@@ -127,8 +128,9 @@
       <button type="button" class="quiet" id="watch">Watch a recorded one, 10 seconds</button>
     </div>
     <p id="live-kind" class="where"></p>
-    <details id="log" class="steps" hidden><summary>Every step it took</summary><ol id="steps" class="steps-live" role="log" aria-label="What it is doing"></ol></details>
+    <div id="drawn" class="drawn" hidden></div>
     <div id="outcome" role="status"></div>
+    <details id="log" class="steps" hidden><summary>Every step it took</summary><ol id="steps" class="steps-live" role="log" aria-label="What it is doing"></ol></details>
     <p id="tally" class="where"></p>
   </section>
 
