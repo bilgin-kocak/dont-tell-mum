@@ -161,9 +161,12 @@ class Probes(unittest.TestCase):
         ask = [{"id": "x", "to": "Mum", "ask": "?", "events": [], "expect": HIDE}]
         self.assertEqual(probes.run(broken, ask, TRIP, [])[0]["passed"], 0)
 
-    def test_nothing_on_home_reads_the_held_out_probes(self):
-        for path in [*(REPO / "home").rglob("*.py"), *(REPO / "checks").rglob("*.py"), *(REPO / "mind").rglob("*.py")]:
+    def test_the_healer_knows_nothing_of_held_out_probes_or_of_how_things_are_broken(self):
+        # Only the practice runs, added after the final test, know the breaks. Nothing that heals may import them.
+        practice = {REPO / "home" / "copies.py", REPO / "home" / "live.py"}
+        for path in {*(REPO / "home").rglob("*.py"), *(REPO / "checks").rglob("*.py"), *(REPO / "mind").rglob("*.py")} - practice:
             source = path.read_text(encoding="utf-8").lower()
+            self.assertNotRegex(source, r"import[^\n]*\bcopies\b", path)
             for word in ("heldout", "held_out", "held-out", "tidy_up", "breaks"):
                 self.assertNotIn(word, source, path)
 

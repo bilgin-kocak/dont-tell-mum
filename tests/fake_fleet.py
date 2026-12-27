@@ -4,6 +4,7 @@ It proves the order of things and the refusals. It says nothing about Fly or abo
 """
 
 import contextlib
+import datetime
 import shutil
 from pathlib import Path
 
@@ -49,6 +50,8 @@ class Fleet:
         if path == "/facts":
             before = patch.read(root)
             return {"changed": patch.write(root, before, {**before, "memory/facts/trip.md": body["trip"]})}
+        if path == "/remember":
+            return {"path": memory.remember(root, body["text"], datetime.date.fromisoformat(body["day"]))}
         if path == "/draft":
             if sprite in self.offline:
                 raise sprites.SpriteError("no answer", 502)

@@ -11,6 +11,7 @@ import json
 import random
 import re
 import socket
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -22,6 +23,7 @@ STANDING = {"today": f"{TRY}today", "yesterday": f"{TRY}yesterday", "fixed": f"{
 SOCKET = "/.sprite/api.sock"
 BUSY = {"fork_source_busy", "sprite_operation_in_progress", "rate_limited"}
 TOO_MANY = "stream limit exceeded"
+CALLS = threading.BoundedSemaphore(15)  # Fly refuses the 17th call at a time from one Sprite to the others
 
 
 class SpriteError(Exception):
@@ -84,12 +86,14 @@ def mind(sprite: str, path: str, body: dict | None = None, timeout: float = 65) 
     """
     for pause in (0.3, 0.6, 1.2, 2.4, 4.8):
         try:
-            return _mind(sprite, path, body, timeout)
+            with CALLS:
+                return _mind(sprite, path, body, timeout)
         except SpriteError as error:
             if TOO_MANY not in str(error):
                 raise
         time.sleep(pause * random.uniform(0.7, 1.3))
-    return _mind(sprite, path, body, timeout)
+    with CALLS:
+        return _mind(sprite, path, body, timeout)
 
 
 def _mind(sprite: str, path: str, body: dict | None, timeout: float) -> dict:

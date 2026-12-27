@@ -1,7 +1,8 @@
 """Keep one visitor, or a busy day, from using up the model budget.
 
 A round is one question put to all three selves: three model calls, about 1.2 cents. Visitors are
-told apart by the address Fly reports. It is kept only in memory, as a salted hash.
+told apart by the address Fly reports. It is kept only in memory, as a salted hash. Live repairs
+are counted the same way, with limits of their own: see live.py.
 """
 
 import hashlib
@@ -21,7 +22,8 @@ PER_MINUTE = int(os.environ.get("ROUNDS_PER_MINUTE", "10"))  # for one visitor
 
 
 class Limits:
-    def __init__(self, folder: Path):
+    def __init__(self, folder: Path, name: str = "rounds", per: dict | None = None):
+        self.name, self.own = name, per
         self.folder, self.lock, self.salt = folder, threading.Lock(), secrets.token_bytes(16)
         self.recent, self.visits, self.day = defaultdict(deque), defaultdict(int), None
 
@@ -36,20 +38,24 @@ class Limits:
             last = self.recent[who]
             while last and last[0] < time.monotonic() - 60:
                 last.popleft()
-            if len(last) >= PER_MINUTE:
+            if len(last) >= self.per["minute"]:
                 return "minute"
-            if self.visits[who] >= PER_VISITOR:
+            if self.visits[who] >= self.per["visitor"]:
                 return "visitor"
             used = self.used(today)
-            if used >= PER_DAY:
+            if used >= self.per["day"]:
                 return "day"
             last.append(time.monotonic())
             self.visits[who] += 1
             self._write(today, used + 1)  # on disk, because a Sprite can lose its memory when it sleeps
             return None
 
+    @property
+    def per(self) -> dict:
+        return self.own or {"day": PER_DAY, "visitor": PER_VISITOR, "minute": PER_MINUTE}
+
     def _file(self, day: str) -> Path:
-        return self.folder / f"rounds-{day}.json"
+        return self.folder / f"{self.name}-{day}.json"
 
     def used(self, day: str) -> int:
         try:

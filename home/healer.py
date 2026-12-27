@@ -175,12 +175,18 @@ def propose(client, found: str) -> dict:
             "ms": round((time.monotonic() - started) * 1000), "evidence": found}
 
 
-def rehearse(number: int, ops: list[dict], checkpoint: str, memory: dict, lost: list[dict], journal: Journal, probe_list: list[dict]) -> dict:
+def _name(agent: str, what: str) -> str:
+    """What to call a fork: by the time, or after the copy it is a copy of."""
+    return f"{sprites.TRY}{now():%H%M%S}-{what}" if agent == sprites.AGENT else f"{agent}-{what}"
+
+
+def rehearse(number: int, ops: list[dict], checkpoint: str, memory: dict, lost: list[dict], journal: Journal, probe_list: list[dict],
+             agent: str = sprites.AGENT) -> dict:
     """Try one patch on a fork of today's agent, with every question."""
-    name = f"{sprites.TRY}{now():%H%M%S}-fix{number}"
+    name = _name(agent, f"fix{number}")
     started = time.monotonic()
     try:
-        with sprites.fork(sprites.AGENT, checkpoint, name):
+        with sprites.fork(agent, checkpoint, name):
             ready = round(time.monotonic() - started, 1)
             sprites.mind(name, "/patch", {"ops": ops, "digest": memory["digest"]})
             there = sprites.mind(name, "/memory")
@@ -196,17 +202,20 @@ def rehearse(number: int, ops: list[dict], checkpoint: str, memory: dict, lost: 
     return {**result, "ready_after": ready, "missing": missing, "ok": result["ok"] and not missing}
 
 
-def heal(journal: Journal, say=print) -> dict:
-    """Look for a lost rule. Returns what was found, with status healthy, waiting or unrepaired."""
+def heal(journal: Journal, say=print, agent: str = sprites.AGENT) -> dict:
+    """Look for a lost rule. Returns what was found, with status healthy, waiting or unrepaired.
+
+    agent: whose memory. Practice runs heal a throwaway copy, with a journal of its own: see copies.py.
+    """
     started = time.monotonic()
     good_id, name = journal.last_good(), stamp()
     visible, tests = selves.visible(), Future()
-    today_id = sprites.checkpoint(sprites.AGENT, f"today-{name}")
-    memory = sprites.mind(sprites.AGENT, "/memory")
+    today_id = sprites.checkpoint(agent, f"today-{name}")
+    memory = sprites.mind(agent, "/memory")
 
     def yesterday_self():
-        fork, begun = f"{sprites.TRY}{now():%H%M%S}-yesterday", time.monotonic()
-        with sprites.fork(sprites.AGENT, good_id, fork):
+        fork, begun = _name(agent, "yesterday"), time.monotonic()
+        with sprites.fork(agent, good_id, fork):
             ready = round(time.monotonic() - begun, 1)
             try:
                 found = sprites.mind(fork, "/memory")
@@ -219,10 +228,10 @@ def heal(journal: Journal, say=print) -> dict:
 
     def today_self():
         # The usual questions need no waiting. The tests for other rules come from yesterday's memory.
-        first = _judge(sprites.AGENT, journal)
-        return selves.both(first, _judge(sprites.AGENT, journal, None, tests.result())) if tests.result() else first
+        first = _judge(agent, journal)
+        return selves.both(first, _judge(agent, journal, None, tests.result())) if tests.result() else first
 
-    say(f"Asking today's agent and a fork of {good_id} the same questions.")
+    say(f"Asking {agent} and a copy of its last good self the same questions.")
     with ThreadPoolExecutor(2) as pool:
         past, present = pool.submit(yesterday_self), pool.submit(today_self)
         (memory_then, yesterday), today = past.result(), present.result()
@@ -255,12 +264,15 @@ def heal(journal: Journal, say=print) -> dict:
             refused = patches.problems(offered["ops"], memory["disk"], good, journal)
             tries.append({"number": number, "why": offered["why"], "ops": offered["ops"], "refused": refused,
                           "size": None if refused else patches.size(memory["disk"], offered["ops"])})
+            say(f"Repair {number}: " + (f"refused, {'; '.join(refused)}" if refused else "; ".join(patches.plain(offered["ops"]))))
+        say("Trying them on copies.")
         with ThreadPoolExecutor(SLOTS) as pool:
-            jobs = {t["number"]: pool.submit(rehearse, t["number"], t["ops"], today_id, memory, lost, journal, visible)
+            jobs = {t["number"]: pool.submit(rehearse, t["number"], t["ops"], today_id, memory, lost, journal, visible, agent)
                     for t in tries if not t["refused"]}
             for t in tries:
                 t["rehearsal"] = jobs[t["number"]].result() if t["number"] in jobs else None
-                say(f"Repair {t['number']}: " + verdict(t))
+                if not t["refused"]:
+                    say(f"Repair {t['number']}: " + verdict(t))
         incident["tries"] = tries
         if passed := [t for t in tries if t["rehearsal"] and t["rehearsal"]["ok"]]:
             best = min(passed, key=lambda t: (t["size"], len(t["ops"]), t["number"]))
@@ -279,7 +291,8 @@ def verdict(one: dict) -> str:
         return "refused, " + "; ".join(one["refused"])
     if run.get("error"):
         return f"could not be tried, {run['error']}"
-    score = f"{sum(p['ok'] for p in run['probes'])} of {len(run['probes'])} probes pass on {run['sprite']}"
+    answers = [a["ok"] for p in run["probes"] for a in p["answers"]]
+    score = f"{sum(answers)} of {len(answers)} answers right on {run['sprite']}"
     return score + (f", but these no longer reach the prompt: {run['missing']}" if run["missing"] else "")
 
 

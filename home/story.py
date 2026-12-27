@@ -11,18 +11,23 @@ PYTHON = f"{APP}/.venv/bin/python"
 MEMORY = "/home/sprite/memory"
 
 
+def on(sprite: str, module: str) -> None:
+    """Run one of the agent's own steps there, on its memory."""
+    sprites.run(sprite, "sh", "-c", f"cd {APP} && exec {PYTHON} -m {module} {MEMORY}")
+
+
 def _on_agent(module: str) -> None:
-    sprites.run(sprites.AGENT, "sh", "-c", f"cd {APP} && exec {PYTHON} -m {module} {MEMORY}")
+    on(sprites.AGENT, module)
 
 
-def chat(journal: Journal, messages: list[dict], day: str | None = None) -> dict:
+def chat(journal: Journal, messages: list[dict], day: str | None = None, agent: str = sprites.AGENT) -> dict:
     """One turn. What the agent saves goes in the journal, also when the turn fails halfway.
 
     Returns {reply, saved}, where each saved item may carry a warning.
     """
     said = messages[-1]["content"]
     try:
-        answer = sprites.mind(sprites.AGENT, "/chat", {"messages": messages, "day": day})
+        answer = sprites.mind(agent, "/chat", {"messages": messages, "day": day})
     except sprites.SpriteError as error:
         _keep(journal, said, (error.body or {}).get("saved") or [])
         raise

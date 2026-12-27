@@ -2,8 +2,9 @@
 
     python -m home.server
 
-The public side can do three things: ask the three frozen forks for messages, wake them, and let a
-fork try to reach Box. It can't write to any memory, and it never talks to dtm-agent.
+The public side can do four things: ask the three frozen forks for messages, wake them, let a fork try
+to reach Box, and start a repair on a copy made for it (live.py). It never writes to dtm-agent or to
+the three forks, and nothing a visitor types reaches any memory.
 """
 
 import ipaddress
@@ -21,6 +22,7 @@ from pathlib import Path
 from . import box, demo, healer, lock, sprites
 from .journal import Journal, now
 from .limits import Limits
+from .live import Live
 from .owner import Office
 from .password import Sessions
 
@@ -53,6 +55,7 @@ class Site:
         self.proof, self.replays = (json.loads((WEB / f"{n}.json").read_text(encoding="utf-8")) for n in ("proof", "replays"))
         self.recent, self.pool, self.rounds = {}, ThreadPoolExecutor(3 * AT_ONCE), threading.BoundedSemaphore(AT_ONCE)
         self.woken, self.box_lock, self.box_seen = 0.0, threading.Lock(), None
+        self.live = Live(self.journal.folder / "public")
         self._demo = (None, None)
 
     def demo(self) -> dict:
@@ -70,7 +73,7 @@ class Site:
         return {
             "people": list(demo.PEOPLE), "pickups": demo.PICKUPS, "first": first, "news": demo.NEWS, "old": demo.OLD,
             "max": demo.MAX_TEXT, "frozen_at": shown["at"], "selves": shown["selves"], "repair": shown["repair"]["id"],
-            "proof": self.proof, "replays": self.replays,
+            "proof": self.proof, "replays": self.replays, "live": self.live.tally(),
             "answers": [_shown(a, "recorded") for a in shown["recorded"][demo.key(first)].values()],
         }
 
@@ -184,6 +187,8 @@ class Handler(BaseHTTPRequestHandler):
         site, path = self.site, self.path
         if path == "/api/ask":
             return self.guard(lambda: self.stream(site.ask(demo.clean(body), body.get("fresh") is True, self.address())))
+        if path == "/api/repair":
+            return self.guard(lambda: self.stream(site.live.watch(str(body.get("kind")), self.address())))
         if path == "/api/wake":
             return self.guard(lambda: self.reply(202, {"ok": site.wake() is None}))
         if path == "/api/box":
@@ -318,4 +323,6 @@ def serve(port: int, journal: Journal | None = None) -> ThreadingHTTPServer:
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8080"))
     print(f"server: listening on {port}", file=sys.stderr)
-    serve(port).serve_forever()
+    server = serve(port)
+    threading.Thread(target=server.RequestHandlerClass.site.live.sweep, daemon=True).start()  # a restart can cut a run off
+    server.serve_forever()
