@@ -102,16 +102,22 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 .dots::after { content: "…"; animation: dots 1.2s steps(4) infinite; display: inline-block; width: 1.1em; overflow: hidden; vertical-align: bottom; }
 @keyframes dots { from { width: 0; } to { width: 1.1em; } }
 
-/* Two ways to inspect the evidence without changing a live message. */
-.shortcuts { display: flex; gap: .6rem; margin-top: 1.1rem; scroll-margin-top: 1rem; }
+/* A live repair on a copy, and two ways to inspect the evidence. */
+.shortcuts { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; scroll-margin-top: 1rem; }
 .shortcuts button { white-space: normal; line-height: 1.2; }
-#rename[aria-expanded=true] { background: var(--ink); border-color: var(--ink); }
+.shortcuts button[aria-expanded=true] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.steps-live { list-style: none; max-width: 56rem; }
+.steps-live > li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0 .9rem; padding: .4rem 0; border-top: 1px solid var(--seam); overflow-wrap: anywhere; }
+.steps-live time { text-align: right; font-variant-numeric: tabular-nums; color: var(--soft); }
+.steps-live .broke { font-weight: 700; color: var(--tomato); }
+.steps-live .cause { font: 400 1.15rem/1.45 var(--hand); }
 .experiment { margin-top: .75rem; padding: clamp(.9rem, 2vw, 1.5rem); border-radius: .65rem; background: var(--enamel-lit); border: 1px solid var(--seam); }
 .experiment > * + * { margin-top: .65rem; }
 .experiment > p { max-width: 48rem; }
 .experiment > a { display: inline-block; }
+#outcome > * + * { margin-top: .75rem; }
 .experiment h2 { font-size: 1.65rem; }
-#pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .75rem; }
+:is(#pair, .pair) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .75rem; }
 .reply { padding: 1rem; background: var(--paper); border-top: 3px solid var(--ink); }
 .reply h3 { display: flex; justify-content: space-between; gap: .5rem; font: 700 1.25rem/1.2 var(--plain); }
 .reply blockquote { font-size: 1.0625rem; line-height: 1.4; white-space: pre-line; }
@@ -119,7 +125,9 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 #story-title, #box-title { scroll-margin-top: 1rem; }
 @media (max-width: 40rem) {
   .shortcuts { gap: .4rem; margin-top: .7rem; }
+  #break { flex: 1 1 100%; }
   .shortcuts button { flex: auto; padding-inline: .35rem; font-size: 1rem; min-height: 2.75rem; }
+  .steps-live > li { grid-template-columns: 2.4rem minmax(0, 1fr); gap: 0 .6rem; }
   .experiment .chip span { font-size: 1rem; padding-inline: .55rem; }
 }
 

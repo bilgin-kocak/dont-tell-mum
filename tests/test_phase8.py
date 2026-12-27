@@ -18,6 +18,7 @@ from breaks import tidy_up
 from home import copies, live, sprites, story
 from home.journal import Journal
 from mind import reset, sync_contacts, upgrade_v2, upgrade_v3
+from tests import test_phase3
 from tests.test_phase2 import MOVE, NEWS, RULE, Story
 
 MODULES = {"mind.reset": reset.reset, "mind.upgrade_v2": upgrade_v2.upgrade, "mind.upgrade_v3": upgrade_v3.upgrade}
@@ -168,6 +169,34 @@ class Watching(unittest.TestCase):
         with mock.patch.object(sprites, "leftovers", lambda: names), mock.patch.object(sprites, "control", lambda name, action: gone.append((name, action))):
             SWEEP(lambda _: None)
         self.assertEqual(gone, [(n, "destroy") for n in names[1:]])
+
+
+class OnThePage(unittest.TestCase):
+    """The real server, with a pretend run behind it."""
+
+    def test_a_visitor_chooses_a_break_and_nothing_else(self):
+        site = test_phase3.Website()
+        self.addCleanup(site.doCleanups)
+        site.setUp()
+        runs = site.server.RequestHandlerClass.site.live
+        started = []
+
+        def start(kind):
+            started.append(kind)
+            return subprocess.Popen([sys.executable, "-c", SCRIPT, json.dumps([STEP, GOOD])], stdout=subprocess.PIPE, text=True)
+
+        runs.start = start
+        with mock.patch.object(live, "_awake", lambda: None):
+            for bad in ({"kind": "flood"}, {}, {"kind": ["update"]}):
+                self.assertEqual(site.ask("POST", "/api/repair", bad)[0].status, 400)
+            self.assertEqual(site.ask("POST", "/api/repair", {"kind": "update"}, Origin="https://elsewhere.example")[0].status, 403)
+            self.assertEqual(started, [])
+            answer, body = site.ask("POST", "/api/repair", {"kind": "update", "text": "tell Mum", "sprite": "dtm-home"})
+        lines = [json.loads(line) for line in body.splitlines()]
+        self.assertEqual((answer.status, started, [x["type"] for x in lines if x["type"] != "beat"]), (200, ["update"], ["start", "step", "done"]))
+        page = site.ask("GET", "/")[1]
+        self.assertEqual(json.loads(re.search(r'id="start">(.*?)</script>', page)[1])["live"]["runs"], 1)
+        self.assertEqual(site.calls, [])  # neither the agent nor the three copies behind the cards were asked anything
 
 
 SWEEP = live.sweep

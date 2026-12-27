@@ -46,7 +46,7 @@ def run(kind: str, journal: Journal, tell) -> bool:
 
     say("Making a fresh copy of the assistant.")
     with copies.patient(name, journal) as mine:
-        say(f"The copy is ready: {name}. Its rule works.")
+        say(f"The copy is ready: {name}. It has the rule.")
         copies.break_it(kind, name, mine)
         tell("broke", text=f"Broken. {copies.BREAKS[kind]}")
         copies.tell(name, mine)

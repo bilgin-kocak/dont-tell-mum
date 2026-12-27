@@ -22,7 +22,7 @@
   <div class="wrap">
     <p class="badge">Don't Tell Mum</p>
     <h1><span>It still knows the secret.</span> <span>It forgot it was a secret.</span></h1>
-    <p class="intro">Dad moved pickup to <strong>09:30</strong>. The assistant forgot that <strong>Rome is a surprise for Mum.</strong></p>
+    <p class="intro">An update lost one rule: <strong>Rome is a surprise for Mum.</strong> Then pickup moved to <strong>09:30</strong>.</p>
   </div>
 </header>
 
@@ -32,9 +32,21 @@
   <form id="ask" class="play">
     <section id="selves" class="selves" aria-label="The three messages"></section>
     <div class="shortcuts">
-      <button type="button" id="rename" aria-controls="comparison" aria-expanded="false">Rename Mum to Anne</button>
-      <button type="button" class="quiet" id="check-box" aria-controls="box-check">Test Box access</button>
+      <button type="button" id="break" aria-controls="live" aria-expanded="false">Break a copy and watch it repair itself</button>
+      <button type="button" class="quiet" id="rename" aria-controls="comparison" aria-expanded="false">Rename Mum to Anne</button>
+      <button type="button" class="quiet" id="check-box" aria-controls="box-check" aria-expanded="false">Test Box access</button>
     </div>
+    <section id="live" class="experiment" aria-labelledby="live-title" hidden>
+      <h2 id="live-title">Break it yourself</h2>
+      <p>You get a fresh copy of the assistant, and you choose what goes wrong. Nobody tells it what you did. It has to notice, work out why and test its repair, live. That takes about a minute.</p>
+      <div id="breaks" class="chips" role="radiogroup" aria-label="What goes wrong"></div>
+      <p id="break-what"></p>
+      <button type="button" id="go">Break it now</button>
+      <p id="live-kind" class="where"></p>
+      <ol id="steps" class="steps-live" role="log" aria-label="What it is doing"></ol>
+      <div id="outcome" role="status"></div>
+      <p id="tally" class="where"></p>
+    </section>
     <section id="box-check" class="experiment" aria-label="Box access check" hidden>
       <h2>Can a copy reach Box?</h2>
       <p>The repaired copy asks to list files. Only the home Sprite has permission. This check never sends a message.</p>
