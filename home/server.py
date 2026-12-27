@@ -19,7 +19,7 @@ from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import box, demo, healer, lock, sprites
+from . import box, demo, healer, lock, own, sprites
 from .journal import Journal, now
 from .limits import Limits
 from .live import Live
@@ -72,7 +72,7 @@ class Site:
         first = demo.clean({})
         return {
             "people": list(demo.PEOPLE), "pickups": demo.PICKUPS, "first": first, "news": demo.NEWS, "old": demo.OLD,
-            "max": demo.MAX_TEXT, "frozen_at": shown["at"], "selves": shown["selves"], "repair": shown["repair"]["id"],
+            "max": demo.MAX_TEXT, "name": own.MAX_NAME, "frozen_at": shown["at"], "selves": shown["selves"], "repair": shown["repair"]["id"],
             "proof": self.proof, "replays": self.replays, "strangers": self.strangers, "live": self.live.tally(),
             "answers": [_shown(a, "recorded") for a in shown["recorded"][demo.key(first)].values()],
         }
@@ -187,6 +187,8 @@ class Handler(BaseHTTPRequestHandler):
         site, path = self.site, self.path
         if path == "/api/ask":
             return self.guard(lambda: self.stream(site.ask(demo.clean(body), body.get("fresh") is True, self.address())))
+        if path == "/api/repair" and str(body.get("kind")).startswith("own-"):
+            return self.guard(lambda: self.stream(site.live.own(body["kind"], body.get("own"), body.get("ticket"), self.address(), body.get("again") is True)))
         if path == "/api/repair":
             return self.guard(lambda: self.stream(site.live.watch(str(body.get("kind")), self.address(), body.get("recorded") is True, body.get("again") is True)))
         if path == "/api/wake":

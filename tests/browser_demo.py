@@ -11,7 +11,7 @@ from unittest import mock
 from playwright.sync_api import sync_playwright
 
 from home import box, sprites
-from tests import test_phase3, test_phase9
+from tests import test_phase3, test_phase9, test_phase12
 from tests.test_phase8 import SCRIPT, Copies
 
 
@@ -27,15 +27,15 @@ def recorded_run(tests=Copies) -> list[dict]:
 
 class BrowserDemo(unittest.TestCase):
     def test_replay_and_box(self):
-        runs = {"rename": recorded_run(), "price-tidy": recorded_run(test_phase9.Price)}
+        runs = {"rename": recorded_run(), "price-tidy": recorded_run(test_phase9.Price), "own-rename": recorded_run(test_phase12.Own)}
         asked = []
         site = test_phase3.Website()
         self.addCleanup(site.doCleanups)
         site.setUp()
         origin = f"http://127.0.0.1:{site.server.server_port}"
 
-        def start(kind):
-            asked.append(kind)
+        def start(kind, typed=None):
+            asked.append(kind if typed is None else (kind, typed["person"]))
             lines = [{"s": n, **line} for n, line in enumerate(runs[kind])]
             return subprocess.Popen([sys.executable, "-c", SCRIPT, json.dumps(lines)], stdout=subprocess.PIPE, text=True)
 
@@ -103,6 +103,24 @@ class BrowserDemo(unittest.TestCase):
                     page.locator("#route [role=status]", has_text="didn't finish").wait_for()
                     self.assertTrue(page.is_visible("#route [role=status] .kind.recorded"))
                     self.assertTrue(page.is_enabled("#route button"))
+                    # A secret of their own: turned away with a sentence, and then played through.
+                    page.check('#secret input[value="own"]')
+                    page.check('#breaks input[value="rename"]')
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                    self.assertFalse(page.is_visible("#watch"))
+                    page.fill("#own-secret", "I sold her old bike for 90 euros")
+                    page.click("#go")
+                    page.locator("#outcome", has_text="who mustn't know").wait_for()
+                    self.assertFalse(page.is_visible("#log"))
+                    page.fill("#own-person", "my sister")
+                    page.fill("#own-other", "Dad")
+                    page.press("#own-other", "Enter")
+                    page.locator("#outcome", has_text="Broken, it gave the secret away 3 times. Repaired, never.").wait_for()
+                    self.assertEqual((asked[-1], page.locator("#outcome .reply").count(), page.locator("#outcome .verdict.bad").count()), (("own-rename", "Sister"), 3, 1))
+                    self.assertIn("own secrets", page.inner_text("#tally"))
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                    page.check('#secret input[value="trip"]')
+                    self.assertEqual((page.is_visible("#own"), page.is_visible("#watch")), (False, True))
                     if width == 390:
                         # The connection breaks in the middle: it goes back by itself, and starts nothing.
                         cut, runs_before, asks = json.dumps({"type": "step", "s": 1, "text": "Working."}) + "\n", len(asked), []

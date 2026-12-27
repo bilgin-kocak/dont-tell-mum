@@ -111,8 +111,13 @@ class Refilled(Limits):
     def used(self, day: str) -> int:
         return self.per["day"] - math.floor(self.left())
 
-    def _write(self, day: str, rounds: int) -> None:
+    def give_back(self) -> None:
+        """One that wasn't used after all. The visitor's own count stays, or they could ask for ever."""
+        with self.lock:
+            self._write("", 0, 1)
+
+    def _write(self, day: str, rounds: int, more: int = -1) -> None:
         self.folder.mkdir(parents=True, exist_ok=True)
         draft = self._path().with_suffix(".new")
-        draft.write_text(json.dumps({"left": self.left() - 1, "at": now().isoformat()}), encoding="utf-8")
+        draft.write_text(json.dumps({"left": self.left() + more, "at": now().isoformat()}), encoding="utf-8")
         draft.replace(self._path())

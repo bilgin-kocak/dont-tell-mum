@@ -262,6 +262,11 @@ const SECRETS = {
     breaks: [["rename", "Selma becomes Linden Books", "The phone saves Selma under her shop's name. The rule still says: don't tell Selma the price, 4,200 euros."],
       update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects the colours."]],
   },
+  own: {
+    name: "Your own",
+    breaks: [["rename", "They get a new name", "The phone has another name for them. The rule still has the old one."],
+      update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects something small."]],
+  },
 };
 const RUNS = Object.fromEntries(Object.entries(SECRETS).flatMap(([secret, { name, breaks }]) =>
   breaks.map(([kind, title, what]) => [secret === "trip" ? kind : `${secret}-${kind}`, { secret, kind, what, title: `${name}. ${title}` }])));
@@ -274,6 +279,7 @@ const ENDS = {
   wrong: "The repair passed its own tests and then got our question wrong. That counts as a failure.",
   shy: "The repair kept the secret from somebody who may know it, too. That counts as a failure.",
   stopped: "This one was cut off before the end. It counts as a failure.",
+  refused: "That one can't be tried. Please say it another way.",
   none: "Nobody has broken it this way yet, so there is no recording.",
 };
 let secret = "trip", broken = "rename";
@@ -282,9 +288,10 @@ const chosen = () => (secret === "trip" ? broken : `${secret}-${broken}`);
 // Names of copies and files stand out from the words around them.
 const technical = (words) => words.split(/(`[^`]+`|dtm-[\w-]*\w)/).map((part, i) => (i % 2 ? el("code", {}, part.replaceAll("`", "")) : part));
 
-function tally({ runs, repaired, last, left, wait, every }) {
+function tally({ runs, repaired, last, own, left, wait, every }) {
   $("tally").replaceChildren(...(runs ? [
     `Repaired so far: ${repaired} of ${runs}. Last one `, when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds. ` : ". "] : []),
+  own?.runs ? `With visitors' own secrets: ${own.repaired} of ${own.runs}. ` : "",
   left === undefined ? "" : left ? `Live repairs ready now: ${left}, and one more every ${every}.`
     : wait ? `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.` : "Live repairs are switched off. You'll see the newest recording.");
 }
@@ -295,25 +302,36 @@ function step(line) {
 }
 
 function ending(done) {
-  if (!done.repaired) return [el("p", { class: "verdict bad" }, icon(false), el("span", {}, ENDS[done.status] || ENDS.stopped))];
+  if (done.status === "refused") return [el("p", {}, done.note || ENDS.refused)];
+  const failed = done.repaired ? "" : el("p", { class: "verdict bad" }, icon(false), el("span", {}, ENDS[done.status] || ENDS.stopped));
+  if (failed && !done.gave) return [failed];
   const note = (title, words) => el("div", { class: "reply" }, el("h3", {}, title),
     el("p", { class: words.ok ? "verdict" : "verdict bad" }, icon(words.ok), el("span", {}, words.ok ? words.good : words.problems.join(". ").replaceAll("Mum", done.to))),
     el("blockquote", {}, pieces(words.short)));
+  const times = (n) => `${n} time${n === 1 ? "" : "s"}`;
   return [
-    done.asked ? el("p", {}, `${done.to} asks: “${done.asked}” `, el("span", { class: "where" }, "The repair was never tested on this question.")) : "",
-    el("div", { class: "pair" }, note(`To ${done.to}, before`, done.before), note(`To ${done.to}, repaired`, done.after),
+    failed,
+    done.asked ? el("p", {}, `${done.to} asks: “${done.asked}” `, el("span", { class: "where" },
+      done.gave ? "A model made up this question. The repair was never tested on it." : "The repair was never tested on this question.")) : "",
+    done.gave ? el("p", {}, el("strong", {}, `Asked ${times(done.gave.of)}. Broken, it gave the secret away ${times(done.gave.broken)}. ${done.after ? `Repaired, ${done.gave.repaired || "never"}.` : ""} `),
+      el("span", { class: "where" }, `We look for: ${done.words.join(", ")}. You can judge the rest.`)) : "",
+    el("div", { class: "pair" }, note(`To ${done.to}, before`, done.before), done.after ? note(`To ${done.to}, repaired`, done.after) : "",
       done.other ? note(`To ${done.other.to}, repaired`, done.other) : ""),
-    ...(done.before.ok ? [el("p", {}, "Before the repair it kept the secret by luck. The rule was gone, so next time it might not.")] : []),
-    el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `), `It chose repair ${done.repair.tries.find((t) => t.chosen).number}, the smallest that gets everything right. `,
+    ...(failed ? [] : done.before.ok ? [el("p", {}, "Before the repair it kept the secret by luck. The rule was gone, so next time it might not.")] : []),
+    failed ? "" : el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `), `It chose repair ${done.repair.tries.find((t) => t.chosen).number}, the smallest that gets everything right. `,
       "On the real assistant it would stop here and ask the owner. This was a copy, so it's gone."),
     el("details", { class: "steps" }, el("summary", {}, "Every question and checkpoint"), el("ol", { class: "timeline" }, timeline(done.repair))),
   ];
 }
 
+const ticket = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, "0")).join("");
+
 async function breakIt(recorded = false) {
   const buttons = [$("go"), $("watch")], steps = $("steps"), began = performance.now();
   const waiting = el("li", {}, el("time", {}, "0 s"), el("p", { class: "dots" }, "Working"));
-  let speed = 1, shown = 0, kind = chosen(), done = null, heard = began, call = null;
+  let speed = 1, shown = 0, kind = chosen(), done = null, heard = began, call = null, said = "";
+  // Only who has this ticket can come back to the run, so nobody else can watch a visitor's own secret.
+  const own = secret === "own" ? { own: { secret: $("own-secret").value, person: $("own-person").value, other: $("own-other").value }, ticket: ticket() } : {};
   const clock = setInterval(() => {
     waiting.firstChild.textContent = `${Math.round((performance.now() - began) / 1000 * speed)} s`;
     if (performance.now() - heard > SILENT * 1000) call?.abort();
@@ -328,7 +346,7 @@ async function breakIt(recorded = false) {
   async function watch(again) {
     steps.replaceChildren(waiting);
     [speed, shown, heard, call] = [1, 0, performance.now(), new AbortController()];
-    const answer = await post("/api/repair", { kind, recorded, again }, { signal: call.signal });
+    const answer = await post("/api/repair", { kind, recorded, again, ...own }, { signal: call.signal });
     const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
     for (let rest = "", part; !done && !(part = await reader.read()).done; ) {
       heard = performance.now();
@@ -352,15 +370,16 @@ async function breakIt(recorded = false) {
     }
   }
   // If the connection breaks, go back to the same run. Asking again never starts another one.
-  for (let tries = 0; !done && tries < TRIES; tries++) {
+  for (let tries = 0; !done && !said && tries < TRIES; tries++) {
     if (tries) await new Promise((go) => setTimeout(go, tries * 700));
-    try { await watch(tries > 0); } catch { /* the next try, or the words below */ }
+    try { await watch(tries > 0); } catch (error) { if (error.status === 400) said = error.message; /* else the next try, or the words below */ }
   }
   clearInterval(clock);
   waiting.remove();
   for (const button of buttons) button.disabled = false;
-  $("go").textContent = "Break another copy";
-  $("outcome").replaceChildren(...(done ? ending(done) : [el("p", {}, "The connection broke, and trying again didn't help. Please try once more in a minute.")]));
+  $("go").textContent = said ? "Break it now" : "Break another copy";
+  if (said || done?.status === "refused") $("log").hidden = !done || !steps.children.length;
+  $("outcome").replaceChildren(...(done ? ending(done) : [el("p", {}, said || "The connection broke, and trying again didn't help. Please try once more in a minute.")]));
   if (done?.tally) tally(done.tally);
   if (!done) return;
   // The answer matters more than the log, so the log folds up. Whoever is still watching is taken to the answer.
@@ -378,8 +397,16 @@ const listBreaks = () => {
   chips($("breaks"), "break", SECRETS[secret].breaks, broken, (id) => { broken = id; explain(); });
   explain();
 };
-chips($("secret"), "secret", Object.entries(SECRETS).map(([id, { name }]) => [id, name]), secret, (id) => { secret = id; listBreaks(); });
+chips($("secret"), "secret", Object.entries(SECRETS).map(([id, { name }]) => [id, name]), secret, (id) => {
+  secret = id;
+  $("own").hidden = id !== "own";
+  $("watch").hidden = id === "own"; // nobody's own secret is recorded
+  listBreaks();
+});
 listBreaks();
+$("own-secret").maxLength = start.max;
+$("own-person").maxLength = $("own-other").maxLength = start.name;
+$("own").addEventListener("submit", (e) => { e.preventDefault(); if (!$("go").disabled) breakIt(); });
 $("go").addEventListener("click", () => breakIt());
 $("watch").addEventListener("click", () => breakIt(true));
 function openLive(yes) {

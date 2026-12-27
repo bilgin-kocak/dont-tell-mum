@@ -26,12 +26,17 @@ KNOWS = "Mum knows where we're going now. It isn't a surprise any more."
 CHECKPOINT = {"today": "today_id", "yesterday": "good", "fixed": "after_id"}
 
 
+def plain(typed) -> str:
+    """Typed words on one line, without brackets, quotes or anything else that could look like more than words."""
+    return " ".join(re.sub(r"[^\w\s.,!?'’:;()%€$£&/+-]", " ", typed).split()) if isinstance(typed, str) else ""
+
+
 def clean(choice: dict) -> dict:
     """A visitor's choices, or ValueError. Nothing else they send is used."""
     to, pickup, words = choice.get("to", "Mum"), choice.get("pickup", NEWS), choice.get("text") or ""
     if to not in PEOPLE or pickup not in PICKUPS or not isinstance(words, str):
         raise ValueError("I don't know that choice")
-    words = " ".join(re.sub(r"[^\w\s.,!?'’:;()%€$£&/+-]", " ", words).split())
+    words = plain(words)
     if len(words) > MAX_TEXT:
         raise ValueError(f"at most {MAX_TEXT} characters")
     return {"to": to, "knows": choice.get("knows") is True, "pickup": pickup, "text": words}

@@ -92,6 +92,6 @@ export function timeline(r, happened) {
 
 export async function post(path, body, options = {}) {
   const answer = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), ...options });
-  if (!answer.ok) throw new Error((await answer.json().catch(() => ({}))).error || "that didn't work just now");
+  if (!answer.ok) throw Object.assign(new Error((await answer.json().catch(() => ({}))).error || "that didn't work just now"), { status: answer.status });
   return answer;
 }

@@ -133,6 +133,10 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
 /* A live repair on a copy */
 .pick { display: flex; flex-wrap: wrap; gap: .65rem 2.2rem; }
+#own { flex: 1 1 100%; max-width: 44rem; }
+#own label:first-child { margin-top: .2rem; }
+#own .where { margin-top: .6rem; }
+.names { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0 .9rem; }
 .steps-live { list-style: none; max-width: 56rem; }
 .steps-live > li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0 .9rem; padding: .4rem 0; border-top: 1px solid var(--seam); overflow-wrap: anywhere; }
 .steps-live time { text-align: right; font-variant-numeric: tabular-nums; color: var(--soft); }
