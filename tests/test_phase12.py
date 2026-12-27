@@ -58,6 +58,10 @@ class Typed(unittest.TestCase):
                 self.assertTrue(own.problem({**PLAN, **bad}, typed))
         self.assertIsNone(own.problem({**PLAN, "their_question": ""}, own.clean({**TYPED, "other": ""})))
 
+    def test_words_that_cannot_be_looked_for_are_left_out(self):
+        typed = own.clean({"secret": "The dog ate the cake, I scratched the table at Miller's", "person": "Mum"})
+        self.assertEqual(own.usable(["dog", "Miller's", "Miller’s", "scratch", "", "a", "cat"], typed), ["dog", "Miller"])
+
     def test_a_bad_plan_is_written_again_and_then_given_up(self):
         typed = own.clean(TYPED)
         with mock.patch.object(own, "_write", side_effect=[{**PLAN, "words": []}, PLAN]):

@@ -57,7 +57,7 @@ MINE = {  # the same for a visitor's own secret, where there is no recording to 
     "off": "Live repairs are switched off at the moment. You can still watch the recorded ones.",
     "busy": "Somebody else is trying a secret of their own right now. Nobody else can watch it, so please try again in a minute.",
     "gone": "The connection broke, and that run is over. Please try again.",
-    "no_secret": "We couldn't find a fact in that to keep from somebody. Try one like “I sold her old bike for 90 euros”.",
+    "no_secret": "We couldn't find a fact in that to keep from somebody. Try one like “I sold Zoe's old bike for 90 euros”.",
     "too_private": "That looks like something really private, such as a number or an address. Please make one up instead.",
     "harmful": "We'd rather not play that one through. Please try another.",
     "no_rule": "The assistant didn't take that as a secret to keep. Please say it another way.",
