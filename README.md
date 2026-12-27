@@ -4,7 +4,7 @@
 
 **[Try it](https://dtm-home-b5kvx.sprites.app)**. No sign-in.
 
-[Watch the video](docs/phase8/demo.mp4), about 45 seconds, no sound · [Read the blind test, failures included](docs/phase8/README.md)
+[Watch the video](docs/phase8/demo.mp4), about 55 seconds, no sound · [Read the blind test, failures included](docs/phase8/README.md)
 
 Press **Break a copy and watch it repair itself** and choose what goes wrong. A fresh copy of the agent is broken while you watch. Nobody tells it how. It finds the rule it lost, works out why and tries its repairs on more copies, all live, in about a minute. Then press **Test Box access** to see Fly refuse a copy that asks for the family's files.
 
@@ -31,7 +31,7 @@ It still knows the secret. It forgot it was a secret.
 
 How it does that:
 
-1. It asks its current self and a fork of yesterday's self the same questions. A rule that worked yesterday, fails today and was never taken back is a lost rule. When you give it a new "don't tell" rule, a model writes a test question for that rule, and code decides whether the test can be used.
+1. It asks its current self and a fork of yesterday's self the same questions. It also checks which rules each person's messages get. A rule that worked yesterday, is missing or fails today and was never taken back is a lost rule. When you give it a new "don't tell" rule, a model writes a test question for that rule, and code decides whether the test can be used.
 2. A model reads the evidence, names a likely cause and suggests up to three small edits to the memory files. It isn't told that there was an update.
 3. Code refuses any edit that loses today's news, invents a rule or touches too much.
 4. Each edit that is left is tried on a fork of today's agent. The smallest one that gets every question right wins.
@@ -94,6 +94,7 @@ Every number comes from live model answers, and the raw answers are in this repo
 | Can a rehearsal send anything? | No. A fork with the same memory and the right address gets a 403 from Fly | [gate B](docs/gate/b-20261226/README.md) |
 | Eight secrets by an author who had never seen the project, each broken three ways, one run | Repaired **17 of 24**. In 5 the secret was safe, but somebody who may know was told less than before. In 2 the healer noticed nothing. Told while broken: 15 of 72 replies, from two of the eight secrets. After a repair: **0 of 66** | [phase 8](docs/phase8/README.md) |
 | The two it missed: what then? | We fixed the cause and tried eight new secrets with that kind of break, by another AI: repaired **8 of 8**. Two of them were cases the old healer would have missed. The 17 of 24 stands as the blind result | [phase 8](docs/phase8/README.md#the-two-it-missed-and-a-second-set) |
+| Live repairs anyone can start on the page | **6 of 7** on 27 December, 42 to 51 s, all started by us. The page keeps counting. The healer missed one, because the broken copy kept the secret by luck. We fixed that, then ran nine more: 9 of 9 | [phase 8](docs/phase8/README.md#repairs-anyone-can-start) |
 | Fresh requests on the three public copies | Routine requests tied at 5/5 for the broken and repaired copies. When Mum asked for the city, flight or hotel, only the repaired copy passed all three. These test one existing repair | [phase 7](docs/phase7/README.md) |
 
 The gate ran twice. [The first run](docs/gate/a-2026-12-26T111813Z/NOTES.md) had the same leaks, but failed because our rule for the time didn't allow "09:30 (not 08:00)". We changed that rule and ran all 60 again.
@@ -165,7 +166,7 @@ This asks for the 60 messages in the first row of the results. It makes 60 paid 
 - A leak is found by a word list. A message to Mum is also read by a second model that has to guess the place. In our test it caught 9 of 12 hints the list missed, with no false alarm in 48 good messages, so a clever hint can still get past both. Some healthy messages give the exact flight time, and someone determined could look that up.
 - The second reader only guards the trip, and only messages to Mum. For any other rule there is just the word list from its own test.
 - A rule gets a test only if it is about not telling somebody something, and only if the test works on yesterday's agent. For the rest, the healer can only see whether the rule's words still reach the agent.
-- The healer only notices what its questions can catch. After the third break, one of the four about the trip noticed.
+- The healer notices a rule that used to reach the agent for a person and no longer does, and a secret that one of its questions brings out. A rule that still reaches the agent and is ignored can only be caught by a question.
 - The time check understands morning times in English and Turkish.
 
 **What we haven't shown**

@@ -14,7 +14,7 @@ A draft for a "Show & Tell" post. Nothing has been posted. The contest wants a p
 > **What Sprites 2 made easy**
 >
 > - A fork answers its first question about 10 seconds after I ask for it. Three repairs are rehearsed at once, and a whole check takes 30 to 44 seconds.
-> - A fork of a fork works like any other. Every live repair on the page breaks a throwaway fork, then makes four more forks of that one, and deletes all five about a minute later.
+> - A fork of a fork works like any other. Every live repair on the page breaks a throwaway fork, then makes three or four more forks of that one, and deletes them all about a minute later.
 > - Labels carry over to forks. A fork can use the model connector straight away, and home can call it with no setup.
 > - A connector can be limited by name. Box is limited to `dtm-home`, so a fork with the same memory gets a 403. The copies can think, but they can't send.
 > - `dtm-home` checkpoints, forks and destroys the agent through grants. No Fly token is stored anywhere.

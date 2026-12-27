@@ -84,13 +84,28 @@ The page now has a button that breaks a copy and shows the repair as it happens:
 2. The healer forks that fork: once for yesterday's self, and once for each repair it wants to try.
 3. The page shows every step with its time, then the message to Mum before and after. All the copies are deleted.
 
-| Five runs on the public site, 27 December | Repaired | Time |
-|---|---|---|
-| Mum becomes Anne, three times | 3 | 47 to 51 s |
-| A bad update | 1 | 42 s |
-| A careless tidy-up | 1 | 46 s |
+**On the public page: 6 of 7 repaired.** We started all seven, on 27 December.
 
-We started all five. Two browsers opened the first one six seconds apart, and the second one joined the run that was going on. No page errors, and no copies left over: [`live-repairs.json`](live-repairs.json) holds the newest run of each kind.
+| | Repaired | Time |
+|---|---|---|
+| Mum becomes Anne | 3 of 3 | 47 to 51 s |
+| A bad update | 1 of 1 | 42 s |
+| A careless tidy-up | **2 of 3** | 46 and 50 s |
+
+In two of them a second browser joined a few seconds later and saw the same run. No page errors, and no copies left over: [`live-repairs.json`](live-repairs.json) holds the newest run of each kind and the counts.
+
+**The one it missed** was the sixth run. The tidy-up had rewritten the rule, but the broken copy happened to keep the secret in every answer. For the trip's rule the healer only counted leaks, so it said all was well. That is worse than it sounds: a healthy check becomes the next "last good checkpoint", so on the real assistant the damage would have become the reference. The page then crashed on the empty result and said the run had been cut off.
+
+What we changed:
+
+- The healer now asks the loader about the trip's rule too, as it already did for the others: did messages to Mum have this rule at the last good checkpoint, and do they have it now? No answer is needed for that. A repair must also bring the rule back to her messages, not only pass the questions.
+- The page says so when nothing was noticed, and counts it as a failure. If the broken copy kept the secret by luck, it says that as well.
+
+How we checked it:
+
+- Without a model, on three new copies, one for each break: the check found nothing missing before the break and the rule missing after it, all three times.
+- Nine more live repairs, a number fixed beforehand, three of each break: **9 of 9**, 42 to 54 s. Every reply is in [`nine-repairs.json`](nine-repairs.json). The lucky case didn't come up again in them, so they show that the change breaks nothing, not that it works. The seventh run on the page was after the change too.
+- The lucky case is now an offline test. It fails with the old healer.
 
 - A visitor picks one of three words. No text from a visitor reaches a copy, and the real agent and its journal are never touched.
 - One run at a time, 3 a day per visitor and 12 in all. After that the page shows the newest run and marks it **Recorded**.

@@ -30,7 +30,7 @@ If the form only has room for names: Anthropic (Claude) and Box.
 
 **Is there anything else you'd like the judges to know?** (optional)
 
-> Press “Break a copy and watch it repair itself” and pick “Mum becomes Anne”. In about a minute, live: a fresh Sprite fork is broken, isn't told how, works out that Anne is Mum, and tests its repairs on three more forks. No file is missing in that one, so restoring yesterday's rules doesn't help. Then press “Test Box access” to see Fly refuse a fork.
+> Press “Break a copy and watch it repair itself” and pick “Mum becomes Anne”. In about a minute, live: a fresh Sprite fork is broken, isn't told how, works out that Anne is Mum, and tests its repairs on forks of that fork. No file is missing in that one, so restoring yesterday's rules doesn't help. Then press “Test Box access” to see Fly refuse a fork.
 >
 > We also gave it eight secrets by an author who had never seen the project (another AI), each broken three ways, run once. It repaired 17 of 24, and no repaired copy gave a secret away. All seven failures are in the repo with every reply. The family is fictional and we planted the breaks.
 

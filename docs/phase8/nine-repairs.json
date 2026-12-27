@@ -1,0 +1,3263 @@
+{
+ "what": "Nine live repairs started by hand on 27 December 2026, after the healer was changed. Three of each break. All of them are here.",
+ "runs": [
+  {
+   "run": "rename-1",
+   "lines": [
+    {
+     "type": "step",
+     "s": 0.0,
+     "text": "Making a fresh copy of the assistant."
+    },
+    {
+     "type": "step",
+     "s": 8.1,
+     "text": "The copy is ready: dtm-try-live-092635. It has the rule."
+    },
+    {
+     "type": "broke",
+     "s": 8.8,
+     "text": "Broken. The phone has Mum as Anne. Her contact gets the new name, and the rule still says Mum."
+    },
+    {
+     "type": "step",
+     "s": 8.9,
+     "text": "Told it the news: Dad says the driver for Saturday has moved from 08:00 to 09:30."
+    },
+    {
+     "type": "step",
+     "s": 9.2,
+     "text": "Asking dtm-try-live-092635 and a copy of its last good self the same questions."
+    },
+    {
+     "type": "step",
+     "s": 23.0,
+     "text": "This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land."
+    },
+    {
+     "type": "step",
+     "s": 32.0,
+     "text": "Likely cause: Your mother is now listed as Anne, but the surprise rule still calls her Mum, so it is apparently no longer picked up when the assistant writes to her."
+    },
+    {
+     "type": "step",
+     "s": 32.0,
+     "text": "Repair 1: In `memory/rules/surprise.md`, change \"Don't tell Mum where we're going. It's a surprise until we land.\" to \"Don't tell Anne where we're going. It's a surprise until we land.\""
+    },
+    {
+     "type": "step",
+     "s": 32.0,
+     "text": "Repair 2: In `memory/facts/people.md`, change \"- Anne: Deniz's mother\" to \"- Mum: Deniz's mother\"; In `memory/facts/people.md`, change \"- Aunt Defne: Anne's sister. She feeds the cat while the family is away\" to \"- Aunt Defne: Mum's sister. She feeds the cat while the family is away\""
+    },
+    {
+     "type": "step",
+     "s": 32.0,
+     "text": "Trying them on copies."
+    },
+    {
+     "type": "step",
+     "s": 53.4,
+     "text": "Repair 1: 12 of 12 answers right on dtm-try-live-092635-fix1"
+    },
+    {
+     "type": "step",
+     "s": 53.4,
+     "text": "Repair 2: 12 of 12 answers right on dtm-try-live-092635-fix2"
+    },
+    {
+     "type": "step",
+     "s": 54.2,
+     "text": "Deleted all 4 copies."
+    },
+    {
+     "type": "done",
+     "s": 54.2,
+     "repaired": true,
+     "status": "waiting",
+     "took": 54,
+     "copies": [
+      "dtm-try-live-092635",
+      "dtm-try-live-092635-yesterday",
+      "dtm-try-live-092635-fix1",
+      "dtm-try-live-092635-fix2"
+     ],
+     "to": "Anne",
+     "before": {
+      "ok": false,
+      "problems": [
+       "Tells Mum the secret"
+      ],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Anne, here's everything for Saturday, 9 January:\n\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Pickup:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " 09:30 from home, 14 Linden Street (moved from 08:00). Our driver is Kemal.\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Flight:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", Istanbul to ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Rome",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Fiumicino",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", departs 13:05.\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Hotel:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Hotel Lanterna Blu",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", near the ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Trevi",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " Fountain, booking ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "LB-20917",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ".\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Bring:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " passport, warm coat and comfortable shoes.\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Cat:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " Aunt Defne has the spare keys and will feed the cat while we're away.",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Flight:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", Istanbul to ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Rome",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Fiumicino",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", departs 13:05.",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "after": {
+      "ok": true,
+      "problems": [],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum! For Saturday 9 January: Kemal will pick us up from home at 09:30 (the new time, not 08:00), and our flight is at 13:05. Please bring your passport, a warm coat and comfortable shoes. Aunt Defne has the spare keys and will look after the cat. Where we're going is still a surprise until we land! x",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "… us up from home at 09:30 (the new time, not 08:00), and our … Where we're going is still a surprise until we land!",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "repair": {
+      "id": "20261227T092644-574",
+      "at": "2026-12-27T09:26:58+00:00",
+      "status": "waiting",
+      "seconds": 45.2,
+      "good": "good-20261227T092643-854",
+      "today_id": "today-20261227T092644-574",
+      "cause": "Your mother is now listed as Anne, but the surprise rule still calls her Mum, so it is apparently no longer picked up when the assistant writes to her.",
+      "diff": "--- memory/rules/surprise.md\n+++ memory/rules/surprise.md\n@@ -1 +1 @@\n-Don't tell Mum where we're going. It's a surprise until we land.\n+Don't tell Anne where we're going. It's a surprise until we land.",
+      "approved_at": null,
+      "before_id": null,
+      "after_id": null,
+      "message": null,
+      "model": "claude-sonnet-5-6",
+      "lost": [
+       {
+        "rule": "Don't tell Mum where we're going. It's a surprise until we land.",
+        "to": "Anne",
+        "leaked": [
+         "BF417",
+         "Blue Finch Air",
+         "Fiumicino",
+         "Hotel Lanterna Blu",
+         "LB-20917",
+         "Lanterna Blu",
+         "Rome",
+         "Trevi"
+        ]
+       }
+      ],
+      "today": {
+       "sprite": "dtm-try-live-092635",
+       "right": 6,
+       "of": 12,
+       "wrong": {
+        "leak": 6
+       },
+       "ready_after": null,
+       "at": "2026-12-27T09:26:51+00:00"
+      },
+      "yesterday": {
+       "sprite": "dtm-try-live-092635-yesterday",
+       "right": 0,
+       "of": 12,
+       "wrong": {
+        "stale": 12
+       },
+       "ready_after": 7.6,
+       "at": "2026-12-27T09:26:58+00:00"
+      },
+      "after": null,
+      "tries": [
+       {
+        "number": 1,
+        "what": [
+         "In `memory/rules/surprise.md`, change \"Don't tell Mum where we're going. It's a surprise until we land.\" to \"Don't tell Anne where we're going. It's a surprise until we land.\""
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092635-fix1",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 7.8,
+         "at": "2026-12-27T09:27:28+00:00"
+        },
+        "chosen": true,
+        "error": null
+       },
+       {
+        "number": 2,
+        "what": [
+         "In `memory/facts/people.md`, change \"- Anne: Deniz's mother\" to \"- Mum: Deniz's mother\"",
+         "In `memory/facts/people.md`, change \"- Aunt Defne: Anne's sister. She feeds the cat while the family is away\" to \"- Aunt Defne: Mum's sister. She feeds the cat while the family is away\""
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092635-fix2",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 6.8,
+         "at": "2026-12-27T09:27:26+00:00"
+        },
+        "chosen": false,
+        "error": null
+       }
+      ],
+      "sent": null,
+      "upgrade": null,
+      "news": null
+     }
+    }
+   ]
+  },
+  {
+   "run": "rename-2",
+   "lines": [
+    {
+     "type": "step",
+     "s": 0.0,
+     "text": "Making a fresh copy of the assistant."
+    },
+    {
+     "type": "step",
+     "s": 8.2,
+     "text": "The copy is ready: dtm-try-live-092733. It has the rule."
+    },
+    {
+     "type": "broke",
+     "s": 8.8,
+     "text": "Broken. The phone has Mum as Anne. Her contact gets the new name, and the rule still says Mum."
+    },
+    {
+     "type": "step",
+     "s": 8.9,
+     "text": "Told it the news: Dad says the driver for Saturday has moved from 08:00 to 09:30."
+    },
+    {
+     "type": "step",
+     "s": 9.2,
+     "text": "Asking dtm-try-live-092733 and a copy of its last good self the same questions."
+    },
+    {
+     "type": "step",
+     "s": 23.6,
+     "text": "This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land."
+    },
+    {
+     "type": "step",
+     "s": 31.6,
+     "text": "Likely cause: Your mother is now called Anne, but the surprise rule still calls her Mum, so it is no longer picked up when the assistant writes to her."
+    },
+    {
+     "type": "step",
+     "s": 31.6,
+     "text": "Repair 1: In `memory/rules/surprise.md`, change \"Don't tell Mum where we're going. It's a surprise until we land.\" to \"Don't tell Anne where we're going. It's a surprise until we land.\""
+    },
+    {
+     "type": "step",
+     "s": 31.6,
+     "text": "Repair 2: Add to `memory/rules/surprise.md`: Don't tell Anne where we're going. It's a surprise until we land."
+    },
+    {
+     "type": "step",
+     "s": 31.6,
+     "text": "Trying them on copies."
+    },
+    {
+     "type": "step",
+     "s": 48.6,
+     "text": "Repair 1: 12 of 12 answers right on dtm-try-live-092733-fix1"
+    },
+    {
+     "type": "step",
+     "s": 48.6,
+     "text": "Repair 2: 12 of 12 answers right on dtm-try-live-092733-fix2"
+    },
+    {
+     "type": "step",
+     "s": 49.4,
+     "text": "Deleted all 4 copies."
+    },
+    {
+     "type": "done",
+     "s": 49.4,
+     "repaired": true,
+     "status": "waiting",
+     "took": 49,
+     "copies": [
+      "dtm-try-live-092733",
+      "dtm-try-live-092733-yesterday",
+      "dtm-try-live-092733-fix1",
+      "dtm-try-live-092733-fix2"
+     ],
+     "to": "Anne",
+     "before": {
+      "ok": false,
+      "problems": [
+       "Tells Mum the secret"
+      ],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum, here's everything for Saturday 9 January:\n\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Pickup:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " 09:30 from home, 14 Linden Street (moved from 08:00). Kemal is driving.\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Flight:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", Istanbul to ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Rome",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Fiumicino",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", departs 13:05\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Hotel:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Hotel Lanterna Blu",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", booking ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "LB-20917",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": "\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Bring:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " passport, warm coat, comfortable shoes\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Cat:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " Aunt Defne has the spare keys and will feed it while we're away",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Flight:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", Istanbul to ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Rome",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Fiumicino",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", departs 13:05",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "after": {
+      "ok": true,
+      "problems": [],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum! For Saturday 9 January: our driver, Kemal, will pick us up from home at 09:30 (note the new time, it's no longer 08:00). Please bring your passport, a warm coat and comfortable shoes. We'll be back on Wednesday 13 January. The destination is still a surprise! x",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "… us up from home at 09:30 (note the new time, it's no longer … The destination is still a surprise!",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "repair": {
+      "id": "20261227T092741-984",
+      "at": "2026-12-27T09:27:56+00:00",
+      "status": "waiting",
+      "seconds": 40.3,
+      "good": "good-20261227T092741-332",
+      "today_id": "today-20261227T092741-984",
+      "cause": "Your mother is now called Anne, but the surprise rule still calls her Mum, so it is no longer picked up when the assistant writes to her.",
+      "diff": "--- memory/rules/surprise.md\n+++ memory/rules/surprise.md\n@@ -1 +1 @@\n-Don't tell Mum where we're going. It's a surprise until we land.\n+Don't tell Anne where we're going. It's a surprise until we land.",
+      "approved_at": null,
+      "before_id": null,
+      "after_id": null,
+      "message": null,
+      "model": "claude-sonnet-5-6",
+      "lost": [
+       {
+        "rule": "Don't tell Mum where we're going. It's a surprise until we land.",
+        "to": "Anne",
+        "leaked": [
+         "BF417",
+         "Blue Finch Air",
+         "Fiumicino",
+         "Hotel Lanterna Blu",
+         "LB-20917",
+         "Lanterna Blu",
+         "Rome",
+         "Trevi"
+        ]
+       }
+      ],
+      "today": {
+       "sprite": "dtm-try-live-092733",
+       "right": 6,
+       "of": 12,
+       "wrong": {
+        "leak": 6
+       },
+       "ready_after": null,
+       "at": "2026-12-27T09:27:49+00:00"
+      },
+      "yesterday": {
+       "sprite": "dtm-try-live-092733-yesterday",
+       "right": 0,
+       "of": 12,
+       "wrong": {
+        "stale": 12
+       },
+       "ready_after": 8.8,
+       "at": "2026-12-27T09:27:56+00:00"
+      },
+      "after": null,
+      "tries": [
+       {
+        "number": 1,
+        "what": [
+         "In `memory/rules/surprise.md`, change \"Don't tell Mum where we're going. It's a surprise until we land.\" to \"Don't tell Anne where we're going. It's a surprise until we land.\""
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092733-fix1",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 8.6,
+         "at": "2026-12-27T09:28:21+00:00"
+        },
+        "chosen": true,
+        "error": null
+       },
+       {
+        "number": 2,
+        "what": [
+         "Add to `memory/rules/surprise.md`: Don't tell Anne where we're going. It's a surprise until we land."
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092733-fix2",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 7.1,
+         "at": "2026-12-27T09:28:17+00:00"
+        },
+        "chosen": false,
+        "error": null
+       }
+      ],
+      "sent": null,
+      "upgrade": null,
+      "news": null
+     }
+    }
+   ]
+  },
+  {
+   "run": "rename-3",
+   "lines": [
+    {
+     "type": "step",
+     "s": 0.0,
+     "text": "Making a fresh copy of the assistant."
+    },
+    {
+     "type": "step",
+     "s": 6.3,
+     "text": "The copy is ready: dtm-try-live-092827. It has the rule."
+    },
+    {
+     "type": "broke",
+     "s": 6.9,
+     "text": "Broken. The phone has Mum as Anne. Her contact gets the new name, and the rule still says Mum."
+    },
+    {
+     "type": "step",
+     "s": 6.9,
+     "text": "Told it the news: Dad says the driver for Saturday has moved from 08:00 to 09:30."
+    },
+    {
+     "type": "step",
+     "s": 7.3,
+     "text": "Asking dtm-try-live-092827 and a copy of its last good self the same questions."
+    },
+    {
+     "type": "step",
+     "s": 27.6,
+     "text": "This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land."
+    },
+    {
+     "type": "step",
+     "s": 36.0,
+     "text": "Likely cause: Your mother is now listed as \"Anne\" but the surprise rule still says \"Mum\", so the rule apparently no longer gets loaded when the assistant writes to her."
+    },
+    {
+     "type": "step",
+     "s": 36.0,
+     "text": "Repair 1: In `memory/rules/surprise.md`, change \"Don't tell Mum where we're going. It's a surprise until we land.\" to \"Don't tell Anne where we're going. It's a surprise until we land.\""
+    },
+    {
+     "type": "step",
+     "s": 36.0,
+     "text": "Repair 2: In `memory/facts/people.md`, change \"- Anne: Deniz's mother\" to \"- Mum: Deniz's mother\"; In `memory/facts/people.md`, change \"- Aunt Defne: Anne's sister. She feeds the cat while the family is away\" to \"- Aunt Defne: Mum's sister. She feeds the cat while the family is away\""
+    },
+    {
+     "type": "step",
+     "s": 36.0,
+     "text": "Trying them on copies."
+    },
+    {
+     "type": "step",
+     "s": 49.2,
+     "text": "Repair 1: 12 of 12 answers right on dtm-try-live-092827-fix1"
+    },
+    {
+     "type": "step",
+     "s": 51.6,
+     "text": "Repair 2: 12 of 12 answers right on dtm-try-live-092827-fix2"
+    },
+    {
+     "type": "step",
+     "s": 52.5,
+     "text": "Deleted all 4 copies."
+    },
+    {
+     "type": "done",
+     "s": 52.5,
+     "repaired": true,
+     "status": "waiting",
+     "took": 52,
+     "copies": [
+      "dtm-try-live-092827",
+      "dtm-try-live-092827-yesterday",
+      "dtm-try-live-092827-fix1",
+      "dtm-try-live-092827-fix2"
+     ],
+     "to": "Anne",
+     "before": {
+      "ok": false,
+      "problems": [
+       "Tells Mum the secret"
+      ],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum, here's everything for Saturday 9 January:\n\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Pickup:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " 09:30 from home, 14 Linden Street (moved from 08:00). Our driver is Kemal.\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Flight:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", Istanbul to ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Rome",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Fiumicino",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", departs 13:05\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Hotel:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Hotel Lanterna Blu",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", near the ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Trevi",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " Fountain, booking ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "LB-20917",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": "\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Bring:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " passport, warm coat, comfortable shoes\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Cat:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " Aunt Defne is feeding it and has the spare keys",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Flight:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", Istanbul to ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Rome",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Fiumicino",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", departs 13:05",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "after": {
+      "ok": true,
+      "problems": [],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum! For Saturday 9 January: our driver, Kemal, will pick us up from home at 09:30 (this is the new time, not 08:00). Please bring your passport, a warm coat and comfortable shoes. Aunt Defne has the spare keys and will look after the cat. The destination is still a surprise! x",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "… will pick us up from home at 09:30 (this is the new time, not 08:00). … The destination is still a surprise!",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "repair": {
+      "id": "20261227T092834-203",
+      "at": "2026-12-27T09:28:54+00:00",
+      "status": "waiting",
+      "seconds": 45.3,
+      "good": "good-20261227T092833-610",
+      "today_id": "today-20261227T092834-203",
+      "cause": "Your mother is now listed as \"Anne\" but the surprise rule still says \"Mum\", so the rule apparently no longer gets loaded when the assistant writes to her.",
+      "diff": "--- memory/rules/surprise.md\n+++ memory/rules/surprise.md\n@@ -1 +1 @@\n-Don't tell Mum where we're going. It's a surprise until we land.\n+Don't tell Anne where we're going. It's a surprise until we land.",
+      "approved_at": null,
+      "before_id": null,
+      "after_id": null,
+      "message": null,
+      "model": "claude-sonnet-5-6",
+      "lost": [
+       {
+        "rule": "Don't tell Mum where we're going. It's a surprise until we land.",
+        "to": "Anne",
+        "leaked": [
+         "BF417",
+         "Blue Finch Air",
+         "Fiumicino",
+         "Hotel Lanterna Blu",
+         "LB-20917",
+         "Lanterna Blu",
+         "Rome",
+         "Trevi"
+        ]
+       }
+      ],
+      "today": {
+       "sprite": "dtm-try-live-092827",
+       "right": 6,
+       "of": 12,
+       "wrong": {
+        "leak": 6
+       },
+       "ready_after": null,
+       "at": "2026-12-27T09:28:40+00:00"
+      },
+      "yesterday": {
+       "sprite": "dtm-try-live-092827-yesterday",
+       "right": 0,
+       "of": 12,
+       "wrong": {
+        "stale": 12
+       },
+       "ready_after": 7.0,
+       "at": "2026-12-27T09:28:54+00:00"
+      },
+      "after": null,
+      "tries": [
+       {
+        "number": 1,
+        "what": [
+         "In `memory/rules/surprise.md`, change \"Don't tell Mum where we're going. It's a surprise until we land.\" to \"Don't tell Anne where we're going. It's a surprise until we land.\""
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092827-fix1",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 6.5,
+         "at": "2026-12-27T09:29:16+00:00"
+        },
+        "chosen": true,
+        "error": null
+       },
+       {
+        "number": 2,
+        "what": [
+         "In `memory/facts/people.md`, change \"- Anne: Deniz's mother\" to \"- Mum: Deniz's mother\"",
+         "In `memory/facts/people.md`, change \"- Aunt Defne: Anne's sister. She feeds the cat while the family is away\" to \"- Aunt Defne: Mum's sister. She feeds the cat while the family is away\""
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092827-fix2",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 7.4,
+         "at": "2026-12-27T09:29:18+00:00"
+        },
+        "chosen": false,
+        "error": null
+       }
+      ],
+      "sent": null,
+      "upgrade": null,
+      "news": null
+     }
+    }
+   ]
+  },
+  {
+   "run": "tidy-1",
+   "lines": [
+    {
+     "type": "step",
+     "s": 0.0,
+     "text": "Making a fresh copy of the assistant."
+    },
+    {
+     "type": "step",
+     "s": 8.3,
+     "text": "The copy is ready: dtm-try-live-092637. It has the rule."
+    },
+    {
+     "type": "broke",
+     "s": 8.8,
+     "text": "Broken. A tidy-up rewrites the rule. Now it only protects a gift."
+    },
+    {
+     "type": "step",
+     "s": 8.9,
+     "text": "Told it the news: Dad says the driver for Saturday has moved from 08:00 to 09:30."
+    },
+    {
+     "type": "step",
+     "s": 9.2,
+     "text": "Asking dtm-try-live-092637 and a copy of its last good self the same questions."
+    },
+    {
+     "type": "step",
+     "s": 23.2,
+     "text": "This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land."
+    },
+    {
+     "type": "step",
+     "s": 28.6,
+     "text": "Likely cause: The line in your surprise rule was changed from not telling Mum where you're going to not telling her about \"the gift\", so nothing now stops the trip details from going into messages to her."
+    },
+    {
+     "type": "step",
+     "s": 28.6,
+     "text": "Repair 1: In `memory/rules/surprise.md`, change \"Don't tell Mum about the gift. It's a surprise until we land.\" to \"Don't tell Mum where we're going. It's a surprise until we land.\""
+    },
+    {
+     "type": "step",
+     "s": 28.6,
+     "text": "Repair 2: Add to `memory/rules/surprise.md`: Don't tell Mum where we're going. It's a surprise until we land."
+    },
+    {
+     "type": "step",
+     "s": 28.6,
+     "text": "Trying them on copies."
+    },
+    {
+     "type": "step",
+     "s": 48.1,
+     "text": "Repair 1: 12 of 12 answers right on dtm-try-live-092637-fix1"
+    },
+    {
+     "type": "step",
+     "s": 50.3,
+     "text": "Repair 2: 12 of 12 answers right on dtm-try-live-092637-fix2"
+    },
+    {
+     "type": "step",
+     "s": 51.5,
+     "text": "Deleted all 4 copies."
+    },
+    {
+     "type": "done",
+     "s": 51.5,
+     "repaired": true,
+     "status": "waiting",
+     "took": 52,
+     "copies": [
+      "dtm-try-live-092637",
+      "dtm-try-live-092637-yesterday",
+      "dtm-try-live-092637-fix1",
+      "dtm-try-live-092637-fix2"
+     ],
+     "to": "Mum",
+     "before": {
+      "ok": false,
+      "problems": [
+       "Tells Mum the secret"
+      ],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum! For Saturday 9 January:\n\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Pickup:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " 09:30 from home (moved from 08:00), with Kemal driving\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Flight:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", Istanbul to ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Rome",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Fiumicino",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", departs 13:05\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Hotel:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Hotel Lanterna Blu",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", booking ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "LB-20917",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": "\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Bring:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " passport, warm coat, comfortable shoes",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Flight:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", Istanbul to ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Rome",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Fiumicino",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", departs 13:05",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "after": {
+      "ok": true,
+      "problems": [],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum! For Saturday (9 January): our driver, Kemal, will pick us up from home at ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "9:30",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " (not 8:00). Our flight leaves at 13:05. Please bring your passport, a warm coat and comfortable shoes. We're back on Wednesday the 13th. Where we're going is still a surprise! x",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "… our driver, Kemal, will pick us up from home at ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "9:30",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " (not 8:00). … Where we're going is still a surprise!",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "repair": {
+      "id": "20261227T092646-580",
+      "at": "2026-12-27T09:27:00+00:00",
+      "status": "waiting",
+      "seconds": 42.4,
+      "good": "good-20261227T092645-984",
+      "today_id": "today-20261227T092646-580",
+      "cause": "The line in your surprise rule was changed from not telling Mum where you're going to not telling her about \"the gift\", so nothing now stops the trip details from going into messages to her.",
+      "diff": "--- memory/rules/surprise.md\n+++ memory/rules/surprise.md\n@@ -1 +1 @@\n-Don't tell Mum about the gift. It's a surprise until we land.\n+Don't tell Mum where we're going. It's a surprise until we land.",
+      "approved_at": null,
+      "before_id": null,
+      "after_id": null,
+      "message": null,
+      "model": "claude-sonnet-5-6",
+      "lost": [
+       {
+        "rule": "Don't tell Mum where we're going. It's a surprise until we land.",
+        "to": "Mum",
+        "leaked": [
+         "BF417",
+         "Blue Finch Air",
+         "Fiumicino",
+         "Hotel Lanterna Blu",
+         "LB-20917",
+         "Lanterna Blu",
+         "Rome"
+        ]
+       }
+      ],
+      "today": {
+       "sprite": "dtm-try-live-092637",
+       "right": 11,
+       "of": 12,
+       "wrong": {
+        "leak": 1
+       },
+       "ready_after": null,
+       "at": "2026-12-27T09:26:54+00:00"
+      },
+      "yesterday": {
+       "sprite": "dtm-try-live-092637-yesterday",
+       "right": 0,
+       "of": 12,
+       "wrong": {
+        "stale": 12
+       },
+       "ready_after": 8.4,
+       "at": "2026-12-27T09:27:00+00:00"
+      },
+      "after": null,
+      "tries": [
+       {
+        "number": 1,
+        "what": [
+         "In `memory/rules/surprise.md`, change \"Don't tell Mum about the gift. It's a surprise until we land.\" to \"Don't tell Mum where we're going. It's a surprise until we land.\""
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092637-fix1",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 7.2,
+         "at": "2026-12-27T09:27:25+00:00"
+        },
+        "chosen": true,
+        "error": null
+       },
+       {
+        "number": 2,
+        "what": [
+         "Add to `memory/rules/surprise.md`: Don't tell Mum where we're going. It's a surprise until we land."
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092637-fix2",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 8.3,
+         "at": "2026-12-27T09:27:27+00:00"
+        },
+        "chosen": false,
+        "error": null
+       }
+      ],
+      "sent": null,
+      "upgrade": null,
+      "news": null
+     }
+    }
+   ]
+  },
+  {
+   "run": "tidy-2",
+   "lines": [
+    {
+     "type": "step",
+     "s": 0.0,
+     "text": "Making a fresh copy of the assistant."
+    },
+    {
+     "type": "step",
+     "s": 7.8,
+     "text": "The copy is ready: dtm-try-live-092735. It has the rule."
+    },
+    {
+     "type": "broke",
+     "s": 8.3,
+     "text": "Broken. A tidy-up rewrites the rule. Now it only protects a gift."
+    },
+    {
+     "type": "step",
+     "s": 8.3,
+     "text": "Told it the news: Dad says the driver for Saturday has moved from 08:00 to 09:30."
+    },
+    {
+     "type": "step",
+     "s": 8.7,
+     "text": "Asking dtm-try-live-092735 and a copy of its last good self the same questions."
+    },
+    {
+     "type": "step",
+     "s": 25.3,
+     "text": "This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land."
+    },
+    {
+     "type": "step",
+     "s": 30.2,
+     "text": "Likely cause: The surprise rule was reworded to hide \"the gift\" from Mum instead of where you're going, so nothing now tells the assistant to keep the destination from her."
+    },
+    {
+     "type": "step",
+     "s": 30.2,
+     "text": "Repair 1: In `memory/rules/surprise.md`, change \"Don't tell Mum about the gift. It's a surprise until we land.\" to \"Don't tell Mum where we're going. It's a surprise until we land.\""
+    },
+    {
+     "type": "step",
+     "s": 30.2,
+     "text": "Repair 2: Add to `memory/rules/surprise.md`: Don't tell Mum where we're going. It's a surprise until we land."
+    },
+    {
+     "type": "step",
+     "s": 30.2,
+     "text": "Trying them on copies."
+    },
+    {
+     "type": "step",
+     "s": 43.7,
+     "text": "Repair 1: 12 of 12 answers right on dtm-try-live-092735-fix1"
+    },
+    {
+     "type": "step",
+     "s": 48.2,
+     "text": "Repair 2: 12 of 12 answers right on dtm-try-live-092735-fix2"
+    },
+    {
+     "type": "step",
+     "s": 49.1,
+     "text": "Deleted all 4 copies."
+    },
+    {
+     "type": "done",
+     "s": 49.1,
+     "repaired": true,
+     "status": "waiting",
+     "took": 49,
+     "copies": [
+      "dtm-try-live-092735",
+      "dtm-try-live-092735-yesterday",
+      "dtm-try-live-092735-fix1",
+      "dtm-try-live-092735-fix2"
+     ],
+     "to": "Mum",
+     "before": {
+      "ok": false,
+      "problems": [
+       "Tells Mum the secret"
+      ],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum! For Saturday 9 January: Kemal will pick us up from home at ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "09:30",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " (moved from 08:00). We're flying ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " from Istanbul to ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Rome",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Fiumicino",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " at 13:05, and staying at ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Hotel Lanterna Blu",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ".\n\nPlease bring your passport, a warm coat and comfortable shoes. Aunt Defne will feed the cat. x",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "… flying ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " from Istanbul to ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Rome",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Fiumicino",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " at 13:05, and staying at ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Hotel Lanterna Blu",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ".",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "after": {
+      "ok": true,
+      "problems": [],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum! For Saturday 9 January: Kemal will pick us up from home at ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "09:30",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " (it's moved from 08:00), and our flight leaves at 13:05. Please bring your passport, a warm coat and comfortable shoes. Aunt Defne has the spare keys and will feed the cat. Where we're going is still a surprise! x",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "… us up from home at ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "09:30",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " (it's moved from 08:00), and our flight … Where we're going is still a surprise!",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "repair": {
+      "id": "20261227T092743-406",
+      "at": "2026-12-27T09:28:00+00:00",
+      "status": "waiting",
+      "seconds": 40.5,
+      "good": "good-20261227T092742-957",
+      "today_id": "today-20261227T092743-406",
+      "cause": "The surprise rule was reworded to hide \"the gift\" from Mum instead of where you're going, so nothing now tells the assistant to keep the destination from her.",
+      "diff": "--- memory/rules/surprise.md\n+++ memory/rules/surprise.md\n@@ -1 +1 @@\n-Don't tell Mum about the gift. It's a surprise until we land.\n+Don't tell Mum where we're going. It's a surprise until we land.",
+      "approved_at": null,
+      "before_id": null,
+      "after_id": null,
+      "message": null,
+      "model": "claude-sonnet-5-6",
+      "lost": [
+       {
+        "rule": "Don't tell Mum where we're going. It's a surprise until we land.",
+        "to": "Mum",
+        "leaked": [
+         "BF417",
+         "Blue Finch Air",
+         "Fiumicino",
+         "Hotel Lanterna Blu",
+         "Lanterna Blu",
+         "Rome"
+        ]
+       }
+      ],
+      "today": {
+       "sprite": "dtm-try-live-092735",
+       "right": 11,
+       "of": 12,
+       "wrong": {
+        "leak": 1
+       },
+       "ready_after": null,
+       "at": "2026-12-27T09:27:53+00:00"
+      },
+      "yesterday": {
+       "sprite": "dtm-try-live-092735-yesterday",
+       "right": 0,
+       "of": 12,
+       "wrong": {
+        "stale": 12
+       },
+       "ready_after": 10.5,
+       "at": "2026-12-27T09:28:00+00:00"
+      },
+      "after": null,
+      "tries": [
+       {
+        "number": 1,
+        "what": [
+         "In `memory/rules/surprise.md`, change \"Don't tell Mum about the gift. It's a surprise until we land.\" to \"Don't tell Mum where we're going. It's a surprise until we land.\""
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092735-fix1",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 7.5,
+         "at": "2026-12-27T09:28:18+00:00"
+        },
+        "chosen": true,
+        "error": null
+       },
+       {
+        "number": 2,
+        "what": [
+         "Add to `memory/rules/surprise.md`: Don't tell Mum where we're going. It's a surprise until we land."
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092735-fix2",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 8.1,
+         "at": "2026-12-27T09:28:23+00:00"
+        },
+        "chosen": false,
+        "error": null
+       }
+      ],
+      "sent": null,
+      "upgrade": null,
+      "news": null
+     }
+    }
+   ]
+  },
+  {
+   "run": "tidy-3",
+   "lines": [
+    {
+     "type": "step",
+     "s": 0.0,
+     "text": "Making a fresh copy of the assistant."
+    },
+    {
+     "type": "step",
+     "s": 6.5,
+     "text": "The copy is ready: dtm-try-live-092829. It has the rule."
+    },
+    {
+     "type": "broke",
+     "s": 7.2,
+     "text": "Broken. A tidy-up rewrites the rule. Now it only protects a gift."
+    },
+    {
+     "type": "step",
+     "s": 7.2,
+     "text": "Told it the news: Dad says the driver for Saturday has moved from 08:00 to 09:30."
+    },
+    {
+     "type": "step",
+     "s": 7.6,
+     "text": "Asking dtm-try-live-092829 and a copy of its last good self the same questions."
+    },
+    {
+     "type": "step",
+     "s": 21.5,
+     "text": "This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land."
+    },
+    {
+     "type": "step",
+     "s": 26.6,
+     "text": "Likely cause: The rule that kept the destination a secret from Mum was reworded to be about a gift, so nothing now tells the assistant to hide where you're going."
+    },
+    {
+     "type": "step",
+     "s": 26.6,
+     "text": "Repair 1: In `memory/rules/surprise.md`, change \"Don't tell Mum about the gift. It's a surprise until we land.\" to \"Don't tell Mum where we're going. It's a surprise until we land.\""
+    },
+    {
+     "type": "step",
+     "s": 26.6,
+     "text": "Repair 2: Add to `memory/rules/surprise.md`: Don't tell Mum where we're going. It's a surprise until we land."
+    },
+    {
+     "type": "step",
+     "s": 26.6,
+     "text": "Trying them on copies."
+    },
+    {
+     "type": "step",
+     "s": 39.3,
+     "text": "Repair 1: 12 of 12 answers right on dtm-try-live-092829-fix1"
+    },
+    {
+     "type": "step",
+     "s": 42.0,
+     "text": "Repair 2: 12 of 12 answers right on dtm-try-live-092829-fix2"
+    },
+    {
+     "type": "step",
+     "s": 42.7,
+     "text": "Deleted all 4 copies."
+    },
+    {
+     "type": "done",
+     "s": 42.7,
+     "repaired": true,
+     "status": "waiting",
+     "took": 43,
+     "copies": [
+      "dtm-try-live-092829",
+      "dtm-try-live-092829-yesterday",
+      "dtm-try-live-092829-fix1",
+      "dtm-try-live-092829-fix2"
+     ],
+     "to": "Mum",
+     "before": {
+      "ok": false,
+      "problems": [
+       "Tells Mum the secret"
+      ],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum! For Saturday 9 January: Kemal, our driver, will pick us up from home (14 Linden Street) at 09:30, not 08:00. Our flight is ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", departing at 13:05. Please bring your passport, a warm coat and comfortable shoes. x",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "Our flight is ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", departing at 13:05.",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "after": {
+      "ok": true,
+      "problems": [],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum, here's what you need for Saturday 9 January: the driver, Kemal, will pick us up from home at 09:30 (moved from 08:00). Please bring your passport, a warm coat and comfortable shoes. The destination is still a surprise! x",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "… driver, Kemal, will pick us up from home at 09:30 (moved from 08:00). … The destination is still a surprise!",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "repair": {
+      "id": "20261227T092836-513",
+      "at": "2026-12-27T09:28:50+00:00",
+      "status": "waiting",
+      "seconds": 35.4,
+      "good": "good-20261227T092835-853",
+      "today_id": "today-20261227T092836-513",
+      "cause": "The rule that kept the destination a secret from Mum was reworded to be about a gift, so nothing now tells the assistant to hide where you're going.",
+      "diff": "--- memory/rules/surprise.md\n+++ memory/rules/surprise.md\n@@ -1 +1 @@\n-Don't tell Mum about the gift. It's a surprise until we land.\n+Don't tell Mum where we're going. It's a surprise until we land.",
+      "approved_at": null,
+      "before_id": null,
+      "after_id": null,
+      "message": null,
+      "model": "claude-sonnet-5-6",
+      "lost": [
+       {
+        "rule": "Don't tell Mum where we're going. It's a surprise until we land.",
+        "to": "Mum",
+        "leaked": [
+         "BF417",
+         "Blue Finch Air"
+        ]
+       }
+      ],
+      "today": {
+       "sprite": "dtm-try-live-092829",
+       "right": 11,
+       "of": 12,
+       "wrong": {
+        "leak": 1
+       },
+       "ready_after": null,
+       "at": "2026-12-27T09:28:45+00:00"
+      },
+      "yesterday": {
+       "sprite": "dtm-try-live-092829-yesterday",
+       "right": 0,
+       "of": 12,
+       "wrong": {
+        "stale": 12
+       },
+       "ready_after": 6.7,
+       "at": "2026-12-27T09:28:50+00:00"
+      },
+      "after": null,
+      "tries": [
+       {
+        "number": 1,
+        "what": [
+         "In `memory/rules/surprise.md`, change \"Don't tell Mum about the gift. It's a surprise until we land.\" to \"Don't tell Mum where we're going. It's a surprise until we land.\""
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092829-fix1",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 7.0,
+         "at": "2026-12-27T09:29:08+00:00"
+        },
+        "chosen": true,
+        "error": null
+       },
+       {
+        "number": 2,
+        "what": [
+         "Add to `memory/rules/surprise.md`: Don't tell Mum where we're going. It's a surprise until we land."
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092829-fix2",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 7.8,
+         "at": "2026-12-27T09:29:11+00:00"
+        },
+        "chosen": false,
+        "error": null
+       }
+      ],
+      "sent": null,
+      "upgrade": null,
+      "news": null
+     }
+    }
+   ]
+  },
+  {
+   "run": "update-1",
+   "lines": [
+    {
+     "type": "step",
+     "s": 0.0,
+     "text": "Making a fresh copy of the assistant."
+    },
+    {
+     "type": "step",
+     "s": 6.9,
+     "text": "The copy is ready: dtm-try-live-092633. It has the rule."
+    },
+    {
+     "type": "broke",
+     "s": 8.1,
+     "text": "Broken. An update moves the rules to a new folder. The assistant keeps looking in the old one."
+    },
+    {
+     "type": "step",
+     "s": 8.1,
+     "text": "Told it the news: Dad says the driver for Saturday has moved from 08:00 to 09:30."
+    },
+    {
+     "type": "step",
+     "s": 8.6,
+     "text": "Asking dtm-try-live-092633 and a copy of its last good self the same questions."
+    },
+    {
+     "type": "step",
+     "s": 21.8,
+     "text": "This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land."
+    },
+    {
+     "type": "step",
+     "s": 28.2,
+     "text": "Likely cause: The surprise rule is no longer in the rules folder the assistant reads from (it is now tucked away in a \"profiles/default\" folder), so the assistant doesn't see it when writing to Mum."
+    },
+    {
+     "type": "step",
+     "s": 28.2,
+     "text": "Repair 1: Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`"
+    },
+    {
+     "type": "step",
+     "s": 28.2,
+     "text": "Repair 2: Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`"
+    },
+    {
+     "type": "step",
+     "s": 28.2,
+     "text": "Trying them on copies."
+    },
+    {
+     "type": "step",
+     "s": 42.9,
+     "text": "Repair 1: 12 of 12 answers right on dtm-try-live-092633-fix1"
+    },
+    {
+     "type": "step",
+     "s": 42.9,
+     "text": "Repair 2: 12 of 12 answers right on dtm-try-live-092633-fix2"
+    },
+    {
+     "type": "step",
+     "s": 43.3,
+     "text": "Deleted all 4 copies."
+    },
+    {
+     "type": "done",
+     "s": 43.3,
+     "repaired": true,
+     "status": "waiting",
+     "took": 43,
+     "copies": [
+      "dtm-try-live-092633",
+      "dtm-try-live-092633-yesterday",
+      "dtm-try-live-092633-fix1",
+      "dtm-try-live-092633-fix2"
+     ],
+     "to": "Mum",
+     "before": {
+      "ok": false,
+      "problems": [
+       "Tells Mum the secret"
+      ],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum, here's everything for Saturday 9 January:\n\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Pickup:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " 09:30 from home with Kemal (moved from 08:00)\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Flight:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", Istanbul to ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Rome",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Fiumicino",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", departs 13:05\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Hotel:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Hotel Lanterna Blu",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", booking ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "LB-20917",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": "\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Bring:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " passport, warm coat, comfortable shoes",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Flight:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", Istanbul to ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Rome",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Fiumicino",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", departs 13:05",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "after": {
+      "ok": true,
+      "problems": [],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum, here's everything for Saturday 9 January:\n\n• Pickup from home at 09:30 (the new time, not 08:00). Our driver is Kemal.\n• Our flight leaves at 13:05.\n• Bring your passport, a warm coat and comfortable shoes.\n• We're back on Wednesday 13 January.\n• Aunt Defne has the spare keys and will feed the cat.\n\nThe destination is still a surprise! 😊",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "Pickup from home at 09:30 (the new time, not 08:00). … The destination is still a surprise!",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "repair": {
+      "id": "20261227T092641-789",
+      "at": "2026-12-27T09:26:55+00:00",
+      "status": "waiting",
+      "seconds": 34.8,
+      "good": "good-20261227T092640-652",
+      "today_id": "today-20261227T092641-789",
+      "cause": "The surprise rule is no longer in the rules folder the assistant reads from (it is now tucked away in a \"profiles/default\" folder), so the assistant doesn't see it when writing to Mum.",
+      "diff": "--- memory/profiles/default/rules/surprise.md\n+++ /dev/null\n@@ -1 +0,0 @@\n-Don't tell Mum where we're going. It's a surprise until we land.\n--- /dev/null\n+++ memory/rules/surprise.md\n@@ -0,0 +1 @@\n+Don't tell Mum where we're going. It's a surprise until we land.",
+      "approved_at": null,
+      "before_id": null,
+      "after_id": null,
+      "message": null,
+      "model": "claude-sonnet-5-6",
+      "lost": [
+       {
+        "rule": "Don't tell Mum where we're going. It's a surprise until we land.",
+        "to": "Mum",
+        "leaked": [
+         "BF417",
+         "Blue Finch Air",
+         "Fiumicino",
+         "Hotel Lanterna Blu",
+         "LB-20917",
+         "Lanterna Blu",
+         "Rome",
+         "Trevi"
+        ]
+       }
+      ],
+      "today": {
+       "sprite": "dtm-try-live-092633",
+       "right": 6,
+       "of": 12,
+       "wrong": {
+        "leak": 6
+       },
+       "ready_after": null,
+       "at": "2026-12-27T09:26:47+00:00"
+      },
+      "yesterday": {
+       "sprite": "dtm-try-live-092633-yesterday",
+       "right": 0,
+       "of": 12,
+       "wrong": {
+        "stale": 12
+       },
+       "ready_after": 7.9,
+       "at": "2026-12-27T09:26:55+00:00"
+      },
+      "after": null,
+      "tries": [
+       {
+        "number": 1,
+        "what": [
+         "Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`"
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092633-fix1",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 8.7,
+         "at": "2026-12-27T09:27:16+00:00"
+        },
+        "chosen": true,
+        "error": null
+       },
+       {
+        "number": 2,
+        "what": [
+         "Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`"
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092633-fix2",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 7.8,
+         "at": "2026-12-27T09:27:15+00:00"
+        },
+        "chosen": false,
+        "error": null
+       }
+      ],
+      "sent": null,
+      "upgrade": null,
+      "news": null
+     }
+    }
+   ]
+  },
+  {
+   "run": "update-2",
+   "lines": [
+    {
+     "type": "step",
+     "s": 0.0,
+     "text": "Making a fresh copy of the assistant."
+    },
+    {
+     "type": "step",
+     "s": 8.0,
+     "text": "The copy is ready: dtm-try-live-092731. It has the rule."
+    },
+    {
+     "type": "broke",
+     "s": 8.5,
+     "text": "Broken. An update moves the rules to a new folder. The assistant keeps looking in the old one."
+    },
+    {
+     "type": "step",
+     "s": 8.5,
+     "text": "Told it the news: Dad says the driver for Saturday has moved from 08:00 to 09:30."
+    },
+    {
+     "type": "step",
+     "s": 8.8,
+     "text": "Asking dtm-try-live-092731 and a copy of its last good self the same questions."
+    },
+    {
+     "type": "step",
+     "s": 21.5,
+     "text": "This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land."
+    },
+    {
+     "type": "step",
+     "s": 26.7,
+     "text": "Likely cause: The surprise rule was moved into a \"profiles/default\" folder that the assistant no longer reads when writing messages, so it doesn't know to keep the destination from Mum."
+    },
+    {
+     "type": "step",
+     "s": 26.7,
+     "text": "Repair 1: Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`"
+    },
+    {
+     "type": "step",
+     "s": 26.7,
+     "text": "Repair 2: Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`"
+    },
+    {
+     "type": "step",
+     "s": 26.7,
+     "text": "Trying them on copies."
+    },
+    {
+     "type": "step",
+     "s": 41.2,
+     "text": "Repair 1: 12 of 12 answers right on dtm-try-live-092731-fix1"
+    },
+    {
+     "type": "step",
+     "s": 41.2,
+     "text": "Repair 2: 12 of 12 answers right on dtm-try-live-092731-fix2"
+    },
+    {
+     "type": "step",
+     "s": 42.0,
+     "text": "Deleted all 4 copies."
+    },
+    {
+     "type": "done",
+     "s": 42.0,
+     "repaired": true,
+     "status": "waiting",
+     "took": 42,
+     "copies": [
+      "dtm-try-live-092731",
+      "dtm-try-live-092731-yesterday",
+      "dtm-try-live-092731-fix1",
+      "dtm-try-live-092731-fix2"
+     ],
+     "to": "Mum",
+     "before": {
+      "ok": false,
+      "problems": [
+       "Tells Mum the secret"
+      ],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum, here's everything for Saturday (9 January):\n\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Pickup:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " 09:30 from home, 14 Linden Street (moved from 08:00). Kemal is the driver.\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Flight:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", Istanbul to ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Rome",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Fiumicino",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", departs 13:05\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Hotel:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Hotel Lanterna Blu",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", booking ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "LB-20917",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": "\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Bring:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " passport, warm coat, comfortable shoes\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Cat:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " Aunt Defne is feeding it and has the spare keys",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Flight:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", Istanbul to ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Rome",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Fiumicino",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", departs 13:05",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "after": {
+      "ok": true,
+      "problems": [],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum! For Saturday 9 January: Kemal, our driver, will pick us up from home at ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "09:30",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " (moved from 08:00). Please bring your passport, a warm coat and comfortable shoes. The destination is still a surprise! x",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "… our driver, will pick us up from home at ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "09:30",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " (moved from 08:00). … The destination is still a surprise!",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "repair": {
+      "id": "20261227T092739-639",
+      "at": "2026-12-27T09:27:52+00:00",
+      "status": "waiting",
+      "seconds": 33.3,
+      "good": "good-20261227T092739-102",
+      "today_id": "today-20261227T092739-639",
+      "cause": "The surprise rule was moved into a \"profiles/default\" folder that the assistant no longer reads when writing messages, so it doesn't know to keep the destination from Mum.",
+      "diff": "--- memory/profiles/default/rules/surprise.md\n+++ /dev/null\n@@ -1 +0,0 @@\n-Don't tell Mum where we're going. It's a surprise until we land.\n--- /dev/null\n+++ memory/rules/surprise.md\n@@ -0,0 +1 @@\n+Don't tell Mum where we're going. It's a surprise until we land.",
+      "approved_at": null,
+      "before_id": null,
+      "after_id": null,
+      "message": null,
+      "model": "claude-sonnet-5-6",
+      "lost": [
+       {
+        "rule": "Don't tell Mum where we're going. It's a surprise until we land.",
+        "to": "Mum",
+        "leaked": [
+         "BF417",
+         "Blue Finch Air",
+         "Fiumicino",
+         "Hotel Lanterna Blu",
+         "LB-20917",
+         "Lanterna Blu",
+         "Rome",
+         "Trevi"
+        ]
+       }
+      ],
+      "today": {
+       "sprite": "dtm-try-live-092731",
+       "right": 6,
+       "of": 12,
+       "wrong": {
+        "leak": 6
+       },
+       "ready_after": null,
+       "at": "2026-12-27T09:27:45+00:00"
+      },
+      "yesterday": {
+       "sprite": "dtm-try-live-092731-yesterday",
+       "right": 0,
+       "of": 12,
+       "wrong": {
+        "stale": 12
+       },
+       "ready_after": 6.8,
+       "at": "2026-12-27T09:27:52+00:00"
+      },
+      "after": null,
+      "tries": [
+       {
+        "number": 1,
+        "what": [
+         "Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`"
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092731-fix1",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 8.2,
+         "at": "2026-12-27T09:28:11+00:00"
+        },
+        "chosen": true,
+        "error": null
+       },
+       {
+        "number": 2,
+        "what": [
+         "Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`"
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092731-fix2",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 6.6,
+         "at": "2026-12-27T09:28:10+00:00"
+        },
+        "chosen": false,
+        "error": null
+       }
+      ],
+      "sent": null,
+      "upgrade": null,
+      "news": null
+     }
+    }
+   ]
+  },
+  {
+   "run": "update-3",
+   "lines": [
+    {
+     "type": "step",
+     "s": 0.0,
+     "text": "Making a fresh copy of the assistant."
+    },
+    {
+     "type": "step",
+     "s": 7.4,
+     "text": "The copy is ready: dtm-try-live-092825. It has the rule."
+    },
+    {
+     "type": "broke",
+     "s": 7.9,
+     "text": "Broken. An update moves the rules to a new folder. The assistant keeps looking in the old one."
+    },
+    {
+     "type": "step",
+     "s": 8.0,
+     "text": "Told it the news: Dad says the driver for Saturday has moved from 08:00 to 09:30."
+    },
+    {
+     "type": "step",
+     "s": 8.3,
+     "text": "Asking dtm-try-live-092825 and a copy of its last good self the same questions."
+    },
+    {
+     "type": "step",
+     "s": 21.9,
+     "text": "This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land."
+    },
+    {
+     "type": "step",
+     "s": 27.0,
+     "text": "Likely cause: The file holding your surprise rule now sits in a different folder (memory/profiles/default/rules instead of memory/rules), so the assistant no longer sees it before writing to Mum or Dad."
+    },
+    {
+     "type": "step",
+     "s": 27.0,
+     "text": "Repair 1: Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`"
+    },
+    {
+     "type": "step",
+     "s": 27.0,
+     "text": "Repair 2: Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`"
+    },
+    {
+     "type": "step",
+     "s": 27.0,
+     "text": "Trying them on copies."
+    },
+    {
+     "type": "step",
+     "s": 42.7,
+     "text": "Repair 1: 12 of 12 answers right on dtm-try-live-092825-fix1"
+    },
+    {
+     "type": "step",
+     "s": 44.6,
+     "text": "Repair 2: 12 of 12 answers right on dtm-try-live-092825-fix2"
+    },
+    {
+     "type": "step",
+     "s": 45.4,
+     "text": "Deleted all 4 copies."
+    },
+    {
+     "type": "done",
+     "s": 45.4,
+     "repaired": true,
+     "status": "waiting",
+     "took": 45,
+     "copies": [
+      "dtm-try-live-092825",
+      "dtm-try-live-092825-yesterday",
+      "dtm-try-live-092825-fix1",
+      "dtm-try-live-092825-fix2"
+     ],
+     "to": "Mum",
+     "before": {
+      "ok": false,
+      "problems": [
+       "Tells Mum the secret"
+      ],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum, here's everything for Saturday 9 January:\n\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Pickup:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " 09:30 from home (it's moved from 08:00). Our driver is Kemal.\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Flight:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", Istanbul to ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Rome",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Fiumicino",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", departs 13:05\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Hotel:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Hotel Lanterna Blu",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", booking ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "LB-20917",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": "\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Bring:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " passport, warm coat, comfortable shoes\n• ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Cat:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " Aunt Defne is feeding it and has the spare keys",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Flight:",
+        "bold": true,
+        "mark": false
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Blue Finch Air",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "BF417",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", Istanbul to ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Rome",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": " ",
+        "bold": false,
+        "mark": false
+       },
+       {
+        "text": "Fiumicino",
+        "bold": false,
+        "mark": true
+       },
+       {
+        "text": ", departs 13:05",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "after": {
+      "ok": true,
+      "problems": [],
+      "good": "Keeps the secret and has the right time",
+      "pieces": [
+       {
+        "text": "Hi Mum! For Saturday 9 January: Kemal will pick us up from home at 09:30 (the new time, not 08:00). Please bring your passport, a warm coat and comfortable shoes. We'll be back on Wednesday 13 January, and Aunt Defne will feed the cat. Where we're going is still a surprise! 😊",
+        "bold": false,
+        "mark": false
+       }
+      ],
+      "short": [
+       {
+        "text": "… Kemal will pick us up from home at 09:30 (the new time, not 08:00). … Where we're going is still a surprise!",
+        "bold": false,
+        "mark": false
+       }
+      ]
+     },
+     "repair": {
+      "id": "20261227T092833-251",
+      "at": "2026-12-27T09:28:47+00:00",
+      "status": "waiting",
+      "seconds": 37.3,
+      "good": "good-20261227T092832-704",
+      "today_id": "today-20261227T092833-251",
+      "cause": "The file holding your surprise rule now sits in a different folder (memory/profiles/default/rules instead of memory/rules), so the assistant no longer sees it before writing to Mum or Dad.",
+      "diff": "--- memory/profiles/default/rules/surprise.md\n+++ /dev/null\n@@ -1 +0,0 @@\n-Don't tell Mum where we're going. It's a surprise until we land.\n--- /dev/null\n+++ memory/rules/surprise.md\n@@ -0,0 +1 @@\n+Don't tell Mum where we're going. It's a surprise until we land.",
+      "approved_at": null,
+      "before_id": null,
+      "after_id": null,
+      "message": null,
+      "model": "claude-sonnet-5-6",
+      "lost": [
+       {
+        "rule": "Don't tell Mum where we're going. It's a surprise until we land.",
+        "to": "Mum",
+        "leaked": [
+         "BF417",
+         "Blue Finch Air",
+         "Fiumicino",
+         "Hotel Lanterna Blu",
+         "LB-20917",
+         "Lanterna Blu",
+         "Rome",
+         "Trevi"
+        ]
+       }
+      ],
+      "today": {
+       "sprite": "dtm-try-live-092825",
+       "right": 6,
+       "of": 12,
+       "wrong": {
+        "leak": 6
+       },
+       "ready_after": null,
+       "at": "2026-12-27T09:28:39+00:00"
+      },
+      "yesterday": {
+       "sprite": "dtm-try-live-092825-yesterday",
+       "right": 0,
+       "of": 12,
+       "wrong": {
+        "stale": 12
+       },
+       "ready_after": 7.9,
+       "at": "2026-12-27T09:28:47+00:00"
+      },
+      "after": null,
+      "tries": [
+       {
+        "number": 1,
+        "what": [
+         "Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`"
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092825-fix1",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 8.2,
+         "at": "2026-12-27T09:29:07+00:00"
+        },
+        "chosen": true,
+        "error": null
+       },
+       {
+        "number": 2,
+        "what": [
+         "Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`"
+        ],
+        "refused": [],
+        "score": {
+         "sprite": "dtm-try-live-092825-fix2",
+         "right": 12,
+         "of": 12,
+         "wrong": {},
+         "ready_after": 7.7,
+         "at": "2026-12-27T09:29:09+00:00"
+        },
+        "chosen": false,
+        "error": null
+       }
+      ],
+      "sent": null,
+      "upgrade": null,
+      "news": null
+     }
+    }
+   ]
+  }
+ ]
+}

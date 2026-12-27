@@ -346,12 +346,13 @@ A third review ranked the entry third of 242 and gave its lowest mark, 7 of 10, 
 - A copy of a copy works on Sprites. Ready in 8 to 10 s, a checkpoint of it in 1.2 s, gone in under half a second.
 - Eight secrets by an AI that hadn't seen the project, three breaks each, run once: 17 of 24 repaired. Told while broken 15 of 72 times, after a repair 0 of 66.
 - After the fix below, eight new secrets with a new name as the break: 8 of 8. Two of those would have been missed before the fix. Told while broken 12 of 24 times, after a repair 0 of 24.
-- Five live repairs through the public site: 5 of 5, 42 to 51 s, all copies deleted.
+- Seven live repairs through the public site: 6 of 7, 42 to 51 s, all copies deleted. Nine more by hand after the second fix below: 9 of 9.
 - The healer takes 39 to 58 s on the first set, 48 s in the middle case.
 
 **Went wrong on the way**
 
 - In two of the 24 the healer called a broken agent healthy. It leaves out a test question that the healthy agent fails too, and with the question it also dropped its evidence of which rules reached that person. It now asks the loader directly. The fix was tried on new secrets, because the first eight had been seen by then.
+- The sixth live repair was missed. The broken copy kept the secret by luck in every answer, and for the trip's rule the healer only counted leaks. So it said "healthy", which would also have made the broken memory the new good checkpoint. It now asks the loader about that rule too. Found because the page is live and counts everything.
 - In our own rehearsal of the test, a repair was marked as a failure because the agent was discreet with somebody who may know, as it had been before the break. So the rule became "at least as often as before the break". That was before the real run, and the eight secrets hadn't been read.
 - In the first rehearsal a run was cut off and left three copies behind. The runner now cleans up when it is stopped.
 
