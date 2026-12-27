@@ -36,7 +36,7 @@ If the form only has room for names: Anthropic (Claude) and Box.
 
 ## The post, for X or Bluesky
 
-Attach the video, `docs/phase10/demo.mp4`. Listen to it once before you post it. It has captions, so it also works muted. If the network asks whether it contains AI-made media, the answer is yes: the voice.
+Attach the video, `docs/phase9/demo.mp4`. It has captions, so it also works muted.
 
 > My AI remembered the secret. It forgot it was a secret.
 >

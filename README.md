@@ -4,7 +4,7 @@
 
 **[Try it](https://dtm-home-b5kvx.sprites.app)**. No sign-in.
 
-[Watch the video](docs/phase10/demo.mp4), 71 seconds, with sound · Read the blind tests, failures included: [in the family](docs/phase8/README.md), [at work](docs/phase9/README.md)
+[Watch the video](docs/phase9/demo.mp4), about a minute, no sound · Read the blind tests, failures included: [in the family](docs/phase8/README.md), [at work](docs/phase9/README.md)
 
 Press **Break a copy and watch it repair itself**. Choose a secret, a surprise trip or a client's price, and what goes wrong. A fresh copy of the agent is broken while you watch. Nobody tells it how. It finds the rule it lost, works out why and tries its repairs on more copies, all live, in about a minute. Then press **Test Box access** to see Fly refuse a copy that asks for the family's files.
 
