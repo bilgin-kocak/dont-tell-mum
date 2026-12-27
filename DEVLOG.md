@@ -486,9 +486,9 @@ The form says "a sentence or two is perfect" and our description had seven sente
 
 The page now has 48 live repairs a day instead of 24, one more every half hour, and up to 16 saved up. The owner said yes to the cost: at 15 to 30 cents each, at most about $14 a day. The reason: after our own tests and one visit by a second reader only one was left, and a judge who comes next should see a live one.
 
-## 27 December 2026: a warmer lower half, as a draft
+## 27 December 2026: a warmer lower half
 
-A second reader said the page feels like a test report after the headline. The owner asked for a draft of the lower half and sees it before it goes live. This is not live yet.
+A second reader said the page feels like a test report after the headline. The owner asked for a draft of the lower half, saw it next to the old one, and said yes. Live on 27 December.
 
 - Mum is drawn above each of the three notes, and her face follows the verdict on it: she knows, she waits at the wrong time, or she wonders. When the message isn't for her there is no drawing.
 - The three steps have drawings. They were three columns of text.
