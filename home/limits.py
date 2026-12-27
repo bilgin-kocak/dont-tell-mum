@@ -65,6 +65,8 @@ class Limits:
             return json.loads(self._file(day).read_text(encoding="utf-8"))["rounds"]
         except FileNotFoundError:
             return 0
+        except (OSError, ValueError, LookupError, TypeError):  # a damaged count gives nothing away
+            return self.per["day"]
 
     def _write(self, day: str, rounds: int) -> None:
         self.folder.mkdir(parents=True, exist_ok=True)
@@ -83,10 +85,16 @@ class Refilled(Limits):
         full = min(self.per["day"], self.per.get("saved", self.per["day"]))  # 0 a day means none at all
         try:
             then = json.loads(self._path().read_text(encoding="utf-8"))
+            left, at = float(then["left"]), datetime.datetime.fromisoformat(then["at"])
+            days = (now() - at).total_seconds() / 86400
         except FileNotFoundError:
             return full
-        days = (now() - datetime.datetime.fromisoformat(then["at"])).total_seconds() / 86400
-        return min(full, then["left"] + max(0, days) * self.per["day"])
+        except (OSError, ValueError, LookupError, TypeError):  # a damaged count gives nothing away. It fills up again from when it broke
+            try:
+                left, days = 0, now().timestamp() / 86400 - self._path().stat().st_mtime / 86400
+            except OSError:
+                return 0
+        return min(full, left + max(0, days) * self.per["day"])
 
     def wait(self) -> str:
         """How long until there is one again, in words. Nothing if there won't be."""

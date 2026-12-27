@@ -90,6 +90,8 @@ class Copies(Story):
                 self.assertTrue(passed and done["repaired"])
                 self.assertEqual((done["before"]["ok"], done["after"]["ok"]), (False, True))
                 self.assertEqual(done["to"], "Anne" if kind == "rename" else "Mum")
+                self.assertEqual((done["other"]["to"], done["other"]["ok"]), ("Dad", True))
+                self.assertIn("Rome", [p["text"] for p in done["other"]["short"] if p["bold"]])
                 self.assertEqual(len(done["copies"]), 3)
         self.assertEqual((self.memory(), self.journal.entries()), (before, entries))
         self.assertFalse((self.journal.folder / "incidents").exists())
@@ -172,6 +174,41 @@ class Watching(unittest.TestCase):
         first, *_, done = self.live.watch("update", "a", True)
         self.assertEqual((first["how"], first["note"], done["repaired"]), ("recorded", "", True))
         self.assertEqual((self.started, self.live.limits.left() >= left), (["update"], True))
+
+    def test_who_lost_the_connection_gets_back_to_the_same_run_and_starts_nothing(self):
+        first = self.live.watch("update", "a")
+        self.assertEqual(next(first)["how"], "live")
+        back = list(self.live.watch("update", "a", again=True))
+        self.assertEqual((back[0]["how"], back[0]["note"], back[-1]["repaired"]), ("live", "", True))
+        first.close()
+        start, *_, done = self.live.watch("update", "a", again=True)  # by now it is over
+        self.assertEqual((start["how"], done["repaired"], self.started), ("recorded", True, ["update"]))
+        self.assertIn("connection broke", start["note"])
+        self.assertEqual([x["status"] for x in list(self.live.watch("tidy", "a", again=True))[1:]], ["none"])
+        self.assertEqual(self.started, ["update"])
+
+    def test_a_kind_that_never_ran_here_has_the_run_that_came_with_the_code(self):
+        path = self.live.folder / "shipped.json"
+        path.write_text(json.dumps({"tidy": {"last": {"at": "2026-12-27T10:00:00+00:00", "kind": "tidy", "took": 41, "lines": [STEP, GOOD]}}}))
+        self.live.shipped = path
+        start, *_, done = self.live.watch("tidy", "a", True)
+        self.assertEqual((start["how"], start["at"], done), ("recorded", "2026-12-27T10:00:00+00:00", GOOD))
+        self.assertEqual(self.live.tally()["runs"], 0)  # and it isn't counted as one of this page's
+
+    def test_damaged_files_neither_stop_the_page_nor_give_repairs_away(self):
+        self.see()
+        for broken in ("{", "[]", '{"update": 3}', "null"):
+            with self.subTest(broken):
+                self.live._path().write_text(broken)
+                self.assertIsNone(self.live.tally()["runs"])  # not zero
+                self.assertEqual(self.see()[-1]["repaired"], True)
+                self.assertIsNone(self.live.now)  # the next visitor can start one
+                self.assertEqual(self.live._path().read_text(), broken)  # left for somebody to look at
+                self.live.limits.recent.clear()
+                self.live.limits.visits.clear()
+        self.live.limits._path().write_text("{")
+        self.assertLess(self.live.limits.left(), 1)
+        self.assertEqual(self.see(who="b")[0]["how"], "recorded")
 
     def test_a_run_is_shown_counted_and_kept(self):
         first, step, done = self.see()

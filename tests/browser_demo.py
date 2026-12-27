@@ -103,11 +103,25 @@ class BrowserDemo(unittest.TestCase):
                     page.locator("#route [role=status]", has_text="didn't finish").wait_for()
                     self.assertTrue(page.is_visible("#route [role=status] .kind.recorded"))
                     self.assertTrue(page.is_enabled("#route button"))
-                    # The connection breaks in the middle: say so, and leave both ways on open.
-                    page.route("**/api/repair", lambda route: route.fulfill(status=200, body=json.dumps({"type": "step", "s": 1, "text": "Working."}) + "\n"))
-                    page.click("#go")
-                    page.locator("#outcome", has_text="connection broke").wait_for()
-                    self.assertTrue(page.is_enabled("#go") and page.is_enabled("#watch"))
+                    if width == 390:
+                        # The connection breaks in the middle: it goes back by itself, and starts nothing.
+                        cut, runs_before, asks = json.dumps({"type": "step", "s": 1, "text": "Working."}) + "\n", len(asked), []
+
+                        def first_breaks(route):
+                            asks.append(route.request.post_data_json["again"])
+                            route.fulfill(status=200, body=cut) if len(asks) == 1 else route.continue_()
+
+                        page.route("**/api/repair", first_breaks)
+                        page.click("#go")
+                        page.locator("#live-kind", has_text="connection broke").wait_for()
+                        page.wait_for_selector("#outcome .reply", timeout=9000)
+                        self.assertEqual((asks, len(asked)), ([False, True], runs_before))
+                        # It never comes back: say so, and leave both ways on open.
+                        page.unroute("**/api/repair")
+                        page.route("**/api/repair", lambda route: route.fulfill(status=200, body=cut))
+                        page.click("#go")
+                        page.locator("#outcome", has_text="connection broke").wait_for(timeout=9000)
+                        self.assertTrue(page.is_enabled("#go") and page.is_enabled("#watch"))
                     self.assertFalse(errors, errors)
                     page.close()
             # A recording can be watched at any time. It starts nothing.

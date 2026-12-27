@@ -145,6 +145,7 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 #outcome > * + * { margin-top: .75rem; }
 .experiment h2 { font-size: 1.65rem; }
 :is(#pair, .pair) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .75rem; }
+.pair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 .reply { padding: 1rem; background: var(--paper); border-top: 3px solid var(--ink); }
 .reply h3 { display: flex; justify-content: space-between; gap: .5rem; font: 700 1.25rem/1.2 var(--plain); }
 .reply blockquote { font-size: 1.0625rem; line-height: 1.4; white-space: pre-line; }

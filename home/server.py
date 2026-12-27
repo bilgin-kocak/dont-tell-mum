@@ -55,7 +55,7 @@ class Site:
         self.proof, self.replays, self.strangers = (json.loads((WEB / f"{n}.json").read_text(encoding="utf-8")) for n in ("proof", "replays", "strangers"))
         self.recent, self.pool, self.rounds = {}, ThreadPoolExecutor(3 * AT_ONCE), threading.BoundedSemaphore(AT_ONCE)
         self.woken, self.box_lock, self.box_seen = 0.0, threading.Lock(), None
-        self.live = Live(self.journal.folder / "public")
+        self.live = Live(self.journal.folder / "public", WEB.parent / "docs" / "phase11" / "live-repairs.json")
         self._demo = (None, None)
 
     def demo(self) -> dict:
@@ -188,7 +188,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/ask":
             return self.guard(lambda: self.stream(site.ask(demo.clean(body), body.get("fresh") is True, self.address())))
         if path == "/api/repair":
-            return self.guard(lambda: self.stream(site.live.watch(str(body.get("kind")), self.address(), body.get("recorded") is True)))
+            return self.guard(lambda: self.stream(site.live.watch(str(body.get("kind")), self.address(), body.get("recorded") is True, body.get("again") is True)))
         if path == "/api/wake":
             return self.guard(lambda: self.reply(202, {"ok": site.wake() is None}))
         if path == "/api/box":

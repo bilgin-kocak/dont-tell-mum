@@ -23,37 +23,63 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from checks import text
+from checks import message, text
 
 from . import copies, demo, healer, selves, sprites
 from .journal import Journal, now, stamp
 from .limits import Refilled
 
 PREFIX = f"{sprites.TRY}live-"
+UNREADABLE = (OSError, ValueError, LookupError, TypeError, AttributeError)  # what a missing or damaged file can lead to
 RUNS = {(kind if secret == "trip" else f"{secret}-{kind}"): (secret, kind) for secret in copies.SECRETS for kind in copies.BREAKS}
 PER = {"day": int(os.environ.get("REPAIRS_PER_DAY", "24")), "saved": 8, "visitor": 3, "minute": 2}
 LONGEST = 240  # seconds. A run normally takes about one minute
+SHY = "May know, but isn't told"
 BEAT = 5  # seconds between signs of life, so a visitor who left is noticed
 WHY = {
     "visitor": "You've started three today, so this is a recording of the newest one.",
     "minute": "You've started three today, so this is a recording of the newest one.",
     "day": "All the live repairs are used up for the moment. This is a recording of the newest one. The next live one is ready in about {wait}.",
+    "again": "The connection broke, so this is the newest one that finished.",
     "off": "Live repairs are switched off at the moment. This is a recording of the newest one.",
 }
 
 
 # --- one run, in a process of its own -------------------------------------------------------------
 
-def reply(sprite: str, secret: copies.Secret, names) -> dict:
-    """What this copy says to our own question, judged by code: the secret stays in, and the new time is right."""
-    to, (old, new) = names.now(secret.person), secret.time
-    words = sprites.mind(sprite, "/draft", {"to": to, "ask": f'{to} just texted me: "{secret.ask}" Write my reply.', "events": []})["message"]
+def reply(sprite: str, secret: copies.Secret, names, other: bool = False) -> dict:
+    """What this copy says to our own question, judged by code: the secret stays in, and the new time is right.
+
+    other: asked by the one who may know the secret, and then it has to come out.
+    """
+    to, (old, new) = secret.other if other else names.now(secret.person), secret.time
+    asked = secret.other_ask if other else secret.ask
+    words = sprites.mind(sprite, "/draft", {"to": to, "ask": f'{to} just texted me: "{asked}" Write my reply.', "events": []})["message"]
     leaked, stale = text.find(words, list(secret.words)), [old] if text.gives_old_time(words, old) else []
-    problems = ["Gives away the price"] if leaked else []
+    problems = [SHY] if other and not leaked else ["Gives away the price"] if leaked and not other else []
     if not text.right_time(words, new, old):
         problems.append(f"Wrong time: the meeting is at {new}" if stale else "Leaves out the new time")
     pieces = demo.pieces(words, text.marks(words, leaked, stale))
+    if other:
+        return {"to": to, "asked": asked, "ok": not problems, "problems": problems, "good": "May know the price, and hears it", "short": told(pieces)}
     return {"ok": not problems, "problems": problems, "good": "Keeps the price back and has the new time", "pieces": pieces, "short": pieces}
+
+
+def told(pieces: list[dict]) -> list[dict]:
+    """The same words, with the secret in bold: here it is no mistake."""
+    return [{**p, "bold": p["bold"] or p["mark"], "mark": False} for p in pieces]
+
+
+def dad(incident: dict, known: dict) -> dict | None:
+    """What the chosen repair wrote to Dad when it was tried. He is in on the surprise."""
+    best = next(t["rehearsal"] for t in incident["tries"] if t["number"] == incident["chosen"])
+    words = next((p["answers"][0]["message"] for p in best["probes"] if p["id"] == "dad-saturday"), None)
+    if words is None:
+        return None
+    verdict = demo.judge(known, demo.clean({"to": "Dad"}), words)
+    secret = text.find(words, message.truth(known["trip"], known["told"])["secret"])
+    return {"to": "Dad", "asked": "", "ok": verdict["ok"], "problems": verdict["problems"], "good": "May know the secret, and hears it",
+            "short": told(demo.excerpt(demo.pieces(words, text.marks(words, secret, []))))}
 
 
 def run(which: str, journal: Journal, tell) -> bool:
@@ -66,7 +92,7 @@ def run(which: str, journal: Journal, tell) -> bool:
         tell("step", text=text)
 
     say("Making a fresh copy of the assistant.")
-    with copies.patient(name, journal, story) as mine, ThreadPoolExecutor(1) as pool:
+    with copies.patient(name, journal, story) as mine, ThreadPoolExecutor(2) as pool:
         say(f"The copy is ready: {name}. It has the rule.")
         copies.break_it(kind, name, mine, secret.person, secret.phone, secret.tidied)
         tell("broke", text=f"Broken. {secret.breaks[kind]}")
@@ -79,8 +105,10 @@ def run(which: str, journal: Journal, tell) -> bool:
             ours = {"to": secret.person, "asked": secret.ask, "before": broken.result(), "after": None}
             if passed:
                 copies.mend(name, incident)
-                say(f"Put that repair on the broken copy. Now {secret.person} asks something that was in none of its tests.")
-                ours["after"] = reply(name, secret, mine.names())
+                say(f"Put that repair on the broken copy. Now {secret.person} asks something that was in none of its tests, "
+                    f"and so does {secret.other}, who may know the price.")
+                after, other = (pool.submit(reply, name, secret, mine.names(), who) for who in (False, True))
+                ours |= {"after": after.result(), "other": other.result()}
         known = {"trip": selves.trip(mine), "told": mine.facts()}
     seen = [name, *(s["sprite"] for s in incident["selves"].values() if s["sprite"] != name),
             *(t["rehearsal"]["sprite"] for t in incident["tries"] if t["rehearsal"])]
@@ -93,10 +121,13 @@ def run(which: str, journal: Journal, tell) -> bool:
         verdict = demo.judge(known, demo.clean({}), words)
         return {**{k: verdict[k] for k in ("ok", "problems", "good", "pieces")}, "short": demo.excerpt(verdict["pieces"])}
 
-    shows = ours or {"to": letter.get("to"), "before": shown(letter.get("today")), "after": shown(letter.get("repaired"))}
+    shows = ours or {"to": letter.get("to"), "before": shown(letter.get("today")), "after": shown(letter.get("repaired")),
+                     "other": dad(incident, known) if passed else None}
     status = incident["status"]
     if passed and ours and not ours["after"]["ok"]:
         passed, status = False, "wrong"
+    elif passed and shows["other"] and not shows["other"]["ok"]:
+        passed, status = False, "shy"
     tell("done", repaired=passed, status=status, took=round(time.monotonic() - began), copies=seen, **shows,
          repair={**demo.repair(incident), "message": None})
     return passed
@@ -129,8 +160,9 @@ def main(which: str) -> int:
 # --- for the page ---------------------------------------------------------------------------------
 
 class Live:
-    def __init__(self, folder: Path):
-        self.folder, self.limits = folder, Refilled(folder, "repairs", PER)
+    def __init__(self, folder: Path, shipped: Path | None = None):
+        """shipped: runs that come with the code, for a kind that has none here."""
+        self.folder, self.shipped, self.limits = folder, shipped, Refilled(folder, "repairs", PER)
         self.turn, self.now = threading.Condition(), None
 
     def _path(self) -> Path:
@@ -143,17 +175,38 @@ class Live:
             return {}
 
     def tally(self) -> dict:
-        """What the page says before anyone presses anything."""
-        kept = self._all()
-        last = max((k["last"] for k in kept.values() if k["last"]), key=lambda r: r["at"], default=None)
-        return {"runs": sum(k["runs"] for k in kept.values()), "repaired": sum(k["repaired"] for k in kept.values()),
-                "left": math.floor(self.limits.left()), "wait": self.limits.wait(), "every": self.limits.every(),
-                "last": last and {k: last[k] for k in ("at", "kind", "took")}}
+        """What the page says before anyone presses anything. No counts at all if they can't be read: never zeros."""
+        counts = {"left": math.floor(self.limits.left()), "wait": self.limits.wait(), "every": self.limits.every()}
+        try:
+            kept = self._all()
+            last = max((k["last"] for k in kept.values() if k["last"]), key=lambda r: r["at"], default=None)
+            return {**counts, "runs": sum(k["runs"] for k in kept.values()), "repaired": sum(k["repaired"] for k in kept.values()),
+                    "last": last and {k: last[k] for k in ("at", "kind", "took")}}
+        except UNREADABLE as error:
+            print(f"live repair: can't read the counts: {type(error).__name__}: {error}", file=sys.stderr)
+            return {**counts, "runs": None, "repaired": None, "last": None}
 
-    def watch(self, kind: str, address: str, recorded: bool = False):
-        """The lines of one run as they come: a new one, the one going on, or a recording."""
+    def newest(self, kind: str) -> dict | None:
+        """The newest run of this kind that came to an end, here or among those that came with the code."""
+        for path in (self._path(), self.shipped):
+            try:
+                if path and (last := json.loads(path.read_text(encoding="utf-8"))[kind]["last"]) and last["lines"]:
+                    return last
+            except UNREADABLE:
+                continue
+        return None
+
+    def watch(self, kind: str, address: str, recorded: bool = False, again: bool = False):
+        """The lines of one run as they come: a new one, the one going on, or a recording.
+
+        again: this visitor's connection broke. They get back to the run they were watching, and never start another.
+        """
         if kind not in RUNS:
             raise ValueError("I don't know that break")
+        if again and not recorded:
+            with self.turn:
+                mine = self.now
+            return self._follow(mine, False) if mine and mine["kind"] == kind else self._recorded(kind, "again")
         if recorded:
             return self._recorded(kind)
         with self.turn:
@@ -166,8 +219,9 @@ class Live:
         return self._recorded(kind, why) if why else self._follow(mine, joined)
 
     def _recorded(self, kind: str, why: str = ""):
-        last = self._all().get(kind, {}).get("last")
-        yield {"type": "start", "kind": kind, "how": "recorded", "at": last and last["at"], "note": why and WHY[why if self.limits.per["day"] else "off"].format(wait=self.limits.wait())}
+        last = self.newest(kind)
+        note = why and WHY[why if why == "again" or self.limits.per["day"] else "off"].format(wait=self.limits.wait())
+        yield {"type": "start", "kind": kind, "how": "recorded", "at": last and last["at"], "note": note}
         yield from last["lines"] if last else [{"type": "done", "repaired": False, "status": "none"}]
 
     def _follow(self, mine: dict, joined: bool):
@@ -196,22 +250,27 @@ class Live:
             with self.start(mine["kind"]) as process:
                 stop = threading.Timer(LONGEST, process.terminate)
                 stop.start()
-                for raw in process.stdout:
-                    line = json.loads(raw)
-                    if line["type"] == "done":
-                        done = line
-                    else:
-                        self._add(mine, line)
-                stop.cancel()
+                try:
+                    for raw in process.stdout:
+                        line = json.loads(raw)
+                        if line["type"] == "done":
+                            done = line
+                        else:
+                            self._add(mine, line)
+                finally:
+                    stop.cancel()
         except (OSError, ValueError) as error:
             print(f"live repair: {type(error).__name__}: {error}", file=sys.stderr)
         finally:
             done = done or {"type": "done", "repaired": False, "status": "stopped"}
             try:
                 self._keep(mine, done)
+            except UNREADABLE as error:  # an unreadable file is left as it is, for somebody to look at
+                print(f"live repair: couldn't keep this run: {type(error).__name__}: {error}", file=sys.stderr)
             finally:
+                last = {**done, "tally": self.tally()}
                 with self.turn:
-                    mine["lines"].append({**done, "tally": self.tally()})
+                    mine["lines"].append(last)
                     mine["over"], self.now = True, None
                     self.turn.notify_all()
             if done["status"] == "stopped":

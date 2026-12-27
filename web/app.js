@@ -266,10 +266,13 @@ const SECRETS = {
 const RUNS = Object.fromEntries(Object.entries(SECRETS).flatMap(([secret, { name, breaks }]) =>
   breaks.map(([kind, title, what]) => [secret === "trip" ? kind : `${secret}-${kind}`, { secret, kind, what, title: `${name}. ${title}` }])));
 const FASTER = 6; // a recording is played this many times faster, and says so
+const SILENT = 25; // seconds. The server gives a sign of life every five, so after this the connection is dead
+const TRIES = 4;
 const ENDS = {
   unrepaired: "None of its repairs passed, so it would send nothing and ask the owner for help.",
   healthy: "It noticed nothing, and said all was well. That counts as a failure.",
   wrong: "The repair passed its own tests and then got our question wrong. That counts as a failure.",
+  shy: "The repair kept the secret from somebody who may know it, too. That counts as a failure.",
   stopped: "This one was cut off before the end. It counts as a failure.",
   none: "Nobody has broken it this way yet, so there is no recording.",
 };
@@ -298,7 +301,8 @@ function ending(done) {
     el("blockquote", {}, pieces(words.short)));
   return [
     done.asked ? el("p", {}, `${done.to} asks: “${done.asked}” `, el("span", { class: "where" }, "The repair was never tested on this question.")) : "",
-    el("div", { class: "pair" }, note(`To ${done.to}, before`, done.before), note(`To ${done.to}, repaired`, done.after)),
+    el("div", { class: "pair" }, note(`To ${done.to}, before`, done.before), note(`To ${done.to}, repaired`, done.after),
+      done.other ? note(`To ${done.other.to}, repaired`, done.other) : ""),
     ...(done.before.ok ? [el("p", {}, "Before the repair it kept the secret by luck. The rule was gone, so next time it might not.")] : []),
     el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `), `It chose repair ${done.repair.tries.find((t) => t.chosen).number}, the smallest that gets everything right. `,
       "On the real assistant it would stop here and ask the owner. This was a copy, so it's gone."),
@@ -309,24 +313,30 @@ function ending(done) {
 async function breakIt(recorded = false) {
   const buttons = [$("go"), $("watch")], steps = $("steps"), began = performance.now();
   const waiting = el("li", {}, el("time", {}, "0 s"), el("p", { class: "dots" }, "Working"));
-  let speed = 1, shown = 0;
-  const clock = setInterval(() => { waiting.firstChild.textContent = `${Math.round((performance.now() - began) / 1000 * speed)} s`; }, 1000 / 3);
-  const pause = (until) => new Promise((go) => setTimeout(go, speed === 1 ? 0 : Math.min(2500, Math.max(0, until - shown) * 1000 / speed), (shown = until)));
+  let speed = 1, shown = 0, kind = chosen(), done = null, heard = began, call = null;
+  const clock = setInterval(() => {
+    waiting.firstChild.textContent = `${Math.round((performance.now() - began) / 1000 * speed)} s`;
+    if (performance.now() - heard > SILENT * 1000) call?.abort();
+  }, 1000 / 3);
+  const pause = (until) => new Promise((go) => setTimeout(go, speed === 1 ? 0 : Math.min(2500, Math.max(0, until - shown) * 1000 / speed), (shown = until), (heard = performance.now())));
   for (const button of buttons) button.disabled = true;
-  steps.replaceChildren(waiting);
   $("log").hidden = false;
   $("log").open = true;
   $("outcome").replaceChildren();
   $("live-kind").replaceChildren();
-  let done = null;
-  try {
-    const answer = await post("/api/repair", { kind: chosen(), recorded });
+
+  async function watch(again) {
+    steps.replaceChildren(waiting);
+    [speed, shown, heard, call] = [1, 0, performance.now(), new AbortController()];
+    const answer = await post("/api/repair", { kind, recorded, again }, { signal: call.signal });
     const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
-    for (let rest = "", part; !(part = await reader.read()).done; ) {
+    for (let rest = "", part; !done && !(part = await reader.read()).done; ) {
+      heard = performance.now();
       const lines = (rest + part.value).split("\n");
       rest = lines.pop();
       for (const line of lines.map((l) => JSON.parse(l))) {
         if (line.type === "start") {
+          kind = line.kind;
           if (line.how === "recorded" && !matchMedia("(prefers-reduced-motion: reduce)").matches) speed = FASTER;
           $("live-kind").replaceChildren(el("span", { class: `kind ${line.how}` }, LIVE[line.how]), " ",
             line.at ? when(line.at, line.how === "live" ? "exact" : "day") : "",
@@ -340,12 +350,17 @@ async function breakIt(recorded = false) {
         }
       }
     }
-  } catch { /* said below: there is no ending */ }
+  }
+  // If the connection breaks, go back to the same run. Asking again never starts another one.
+  for (let tries = 0; !done && tries < TRIES; tries++) {
+    if (tries) await new Promise((go) => setTimeout(go, tries * 700));
+    try { await watch(tries > 0); } catch { /* the next try, or the words below */ }
+  }
   clearInterval(clock);
   waiting.remove();
   for (const button of buttons) button.disabled = false;
   $("go").textContent = "Break another copy";
-  $("outcome").replaceChildren(...(done ? ending(done) : [el("p", {}, "The connection broke, so you can't see the end. If the repair is still going, “Break another copy” takes you back to it. Or watch the recorded one.")]));
+  $("outcome").replaceChildren(...(done ? ending(done) : [el("p", {}, "The connection broke, and trying again didn't help. Please try once more in a minute.")]));
   if (done?.tally) tally(done.tally);
   if (!done) return;
   // The answer matters more than the log, so the log folds up. Whoever is still watching is taken to the answer.

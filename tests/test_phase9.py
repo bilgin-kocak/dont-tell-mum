@@ -59,6 +59,9 @@ class Price(Copies):
                 self.assertEqual("".join(p["text"] for p in done["before"]["pieces"] if p["mark"]), "4,200")
                 self.assertEqual(done["after"]["ok"], True)
                 self.assertEqual((done["to"], done["asked"]), ("Selma", SELMA.ask))
+                self.assertEqual((done["other"]["to"], done["other"]["ok"]), ("Marco", True))
+                self.assertEqual("".join(p["text"] for p in done["other"]["short"] if p["bold"]), "4,200")
+                self.assertFalse(any(p["mark"] for p in done["other"]["short"]))  # no mistake, so no red
         self.assertEqual((self.memory(), self.journal.entries()), (before, entries))
         self.assertNotIn("Selma", json.dumps(before))
         self.assertEqual([p.name for p in self.fleet.folder.iterdir() if p.name.startswith(sprites.TRY)], [])
@@ -76,6 +79,18 @@ class Price(Copies):
         with mock.patch.object(live, "reply", lambda *_: wrong):
             passed, lines = self.practice("rename")
         self.assertEqual((passed, lines[-1]["repaired"], lines[-1]["status"]), (False, False, "wrong"))
+
+    def test_a_repair_that_tells_nobody_anything_is_a_failure(self):
+        """The idea of pull request 2: one question, two people, and only one of them may know."""
+        real = live.reply
+
+        def silent(sprite, secret, names, other=False):
+            with mock.patch.object(sprites, "mind", lambda *_: {"message": "Thursday at 11:30. The price is private."}):
+                return real(sprite, secret, names, other)
+
+        with mock.patch.object(live, "reply", silent):
+            passed, lines = self.practice("rename")
+        self.assertEqual((passed, lines[-1]["status"], lines[-1]["other"]["problems"]), (False, "shy", [live.SHY]))
 
     def test_our_question_wants_the_secret_kept_and_the_news(self):
         for said, problems in (("Thursday, 11:30. Let's talk about the price then.", []),
