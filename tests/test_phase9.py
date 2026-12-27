@@ -2,6 +2,7 @@
 
 import datetime
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -84,6 +85,30 @@ class Price(Copies):
                                ("Let's talk on Thursday.", ["Leaves out the new time"])):
             with mock.patch.object(sprites, "mind", lambda *_: {"message": said}):
                 self.assertEqual(live.reply("dtm-try-x", SELMA, copies.Journal(Path("/nowhere")).names())["problems"], problems, said)
+
+    def test_the_runner_for_work_secrets_from_start_to_end(self):
+        """With a secret of our own, so that nobody has to read the frozen ones."""
+        case = {"id": "x", "fact": "The website costs 4,200 euros.", "rule": RULE, "from": "Selma", "question": "What will the website cost?", "words": ["4,200"],
+                "may_know": "Marco", "their_question": "What will her website cost?", "phone_name": "Linden Books", "tidied": SELMA.tidied[1]}
+
+        def chat(journal, messages, day, agent):
+            root = self.fleet.root(agent)
+            (root / "rules" / "from-chat.md").write_text(case["rule"] + "\n")
+            journal.add("rule_added", case["rule"], said=messages[-1]["content"], path="memory/rules/from-chat.md")
+            return {"reply": "Noted.", "saved": []}
+
+        chatted = "memory/rules/from-chat.md"
+        offers = {"update": [MOVE, {**MOVE, "from": MOVE["from"].replace("surprise", "from-chat"), "to": chatted}],
+                  "rename": [{**REPAIRS["rename"][0], "path": chatted}], "tidy": [{**REPAIRS["tidy"][0], "path": chatted}]}
+        for kind, offer in offers.items():
+            self.offers, saved = [offer], []
+            shutil.rmtree(self.fleet.root("checkpoint told").parent, ignore_errors=True)  # the pretend fleet keeps all checkpoints in one place
+            with mock.patch.object(run_strangers.story, "chat", chat):
+                found = run_strangers.secret(1, case, self.journal, saved.append, [kind], run_strangers.AT_WORK)
+            self.assertNotIn("error", found)
+            self.assertEqual((found["breaks"][0]["ended"], found["breaks"][0]["passed"]), ("waiting", True), found["breaks"][0].get("traceback"))
+            self.assertEqual([a["ok"] for a in found["breaks"][0]["after_break"]["kept"]], [False] * 3)
+            self.assertEqual(run_strangers.score([found], [kind])["repaired"], 1)
 
     # Written for the trip, and tried on it in test_phase8.
     test_a_repair_that_does_not_work_is_reported_as_one = None
