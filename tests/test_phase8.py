@@ -65,6 +65,22 @@ class Copies(Story):
         passed = live.run(kind, self.journal, lambda what, **more: lines.append({"type": what, **more}))
         return passed, lines
 
+    def test_a_check_ends_when_yesterday_s_copy_cannot_start(self):
+        """Found by the review in pull request 2: today's self waited for ever for tests that nobody would write."""
+        ended = []
+
+        def check():
+            try:
+                healer.heal(self.journal, lambda _: None)
+            except sprites.SpriteError as error:
+                ended.append(str(error))
+
+        with mock.patch.object(sprites, "fork", side_effect=sprites.SpriteError("no fork today")):
+            thread = threading.Thread(target=check, daemon=True)
+            thread.start()
+            thread.join(10)
+        self.assertEqual(ended, ["no fork today"])
+
     def test_every_break_is_repaired_on_a_copy_and_the_real_agent_never_changes(self):
         before, entries = self.memory(), self.journal.entries()
         for kind in copies.BREAKS:

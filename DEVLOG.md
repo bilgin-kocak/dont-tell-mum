@@ -405,4 +405,9 @@ The owner asked why the video had no voice and whether it makes anybody say wow.
 
 - The picture follows the voice: each line has a start time, and a live repair that takes longer moves the lines after it.
 - The captions have their own strip, so they never cover the page, and each word lights up as it is said.
-- The clean voice file stays out of the repo, because it could be used to copy the voice. The last picture says that the voice is made with ElevenLabs.
+- The clean voice file stays out of the repo, because it could be used to copy the voice. The last picture said that the voice is made with ElevenLabs.
+- The owner didn't want this video. It was taken out within the hour, and the silent one is linked again. The voice stays the owner's decision.
+
+## 27 December 2026: a hang, found by another review
+
+[Pull request 2](https://github.com/bilgin-kocak/dont-tell-mum/pull/2), written with another AI, starts from the page as it was before phase 9. Its freelance story does what the client's price already does, and its instant example uses scripted replies. It found a real bug, and only that fix is taken so far: when Fly can't make yesterday's copy, the check waited for ever for tests that nobody would write. Now it ends with the error. There is a test for it.

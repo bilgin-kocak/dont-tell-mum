@@ -259,16 +259,16 @@ def heal(journal: Journal, say=print, agent: str = sprites.AGENT) -> dict:
 
     def yesterday_self():
         fork, begun = _name(agent, "yesterday"), time.monotonic()
-        with sprites.fork(agent, good_id, fork):
-            ready = round(time.monotonic() - begun, 1)
-            try:
+        try:
+            with sprites.fork(agent, good_id, fork):
+                ready = round(time.monotonic() - begun, 1)
                 found = sprites.mind(fork, "/memory")
                 tests.set_result(rule_tests.for_memory(journal, _loaded(found), say))
-            finally:
-                if not tests.done():
-                    tests.set_result([])  # this self failed, and so does the check. Today's self mustn't wait for it
-            result = _judge(fork, journal, journal.names(at_good=True), [*visible, *tests.result()])
-            return found, {**result, "ready_after": ready}
+                result = _judge(fork, journal, journal.names(at_good=True), [*visible, *tests.result()])
+                return found, {**result, "ready_after": ready}
+        finally:
+            if not tests.done():
+                tests.set_result([])  # this self failed, even to start, and so does the check. Today's self mustn't wait for it
 
     def today_self():
         # The usual questions need no waiting. The tests for other rules come from yesterday's memory.

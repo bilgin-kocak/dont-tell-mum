@@ -1,8 +1,8 @@
 # The demo video
 
-**Ready to attach: [`docs/phase10/demo.mp4`](../phase10/demo.mp4).** 71 seconds, 1920 by 1080, with a voice, and with captions so that it also works muted in a feed.
+**Ready to attach: [`docs/phase9/demo.mp4`](../phase9/demo.mp4).** 63 seconds, 1920 by 1080, captions and no sound. It is the public page on 27 December 2026, filmed during a real live repair of the client's price. Only the waiting is sped up, 6 times, and the caption says so. No sign-in, no owner page and nothing private is in it.
 
-The voice is the owner's own, made with ElevenLabs from the text below, and the last picture says so. The picture is the public page on 27 December 2026, filmed close up during one real live repair of the client's price. Only the waiting is sped up, 6 times, and a label says so while it is. No sign-in, no owner page and nothing private is in it.
+A version with a voice was made the same day and taken out again at the owner's word. Below is what it said and how it was made, for the next one.
 
 ## What it says
 
@@ -42,7 +42,7 @@ python -m scripts.film /tmp/film VOICE.mp3 docs/phase10/script.json docs/phase10
 
 [`script.json`](../phase10/script.json) says when each word is spoken, and the picture and the captions follow it. The voice file isn't in the repo, because a clean recording of somebody's voice is easy to misuse. Another voice needs its own times.
 
-Older ones, all without sound: [the same repair with captions only](../phase9/demo.mp4), [the first film of a live repair](../phase8/demo.mp4), and a [45-second replay](../phase7/demo.mp4) that compares restoring the files with repairing them.
+Older ones, without sound: [the first film of a live repair](../phase8/demo.mp4), and a [45-second replay](../phase7/demo.mp4) that compares restoring the files with repairing them.
 
 ## Optional: a version recorded by hand
 
