@@ -2,6 +2,8 @@
 
 **My AI remembered the secret. It forgot it was a secret.** So it repairs its own memory, without losing what it learned since.
 
+[![Mum asks where we're going on Saturday. The assistant answers: We're going to Rome, Mum! She is shocked, and behind her Dad hides the suitcase](docs/page.png)](https://dtm-home-b5kvx.sprites.app)
+
 **[Try it](https://dtm-home-b5kvx.sprites.app)**. No sign-in.
 
 [Watch the video](docs/phase9/demo.mp4), about a minute, no sound · Read the blind tests, failures included: [in the family](docs/phase8/README.md), [at work](docs/phase9/README.md)
@@ -13,8 +15,6 @@ Press **Break one and watch it fix itself**. Choose a surprise trip or a client'
 **Does it work outside a family?** Two other AIs made up secrets for a freelancer to keep from clients, an illustrator and an accountant: a rival's website, a design award, a new accountant. It repaired **9 of 12**. The other three broke off, because Fly refused a question from us and we took that for a no. After the fix it repaired **11 of 12**, with four new secrets. [Both runs](docs/phase9/README.md).
 
 An entry for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), built from 26 December 2026. The family, the clients and the trip are made up.
-
-![The same message to Mum from three versions of the agent: one tells her the secret, one has the wrong time, one is right](docs/page.png)
 
 ## What went wrong
 
