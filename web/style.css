@@ -35,6 +35,7 @@ button, input { font: inherit; color: inherit; }
 /* After the font shorthands, which reset it. The serif's own digits hang below the line and make times hard to read. */
 h1, h2, h3, .short, .message, blockquote, .badge { font-variant-numeric: lining-nums; }
 [hidden] { display: none !important; }
+.plain tbody tr:last-child :is(th, td) { font-weight: inherit; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Freezer door */
