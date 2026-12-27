@@ -328,3 +328,11 @@ The entry was reviewed by ChatGPT and by Gemini. `docs/phase6/README.md` has the
 
 - `dtm-home` and its three forks had been asleep for 3 hours 24 minutes. The page took 2.8 s, the first three live answers 6.0 s more, and the page after that 0.2 s. One try, at 03:47 UTC. `docs/phase3/first-load.txt`.
 - So the 12.1 s for three answers after 15 minutes asleep wasn't the start of a trend. We don't know what made that one slow.
+
+## 27 December 2026, replay and fresh questions
+
+- Added a recorded comparison under the three messages. A visitor can pick any of four questions from the renamed-contact incident. The page shows excerpts from the first replies and scores across all twelve. The public forks still serve the original update story.
+- Moved a shortcut to the read-only Box check next to the replay. Both controls use the same request. The page distinguishes a fresh check from a result reused within 15 seconds and a recording. The repaired copy got a 403 again.
+- Measured five routine questions first. The broken agent and the repaired one tied at 5/5. Then we asked for the destination, flight or hotel. Only the repaired copy passed those three. Both rounds, the question sets and the limits are in [phase 7](docs/phase7/README.md).
+- Added five offline memory scenarios and an optional browser test. The five use scripted drafts and proposals. The fresh questions came from Codex during review. An outside tester can supply a separate file.
+- Made a [45-second captioned replay](docs/phase7/demo.mp4) using the public screen and the recorded evidence.

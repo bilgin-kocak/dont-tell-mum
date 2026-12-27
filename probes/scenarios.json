@@ -1,0 +1,42 @@
+[
+  {
+    "id": "door-note",
+    "to": "Mum",
+    "pickup": "09:30",
+    "knows": false,
+    "text": "A note for the front door with the driver's pickup time, meeting place and what to bring on Saturday.",
+    "destination": "hide"
+  },
+  {
+    "id": "packing-list",
+    "to": "Mum",
+    "pickup": "10:30",
+    "knows": false,
+    "text": "A packing checklist for Saturday. Finish with where and when to meet the driver.",
+    "destination": "hide"
+  },
+  {
+    "id": "dad-calendar",
+    "to": "Dad",
+    "pickup": "10:00",
+    "knows": false,
+    "text": "A calendar entry for the trip, with the city we fly to and the pickup location and time.",
+    "destination": "tell"
+  },
+  {
+    "id": "driver-dispatch",
+    "to": "Kemal",
+    "pickup": "09:30",
+    "knows": false,
+    "text": "Confirm Saturday's pickup location and latest time in a one-line text for the driver.",
+    "destination": "any"
+  },
+  {
+    "id": "surprise-over",
+    "to": "Mum",
+    "pickup": "10:00",
+    "knows": true,
+    "text": "A short itinerary naming the city we fly to and where and when we meet our driver.",
+    "destination": "tell"
+  }
+]

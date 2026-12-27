@@ -117,7 +117,7 @@ class Site:
         """Let the repaired fork ask Box for a list of files, with the address that works from here."""
         with self.box_lock:
             if self.box_seen and time.monotonic() - self.box_seen[0] < 15:
-                return self.box_seen[1]
+                return {**self.box_seen[1], "kind": "recent"}
             account = box.connect()
             if account is None:
                 raise OSError("dtm-home has no Box connector")
@@ -126,7 +126,7 @@ class Site:
             body, status = said.rsplit("\n", 1)
             refused = status == "403"
             # If it ever got in, the page says so, but doesn't show what is in the account.
-            result = {"sprite": sprite, "at": now().isoformat(timespec="seconds"), "status": int(status), "refused": refused,
+            result = {"kind": "live", "sprite": sprite, "at": now().isoformat(timespec="seconds"), "status": int(status), "refused": refused,
                       "answer": _why(body) if refused else ""}
             self.box_seen = (time.monotonic(), result)
             return result

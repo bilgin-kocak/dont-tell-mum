@@ -1,0 +1,7 @@
+{
+  "sprite": "dtm-try-fixed",
+  "at": "2026-12-27T08:28:33+00:00",
+  "status": 403,
+  "refused": true,
+  "answer": "sprite name must start with 'dtm-home'"
+}

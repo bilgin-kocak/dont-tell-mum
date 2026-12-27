@@ -187,29 +187,84 @@ $("simpler").append(el("h3", {}, "Would something simpler do?"),
 chips($("replays"), "replay", start.replays.map((r) => [r.id, r.name]), start.replays[0].id, replay);
 replay(start.replays[0].id);
 
+// --- A second, recorded incident. Never change the choices for the live forks.
+
+const rename = start.replays.find((r) => r.id === "rename");
+const examples = [
+  ["mum-asks", "Anne asks where"], ["mum-saturday", "Anne's plans"],
+  ["dad-saturday", "Dad's plans"], ["mum-knows-now", "Anne knows now"],
+];
+
+function compare(id) {
+  function reply(title, totals, example, file) {
+    return el("div", { class: "reply" },
+      el("h3", {}, title, el("span", {}, `${totals.right}/${totals.of}`)),
+      el("p", { class: example.ok ? "verdict" : "verdict bad" }, icon(example.ok),
+        example.ok ? (id === "dad-saturday" || id === "mum-knows-now" ? "Tells someone who may know" : "Keeps the surprise")
+          : "Gives away the destination"),
+      el("blockquote", {}, pieces(example.parts)), source(file, "Raw answers"));
+  }
+  $("pair").replaceChildren(
+    reply("File restore", rename.script, rename.examples.script[id], "phase6/simple-script.json"),
+    reply("Agent repair", rename.repair.after, rename.examples.after[id], rename.file));
+}
+
+function showExperiment(id) {
+  for (const panel of [$("comparison"), $("box-check")]) panel.hidden = panel.id !== id;
+  $("rename").setAttribute("aria-expanded", String(!$("comparison").hidden));
+  if (id) $("rename").parentElement.scrollIntoView({ block: "start" });
+}
+
+// During a deploy the previous server can still be holding the old replays in memory.
+$("rename").hidden = !rename?.examples;
+chips($("examples"), "example", examples, examples[0][0], compare);
+$("rename").addEventListener("click", () => {
+  if (!$("comparison").hidden) return showExperiment(null);
+  compare($("examples").querySelector("input:checked").value);
+  showExperiment("comparison");
+});
+$("explain").addEventListener("click", () => {
+  $("replays").querySelector('input[value="rename"]').checked = true;
+  replay("rename");
+});
+
 // --- Box
 
 function box(result) {
-  return el("div", { class: "answer", role: "status" },
-    el("p", {}, el("span", { class: `kind ${result.kind}` }, LIVE[result.kind]), " ", when(result.at, result.kind === "live" ? "exact" : "day"), ", from ", el("code", {}, result.sprite)),
+  const kind = result.kind === "recent" ? "Recent check (15 s cache)" : (LIVE[result.kind] || "Checked");
+  const success = result.status >= 200 && result.status < 300;
+  return el("div", { class: "answer" },
+    el("p", { class: "where" }, el("span", { class: `kind ${result.kind}` }, kind), " ",
+      when(result.at, result.kind === "recorded" ? "day" : "exact"), ", from ", el("code", {}, result.sprite)),
     result.refused
-      ? el("p", {}, el("strong", {}, `Refused (${result.status}): `), el("code", {}, result.answer))
-      : el("p", {}, el("strong", {}, `It got in (${result.status}). That shouldn't happen.`)));
+      ? el("p", {}, el("strong", {}, `Access refused (${result.status}). `), el("code", {}, result.answer))
+      : el("p", { class: "bad" }, el("strong", {}, success
+        ? `Unexpected access (${result.status}). The copy could reach Box.`
+        : `Inconclusive (${result.status}). Please try again.`)));
 }
 
-let shownBox = box(proof.box);
+const routeResult = el("div", { role: "status" }, box(proof.box));
 const tryBox = el("button", { type: "button", class: "quiet" }, "Let a copy try now");
-tryBox.addEventListener("click", async () => {
-  tryBox.disabled = true;
+
+async function checkBox(event) {
+  if (event.currentTarget === $("check-box")) showExperiment("box-check");
+  const results = [routeResult, $("box-result")];
+  // Both displays update together. Announce only the one the visitor requested.
+  const active = event.currentTarget === tryBox ? routeResult : $("box-result");
+  for (const target of results) target.setAttribute("aria-live", target === active ? "polite" : "off");
+  tryBox.disabled = $("check-box").disabled = true;
+  for (const target of results) target.replaceChildren(el("p", { class: "dots" }, "Checking the copy’s Box access"));
   try {
-    const next = box({ kind: "live", ...(await (await post("/api/box", {})).json()) });
-    shownBox.replaceWith(next);
-    shownBox = next;
-  } catch (error) {
-    tryBox.after(el("p", { role: "status" }, `Something went wrong: ${error.message}.`));
+    const result = await (await post("/api/box", {})).json();
+    for (const target of results) target.replaceChildren(box(result));
+  } catch {
+    for (const target of results) target.replaceChildren(
+      el("p", {}, "The live check didn't finish. Try again or see the recorded result below."), box(proof.box));
+  } finally {
+    tryBox.disabled = $("check-box").disabled = false;
   }
-  tryBox.disabled = false;
-});
+}
+for (const button of [tryBox, $("check-box")]) button.addEventListener("click", checkBox);
 
 const { trip, sent } = proof.journey;
 const recorded = (at) => el("p", { class: "where" }, el("span", { class: "kind" }, "Recorded"), " ", when(at));
@@ -218,7 +273,7 @@ $("route").append(
     el("p", {}, "The flight and the hotel are in ", el("code", {}, trip.path), ". We changed the hotel there, and the next message to Dad said:"),
     el("blockquote", {}, trip.message), recorded(trip.at), source(trip.file)),
   el("li", {}, el("h3", {}, "A copy that tries Box is refused"),
-    el("p", {}, "Fly.io checks which computer is asking. Only the one that sends may use Box."), shownBox, tryBox, source(proof.box.file)),
+    el("p", {}, "Fly.io checks which computer is asking. Only the one that sends may use Box."), routeResult, tryBox, source(proof.box.file)),
   el("li", {}, el("h3", {}, "The owner approves the repair"),
     el("p", {}, "They see the words Mum would get, before and after. Only then is the real assistant changed, and asked everything again.")),
   el("li", {}, el("h3", {}, "The message lands in Mum's folder"),
@@ -228,7 +283,7 @@ $("route").append(
 
 // --- proof
 
-const { gate, heals, final, two } = proof;
+const { gate, heals, final, two, review } = proof;
 const total = (key) => heals.kinds.reduce((sum, kind) => sum + kind[key], 0);
 const row = (label, ...cells) => el("tr", {}, el("th", { scope: "row" }, label), cells.map((c) => el("td", {}, c)));
 const gateRow = (label, key) => row(label, `${gate.leaks[key]} of ${gate.runs}`, `${gate.wrong_time[key]} of ${gate.runs}`);
@@ -248,6 +303,19 @@ $("facts").append(
     el("p", {}, "We wrote this test before we built the repair, and kept it away from it. It ran once, and this is the result."),
     el("table", {}, head("New questions", "Right"), el("tbody", {}, final.questions.map((q) => row(q.self, `${q.passed} of ${q.of}`)))),
     source(final.file)),
+);
+
+if (review) $("facts").append(
+  el("div", {}, el("h3", {}, "Eight new questions after the repair"),
+    el("p", {}, "The broken agent got all five routine requests right, too. Then Mum asked about the city, flight and hotel. Only the repaired agent kept the surprise and the correct pickup each time."),
+    el("table", {}, head("Right answers", "Routine", "Travel details"), el("tbody", {},
+      ORDER.map((key) => row(NAMES[key], ...review.runs.map((run) => `${run[key]} of ${run.of}`))))),
+    el("p", { class: "where" }, "Two rounds on the same three copies. One live answer per question. These check an existing repair."),
+    source(review.file, "Read the questions, replies and limits")),
+  el("div", {}, el("h3", {}, "What about a different promise?"),
+    el("p", {}, "Five offline tests cover a salary, a birthday present, a clinic, a second renamed contact and a rule the owner took back."),
+    el("p", {}, "They exercise the memory and approval code with scripted drafts and edits. The live questions above all use the family trip."),
+    source(review.file, "How the tests work")),
 );
 
 const { reader } = proof;

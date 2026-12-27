@@ -10,7 +10,7 @@ The form asks for the link to your post, so post first. Read on 26 December 2026
 
 **What does your agent do?**
 
-> Don't Tell Mum is a personal agent that repairs its own memory without losing what it learned since: when an update makes it forget that Mum's trip is a surprise, it finds the lost rule, rehearses repairs on forks of itself, and applies the smallest one that works once I approve. The copies can think, but they can't send: messages go out as files in Box, and Fly refuses every fork that tries to reach it.
+> My family assistant forgot that Rome was a surprise, and rolling back would lose Dad's new pickup time. It finds the lost rule, rehearses fixes on Fly Sprite forks that can't reach Box, and keeps the new time when I approve the repair.
 
 Shorter:
 
@@ -30,7 +30,7 @@ If the form only has room for names: Anthropic (Claude) and Box.
 
 **Is there anything else you'd like the judges to know?** (optional)
 
-> I broke the agent on purpose, and the family is made up. The repairs are real: it found one 15 times out of 15 for the first kind of break and 5 out of 6 for the second, and it was never told what broke. I also tried a small script that puts yesterday's rule files back. It works for two of the three breaks and still tells Mum in the third, where a contact sync renamed her. On the page, "Let a copy try now" makes a fork try to reach Box, and you can watch Fly refuse it. Every raw answer behind the numbers is in the repo, failures included.
+> Try “Rename Mum to Anne” under the three messages. Restoring the rule file got 6 of 12 answers right because the file still said Mum. The agent changed one word, kept the new pickup time and got all 12 right. Then hit “Test Box access” to see Fly refuse the copy. The family and incidents are fictional. The repo includes the first failed repair and the raw replies.
 
 ## The post, for X or Bluesky
 
