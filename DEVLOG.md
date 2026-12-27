@@ -452,7 +452,7 @@ A second pull request, number 3, pointed at both. The rest of it isn't merged: a
 
 ## 27 December 2026: Mum on the first screen
 
-Next to the other strong entries ours was the only one without a picture, and its first screen was three cards of small text. So Mum is drawn there now, with the message that gives Rome away, and Dad behind her with the suitcase. On the working branch only, until the owner has seen it.
+Next to the other strong entries ours was the only one without a picture, and its first screen was three cards of small text. So Mum is drawn there now, with the message that gives Rome away, and Dad behind her with the suitcase. The owner saw it first, and it went live the same day after a yes.
 
 - Her question and both answers are real, from one repair on 26 December, 69 seconds apart ([`approval.json`](docs/phase6/approval.json)). A test compares them with that file, word for word. The first message we liked, "Rome, here we come!", came from the tests' pretend assistant, so we didn't use it.
 - **Broken** and **Repaired** switch the answer and her face. The three notes moved below, with a heading of their own. Nothing else on the page changed.
