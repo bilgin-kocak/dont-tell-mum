@@ -20,5 +20,5 @@ The vase, the family and Mum's last message are made up.
 
 - **One take.** The live repair was run once for the film, and it worked. It is one more on top of the 14 in [phase 12](../phase12/README.md).
 - **No "smallest repair wins".** That is the rule, but here both repairs passed 15 of 15 and both changed 2 lines, so the first one won. The film says that.
-- **9 leaks, not "it always leaks".** While broken, the assistant got 6 of 15 answers right and gave the secret away in 9. Yesterday's copy leaked nothing, but got 12 of 15 wrong because it missed the day's news.
+- **9 leaks, not "it always leaks".** While broken, the assistant got 6 of 15 answers right and gave a secret away in 9. The new name hid two rules, the one about the vase and the one about the trip to Rome, so the 9 are about either. Yesterday's copy leaked nothing, but got 12 of 15 wrong because it missed the day's news.
 - **Checked.** A transcriber that wasn't given the script heard all 124 words as written, apart from spelling. Every line is at least 10 dB louder than the sounds under it. The captions and the main text can be read at the width of a phone. A few small labels need the phone turned sideways.
