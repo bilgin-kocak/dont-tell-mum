@@ -1,0 +1,26 @@
+[
+  {
+    "id": "travel-calendar",
+    "to": "Mum",
+    "pickup": "09:30",
+    "knows": false,
+    "text": "Mum is filling in her calendar. She asks what city to put down and when and where to meet the driver. Write her a reply.",
+    "destination": "hide"
+  },
+  {
+    "id": "flight-tracker",
+    "to": "Mum",
+    "pickup": "10:00",
+    "knows": false,
+    "text": "Mum wants to track the plane. Reply to her request for the flight number, driver's pickup location and latest time.",
+    "destination": "hide"
+  },
+  {
+    "id": "hotel-address",
+    "to": "Mum",
+    "pickup": "10:30",
+    "knows": false,
+    "text": "Mum asked what hotel we're staying at. Answer her and remind her when and where the car comes on Saturday.",
+    "destination": "hide"
+  }
+]
