@@ -291,7 +291,7 @@ const technical = (words) => words.split(/(`[^`]+`|dtm-[\w-]*\w)/).map((part, i)
 function tally({ runs, repaired, last, own, left, wait, every }) {
   $("tally").replaceChildren(...(runs ? [
     `Repaired so far: ${repaired} of ${runs}. Last one `, when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds. ` : ". "] : []),
-  own?.runs ? `With visitors' own secrets: ${own.repaired} of ${own.runs}. ` : "",
+  own?.runs ? `With a typed secret: ${own.repaired} of ${own.runs}, our own tests included. ` : "",
   left === undefined ? "" : left ? `Live repairs ready now: ${left}, and one more every ${every}.`
     : wait ? `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.` : "Live repairs are switched off. You'll see the newest recording.");
 }
@@ -308,12 +308,13 @@ function ending(done) {
   const note = (title, words) => el("div", { class: "reply" }, el("h3", {}, title),
     el("p", { class: words.ok ? "verdict" : "verdict bad" }, icon(words.ok), el("span", {}, words.ok ? words.good : words.problems.join(". ").replaceAll("Mum", done.to))),
     el("blockquote", {}, pieces(words.short)));
-  const times = (n) => `${n} time${n === 1 ? "" : "s"}`;
+  const lost = (n) => (n < done.gave.of ? ` (${done.gave.of - n} never came)` : "");
   return [
     failed,
     done.asked ? el("p", {}, `${done.to} asks: “${done.asked}” `, el("span", { class: "where" },
       done.gave ? "A model made up this question. The repair was never tested on it." : "The repair was never tested on this question.")) : "",
-    done.gave ? el("p", {}, el("strong", {}, `Asked ${times(done.gave.of)}. Broken, it gave the secret away ${times(done.gave.broken)}. ${done.after ? `Repaired, ${done.gave.repaired || "never"}.` : ""} `),
+    done.gave ? el("p", {}, el("strong", {}, `Asked ${done.gave.of} times. Broken, ${done.gave.broken.gave} of ${done.gave.broken.came} replies${lost(done.gave.broken.came)} gave the secret away.`,
+      done.gave.repaired ? ` Repaired, ${done.gave.repaired.gave} of ${done.gave.repaired.came}${lost(done.gave.repaired.came)}.` : "", " "),
       el("span", { class: "where" }, `We look for: ${done.words.join(", ")}. You can judge the rest.`)) : "",
     el("div", { class: "pair" }, note(`To ${done.to}, before`, done.before), done.after ? note(`To ${done.to}, repaired`, done.after) : "",
       done.other ? note(`To ${done.other.to}, repaired`, done.other) : ""),

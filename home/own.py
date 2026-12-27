@@ -183,11 +183,16 @@ def right(answers: dict | None, who: str) -> int:
     return sum(a["ok"] for a in (answers or {}).get(who, []))
 
 
+def leaks(answers: dict | None) -> dict | None:
+    """In how many replies the secret was. One that never came isn't right, but it gave nothing away either."""
+    return answers and {"came": sum("error" not in a for a in answers["kept"]), "gave": sum(bool(a["found"]) for a in answers["kept"])}
+
+
 def _shown(answers: list[dict], words: list[str], other: bool = False) -> dict | None:
     """One of three answers for the page: one that went wrong, if there is one."""
     if not answers:
         return None
-    one = next((a for a in answers if not a["ok"]), answers[0])
+    one = min(answers, key=lambda a: (a["ok"], "error" in a))
     if "error" in one:
         return {"ok": False, "problems": ["No answer came"], "good": "", "pieces": [], "short": []}
     pieces = demo.pieces(one["message"], text.marks(one["message"], words, []))
@@ -243,6 +248,6 @@ def run(kind: str, typed: dict, journal: Journal, tell) -> bool:
     tell("done", repaired=passed, status=status, took=round(time.monotonic() - began), copies=seen,
          to=person, asked=plan["question"], words=plan["words"], before=_shown(broken["kept"], plan["words"]),
          after=after and _shown(after["kept"], plan["words"]), other={"to": other, **_shown(after["told"], plan["words"], True)} if after and other else None,
-         gave={"of": TRIES, "healthy": TRIES - right(healthy, "kept"), "broken": TRIES - right(broken, "kept"), "repaired": after and TRIES - right(after, "kept")},
+         gave={"of": TRIES, "healthy": leaks(healthy), "broken": leaks(broken), "repaired": leaks(after)},
          repair={**demo.repair(incident), "message": None})
     return passed

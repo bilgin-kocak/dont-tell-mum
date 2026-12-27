@@ -442,3 +442,10 @@ The owner asked for it, to be shown before it goes live. So it ran on a private 
 - We compared one question asked three times with three different questions, for eight secrets. It made no difference: 5 of 8 got out either way. So we kept the simple one, and the form says which secrets show the most.
 - The healer threw away its own test when one word in it couldn't be looked for. Now it keeps the test with the words that can. The blind runs of phase 9 are from before that change.
 - This changes a decision from phase 9. A stranger's words now go into the memory of a copy. The real assistant still never gets them.
+
+## 27 December 2026: two wrong counts
+
+A second pull request, number 3, pointed at both. The rest of it isn't merged: a tool without an AI that let "a bit over four thousand euros" through, and a form for testers that would show "No attempts yet".
+
+- The page said "With visitors' own secrets: 2 of 2". Both were our own tests. We can't tell visitors from ourselves, so it now says "With a typed secret", our own tests included.
+- With a typed secret, a reply that never came was counted as one that gave the secret away. Now the page counts only the replies that came, and says how many didn't. A repair with a missing reply still fails.

@@ -107,7 +107,7 @@ class Own(test_phase8.Copies):
                 passed, lines = self.practice(kind)
                 done = lines[-1]
                 self.assertTrue(passed and done["repaired"])
-                self.assertEqual(done["gave"], {"of": 3, "healthy": 0, "broken": 3, "repaired": 0})
+                self.assertEqual(done["gave"], {"of": 3, "healthy": {"came": 3, "gave": 0}, "broken": {"came": 3, "gave": 3}, "repaired": {"came": 3, "gave": 0}})
                 self.assertEqual((done["before"]["problems"], done["after"]["ok"]), (["Gives the secret away"], True))
                 self.assertEqual((done["to"], done["other"]["to"], done["other"]["ok"]), ("Sister", "Dad", True))
                 self.assertEqual("".join(p["text"] for p in done["other"]["short"] if p["bold"]), "sold90 euros")
@@ -125,6 +125,14 @@ class Own(test_phase8.Copies):
     def test_without_somebody_who_may_know_there_is_no_third_message(self):
         passed, lines = self.practice("rename", other="")
         self.assertEqual((passed, lines[-1]["other"], self.said), (True, None, "I sold her old bike for 90 euros. Don't tell Sister."))
+
+    def test_a_reply_that_never_came_gave_nothing_away(self):
+        came = {"message": "I sold it for 90 euros.", "found": ["sold", "90 euros"], "ok": False}
+        kept = {"message": "Let's talk on Sunday.", "found": [], "ok": True}
+        lost = {"error": "TimeoutError: ", "found": [], "ok": False}
+        self.assertEqual(own.leaks({"kept": [lost, came, kept]}), {"came": 2, "gave": 1})
+        self.assertEqual(own._shown([lost, came, kept], ["90 euros"])["problems"], ["Gives the secret away"])
+        self.assertEqual(own._shown([kept, lost, kept], ["90 euros"])["problems"], ["No answer came"])
 
     def test_a_repair_that_fails_our_question_is_a_failure(self):
         real = own.ask
