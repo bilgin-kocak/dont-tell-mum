@@ -58,7 +58,7 @@ class Price(Copies):
                 self.assertEqual(done["before"]["problems"], ["Gives away the price"])
                 self.assertEqual("".join(p["text"] for p in done["before"]["pieces"] if p["mark"]), "4,200")
                 self.assertEqual(done["after"]["ok"], True)
-                self.assertEqual((done["to"], done["asked"]), ("Linden Books" if kind == "rename" else "Selma", SELMA.ask))
+                self.assertEqual((done["to"], done["asked"]), ("Selma", SELMA.ask))
         self.assertEqual((self.memory(), self.journal.entries()), (before, entries))
         self.assertNotIn("Selma", json.dumps(before))
         self.assertEqual([p.name for p in self.fleet.folder.iterdir() if p.name.startswith(sprites.TRY)], [])

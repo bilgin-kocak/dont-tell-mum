@@ -198,6 +198,7 @@ footer p + p { margin-top: .7rem; }
   /* Everything that makes the point has to be on the first screen of a phone. */
   .freezer { padding-block: .8rem .85rem; }
   .badge { margin-bottom: .5rem; font-size: .88rem; }
+  h1 { font-size: min(6.5vw, 1.9rem); }
   .intro { margin-top: .45rem; line-height: 1.4; }
   .play { margin-top: .8rem; }
   .selves { gap: .75rem; padding-top: 0; }

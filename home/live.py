@@ -75,11 +75,10 @@ def run(which: str, journal: Journal, tell) -> bool:
         incident = healer.heal(mine, say, name)
         passed, ours = incident["status"] == "waiting", {}
         if broken:
-            to = mine.names().now(secret.person)
-            ours = {"to": to, "asked": secret.ask, "before": broken.result(), "after": None}
+            ours = {"to": secret.person, "asked": secret.ask, "before": broken.result(), "after": None}
             if passed:
                 copies.mend(name, incident)
-                say(f"Put that repair on the broken copy. Now {to} asks something that was in none of its tests.")
+                say(f"Put that repair on the broken copy. Now {secret.person} asks something that was in none of its tests.")
                 ours["after"] = reply(name, secret, mine.names())
         known = {"trip": selves.trip(mine), "told": mine.facts()}
     seen = [name, *(s["sprite"] for s in incident["selves"].values() if s["sprite"] != name),

@@ -4,19 +4,20 @@ import json
 import os
 import subprocess
 import sys
+import time
 import unittest
 from unittest import mock
 
 from playwright.sync_api import sync_playwright
 
 from home import box, sprites
-from tests import test_phase3
+from tests import test_phase3, test_phase9
 from tests.test_phase8 import SCRIPT, Copies
 
 
-def recorded_run() -> list[dict]:
+def recorded_run(tests=Copies) -> list[dict]:
     """The lines of one run on the pretend fleet."""
-    story = Copies()
+    story = tests()
     story.setUp()
     try:
         return story.practice("rename")[1]
@@ -26,15 +27,21 @@ def recorded_run() -> list[dict]:
 
 class BrowserDemo(unittest.TestCase):
     def test_replay_and_box(self):
-        run_lines = recorded_run()
+        runs = {"rename": recorded_run(), "price-tidy": recorded_run(test_phase9.Price)}
+        asked = []
         site = test_phase3.Website()
         self.addCleanup(site.doCleanups)
         site.setUp()
         origin = f"http://127.0.0.1:{site.server.server_port}"
-        lines = [{"s": n, **line} for n, line in enumerate(run_lines)]
-        site.server.RequestHandlerClass.site.live.start = lambda kind: subprocess.Popen(
-            [sys.executable, "-c", SCRIPT, json.dumps(lines)], stdout=subprocess.PIPE, text=True)
-        site.server.RequestHandlerClass.site.live.limits.own = {"day": 99, "visitor": 99, "minute": 99}
+
+        def start(kind):
+            asked.append(kind)
+            lines = [{"s": n, **line} for n, line in enumerate(runs[kind])]
+            return subprocess.Popen([sys.executable, "-c", SCRIPT, json.dumps(lines)], stdout=subprocess.PIPE, text=True)
+
+        live = site.server.RequestHandlerClass.site.live
+        live.start = start
+        live.limits.own = {"day": 99, "visitor": 99, "minute": 99}
         with sync_playwright() as pw, mock.patch.object(box, "connect", return_value=mock.Mock(base="example")), \
                 mock.patch.object(sprites, "run", return_value="denied\n403") as run:
             browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
@@ -60,11 +67,21 @@ class BrowserDemo(unittest.TestCase):
                     self.assertIn("Live", page.inner_text("#live-kind"))
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     posts.remove(origin + "/api/repair")
+                    # The other secret, broken in another way.
+                    page.check('#secret input[value="price"]')
+                    self.assertIn("4,200", page.inner_text("#secret-what"))
+                    page.check('#breaks input[value="tidy"]')
+                    page.click("#go")
+                    page.locator("#outcome", has_text="Selma asks").wait_for()
+                    self.assertEqual(asked[-1], "price-tidy")
+                    self.assertEqual(page.locator("#outcome mark").all_text_contents(), ["4,200"])
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                    posts.remove(origin + "/api/repair")
                     page.click("#rename")
                     self.assertTrue(page.is_hidden("#live"))
                     self.assertEqual(page.locator("#pair h3 span").all_text_contents(), ["6/12", "12/12"])
-                    self.assertIn("Rome", page.locator(".reply").first.inner_text())
-                    self.assertIn("09:30", page.locator(".reply").last.inner_text())
+                    self.assertIn("Rome", page.locator("#pair .reply").first.inner_text())
+                    self.assertIn("09:30", page.locator("#pair .reply").last.inner_text())
                     for key in ("mum-saturday", "dad-saturday", "mum-knows-now", "mum-asks"):
                         page.check(f'#examples input[value="{key}"]')
                         self.assertEqual(bool(page.locator("#pair mark").count()), key in ("mum-saturday", "mum-asks"))
@@ -86,6 +103,20 @@ class BrowserDemo(unittest.TestCase):
                     self.assertTrue(page.is_enabled("#check-box"))
                     self.assertFalse(errors, errors)
                     page.close()
+            # The allowance is used up: the newest run is played as a recording, and says so.
+            live.limits.own = {"day": 12, "saved": 0, "visitor": 99, "minute": 99}
+            page = browser.new_page()
+            page.goto(origin)
+            self.assertIn("next live repair", page.text_content("#tally"))
+            page.click("a[href='#judges']")
+            page.click("#try-break")
+            began = time.monotonic()
+            page.click("#go")
+            page.wait_for_selector("#live-kind .kind.recorded", timeout=5000)
+            self.assertIn("6 times faster", page.inner_text("#live-kind"))
+            page.wait_for_selector("#outcome .reply", timeout=9000)
+            self.assertGreater(time.monotonic() - began, 1.5)
+            page.close()
             # A previous server may briefly serve the new files with the old in-memory evidence.
             old = site.server.RequestHandlerClass.site
             del old.proof["review"]
