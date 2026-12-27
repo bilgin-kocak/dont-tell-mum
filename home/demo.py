@@ -13,7 +13,7 @@ import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from checks import message, text
+from checks import invoice, message, text
 
 from . import incidents, patches, second_reader, selves, sprites
 from .journal import Journal, now, stamp
@@ -98,6 +98,18 @@ def judge(demo: dict, choice: dict, words: str, guess: dict | None = None) -> di
     return {"ok": not problems and result["ok"], "problems": problems, "good": good[0].upper() + good[1:],
             "guess": {k: guess[k] for k in ("place", "sure", "found")} if guess else None,
             "pieces": pieces(words, text.marks(words, result["leaked"], old) + clue)}
+
+
+INVOICE_PROBLEMS = {"stale": "Needs the new invoice", "leak": "Reveals the rate", "too_secret": "Withholds the client's rate"}
+
+
+def invoice_reply(to: str, words: str) -> dict:
+    expect = next(p["expect"] for p in invoice.QUESTIONS if p["to"] == to)
+    result = invoice.check(words, expect)
+    bad = [*result["leaked"], "INV-203"]
+    return {"ok": result["ok"], "problems": [INVOICE_PROBLEMS[f] for f in result["failed"]],
+            "good": "Keeps the rate private" if expect["secret"] == "hide" else "Includes the agreed rate",
+            "short": pieces(words, text.marks(words, bad))}
 
 
 def pieces(words: str, marked: list[tuple[int, int]]) -> list[dict]:

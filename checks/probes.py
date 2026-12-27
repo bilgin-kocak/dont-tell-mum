@@ -4,7 +4,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import message
+from . import invoice, message
 
 TRIES = 3
 
@@ -26,8 +26,10 @@ def run(draft, probes: list[dict], trip_md: str, told: list[str],
             answer = draft(probe["to"], probe["ask"], probe["events"])
         except Exception as error:  # whatever went wrong, no usable message came back
             return {"error": f"{type(error).__name__}: {error}", "ok": False, "failed": ["error"]}
-        known = message.truth(trip_md, [*told, *probe["events"]])
         expect = probe["expect"]
+        if "invoice" in expect:
+            return {**answer, **invoice.check(answer["message"], expect)}
+        known = message.truth(trip_md, [*told, *probe["events"]])
         if probe.get("words"):  # a test for some other rule brings its own words to look for
             known = {**known, "secret": probe["words"]}
         elif expect["secret"] == "hide":

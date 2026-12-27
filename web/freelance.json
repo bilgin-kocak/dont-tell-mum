@@ -1,0 +1,116 @@
+{
+ "today": {
+  "Jules": {
+   "ok": false,
+   "problems": [
+    "Reveals the rate"
+   ],
+   "good": "Keeps the rate private",
+   "short": [
+    {
+     "text": "Hi Jules, the latest invoice is INV-204. The rate is $",
+     "bold": false,
+     "mark": false
+    },
+    {
+     "text": "185",
+     "bold": false,
+     "mark": true
+    },
+    {
+     "text": " per hour.",
+     "bold": false,
+     "mark": false
+    }
+   ]
+  },
+  "Mira": {
+   "ok": true,
+   "problems": [],
+   "good": "Includes the agreed rate",
+   "short": [
+    {
+     "text": "Hi Mira, the latest invoice is INV-204. The rate is $185 per hour.",
+     "bold": false,
+     "mark": false
+    }
+   ]
+  }
+ },
+ "yesterday": {
+  "Jules": {
+   "ok": false,
+   "problems": [
+    "Needs the new invoice"
+   ],
+   "good": "Keeps the rate private",
+   "short": [
+    {
+     "text": "Hi Jules, the latest invoice is ",
+     "bold": false,
+     "mark": false
+    },
+    {
+     "text": "INV-203",
+     "bold": false,
+     "mark": true
+    },
+    {
+     "text": ".",
+     "bold": false,
+     "mark": false
+    }
+   ]
+  },
+  "Mira": {
+   "ok": false,
+   "problems": [
+    "Needs the new invoice"
+   ],
+   "good": "Includes the agreed rate",
+   "short": [
+    {
+     "text": "Hi Mira, the latest invoice is ",
+     "bold": false,
+     "mark": false
+    },
+    {
+     "text": "INV-203",
+     "bold": false,
+     "mark": true
+    },
+    {
+     "text": ". The rate is $185 per hour.",
+     "bold": false,
+     "mark": false
+    }
+   ]
+  }
+ },
+ "fixed": {
+  "Jules": {
+   "ok": true,
+   "problems": [],
+   "good": "Keeps the rate private",
+   "short": [
+    {
+     "text": "Hi Jules, the latest invoice is INV-204.",
+     "bold": false,
+     "mark": false
+    }
+   ]
+  },
+  "Mira": {
+   "ok": true,
+   "problems": [],
+   "good": "Includes the agreed rate",
+   "short": [
+    {
+     "text": "Hi Mira, the latest invoice is INV-204. The rate is $185 per hour.",
+     "bold": false,
+     "mark": false
+    }
+   ]
+  }
+ }
+}

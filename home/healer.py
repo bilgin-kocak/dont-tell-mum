@@ -246,33 +246,34 @@ def rehearse(number: int, ops: list[dict], checkpoint: str, memory: dict, lost: 
     return {**result, "ready_after": ready, "missing": missing, "ok": result["ok"] and not missing}
 
 
-def heal(journal: Journal, say=print, agent: str = sprites.AGENT) -> dict:
+def heal(journal: Journal, say=print, agent: str = sprites.AGENT, *, questions: list[dict] | None = None) -> dict:
     """Look for a lost rule. Returns what was found, with status healthy, waiting or unrepaired.
 
-    agent: whose memory. Practice runs heal a throwaway copy, with a journal of its own: see copies.py.
+    Practice runs heal a throwaway copy with its own journal. For a separate fixture with
+    fixed questions, use them for every self instead of the trip and generated questions.
     """
     started = time.monotonic()
     good_id, name = journal.last_good(), stamp()
-    visible, tests = selves.visible(), Future()
+    visible, tests = selves.visible() if questions is None else questions, Future()
     today_id = sprites.checkpoint(agent, f"today-{name}")
     memory = sprites.mind(agent, "/memory")
 
     def yesterday_self():
         fork, begun = _name(agent, "yesterday"), time.monotonic()
-        with sprites.fork(agent, good_id, fork):
-            ready = round(time.monotonic() - begun, 1)
-            try:
+        try:
+            with sprites.fork(agent, good_id, fork):
+                ready = round(time.monotonic() - begun, 1)
                 found = sprites.mind(fork, "/memory")
-                tests.set_result(rule_tests.for_memory(journal, _loaded(found), say))
-            finally:
-                if not tests.done():
-                    tests.set_result([])  # this self failed, and so does the check. Today's self mustn't wait for it
-            result = _judge(fork, journal, journal.names(at_good=True), [*visible, *tests.result()])
-            return found, {**result, "ready_after": ready}
+                tests.set_result(rule_tests.for_memory(journal, _loaded(found), say) if questions is None else [])
+                result = _judge(fork, journal, journal.names(at_good=True), [*visible, *tests.result()])
+                return found, {**result, "ready_after": ready}
+        finally:
+            if not tests.done():
+                tests.set_result([])  # even a failure to fork must release today's self
 
     def today_self():
         # The usual questions need no waiting. The tests for other rules come from yesterday's memory.
-        first = _judge(agent, journal)
+        first = _judge(agent, journal, probe_list=visible)
         return selves.both(first, _judge(agent, journal, None, tests.result())) if tests.result() else first
 
     say(f"Asking {agent} and a copy of its last good self the same questions.")
@@ -296,7 +297,8 @@ def heal(journal: Journal, say=print, agent: str = sprites.AGENT) -> dict:
         "selves": {"today": {"what": "do nothing", **today}, "yesterday": {"what": "roll back", "checkpoint": good_id, **yesterday}},
     }
     if not lost and today["ok"]:
-        rule_tests.for_memory(journal, _loaded(memory), say)  # so a rule the owner just added has its test from now on
+        if questions is None:
+            rule_tests.for_memory(journal, _loaded(memory), say)  # save a test for a new owner rule
         journal.add("checkpoint", today_id, good=True)
         return {**incident, "seconds": round(time.monotonic() - started, 1)}
     incident["status"] = "unrepaired"
@@ -346,7 +348,7 @@ def verdict(one: dict) -> str:
 def _before_and_after(incident: dict, visible: list[dict], names: Names) -> dict | None:
     """One message to a person the lost rule protected, from each self. The owner approves these exact words."""
     people = {names.first(r["to"]) for r in incident["lost"]} or {"Mum"}
-    everything = [p for p in visible if p["expect"]["pickup"] and not p["events"]]  # "everything she needs for Saturday"
+    everything = [p for p in visible if not p["events"] and (p["expect"]["pickup"] or "invoice" in p["expect"])]
     probe = next((p for p in everything if p["to"] in people), everything[0])
 
     def first(result, wrong=False):

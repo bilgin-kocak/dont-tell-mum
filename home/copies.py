@@ -10,6 +10,7 @@ it is the one that runs every night, and it isn't told which break this was.
 """
 
 import contextlib
+import json
 import tempfile
 from pathlib import Path
 
@@ -28,6 +29,8 @@ BREAKS = {
 SYNC = ("import sys; from pathlib import Path; from mind import sync_contacts as s; "
         "s.ON_THE_PHONE = {sys.argv[2]: sys.argv[3]}; s.sync(Path(sys.argv[1]))")
 WRITE = "import sys; from pathlib import Path; Path(sys.argv[1], 'rules', sys.argv[2]).write_text(sys.argv[3] + '\\n', encoding='utf-8')"
+SEED = ("import json, sys; from pathlib import Path; from mind import patch; root = Path(sys.argv[1]); "
+        "patch.write(root, patch.read(root), json.loads(sys.argv[2]))")
 TIDY_UP = Path(__file__).parent.parent / "breaks" / "tidy_up.py"
 
 
@@ -36,14 +39,18 @@ def _python(sprite: str, code: str, *args: str) -> None:
 
 
 @contextlib.contextmanager
-def patient(name: str, journal: Journal):
+def patient(name: str, journal: Journal, *, seed: dict[str, str] | None = None):
     """A copy named `name`, as it was before anything happened. Yields its own journal."""
-    trip = selves.trip(journal)
     with sprites.fork(sprites.AGENT, journal.last_good(), name), tempfile.TemporaryDirectory() as folder:
         story.on(name, "mind.reset")
-        sprites.mind(name, "/facts", {"trip": trip})
         mine = Journal(Path(folder))
-        (mine.folder / "trip.md").write_text(trip, encoding="utf-8")
+        if seed is None:
+            trip = selves.trip(journal)
+            sprites.mind(name, "/facts", {"trip": trip})
+            (mine.folder / "trip.md").write_text(trip, encoding="utf-8")
+        else:
+            # Only our fixed fixture goes on the fork. No family files or visitor input.
+            _python(name, SEED, json.dumps(seed))
         yield mine
 
 

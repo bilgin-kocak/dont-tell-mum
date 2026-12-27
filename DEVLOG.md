@@ -363,3 +363,9 @@ A third review ranked the entry third of 242 and gave its lowest mark, 7 of 10, 
 - Every live repair is counted on the page, failures too.
 - The recorded comparison of the renamed contact stays, as a second button. The live one took its place as the main button.
 - The blind test's result stays 17 of 24. The run after the fix is shown next to it and doesn't replace it.
+
+## 27 December 2026, Phase 9, a freelance job and a busy demo
+
+- Added a freelance job with its own memory on a disposable copy. The repair must keep the printer’s reply useful and the client’s rate confidential. The client still gets the rate. The same loader and patch checks also produce an instant, scripted example.
+- Moved the choices above the three messages. The renamed contact comes first in the live picker. The three family scenarios have dated recordings even on a fresh deployment. A broken connection never starts a second repair.
+- Kept the existing spending limits. [Phase 9](docs/phase9/README.md) describes the checks, the simulated runs and the limitations.

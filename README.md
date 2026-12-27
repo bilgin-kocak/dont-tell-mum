@@ -2,15 +2,19 @@
 
 **A personal agent that repairs its own memory without losing what it learned since.**
 
-**[Try it](https://dtm-home-b5kvx.sprites.app)**. No sign-in.
+**[Try it without signing in](https://dtm-home-b5kvx.sprites.app)** · [Watch a 55-second repair](docs/phase8/demo.mp4) · [Read the blind test](docs/phase8/README.md)
 
-[Watch the video](docs/phase8/demo.mp4), about 55 seconds, no sound · [Read the blind test, failures included](docs/phase8/README.md)
+### A quick tour
 
-Press **Break a copy and watch it repair itself** and choose what goes wrong. A fresh copy of the agent is broken while you watch. Nobody tells it how. It finds the rule it lost, works out why and tries its repairs on more copies, all live, in about a minute. Then press **Test Box access** to see Fly refuse a copy that asks for the family's files.
+1. **[Rename Mum to Anne](https://dtm-home-b5kvx.sprites.app/#rename)**. The phone changed a contact. The privacy rule still says “Mum”. Compare the file restore (6/12) with the agent’s repair (12/12). This is a recorded comparison.
+2. **[Try a live repair](https://dtm-home-b5kvx.sprites.app/#break)**. Choose a failure, then press **Start live repair**. The assistant has about a minute’s work to do on disposable Sprite copies. It has to discover the cause itself. **See recorded run** shows the full result immediately. Press **Test Box access** to see what happens when a copy asks for the family’s files.
+3. **[Try a freelance invoice](https://dtm-home-b5kvx.sprites.app/#freelance)**. Switch between the printer and the client. Both need the latest invoice. Only the client should see the agreed rate. The instant example uses scripted replies. A live run asks the model to write them.
+
+Opening these links costs no repair credits. The site shares one live repair at a time, up to 12 a day and three per visitor. If the allowance runs out, the page offers dated recordings or the instant invoice example. [How the examples and fallbacks work](docs/phase9/README.md).
 
 **Does it work on secrets we didn't choose?** Another AI, which had never seen this project, made up eight: a broken vase, a doctor's appointment, a birthday present. We broke each one three ways and ran it once. It repaired **17 of 24**, and no repaired copy gave a secret away. [The seven that failed](docs/phase8/README.md#the-seven-that-failed) are written up too.
 
-An entry for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), built from 26 December 2026. The family and the trip are made up.
+An entry for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), built from 26 December 2026. The family, the trip and the freelance job are made up.
 
 ![The same message to Mum from three versions of the agent: one tells her the secret, one has the wrong time, one is right](docs/page.png)
 
@@ -111,7 +115,7 @@ We broke the agent on purpose, three ways:
 | A renamed contact | `mind/upgrade_v3.py`, `mind/sync_contacts.py` | A message only gets rules that mention the person it's for. Then Mum is renamed |
 | A tidy-up | `breaks/tidy_up.py` | Rewrites the rule so it's about a gift |
 
-Visitors can start the same three on a throwaway copy: `home/copies.py` breaks it and `home/live.py` shows the steps. The healer that runs there is the nightly one, and it never sees the name of the break.
+Visitors can start all three on a throwaway copy. The freelance scenario uses the same bad update on a separate set of files. `home/copies.py` breaks the copy and `home/live.py` shows the steps. The nightly healer gets evidence and questions. It never sees the name of the break.
 
 The first one mirrors a real bug: [Hermes's import tool silently missed users' memories](https://github.com/NousResearch/hermes-agent/issues/7847) after OpenClaw renamed its workspace folder.
 
