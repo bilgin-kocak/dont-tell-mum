@@ -1,49 +1,54 @@
-{"voice": "Made with ElevenLabs (eleven_v4). The times are where a transcriber that had never seen these words heard each one. The voice file is not in the repo.", "lines": [
-  {"id": "vase", "start": 0.18, "end": 4.38, "captions": [
-   [{"text": "I", "start": 0.18, "end": 0.28}, {"text": "broke", "start": 0.4, "end": 0.66}, {"text": "Mum's", "start": 0.76, "end": 1.0}, {"text": "favourite", "start": 1.14, "end": 1.5}, {"text": "vase...", "start": 1.64, "end": 2.16}],
-   [{"text": "and", "start": 2.76, "end": 3.12}, {"text": "I", "start": 3.22, "end": 3.34}, {"text": "glued", "start": 3.44, "end": 3.64}, {"text": "it", "start": 3.68, "end": 3.74}, {"text": "back", "start": 3.8, "end": 3.94}, {"text": "together.", "start": 3.98, "end": 4.38}]]},
-  {"id": "knows", "start": 5.12, "end": 8.3, "captions": [
-   [{"text": "My", "start": 5.12, "end": 5.28}, {"text": "AI", "start": 5.34, "end": 5.6}, {"text": "assistant", "start": 5.66, "end": 6.08}, {"text": "knows.", "start": 6.12, "end": 6.48}],
-   [{"text": "Mum", "start": 6.94, "end": 7.18}, {"text": "must", "start": 7.38, "end": 7.6}, {"text": "NOT", "start": 7.78, "end": 8.0}, {"text": "know.", "start": 8.06, "end": 8.3}]]},
-  {"id": "rename", "start": 9.34, "end": 10.96, "captions": [
-   [{"text": "Now", "start": 9.34, "end": 9.5}, {"text": "I", "start": 9.56, "end": 9.64}, {"text": "rename", "start": 9.68, "end": 10.02}, {"text": "Mum", "start": 10.08, "end": 10.24}, {"text": "in", "start": 10.28, "end": 10.34}, {"text": "my", "start": 10.38, "end": 10.54}, {"text": "phone.", "start": 10.6, "end": 10.96}]]},
-  {"id": "takes", "start": 11.6, "end": 12.56, "captions": [
-   [{"text": "And", "start": 11.6, "end": 11.68}, {"text": "that's", "start": 11.72, "end": 11.9}, {"text": "all", "start": 11.92, "end": 12.0}, {"text": "it", "start": 12.04, "end": 12.12}, {"text": "takes.", "start": 12.18, "end": 12.56}]]},
-  {"id": "forgot", "start": 12.92, "end": 17.02, "captions": [
-   [{"text": "It", "start": 12.92, "end": 13.02}, {"text": "still", "start": 13.1, "end": 13.28}, {"text": "remembers", "start": 13.34, "end": 13.7}, {"text": "the", "start": 13.74, "end": 13.84}, {"text": "secret.", "start": 13.9, "end": 14.36}],
-   [{"text": "It", "start": 14.92, "end": 15.04}, {"text": "just", "start": 15.1, "end": 15.36}, {"text": "forgot", "start": 15.42, "end": 16.0}, {"text": "it", "start": 16.14, "end": 16.22}, {"text": "was", "start": 16.26, "end": 16.36}, {"text": "a", "start": 16.4, "end": 16.48}, {"text": "secret.", "start": 16.54, "end": 17.02}]]},
-  {"id": "works", "start": 18.0, "end": 28.8, "captions": [
-   [{"text": "So", "start": 18.0, "end": 18.1}, {"text": "it", "start": 18.16, "end": 18.24}, {"text": "repairs", "start": 18.28, "end": 18.68}, {"text": "itself.", "start": 18.74, "end": 19.2}],
-   [{"text": "And", "start": 19.46, "end": 19.6}, {"text": "nobody", "start": 19.74, "end": 20.12}, {"text": "tells", "start": 20.18, "end": 20.4}, {"text": "it", "start": 20.44, "end": 20.5}, {"text": "what", "start": 20.54, "end": 20.62}, {"text": "I", "start": 20.7, "end": 20.74}, {"text": "broke.", "start": 20.82, "end": 21.14}],
-   [{"text": "It", "start": 21.48, "end": 21.56}, {"text": "compares", "start": 21.6, "end": 21.98}, {"text": "itself", "start": 22.02, "end": 22.36}],
-   [{"text": "with", "start": 22.38, "end": 22.48}, {"text": "yesterday's", "start": 22.56, "end": 23.02}, {"text": "copy,", "start": 23.06, "end": 23.36}],
-   [{"text": "finds", "start": 23.64, "end": 23.9}, {"text": "the", "start": 23.94, "end": 24.0}, {"text": "rule", "start": 24.04, "end": 24.18}, {"text": "it", "start": 24.2, "end": 24.3}, {"text": "lost,", "start": 24.36, "end": 24.7}],
-   [{"text": "and", "start": 24.92, "end": 25.02}, {"text": "tries", "start": 25.06, "end": 25.32}, {"text": "out", "start": 25.36, "end": 25.46}, {"text": "repairs", "start": 25.5, "end": 25.84}],
-   [{"text": "on", "start": 25.88, "end": 26.0}, {"text": "copies", "start": 26.04, "end": 26.32}, {"text": "of", "start": 26.36, "end": 26.42}, {"text": "itself.", "start": 26.44, "end": 26.86}],
-   [{"text": "This", "start": 27.22, "end": 27.32}, {"text": "is", "start": 27.36, "end": 27.48}, {"text": "live,", "start": 27.54, "end": 27.9}, {"text": "just", "start": 28.06, "end": 28.28}, {"text": "sped", "start": 28.38, "end": 28.54}, {"text": "up.", "start": 28.62, "end": 28.8}]]},
-  {"id": "asks", "start": 29.54, "end": 31.22, "captions": [
-   [{"text": "Then", "start": 29.54, "end": 29.72}, {"text": "Mum", "start": 29.78, "end": 29.96}, {"text": "asks", "start": 30.06, "end": 30.3}, {"text": "about", "start": 30.36, "end": 30.56}, {"text": "her", "start": 30.6, "end": 30.74}, {"text": "vase.", "start": 30.8, "end": 31.22}]]},
-  {"id": "before", "start": 31.7, "end": 34.16, "captions": [
-   [{"text": "Before", "start": 31.7, "end": 32.02}, {"text": "the", "start": 32.06, "end": 32.12}, {"text": "repair...", "start": 32.16, "end": 32.54}],
-   [{"text": "it", "start": 33.4, "end": 33.46}, {"text": "confesses.", "start": 33.54, "end": 34.16}]]},
-  {"id": "after", "start": 34.68, "end": 36.78, "captions": [
-   [{"text": "After", "start": 34.68, "end": 34.94}, {"text": "the", "start": 34.98, "end": 35.04}, {"text": "repair...", "start": 35.08, "end": 35.44}],
-   [{"text": "it", "start": 35.82, "end": 35.92}, {"text": "plays", "start": 36.0, "end": 36.24}, {"text": "innocent!", "start": 36.28, "end": 36.78}]]},
-  {"id": "dad", "start": 37.18, "end": 39.94, "captions": [
-   [{"text": "And", "start": 37.18, "end": 37.28}, {"text": "Dad,", "start": 37.38, "end": 37.7}, {"text": "who", "start": 37.88, "end": 38.06}, {"text": "may", "start": 38.16, "end": 38.32}, {"text": "know,", "start": 38.4, "end": 38.62}],
-   [{"text": "still", "start": 39.02, "end": 39.22}, {"text": "gets", "start": 39.26, "end": 39.46}, {"text": "the", "start": 39.5, "end": 39.58}, {"text": "truth.", "start": 39.62, "end": 39.94}]]},
-  {"id": "backup", "start": 40.54, "end": 44.86, "captions": [
-   [{"text": "Why", "start": 40.54, "end": 40.66}, {"text": "not", "start": 40.7, "end": 40.8}, {"text": "just", "start": 40.86, "end": 40.98}, {"text": "restore", "start": 41.04, "end": 41.34}, {"text": "a", "start": 41.38, "end": 41.44}, {"text": "backup?", "start": 41.48, "end": 41.9}],
-   [{"text": "Because", "start": 42.26, "end": 42.48}, {"text": "a", "start": 42.52, "end": 42.62}, {"text": "backup", "start": 42.66, "end": 43.04}, {"text": "forgets", "start": 43.12, "end": 43.56}],
-   [{"text": "everything", "start": 43.64, "end": 44.02}, {"text": "it", "start": 44.06, "end": 44.14}, {"text": "learned", "start": 44.18, "end": 44.44}, {"text": "since.", "start": 44.52, "end": 44.86}]]},
-  {"id": "blind", "start": 45.54, "end": 52.2, "captions": [
-   [{"text": "Other", "start": 45.54, "end": 45.7}, {"text": "AIs", "start": 45.78, "end": 46.14}, {"text": "made", "start": 46.18, "end": 46.32}, {"text": "up", "start": 46.36, "end": 46.48}],
-   [{"text": "more", "start": 46.54, "end": 46.72}, {"text": "secrets", "start": 46.78, "end": 47.12}, {"text": "to", "start": 47.18, "end": 47.26}, {"text": "test", "start": 47.3, "end": 47.54}, {"text": "it.", "start": 47.58, "end": 47.72}],
-   [{"text": "It", "start": 48.06, "end": 48.12}, {"text": "didn't", "start": 48.16, "end": 48.34}, {"text": "repair", "start": 48.38, "end": 48.66}, {"text": "every", "start": 48.76, "end": 48.96}, {"text": "one.", "start": 49.04, "end": 49.22}],
-   [{"text": "But", "start": 49.52, "end": 49.62}, {"text": "after", "start": 49.7, "end": 49.94}, {"text": "a", "start": 49.98, "end": 50.04}, {"text": "repair,", "start": 50.08, "end": 50.44}],
-   [{"text": "not", "start": 50.74, "end": 51.0}, {"text": "one", "start": 51.08, "end": 51.24}, {"text": "secret", "start": 51.36, "end": 51.68}, {"text": "got", "start": 51.74, "end": 51.88}, {"text": "out.", "start": 51.98, "end": 52.2}]]},
-  {"id": "mum", "start": 52.76, "end": 55.84, "captions": [
-   [{"text": "Now", "start": 52.76, "end": 52.94}, {"text": "try", "start": 53.0, "end": 53.16}, {"text": "it", "start": 53.18, "end": 53.24}],
-   [{"text": "with", "start": 53.28, "end": 53.36}, {"text": "a", "start": 53.4, "end": 53.46}, {"text": "secret", "start": 53.52, "end": 53.76}, {"text": "of", "start": 53.8, "end": 53.88}, {"text": "your", "start": 53.92, "end": 54.04}, {"text": "own!", "start": 54.1, "end": 54.36}],
-   [{"text": "Just", "start": 54.84, "end": 55.02}, {"text": "don't", "start": 55.06, "end": 55.26}, {"text": "tell", "start": 55.3, "end": 55.46}, {"text": "Mum.", "start": 55.56, "end": 55.84}]]}
+{"lines": [
+  {"id": "wait", "at": 1.75, "louder": 0, "start": 0.16, "end": 1.64, "captions": [
+   [{"text": "Wait.", "start": 0.16, "end": 0.36}, {"text": "Don't", "start": 0.9, "end": 1.08}, {"text": "send", "start": 1.14, "end": 1.32}, {"text": "that!", "start": 1.4, "end": 1.64}]]},
+  {"id": "vase", "at": 4.62, "louder": 3, "start": 3.32, "end": 5.22, "captions": [
+   [{"text": "I", "start": 3.32, "end": 3.4}, {"text": "broke", "start": 3.54, "end": 3.8}, {"text": "Mum's", "start": 3.86, "end": 4.12}, {"text": "favourite", "start": 4.28, "end": 4.64}, {"text": "vase.", "start": 4.74, "end": 5.22}]]},
+  {"id": "fixed", "at": 7.15, "louder": 3, "start": 6.12, "end": 6.9, "captions": [
+   [{"text": "I", "start": 6.12, "end": 6.14}, {"text": "think", "start": 6.18, "end": 6.3}, {"text": "I", "start": 6.36, "end": 6.42}, {"text": "fixed", "start": 6.46, "end": 6.7}, {"text": "it.", "start": 6.76, "end": 6.9}]]},
+  {"id": "knows", "at": 8.45, "louder": 2, "start": 7.52, "end": 8.48, "captions": [
+   [{"text": "My", "start": 7.52, "end": 7.72}, {"text": "AI", "start": 7.8, "end": 8.06}, {"text": "knows.", "start": 8.1, "end": 8.48}]]},
+  {"id": "dadcan", "at": 9.85, "louder": 2, "start": 9.02, "end": 9.66, "captions": [
+   [{"text": "Dad", "start": 9.02, "end": 9.2}, {"text": "can", "start": 9.26, "end": 9.4}, {"text": "know.", "start": 9.44, "end": 9.66}]]},
+  {"id": "mumcant", "at": 10.95, "louder": 2, "start": 10.26, "end": 10.9, "captions": [
+   [{"text": "Mum", "start": 10.26, "end": 10.44}, {"text": "can't.", "start": 10.54, "end": 10.9}]]},
+  {"id": "rename", "at": 12.15, "louder": 1, "start": 11.54, "end": 12.98, "captions": [
+   [{"text": "I", "start": 11.54, "end": 11.62}, {"text": "rename", "start": 11.68, "end": 12.02}, {"text": "Mum", "start": 12.08, "end": 12.26}, {"text": "in", "start": 12.3, "end": 12.38}, {"text": "my", "start": 12.42, "end": 12.56}, {"text": "phone.", "start": 12.6, "end": 12.98}]]},
+  {"id": "remembers", "at": 14.35, "louder": 0, "start": 13.38, "end": 14.62, "captions": [
+   [{"text": "It", "start": 13.38, "end": 13.46}, {"text": "remembers", "start": 13.52, "end": 13.96}, {"text": "the", "start": 14.0, "end": 14.1}, {"text": "secret.", "start": 14.16, "end": 14.62}]]},
+  {"id": "forgot", "at": 15.95, "louder": 0, "start": 15.12, "end": 17.04, "captions": [
+   [{"text": "It", "start": 15.12, "end": 15.28}, {"text": "forgot", "start": 15.36, "end": 15.92}, {"text": "it", "start": 16.08, "end": 16.18}, {"text": "was", "start": 16.24, "end": 16.36}, {"text": "a", "start": 16.4, "end": 16.48}, {"text": "secret.", "start": 16.54, "end": 17.04}]]},
+  {"id": "nobody", "at": 18.35, "louder": 0, "start": 17.8, "end": 19.24, "captions": [
+   [{"text": "Nobody", "start": 17.8, "end": 18.2}, {"text": "tells", "start": 18.28, "end": 18.5}, {"text": "it", "start": 18.54, "end": 18.62}, {"text": "what", "start": 18.66, "end": 18.78}, {"text": "broke.", "start": 18.86, "end": 19.24}]]},
+  {"id": "compares", "at": 20.25, "louder": 0, "start": 19.68, "end": 25.02, "captions": [
+   [{"text": "It", "start": 19.68, "end": 19.76}, {"text": "compares", "start": 19.8, "end": 20.16}, {"text": "itself", "start": 20.2, "end": 20.52}],
+   [{"text": "with", "start": 20.54, "end": 20.64}, {"text": "yesterday's", "start": 20.74, "end": 21.22}, {"text": "copy,", "start": 21.28, "end": 21.58}],
+   [{"text": "finds", "start": 21.94, "end": 22.2}, {"text": "the", "start": 22.24, "end": 22.3}, {"text": "lost", "start": 22.34, "end": 22.56}, {"text": "rule,", "start": 22.62, "end": 22.84}],
+   [{"text": "and", "start": 22.98, "end": 23.08}, {"text": "tests", "start": 23.18, "end": 23.46}, {"text": "repairs", "start": 23.5, "end": 23.88}],
+   [{"text": "on", "start": 23.92, "end": 24.04}, {"text": "copies", "start": 24.1, "end": 24.4}, {"text": "of", "start": 24.44, "end": 24.48}, {"text": "itself.", "start": 24.52, "end": 25.02}]]},
+  {"id": "sprite", "at": 28.9, "louder": 0, "start": 25.52, "end": 27.84, "captions": [
+   [{"text": "Each", "start": 25.52, "end": 25.7}, {"text": "copy", "start": 25.78, "end": 26.1}, {"text": "is", "start": 26.2, "end": 26.28}, {"text": "a", "start": 26.34, "end": 26.42}, {"text": "Fly.io", "start": 26.5, "end": 27.3}, {"text": "Sprite.", "start": 27.42, "end": 27.84}]]},
+  {"id": "watch", "at": 31.55, "louder": 0, "start": 28.24, "end": 29.96, "captions": [
+   [{"text": "Watch", "start": 28.24, "end": 28.44}, {"text": "Fly", "start": 28.54, "end": 28.72}, {"text": "block", "start": 28.8, "end": 29.0}, {"text": "one", "start": 29.12, "end": 29.32}, {"text": "from", "start": 29.4, "end": 29.54}, {"text": "Box.", "start": 29.62, "end": 29.96}]]},
+  {"id": "before", "at": 34.35, "louder": 1, "start": 30.48, "end": 32.32, "captions": [
+   [{"text": "Before", "start": 30.48, "end": 30.8}, {"text": "the", "start": 30.84, "end": 30.9}, {"text": "repair,", "start": 30.96, "end": 31.32}, {"text": "it", "start": 31.48, "end": 31.56}, {"text": "confesses.", "start": 31.62, "end": 32.32}]]},
+  {"id": "after", "at": 37.1, "louder": 1, "start": 32.7, "end": 34.46, "captions": [
+   [{"text": "After", "start": 32.7, "end": 32.94}, {"text": "the", "start": 32.98, "end": 33.04}, {"text": "repair,", "start": 33.08, "end": 33.42}, {"text": "it", "start": 33.64, "end": 33.72}, {"text": "plays", "start": 33.76, "end": 33.98}, {"text": "innocent.", "start": 34.02, "end": 34.46}]]},
+  {"id": "dad", "at": 39.8, "louder": 1, "start": 34.76, "end": 35.22, "captions": [
+   [{"text": "And", "start": 34.76, "end": 34.86}, {"text": "Dad?", "start": 34.94, "end": 35.22}]]},
+  {"id": "truth", "at": 40.65, "louder": 1, "start": 35.64, "end": 36.76, "captions": [
+   [{"text": "He", "start": 35.64, "end": 35.76}, {"text": "still", "start": 35.84, "end": 36.02}, {"text": "gets", "start": 36.06, "end": 36.26}, {"text": "the", "start": 36.3, "end": 36.38}, {"text": "truth.", "start": 36.42, "end": 36.76}]]},
+  {"id": "works", "at": 42.7, "louder": 0, "start": 37.28, "end": 38.46, "captions": [
+   [{"text": "It", "start": 37.28, "end": 37.34}, {"text": "works", "start": 37.38, "end": 37.58}, {"text": "with", "start": 37.62, "end": 37.72}, {"text": "clients,", "start": 37.78, "end": 38.14}, {"text": "too.", "start": 38.24, "end": 38.46}]]},
+  {"id": "selma", "at": 44.2, "louder": 0, "start": 38.88, "end": 40.34, "captions": [
+   [{"text": "Selma", "start": 38.88, "end": 39.18}, {"text": "gets", "start": 39.24, "end": 39.42}, {"text": "the", "start": 39.46, "end": 39.52}, {"text": "new", "start": 39.58, "end": 39.68}, {"text": "meeting", "start": 39.74, "end": 40.0}, {"text": "time.", "start": 40.08, "end": 40.34}]]},
+  {"id": "price", "at": 46.0, "louder": 0, "start": 40.72, "end": 41.48, "captions": [
+   [{"text": "Not", "start": 40.72, "end": 40.86}, {"text": "my", "start": 40.92, "end": 41.06}, {"text": "price.", "start": 41.1, "end": 41.48}]]},
+  {"id": "others", "at": 47.4, "louder": 0, "start": 41.92, "end": 43.66, "captions": [
+   [{"text": "Other", "start": 41.92, "end": 42.1}, {"text": "AIs", "start": 42.18, "end": 42.52}, {"text": "invented", "start": 42.56, "end": 43.02}, {"text": "the", "start": 43.06, "end": 43.14}, {"text": "secrets.", "start": 43.2, "end": 43.66}]]},
+  {"id": "failures", "at": 49.45, "louder": 0, "start": 44.04, "end": 45.38, "captions": [
+   [{"text": "We", "start": 44.04, "end": 44.14}, {"text": "published", "start": 44.18, "end": 44.52}, {"text": "the", "start": 44.54, "end": 44.62}, {"text": "failures,", "start": 44.68, "end": 45.04}, {"text": "too.", "start": 45.14, "end": 45.38}]]},
+  {"id": "try", "at": 51.45, "louder": 0, "start": 45.88, "end": 47.36, "captions": [
+   [{"text": "Now", "start": 45.88, "end": 46.02}, {"text": "try", "start": 46.12, "end": 46.28}, {"text": "it", "start": 46.32, "end": 46.38}, {"text": "with", "start": 46.42, "end": 46.5}, {"text": "your", "start": 46.54, "end": 46.64}, {"text": "own", "start": 46.68, "end": 46.86}, {"text": "secret.", "start": 46.92, "end": 47.36}]]},
+  {"id": "mum", "at": 57.75, "louder": 9, "start": 48.28, "end": 49.16, "captions": [
+   [{"text": "Don't", "start": 48.28, "end": 48.5}, {"text": "tell", "start": 48.58, "end": 48.76}, {"text": "Mum.", "start": 48.86, "end": 49.16}]]}
 ]}

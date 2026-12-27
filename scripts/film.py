@@ -2,8 +2,9 @@
 
     python -m scripts.film FOLDER VOICE.mp3 SCRIPT.json OUT.mp4
 
-FOLDER holds frames.txt and film.json, which says when each line of the script and each sound starts. Every line is cut out
-of the voice and put there, and its words light up in the caption as they are said. A sound is a NAME.mp3 beside VOICE.mp3.
+FOLDER holds a folder of frames for each scene, 30 for each second, and film.json with their order and the sounds. SCRIPT.json
+says where each line is in the voice, and when ("at") it is said in the film. Each line is cut out and put there, and its words
+light up in the caption as they are said. A sound is a NAME.mp3 beside VOICE.mp3.
 Needs ffmpeg with libass, and fonttools with brotli.
 
 The voice file isn't in the repo: a clean recording of somebody's voice is easy to misuse.
@@ -25,8 +26,8 @@ def clock(seconds: float) -> str:
     return f"{whole // 360000}:{whole // 6000 % 60:02}:{whole // 100 % 60:02}.{whole % 100:02}"
 
 
-def captions(lines: list, starts: dict) -> str:
-    """Subtitles in the ASS format. Words not said yet are dimmer."""
+def captions(lines: list, starts: dict, cuts: list) -> str:
+    """Subtitles in the ASS format. Words not said yet are dimmer. No caption stays for the scene after its own."""
     out = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {WIDE}", f"PlayResY: {HIGH}", "WrapStyle: 2", "", "[V4+ Styles]",
            "Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
            "Style: Say,Vollkorn,142,&H00FBFEFF,&H0023281B,&H0023281B,-1,1,0,0,2,30,30,3,1", "", "[Events]", "Format: Layer, Start, End, Style, Text"]
@@ -34,6 +35,7 @@ def captions(lines: list, starts: dict) -> str:
         move = starts[line["id"]] - line["start"]
         pieces = line["captions"]
         over = starts[lines[n + 1]["id"]] if n + 1 < len(lines) else line["end"] + move + 0.4
+        over = min([over, *(cut for cut in cuts if cut >= line["end"] + move)])
         for i, piece in enumerate(pieces):
             until = pieces[i + 1][0]["start"] + move if i + 1 < len(pieces) else min(over, line["end"] + move + 0.9)
             for j, word in enumerate(piece):
@@ -50,7 +52,7 @@ def sound(lines: list, starts: dict, extras: list) -> str:
         begin, stop = max(0, line["start"] - BEFORE), line["end"] + AFTER
         late = round((starts[line["id"]] - (line["start"] - begin)) * 1000)
         cut = "" if late >= 0 else f"atrim=start={-late / 1000},asetpts=PTS-STARTPTS,"
-        parts.append(f"[1:a]atrim={begin:.3f}:{stop:.3f},asetpts=PTS-STARTPTS,{cut}afade=t=in:d=0.02,afade=t=out:st={stop - begin - 0.06:.3f}:d=0.06,adelay={max(0, late)}[v{n}]")
+        parts.append(f"[1:a]atrim={begin:.3f}:{stop:.3f},asetpts=PTS-STARTPTS,{cut}volume={line.get("louder", 0)}dB,afade=t=in:d=0.02,afade=t=out:st={stop - begin - 0.06:.3f}:d=0.06,adelay={max(0, late)}[v{n}]")
     parts.append("".join(f"[v{n}]" for n in range(len(lines))) + f"amix=inputs={len(lines)}:normalize=0:duration=longest,loudnorm=I=-15:TP=-1.5:LRA=9,aresample=48000,aformat=channel_layouts=stereo,apad[voice]")
     for n, extra in enumerate(extras):  # every sound is first brought to the same peak, so that its volume means something
         long = extra.get("seconds")
@@ -68,7 +70,10 @@ def peak(file: Path) -> float:
 def main(folder: str, voice: str, script: str, out: str) -> None:
     from fontTools.ttLib import TTFont
     lines, film = json.loads(Path(script).read_text())["lines"], json.loads((Path(folder) / "film.json").read_text())
-    extras = film.get("sounds", [])
+    starts, extras = {line["id"]: line["at"] for line in lines}, film["sounds"]
+    frames = [f for scene in film["scenes"] for f in sorted((Path(folder) / scene).glob("*.jpg"))]
+    if len(frames) != round(film["seconds"] * 30):
+        sys.exit(f"{len(frames)} frames, but the film needs {round(film['seconds'] * 30)}")
     for extra in extras:
         extra["path"] = Path(voice).parent / f"{extra['file']}.mp3"
         extra["gain"] = 20 * math.log10(extra["volume"]) - 9 - peak(extra["path"])  # at volume 1, a sound's peak is 9 dB under full
@@ -79,12 +84,13 @@ def main(folder: str, voice: str, script: str, out: str) -> None:
             if record.nameID in (1, 16):
                 record.string = "Vollkorn"
         font.save(f"{work}/vollkorn.ttf")
-        Path(f"{work}/say.ass").write_text(captions(lines, film["starts"]), encoding="utf-8")
+        Path(f"{work}/say.ass").write_text(captions(lines, starts, [end for _, end in film["scenes"].values()]), encoding="utf-8")
+        Path(f"{work}/frames.txt").write_text("".join(f"file '{f.resolve()}'\nduration {1 / 30:.6f}\n" for f in frames))
         picture = (f"[0:v]fps=30,scale={WIDE}:{PICTURE}:flags=lanczos:out_range=tv,pad={WIDE}:{HIGH}:0:0:color=0x1b2823,"
                    f"ass={work}/say.ass:fontsdir={work},format=yuv420p[v]")
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", f"{folder}/frames.txt", "-i", voice,
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", f"{work}/frames.txt", "-i", voice,
                         *(a for extra in extras for a in ("-i", str(extra["path"]))),
-                        "-filter_complex", f"{picture};{sound(lines, film['starts'], extras)}", "-map", "[v]", "-map", "[a]", "-t", f"{film['seconds']:.3f}",
+                        "-filter_complex", f"{picture};{sound(lines, starts, extras)}", "-map", "[v]", "-map", "[a]", "-t", f"{film['seconds']:.3f}",
                         "-color_range", "tv", "-c:v", "libx264", "-crf", "22", "-preset", "slow", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out], check=True)
 
 
