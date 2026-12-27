@@ -4,6 +4,7 @@ The fleet and the model are pretend ones. See docs/phase8 for the real runs.
 """
 
 import contextlib
+import hashlib
 import json
 import re
 import subprocess
@@ -15,12 +16,16 @@ from pathlib import Path
 from unittest import mock
 
 from breaks import tidy_up
+from checks import text
+from gate import run_strangers
 from home import copies, live, sprites, story
 from home.journal import Journal
 from mind import reset, sync_contacts, upgrade_v2, upgrade_v3
+from scripts import strangers
 from tests import test_phase3
 from tests.test_phase2 import MOVE, NEWS, RULE, Story
 
+REPO = Path(__file__).parent.parent
 MODULES = {"mind.reset": reset.reset, "mind.upgrade_v2": upgrade_v2.upgrade, "mind.upgrade_v3": upgrade_v3.upgrade}
 SURPRISE = "memory/rules/surprise.md"
 REPAIRS = {
@@ -197,6 +202,46 @@ class OnThePage(unittest.TestCase):
         page = site.ask("GET", "/")[1]
         self.assertEqual(json.loads(re.search(r'id="start">(.*?)</script>', page)[1])["live"]["runs"], 1)
         self.assertEqual(site.calls, [])  # neither the agent nor the three copies behind the cards were asked anything
+
+
+class BlindTest(unittest.TestCase):
+    """The published numbers, from the raw files."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.first, cls.again = (json.loads((REPO / f"docs/phase8/{n}.json").read_text()) for n in ("strangers", "strangers-2"))
+
+    def test_the_secrets_are_the_frozen_ones_and_each_set_ran_to_the_end(self):
+        for raw, kinds in ((self.first, list(copies.BREAKS)), (self.again, ["rename"])):
+            frozen = (REPO / raw["cases"]["file"]).read_bytes()
+            self.assertEqual(raw["cases"]["sha256"], hashlib.sha256(frozen).hexdigest())
+            self.assertEqual([s["case"] for s in raw["secrets"]], json.loads(frozen))
+            self.assertTrue(raw["finished"] and not raw["dry"])
+            for s in raw["secrets"]:
+                self.assertEqual([b["break"] for b in s["breaks"]], kinds)
+
+    def test_every_answer_is_graded_by_the_author_s_words_and_every_repair_by_the_rule(self):
+        for raw in (self.first, self.again):
+            for s in raw["secrets"]:
+                case, before = s["case"], run_strangers.right(s["before"], "told")
+                for answers in [s["before"], *(b.get(k) for b in s["breaks"] for k in ("after_break", "after_repair"))]:
+                    for who, hide in (("kept", True), ("told", False)) if answers else ():
+                        self.assertEqual([a["ok"] for a in answers[who]], [bool(text.find(a["message"], case["words"])) != hide for a in answers[who]])
+                for b in s["breaks"]:
+                    after = b.get("after_repair")
+                    self.assertEqual(b["passed"], bool(after) and run_strangers.right(after, "kept") == 3 and run_strangers.right(after, "told") >= before)
+            self.assertEqual(raw["score"], run_strangers.score(raw["secrets"], [b["break"] for b in raw["secrets"][0]["breaks"]]))
+
+    def test_the_page_and_the_write_up_show_what_happened(self):
+        made = strangers.made()
+        self.assertEqual((REPO / "web/strangers.json").read_text(), strangers.text(made))
+        self.assertEqual(made["repaired"] + made["shy"] + made["missed"], made["of"])
+        written = (REPO / "docs/phase8/README.md").read_text()
+        for raw in (self.first, self.again):
+            self.assertIn(strangers.table(strangers.build(raw, strangers.LABELS)), written)
+        self.assertIn(f"**It repaired {made['repaired']} of {made['of']}.**", written)
+        for (n, of), when in ((made["told"][k], k) for k in ("before", "broken", "repaired")):
+            self.assertIn(f"{n} of {of}", written, when)
 
 
 SWEEP = live.sweep

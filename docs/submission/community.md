@@ -8,12 +8,13 @@ A draft for a "Show & Tell" post. Nothing has been posted. The contest wants a p
 >
 > Restoring a checkpoint brings the rule back and loses what it learned since. So it forks yesterday's checkpoint, asks both selves the same questions, finds the rule it lost, and tries small repairs on forks of today's self. I approve the one that works.
 >
-> Try it, no sign-in: https://dtm-home-b5kvx.sprites.app
+> Break a copy yourself and watch it repair itself, no sign-in: https://dtm-home-b5kvx.sprites.app
 > Code and every raw answer: https://github.com/bilgin-kocak/dont-tell-mum
 >
 > **What Sprites 2 made easy**
 >
 > - A fork answers its first question about 10 seconds after I ask for it. Three repairs are rehearsed at once, and a whole check takes 30 to 44 seconds.
+> - A fork of a fork works like any other. Every live repair on the page breaks a throwaway fork, then makes four more forks of that one, and deletes all five about a minute later.
 > - Labels carry over to forks. A fork can use the model connector straight away, and home can call it with no setup.
 > - A connector can be limited by name. Box is limited to `dtm-home`, so a fork with the same memory gets a 403. The copies can think, but they can't send.
 > - `dtm-home` checkpoints, forks and destroys the agent through grants. No Fly token is stored anywhere.

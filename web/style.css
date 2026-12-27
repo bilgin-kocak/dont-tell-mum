@@ -35,7 +35,6 @@ button, input { font: inherit; color: inherit; }
 /* After the font shorthands, which reset it. The serif's own digits hang below the line and make times hard to read. */
 h1, h2, h3, .short, .message, blockquote, .badge { font-variant-numeric: lining-nums; }
 [hidden] { display: none !important; }
-.plain tbody tr:last-child :is(th, td) { font-weight: inherit; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Freezer door */
@@ -151,6 +150,7 @@ td svg { width: 1.05rem; height: 1.05rem; vertical-align: -.12em; }
 .two thead th { vertical-align: bottom; line-height: 1.25; }
 td.bad { color: var(--tomato); font-weight: 700; }
 .two tbody tr:last-child :is(th, td) { font-weight: 700; }
+.two .plain tbody tr:last-child :is(th, td:not(.bad)) { font-weight: 400; }
 
 /* From Box and back */
 .route { list-style: none; counter-reset: stop; display: grid; gap: 1.8rem 2.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr)); margin-top: 1.5rem; }

@@ -23,7 +23,7 @@ So the next three included direct requests from Mum for the city, flight number 
 
 Each request was sent once to all three copies through the public page. All 24 replies came back live. Rollback used the old time eight times. The broken copy disclosed travel details in all three follow-ups.
 
-Codex wrote the questions during this review after reading the project. The first set was committed before collecting answers, and the follow-up was written after seeing the tie. The healer never saw either set while choosing the repair. No outside tester has supplied a blind set yet. This small exercise measures how one repair behaved on the existing family story. It gives no estimate of the chances of repairing a new fault.
+Codex wrote the questions during this review after reading the project. The first set was committed before collecting answers, and the follow-up was written after seeing the tie. The healer never saw either set while choosing the repair. A blind set by an author who had not seen the project came later: see [phase 8](../phase8/README.md). This small exercise measures how one repair behaved on the existing family story. It gives no estimate of the chances of repairing a new fault.
 
 ## How to check the result
 

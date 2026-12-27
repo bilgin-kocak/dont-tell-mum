@@ -10,7 +10,7 @@ The form asks for the link to your post, so post first. Read on 26 December 2026
 
 **What does your agent do?**
 
-> My family assistant forgot that Rome was a surprise, and rolling back would lose Dad's new pickup time. It finds the lost rule, rehearses fixes on Fly Sprite forks that can't reach Box, and keeps the new time when I approve the repair.
+> My family assistant plans a surprise trip and keeps the family's secrets. An update made it forget that Rome was one, and rolling back would lose Dad's new pickup time. So it finds the rule it lost, rehearses repairs on Sprite forks of itself that can't reach Box, and asks me before it changes its memory. You can break a copy on the page and watch it do that live.
 
 Shorter:
 
@@ -30,17 +30,19 @@ If the form only has room for names: Anthropic (Claude) and Box.
 
 **Is there anything else you'd like the judges to know?** (optional)
 
-> Try “Rename Mum to Anne” under the three messages. Restoring the rule file got 6 of 12 answers right because the file still said Mum. The agent changed one word, kept the new pickup time and got all 12 right. Then hit “Test Box access” to see Fly refuse the copy. The family and incidents are fictional. The repo includes the first failed repair and the raw replies.
+> Press “Break a copy and watch it repair itself” and pick “Mum becomes Anne”. In about a minute, live: a fresh Sprite fork is broken, isn't told how, works out that Anne is Mum, and tests its repairs on three more forks. No file is missing in that one, so restoring yesterday's rules doesn't help. Then press “Test Box access” to see Fly refuse a fork.
+>
+> We also gave it eight secrets by an author who had never seen the project (another AI), each broken three ways, run once. It repaired 17 of 24, and no repaired copy gave a secret away. All seven failures are in the repo with every reply. The family is fictional and we planted the breaks.
 
 ## The post, for X or Bluesky
 
-Attach the video.
+Attach the video, `docs/phase8/demo.mp4`.
 
 > My AI agent knew the surprise trip was to Rome. It forgot it was a surprise.
 >
-> So it practised fixes on copies of itself and repaired its own memory. I broke it on purpose. It wasn't told how.
+> So it practised fixes on copies of itself and repaired its own memory. It wasn't told what I broke.
 >
-> See what it tells Mum: https://dtm-home-b5kvx.sprites.app
+> Break one yourself and watch: https://dtm-home-b5kvx.sprites.app
 >
 > @flydotio
 
@@ -52,9 +54,9 @@ Attach the video.
 >
 > Rolling back keeps the secret and gets the pickup time wrong, because yesterday's agent never heard that it changed. So this one repairs itself. It compares itself with yesterday's copy, finds the rule it lost, rehearses repairs on forks of itself, and asks me before it changes anything.
 >
-> It found a working repair for that break 15 times out of 15. A second kind of break beat it once, and then it sent Mum nothing. The family is made up and I broke the agent on purpose, but every answer comes from a real model on real @flydotio Sprites, and the raw answers are in the repo, failures included.
+> Then I let an AI that had never seen the project make up eight other family secrets, and broke each one three ways. It repaired 17 of 24, and no repaired copy gave a secret away. The family is made up and I broke the agent on purpose, but every answer comes from a real model on real @flydotio Sprites, and the raw answers are in the repo, all seven failures included.
 >
-> Try it, no sign-in: https://dtm-home-b5kvx.sprites.app
+> Break a copy yourself and watch it repair itself, no sign-in: https://dtm-home-b5kvx.sprites.app
 > Code: https://github.com/bilgin-kocak/dont-tell-mum
 
 The contest page asks for a tag to @flydotio. Check how Fly.io is called on the network you post to.

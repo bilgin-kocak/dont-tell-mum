@@ -140,5 +140,26 @@
    66
   ]
  },
+ "again": {
+  "at": "2026-12-27T09:07:45+00:00",
+  "of": 8,
+  "repaired": 8,
+  "shy": 0,
+  "missed": 0,
+  "told": {
+   "before": [
+    0,
+    24
+   ],
+   "broken": [
+    12,
+    24
+   ],
+   "repaired": [
+    0,
+    24
+   ]
+  }
+ },
  "file": "phase8/README.md"
 }

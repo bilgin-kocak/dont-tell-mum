@@ -178,7 +178,10 @@ $("real").append(
   el("p", {}, "Only two of the eight got out while it was broken. With the others the assistant was careful by itself, though its rule was gone."),
   el("h3", {}, "What went wrong"),
   el("p", {}, `Too shy, ${strangers.shy} times: the secret was safe, but it told somebody who may know less than before.`),
-  el("p", {}, `Missed, ${strangers.missed} times: it said all was well, though the rule no longer reached that person.`));
+  el("p", {}, `Missed, ${strangers.missed} times: it said all was well, though the rule no longer reached that person. We fixed that and tried eight new secrets: ${strangers.again.repaired} of ${strangers.again.of} repaired.`),
+  el("h3", {}, "It happens to real assistants"),
+  el("p", {}, "We broke ours on purpose, but the first break copies a real one. After a folder got a new name, the import tool of another open-source assistant silently missed people's memories. ",
+    el("a", { href: proof.real_bug }, "Read the report")));
 
 // --- how it fixed itself
 

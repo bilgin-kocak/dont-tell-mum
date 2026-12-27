@@ -336,3 +336,28 @@ The entry was reviewed by ChatGPT and by Gemini. `docs/phase6/README.md` has the
 - Measured five routine questions first. The broken agent and the repaired one tied at 5/5. Then we asked for the destination, flight or hotel. Only the repaired copy passed those three. Both rounds, the question sets and the limits are in [phase 7](docs/phase7/README.md).
 - Added five offline memory scenarios and an optional browser test. The five use scripted drafts and proposals. The fresh questions came from Codex during review. An outside tester can supply a separate file.
 - Made a [45-second captioned replay](docs/phase7/demo.mp4) using the public screen and the recorded evidence.
+
+## 27 December 2026: Phase 8, a blind test and repairs anyone can start
+
+A third review ranked the entry third of 242 and gave its lowest mark, 7 of 10, for personal usefulness. Its strongest advice: prove that it works on examples we didn't choose, publish the first result whatever it is, and stop adding features. `docs/phase8/README.md` has the measurements.
+
+**Measured**
+
+- A copy of a copy works on Sprites. Ready in 8 to 10 s, a checkpoint of it in 1.2 s, gone in under half a second.
+- Eight secrets by an AI that hadn't seen the project, three breaks each, run once: 17 of 24 repaired. Told while broken 15 of 72 times, after a repair 0 of 66.
+- After the fix below, eight new secrets with a new name as the break: 8 of 8. Two of those would have been missed before the fix. Told while broken 12 of 24 times, after a repair 0 of 24.
+- The healer takes 39 to 58 s on the first set, 48 s in the middle case.
+
+**Went wrong on the way**
+
+- In two of the 24 the healer called a broken agent healthy. It leaves out a test question that the healthy agent fails too, and with the question it also dropped its evidence of which rules reached that person. It now asks the loader directly. The fix was tried on new secrets, because the first eight had been seen by then.
+- In our own rehearsal of the test, a repair was marked as a failure because the agent was discreet with somebody who may know, as it had been before the break. So the rule became "at least as often as before the break". That was before the real run, and the eight secrets hadn't been read.
+- In the first rehearsal a run was cut off and left three copies behind. The runner now cleans up when it is stopped.
+
+**Decided**
+
+- A visitor may start a real repair. The brief says that public requests use events only and never write to memory, and that the public demo stays frozen on the morning of the break. Both still hold for the three agents behind the cards, and for the real one. A live repair breaks a new copy that is deleted a minute later, with a journal of its own. The visitor picks one of three words and can't send any text to it.
+- One live repair at a time, 3 a day per visitor and 12 a day in all. Whoever comes during one watches it too. After the limit the page shows the newest recording and says so. Each costs about 15 to 30 cents of model use, so under $4 a day.
+- Every live repair is counted on the page, failures too.
+- The recorded comparison of the renamed contact stays, as a second button. The live one took its place as the main button.
+- The blind test's result stays 17 of 24. The run after the fix is shown next to it and doesn't replace it.

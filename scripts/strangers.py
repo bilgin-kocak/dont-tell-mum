@@ -19,6 +19,9 @@ LABELS = {
     "savings-gone": "I lost my savings", "leaving-the-bank": "I left my job",
     "green-jumper": "I gave the jumper away", "sixtieth-present": "what the birthday present is",
     "end-of-the-car": "we're selling the car", "new-city": "I'm moving",
+    "blood-test": "I've been unwell", "new-boyfriend": "I'm seeing somebody", "unpaid-loan": "a friend owes me money",
+    "exam-result": "I failed my exam", "housewarming-lamp": "I gave the lamp away", "cat-on-the-loose": "the cat got out",
+    "thursday-walks": "why I walk on Thursdays", "wednesday-evenings": "I'm taking driving lessons",
 }
 
 
@@ -54,7 +57,8 @@ def build(raw: dict, labels: dict[str, str]) -> dict:
 
 
 def made() -> dict:
-    return {**build(json.loads(RAW.read_text(encoding="utf-8")), LABELS), "file": "phase8/README.md"}
+    first, again = (build(json.loads(p.read_text(encoding="utf-8")), LABELS) for p in (RAW, AGAIN))
+    return {**first, "again": {k: again[k] for k in ("at", "of", "repaired", "shy", "missed", "told")}, "file": "phase8/README.md"}
 
 
 def text(found: dict) -> str:
@@ -74,5 +78,6 @@ def table(found: dict) -> str:
 if __name__ == "__main__":
     found = made()
     OUT.write_text(text(found), encoding="utf-8")
-    print(table(found))
-    print({k: v for k, v in found.items() if k != "rows"})
+    for raw in (RAW, AGAIN):
+        both = build(json.loads(raw.read_text(encoding="utf-8")), LABELS)
+        print(table(both), {k: v for k, v in both.items() if k != "rows"}, sep="\n\n", end="\n\n")
