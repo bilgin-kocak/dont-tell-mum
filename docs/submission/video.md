@@ -1,6 +1,6 @@
 # The demo video
 
-**Ready to attach: [`docs/phase9/demo.mp4`](../phase9/demo.mp4).** About LENGTH seconds, 1920 by 1080, captions and no sound, so it also works muted in a feed. It is the public page on 27 December 2026, filmed during a real live repair of the client's price. Only the waiting is sped up, 6 times, and the caption says so. No sign-in, no owner page and nothing private is in it.
+**Ready to attach: [`docs/phase9/demo.mp4`](../phase9/demo.mp4).** 63 seconds, 1920 by 1080, captions and no sound, so it also works muted in a feed. It is the public page on 27 December 2026, filmed during a real live repair of the client's price. Only the waiting is sped up, 6 times, and the caption says so. No sign-in, no owner page and nothing private is in it.
 
 What it shows: Mum is told the secret, a backup gives the wrong time, a fresh copy forgets that a client's price is a secret and repairs itself, a copy is refused by Box, the blind tests with their failures, and the address.
 

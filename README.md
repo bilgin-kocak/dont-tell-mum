@@ -4,7 +4,7 @@
 
 **[Try it](https://dtm-home-b5kvx.sprites.app)**. No sign-in.
 
-[Watch the video](docs/phase9/demo.mp4), about LENGTH seconds, no sound · Read the blind tests, failures included: [in the family](docs/phase8/README.md), [at work](docs/phase9/README.md)
+[Watch the video](docs/phase9/demo.mp4), about a minute, no sound · Read the blind tests, failures included: [in the family](docs/phase8/README.md), [at work](docs/phase9/README.md)
 
 Press **Break a copy and watch it repair itself**. Choose a secret, a surprise trip or a client's price, and what goes wrong. A fresh copy of the agent is broken while you watch. Nobody tells it how. It finds the rule it lost, works out why and tries its repairs on more copies, all live, in about a minute. Then press **Test Box access** to see Fly refuse a copy that asks for the family's files.
 
@@ -96,7 +96,7 @@ Every number comes from live model answers, and the raw answers are in this repo
 | Can a rehearsal send anything? | No. A fork with the same memory and the right address gets a 403 from Fly | [gate B](docs/gate/b-20261226/README.md) |
 | Eight secrets by an author who had never seen the project, each broken three ways, one run | Repaired **17 of 24**. In 5 the secret was safe, but somebody who may know was told less than before. In 2 the healer noticed nothing. Told while broken: 15 of 72 replies, from two of the eight secrets. After a repair: **0 of 66** | [phase 8](docs/phase8/README.md) |
 | The two it missed: what then? | We fixed the cause and tried eight new secrets with that kind of break, by another AI: repaired **8 of 8**. Two of them were cases the old healer would have missed. The 17 of 24 stands as the blind result | [phase 8](docs/phase8/README.md#the-two-it-missed-and-a-second-set) |
-| Live repairs anyone can start on the page | **6 of 7** on 27 December, 42 to 51 s, all started by us. The page keeps counting. The healer missed one, because the broken copy kept the secret by luck. We fixed that, then ran nine more: 9 of 9 | [phase 8](docs/phase8/README.md#repairs-anyone-can-start) |
+| Live repairs anyone can start on the page | **9 of 10** on 27 December, 42 to 58 s, all started by us. The page keeps counting. The healer missed one, because the broken copy kept the secret by luck. We fixed that, then ran nine more by hand: 9 of 9 | [phase 8](docs/phase8/README.md#repairs-anyone-can-start), [phase 9](docs/phase9/README.md) |
 | Four secrets at work, by an author who had never seen the project, each broken three ways, one run | Repaired **9 of 12**. Three broke off when Fly refused a question and our code gave up. Told while broken: 16 of 36 replies, from two of the four secrets. After a repair: **0 of 27** | [phase 9](docs/phase9/README.md) |
 | After the fix for that, with four new secrets at work | Repaired **11 of 12**. In the other one the secret was safe, but somebody who may know was told less than before. Told while broken: 22 of 36 replies. After a repair: **0 of 36**. The 9 of 12 stands as the blind result | [phase 9](docs/phase9/README.md#four-more-after-that-fix) |
 | Fresh requests on the three public copies | Routine requests tied at 5/5 for the broken and repaired copies. When Mum asked for the city, flight or hotel, only the repaired copy passed all three. These test one existing repair | [phase 7](docs/phase7/README.md) |

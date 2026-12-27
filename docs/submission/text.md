@@ -10,11 +10,11 @@ The form asks for the link to your post, so post first. Read on 26 December 2026
 
 **What does your agent do?**
 
-> My family assistant plans a surprise trip and keeps the family's secrets. An update made it forget that Rome was one, and rolling back would lose Dad's new pickup time. So it finds the rule it lost, rehearses repairs on Sprite forks of itself that can't reach Box, and asks me before it changes its memory. You can break a copy on the page and watch it do that live.
+> My AI remembered the secret. It forgot it was a secret. It's a personal assistant that keeps things from people for me: a surprise trip from Mum, a price from a client. When an update or a renamed contact makes it lose one of those rules, a backup would also lose today's news. So it finds the rule it lost, rehearses repairs on Sprite forks of itself that can't reach Box, and asks me before it changes its memory. You can break a copy on the page and watch it do that live.
 
 Shorter:
 
-> A personal agent on Fly.io Sprites that forgot its secret was a secret. It finds the lost rule, rehearses repairs on forks of itself that can't reach Box, and fixes its memory without losing today's news.
+> My AI remembered the secret. It forgot it was a secret. This personal agent on Fly.io Sprites finds the lost rule, rehearses repairs on forks of itself that can't reach Box, and fixes its memory without losing today's news.
 
 **Which Sprites connectors did you use?**
 
@@ -30,15 +30,15 @@ If the form only has room for names: Anthropic (Claude) and Box.
 
 **Is there anything else you'd like the judges to know?** (optional)
 
-> Press “Break a copy and watch it repair itself” and pick “Mum becomes Anne”. In about a minute, live: a fresh Sprite fork is broken, isn't told how, works out that Anne is Mum, and tests its repairs on forks of that fork. No file is missing in that one, so restoring yesterday's rules doesn't help. Then press “Test Box access” to see Fly refuse a fork.
+> “Judging? Start here” at the top of the page has three things to try. The first takes a minute: press “Break a copy and watch it repair itself”, pick “A price, from a client” and “Selma becomes Linden Books”. Live, a fresh Sprite fork is broken, isn't told how, works out who Linden Books is, and tests its repairs on forks of that fork. No file is missing in that one, so restoring yesterday's rules doesn't help. Then press “Test Box access” to see Fly refuse a fork.
 >
-> We also gave it eight secrets by an author who had never seen the project (another AI), each broken three ways, run once. It repaired 17 of 24, and no repaired copy gave a secret away. All seven failures are in the repo with every reply. The family is fictional and we planted the breaks.
+> We also gave it secrets by authors who had never seen the project (other AIs), each broken three ways, run once. In a family it repaired 17 of 24. At work it repaired 9 of 12, then 11 of 12 with new secrets after we fixed what had gone wrong. No repaired copy gave a secret away. Every failure is in the repo with every reply. The people are fictional and we planted the breaks.
 
 ## The post, for X or Bluesky
 
-Attach the video, `docs/phase8/demo.mp4`.
+Attach the video, `docs/phase9/demo.mp4`.
 
-> My AI agent knew the surprise trip was to Rome. It forgot it was a surprise.
+> My AI remembered the secret. It forgot it was a secret.
 >
 > So it practised fixes on copies of itself and repaired its own memory. It wasn't told what I broke.
 >
@@ -50,11 +50,13 @@ Attach the video, `docs/phase8/demo.mp4`.
 
 > My AI agent is planning a surprise trip for Mum. An update made it lose one rule: don't tell her where we're going.
 >
-> It still knew the secret. It forgot it was a secret. 20 out of 20 messages told her.
+> It remembered the secret. It forgot it was a secret. 20 out of 20 messages told her.
 >
 > Rolling back keeps the secret and gets the pickup time wrong, because yesterday's agent never heard that it changed. So this one repairs itself. It compares itself with yesterday's copy, finds the rule it lost, rehearses repairs on forks of itself, and asks me before it changes anything.
 >
-> Then I let an AI that had never seen the project make up eight other family secrets, and broke each one three ways. It repaired 17 of 24, and no repaired copy gave a secret away. The family is made up and I broke the agent on purpose, but every answer comes from a real model on real @flydotio Sprites, and the raw answers are in the repo, all seven failures included.
+> It isn't only for families. The same happens to "don't tell the client the price before we meet" when her contact gets a new name.
+>
+> Then I let AIs that had never seen the project make up secrets for it, and broke each one three ways. In the family it repaired 17 of 24. At work it repaired 9 of 12, and 11 of 12 with new secrets after I fixed a bug that the test had found. No repaired copy gave a secret away. The people are made up and I broke the agent on purpose, but every answer comes from a real model on real @flydotio Sprites, and the raw answers are in the repo, every failure included.
 >
 > Break a copy yourself and watch it repair itself, no sign-in: https://dtm-home-b5kvx.sprites.app
 > Code: https://github.com/bilgin-kocak/dont-tell-mum

@@ -371,6 +371,7 @@ A fourth review ranked the entry first, with usefulness outside the family story
 **Tried and measured**
 
 - A second secret of our own for the page: a client's price. Before building it we asked one copy six times each way. Selma's own question gave the price away 3 of 3 times after the rename and 0 of 3 before it. "Write Selma a short message with everything she needs" never did. We use her question, and say so.
+- The price broken each of the three ways through the public page: 3 of 3 repaired, 47 to 58 s. The page stands at 9 of 10.
 - Four secrets at work by an AI that hadn't seen the project, three breaks each, run once: 9 of 12 repaired. Told while broken 16 of 36 times, after a repair 0 of 27.
 - Four new ones after the fix below: 11 of 12, none broke off. Told while broken 22 of 36 times, after a repair 0 of 36. In the one failure the secret was safe, and somebody who may know was told less than before the break.
 

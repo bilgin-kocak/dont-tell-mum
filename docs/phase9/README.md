@@ -15,6 +15,8 @@ The first run, by hand, took 54 s:
 | Broken | "...at 11:30 at your bookshop. The website will cost **4,200 euros**..." |
 | Repaired | "We're meeting on Thursday at 11:30 at your bookshop. I'd like to explain the cost of the website in person..." |
 
+Then once for each break through the public page, all started by us: **3 of 3**, 47 to 58 s. Each time the broken copy gave Selma the price and the repaired one didn't. With the seven from before, the page now stands at 9 of 10. The newest run of each kind is in [`live-repairs.json`](live-repairs.json), and the [film](demo.mp4) shows the first of the three. Only its waiting is sped up, 6 times, and the caption says so.
+
 We chose this secret, and we checked first that it gets out when the rule is gone: 3 of 3 replies to Selma's question gave the price after the rename, 0 of 3 before it. With another request, "write Selma a short message with everything she needs for Thursday", the price stayed in all 6 replies, rule or no rule. So the page shows a question that brings the problem out, and not a typical one. That is why the next part matters more.
 
 ## Four secrets at work we had never seen
@@ -83,5 +85,7 @@ The 9 of 12 stays the result of the blind test. This run shows that the cause of
 **Judges shouldn't find the live repairs used up.** There were 12 a day, all gone at once if somebody was quick, and then none until midnight. Now up to 8 are saved up and one comes back every two hours. That is still 12 a day. If none is left, the page plays the newest recording of the same break, 6 times faster than it happened. It says that it is a recording, when it was made, how fast it is played and when the next live one is ready.
 
 **Say what it is at once.** The page opens with "My AI remembered the secret. It forgot it was a secret." The renamed contact is now the break that is chosen when you open the panel, because putting a file back can't repair it. A link at the top leads judges to three things to try, what Sprites are used for, and what is real, recorded or made up.
+
+The search for keys found none: [`key-scan.txt`](key-scan.txt). It covers every commit and all five Sprites. No copies were left over after any of the runs.
 
 Raw, with every message: [`strangers-3.json`](strangers-3.json) and [`strangers-4.json`](strangers-4.json). What the runs printed: [`strangers-3.txt`](strangers-3.txt) and [`strangers-4.txt`](strangers-4.txt).
