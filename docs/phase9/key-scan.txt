@@ -1,0 +1,23 @@
+2026-12-27 10:28:23 UTC
+== repository, every commit on every branch
+commits: 74, lines with a key: 0
+== dtm-agent
+8301 files searched, planted key found
+real hits: 0
+programs with a key in their environment: 0 (4 belong to root and can't be read)
+== dtm-try-fixed
+8296 files searched, planted key found
+real hits: 0
+programs with a key in their environment: 0 (4 belong to root and can't be read)
+== dtm-try-today
+8296 files searched, planted key found
+real hits: 0
+programs with a key in their environment: 0 (4 belong to root and can't be read)
+== dtm-try-yesterday
+8295 files searched, planted key found
+real hits: 0
+programs with a key in their environment: 0 (4 belong to root and can't be read)
+== dtm-home
+10260 files searched, planted key found
+real hits: 0
+programs with a key in their environment: 0 (4 belong to root and can't be read)
