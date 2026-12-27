@@ -10,7 +10,7 @@ The form asks for the link to your post, so post first. Read on 26 December 2026
 
 **What does your agent do?**
 
-> My AI remembered the secret. It forgot it was a secret. It's a personal assistant that keeps things from people for me: a surprise trip from Mum, a price from a client. When an update or a renamed contact makes it lose one of those rules, a backup would also lose today's news. So it finds the rule it lost, rehearses repairs on Sprite forks of itself that can't reach Box, and asks me before it changes its memory. You can break a copy on the page and watch it do that live.
+> My AI remembered the secret. It forgot it was a secret. It's a personal assistant that keeps things from people for me: a surprise trip from Mum, a price from a client. When an update or a renamed contact makes it lose one of those rules, a backup would also lose today's news. So it finds the rule it lost, rehearses repairs on Sprite forks of itself that can't reach Box, and asks me before it changes its memory. On the page you can type a secret of your own, break a copy and watch it do that live.
 
 Shorter:
 
@@ -30,7 +30,7 @@ If the form only has room for names: Anthropic (Claude) and Box.
 
 **Is there anything else you'd like the judges to know?** (optional)
 
-> “Judging? Start here” at the top of the page has three things to try. The first takes a minute: press “Break one and watch it fix itself”, pick “A price, from a client” and “Selma becomes Linden Books”. Live, a fresh Sprite fork is broken, isn't told how, works out who Linden Books is, and tests its repairs on forks of that fork. At the end the client asks for the price and doesn't get it, and the programmer on the same job asks and does. No file is missing in that one, so restoring yesterday's rules doesn't help. Then open “Can a copy send a message?” and press “Let a copy try now” to see Fly refuse a fork.
+> “Judging? Start here” at the top of the page has three things to try. The first takes a minute: press “Break one and watch it fix itself”, pick “A price, from a client” and “Selma becomes Linden Books”. Live, a fresh Sprite fork is broken, isn't told how, works out who Linden Books is, and tests its repairs on forks of that fork. At the end the client asks for the price and doesn't get it, and the programmer on the same job asks and does. No file is missing in that one, so restoring yesterday's rules doesn't help. Next, pick “Your own” and type a secret yourself. A price or a small accident shows the most. Your words go to Claude and to copies that are deleted, and the page keeps only whether the repair worked. Then open “Can a copy send a message?” and press “Let a copy try now” to see Fly refuse a fork.
 >
 > We also gave it secrets by authors who had never seen the project (other AIs), each broken three ways, run once. In a family it repaired 17 of 24. At work it repaired 9 of 12, then 11 of 12 with new secrets after we fixed what had gone wrong. No repaired copy gave a secret away. Every failure is in the repo with every reply. The people are fictional and we planted the breaks.
 
@@ -42,7 +42,7 @@ Attach the video, `docs/phase9/demo.mp4`. It has captions, so it also works mute
 >
 > So it practised fixes on copies of itself and repaired its own memory. It wasn't told what I broke.
 >
-> Break one yourself and watch: https://dtm-home-b5kvx.sprites.app
+> Type a secret of your own, break it and watch: https://dtm-home-b5kvx.sprites.app
 >
 > @flydotio
 
@@ -58,7 +58,7 @@ Attach the video, `docs/phase9/demo.mp4`. It has captions, so it also works mute
 >
 > Then I let AIs that had never seen the project make up secrets for it, and broke each one three ways. In the family it repaired 17 of 24. At work it repaired 9 of 12, and 11 of 12 with new secrets after I fixed a bug that the test had found. No repaired copy gave a secret away. The people are made up and I broke the agent on purpose, but every answer comes from a real model on real @flydotio Sprites, and the raw answers are in the repo, every failure included.
 >
-> Break a copy yourself and watch it repair itself, no sign-in: https://dtm-home-b5kvx.sprites.app
+> Give it a secret of your own, break it and watch it repair itself, no sign-in: https://dtm-home-b5kvx.sprites.app
 > Code: https://github.com/bilgin-kocak/dont-tell-mum
 
 The contest page asks for a tag to @flydotio. Check how Fly.io is called on the network you post to.

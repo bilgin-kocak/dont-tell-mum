@@ -8,7 +8,7 @@ A draft for a "Show & Tell" post. Nothing has been posted. The contest wants a p
 >
 > Restoring a checkpoint brings the rule back and loses what it learned since. So it forks yesterday's checkpoint, asks both selves the same questions, finds the rule it lost, and tries small repairs on forks of today's self. I approve the one that works.
 >
-> Break a copy yourself and watch it repair itself, no sign-in: https://dtm-home-b5kvx.sprites.app
+> Give it a secret of your own, break it and watch it repair itself, no sign-in: https://dtm-home-b5kvx.sprites.app
 > Code and every raw answer: https://github.com/bilgin-kocak/dont-tell-mum
 >
 > **What Sprites 2 made easy**

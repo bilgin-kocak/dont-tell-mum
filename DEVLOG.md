@@ -436,7 +436,7 @@ The owner kept the page as it is and asked for another look at pull request 2. [
 
 ## 27 December 2026: a secret of your own
 
-The owner asked for it, to be shown before it goes live. So it is on the working branch and on a private preview, and not on `main` or the public page. [Phase 12](docs/phase12/README.md).
+The owner asked for it, to be shown before it goes live. So it ran on a private preview first, and went live the same day after a yes. [Phase 12](docs/phase12/README.md).
 
 - 14 runs with secrets we made up: 14 repaired. The broken copy gave the secret away in 11. The other three sound like secrets by themselves, so the assistant kept them without a rule.
 - We compared one question asked three times with three different questions, for eight secrets. It made no difference: 5 of 8 got out either way. So we kept the simple one, and the form says which secrets show the most.

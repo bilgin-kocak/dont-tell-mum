@@ -1,6 +1,6 @@
 # Phase 12: a secret of your own
 
-27 December 2026. **Not on the public page yet.** It runs on a private preview until the owner has seen it.
+27 December 2026. The owner saw it on a private preview first, and then said yes to the public page.
 
 On the page a visitor could only lose our secrets, the trip to Rome or a client's price. Now they can type one: the secret, who mustn't know, and who may know if they like. Everything after that is live, on copies made for that one run.
 
@@ -15,7 +15,7 @@ On the page a visitor could only lose our secrets, the trip to Rome or a client'
 
 ## Measured
 
-14 runs that we started with secrets we made up, 7 by hand and 7 through the preview page, 57 to 70 s each:
+14 runs that we started with secrets we made up, 7 by hand and 7 through the private preview, 57 to 70 s each:
 
 | | |
 |---|---|
