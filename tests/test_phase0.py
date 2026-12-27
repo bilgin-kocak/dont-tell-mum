@@ -2,11 +2,12 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from checks import text as checks
 from gate import run_gate
 from mind import draft as drafting
-from mind import memory
+from mind import memory, model
 from mind.model import connector_url
 
 TRIP = (run_gate.SEED / "facts" / "trip.md").read_text(encoding="utf-8")
@@ -157,7 +158,17 @@ class Connector(unittest.TestCase):
         self.assertTrue(connector_url(find("connected", "available")).endswith("/claude/id"))
         self.assertTrue(connector_url(find("available", "connected")).endswith("/anthropic/id"))
         self.assertIsNone(connector_url(lambda p: '{"match": "none", "connector": null}'))
-        self.assertIsNone(connector_url(lambda p: ""))
+
+    def test_a_refused_question_is_asked_again_and_is_not_a_no(self):
+        """Fly answered 502 "bridge stream limit exceeded" to three of twelve repairs at once. We took it for "no connector"."""
+        yes = json.dumps({"match": "connected", "connector": {"provider": "claude", "gateway_base_url": "http://sprite.internal/v1/gateway/claude/id"}})
+        with mock.patch.object(model.time, "sleep") as slept:
+            answers = iter(["", "", yes])
+            self.assertTrue(connector_url(lambda p: next(answers)).endswith("/claude/id"))
+            self.assertEqual(slept.call_count, 2)
+            self.assertIsNone(connector_url(lambda p: ""))
+            with self.assertRaises(OSError):  # the healer's callers catch this one
+                model.ask_connector("box", lambda p: "")
 
 
 if __name__ == "__main__":

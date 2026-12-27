@@ -7,11 +7,12 @@ Box can't delete through the connector, so a sent file can't be taken back.
 
 import json
 import re
-import subprocess
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+
+from mind.model import ask_connector
 
 ROOT = "Don't Tell Mum"
 PEOPLE = {"Mum": "For Mum", "Dad": "For Dad", "Aunt Defne": "For Aunt Defne", "Kemal": "For Kemal"}
@@ -26,11 +27,7 @@ class BoxError(OSError):
 
 def connect() -> "Box | None":
     """None if this Sprite has no Box connector."""
-    done = subprocess.run(["sprite-env", "connectors", "find", "box"], capture_output=True, text=True, timeout=20)
-    try:
-        answer = json.loads(done.stdout)
-    except ValueError:
-        return None
+    answer = ask_connector("box")
     if answer.get("match") != "connected" or answer["connector"].get("provider") != "box":
         return None
     return Box(answer["connector"]["gateway_base_url"])

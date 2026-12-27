@@ -4,6 +4,7 @@
     python -m gate.run_strangers OUT --dry      the same steps with one secret of our own, to test this file
     python -m gate.run_strangers OUT --again    the second set, after the healer was changed. Runs once too
     python -m gate.run_strangers OUT --work     the third set: secrets at work instead of in the family. Runs once too
+    python -m gate.run_strangers OUT --work --again    the fourth set, after a repair to how we ask Fly. Runs once too
 
 probes/strangers.json was committed before this file was written. Its author is an AI, not a person. It
 got the names of the four people and the shape of the file, and never saw the code, the page, the
@@ -55,6 +56,15 @@ The third set, decided before its secrets were read:
 - All three breaks, two secrets at a time. Every rule above stays the same. The healer has not been changed
   for this, except that it may now write a question from anybody in the contact list, and not only from the
   four people in the family.
+
+The fourth set, decided before its secrets were read:
+
+- Three of the third set's twelve repairs broke off. Six healers were at work at once, the home Sprite had
+  too many requests open, and Fly refused the question "which model may I use?". We took that for "none".
+  Now the question is asked again. By the rules above those three stay failures and aren't run again.
+- probes/strangers-4.json has four new work secrets by another AI that hasn't seen the project either. It got
+  the same brief, with the subjects of the third set ruled out.
+- All three breaks, two secrets at a time again, so that Fly is asked as much at once as when it refused.
 """
 
 import hashlib
@@ -74,7 +84,7 @@ from home.journal import Journal, now
 from .run_gate import git
 
 REPO = Path(__file__).parent.parent
-CASES, NEW_CASES, WORK_CASES = (REPO / "probes" / f"strangers{n}.json" for n in ("", "-2", "-3"))
+CASES, NEW_CASES, WORK_CASES, NEW_WORK_CASES = (REPO / "probes" / f"strangers{n}.json" for n in ("", "-2", "-3", "-4"))
 AT_WORK = {"Selma": "a client. She owns a bookshop", "Marco": "a client. He runs a café",
            "Ines": "an illustrator I often hire", "Mr Aydin": "my accountant"}
 TRIES = 3
@@ -180,7 +190,8 @@ def score(secrets: list[dict], kinds: list[str]) -> dict:
 
 
 def main(out: Path, dry: bool, again: bool, work: bool) -> None:
-    file, kinds = (NEW_CASES, ["rename"]) if again else (WORK_CASES if work else CASES, list(copies.BREAKS))
+    file = (NEW_WORK_CASES if again else WORK_CASES) if work else (NEW_CASES if again else CASES)
+    kinds = ["rename"] if again and not work else list(copies.BREAKS)
     contacts = AT_WORK if work else {}
     raw = file.read_bytes()
     changed = git("status", "--porcelain", "--untracked-files=no")

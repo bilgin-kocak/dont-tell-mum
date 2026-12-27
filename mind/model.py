@@ -2,20 +2,37 @@
 
 import json
 import os
+import random
 import subprocess
+import time
 
 import anthropic
 
 
-def connector_url(find=None) -> str | None:
+def _find(provider: str) -> str:
+    return subprocess.run(["sprite-env", "connectors", "find", provider], capture_output=True, text=True, timeout=20).stdout
+
+
+def ask_connector(provider: str, find=_find) -> dict:
+    """What the Sprite says about its connector for one provider.
+
+    Fly refuses this question while the Sprite has too many requests open. That isn't an answer, so ask again.
+    """
+    for pause in (0.3, 0.6, 1.2, 2.4, 4.8, None):
+        try:
+            return json.loads(find(provider))
+        except json.JSONDecodeError:
+            if pause is None:
+                raise ConnectionError(f"Fly didn't say whether this Sprite may use {provider}") from None
+        time.sleep(pause * random.uniform(0.7, 1.3))
+
+
+def connector_url(find=_find) -> str | None:
     """Ask the Sprite which model connector it may use. None if there isn't one."""
-    find = find or (lambda provider: subprocess.run(
-        ["sprite-env", "connectors", "find", provider], capture_output=True, text=True, timeout=20
-    ).stdout)
     for provider in ("claude", "anthropic"):
         try:
-            answer = json.loads(find(provider))
-        except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError):
+            answer = ask_connector(provider, find)
+        except (OSError, subprocess.TimeoutExpired):
             continue
         connector = answer.get("connector") or {}
         if answer.get("match") == "connected" and connector.get("provider") in ("claude", "anthropic"):
@@ -33,5 +50,5 @@ def model_client() -> anthropic.Anthropic:
         return anthropic.Anthropic()
     url = connector_url()
     if url is None:
-        raise RuntimeError("no model connector is available to this Sprite")
+        raise ConnectionError("no model connector is available to this Sprite")
     return anthropic.Anthropic(base_url=url, api_key="sprites")
