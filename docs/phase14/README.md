@@ -30,6 +30,7 @@ In those runs the winning repair was only tried on a copy of its own. The runs a
 
 Seven real ones with the new code, started by us from the command line, so they aren't in the page's count: one of each kind, and one with a secret typed for the test. **7 of 7** repaired, in 44 to 65 s. The first dot comes after 11 to 13 s, because the copy has to be made first. With the typed secret it took 20 s, because that copy is told the secret and asked about it before it is broken.
 
+- It went live the same day, after the owner had seen it. The first repair on the public page, started by us: repaired, in 54 s, with 48 answers. The page then stood at 22 of 24.
 - One start failed: two runs began in the same second and wanted the same name. We know that fault from [phase 11](../phase11/README.md#now-the-page-shows-a-third-message). A visitor can't cause it.
 - In two of the seven the broken copy kept the secret by luck, the tidy-up of the rule about Rome and the typed one. The healer found the lost rule all the same.
 - [`live-repairs.json`](live-repairs.json) has the six that aren't about a typed secret. The page shows whichever is newer, one of these or its own last run of that kind.
