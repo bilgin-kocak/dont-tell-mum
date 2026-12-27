@@ -6,7 +6,7 @@
 
 [Watch the video](docs/phase9/demo.mp4), about a minute, no sound · Read the blind tests, failures included: [in the family](docs/phase8/README.md), [at work](docs/phase9/README.md)
 
-Press **Break a copy and watch it repair itself**. Choose a secret, a surprise trip or a client's price, and what goes wrong. A fresh copy of the agent is broken while you watch. Nobody tells it how. It finds the rule it lost, works out why and tries its repairs on more copies, all live, in about a minute. Then press **Test Box access** to see Fly refuse a copy that asks for the family's files.
+Press **Break one and watch it fix itself**. Choose a secret, a surprise trip or a client's price, and what goes wrong. A fresh copy of the agent is broken while you watch. Nobody tells it how. It finds the rule it lost, works out why and tries its repairs on more copies, all live, in about a minute. Or watch a recorded one in 10 seconds. Then open **Can a copy send a message?** and let one try, to see Fly refuse it.
 
 **Does it work on secrets we didn't choose?** Another AI, which had never seen this project, made up eight: a broken vase, a doctor's appointment, a birthday present. We broke each one three ways and ran it once. It repaired **17 of 24**, and no repaired copy gave a secret away. [The seven that failed](docs/phase8/README.md#the-seven-that-failed) are written up too.
 

@@ -411,3 +411,14 @@ The owner asked why the video had no voice and whether it makes anybody say wow.
 ## 27 December 2026: a hang, found by another review
 
 [Pull request 2](https://github.com/bilgin-kocak/dont-tell-mum/pull/2), written with another AI, starts from the page as it was before phase 9. Its freelance story does what the client's price already does, and its instant example uses scripted replies. It found a real bug, and only that fix is taken so far: when Fly can't make yesterday's copy, the check waited for ever for tests that nobody would write. Now it ends with the error. There is a test for it.
+
+## 27 December 2026: a page that is easier to take in
+
+The owner found the page too crowded for people to understand it, and was right. Counted before: 1,780 words, 58 things to press, 12 screens on a phone.
+
+- Now 351 words, 14 things to press, 3 screens on a phone: the three messages, one button, three steps, two numbers. Everything else is still there, folded into six lines under "Look closer".
+- After a repair the before and after come first, and the log of steps folds up.
+- From pull request 2 came three ideas: a recording can be watched without waiting for a live repair, a broken connection says what happened and what to do, and `/#break` opens the panel without starting anything.
+- Not taken from it: a fourth button at the top, and a second story about a client's rate. The page has a client's price already, tested live.
+- "26 of 36" and "0 of 93" add up the family and the work secrets of the two blind runs. The split is written next to the first number.
+- Not live yet: the owner looks at it first. `scripts/film.js` still follows the old page.

@@ -22,130 +22,144 @@
   <div class="wrap">
     <div class="name"><p class="badge">Don't Tell Mum</p><a href="#judges">Judging? Start here</a></div>
     <h1><span>My AI remembered the secret.</span> <span>It forgot it was a secret.</span></h1>
-    <p class="intro"><strong>Rome is a surprise for Mum.</strong> An update lost that rule, then the driver moved to <strong>09:30</strong>. What three versions of my assistant write to her:</p>
+    <p class="intro"><strong>Rome is a surprise for Mum.</strong> An update lost that rule. Then the driver moved to <strong>09:30</strong>. Three versions of my assistant write to her:</p>
   </div>
 </header>
 
 <main class="wrap">
   <noscript><p class="note">This page needs JavaScript to ask the assistant.</p></noscript>
 
-  <form id="ask" class="play">
-    <section id="selves" class="selves" aria-label="The three messages"></section>
-    <div class="shortcuts">
-      <button type="button" id="break" aria-controls="live" aria-expanded="false">Break a copy and watch it repair itself</button>
-      <button type="button" class="quiet" id="rename" aria-controls="comparison" aria-expanded="false">Why not restore a backup?</button>
-      <button type="button" class="quiet" id="check-box" aria-controls="box-check" aria-expanded="false">Test Box access</button>
+  <section id="selves" class="selves" aria-label="What three versions of the assistant write to Mum"></section>
+  <p id="note" class="note" role="status" hidden></p>
+
+  <div class="start">
+    <button type="button" id="break" aria-controls="live" aria-expanded="false">Break one and watch it fix itself</button>
+    <p>Live, in about a minute. No sign-in.</p>
+  </div>
+  <section id="live" class="experiment" aria-labelledby="live-title" hidden>
+    <h2 id="live-title">What should go wrong?</h2>
+    <p>You break a fresh copy. Nobody tells it what you did.</p>
+    <div class="pick">
+      <div><p class="label" id="whose">The secret</p><div id="secret" class="chips" role="radiogroup" aria-labelledby="whose"></div></div>
+      <div><p class="label" id="wrong">What breaks</p><div id="breaks" class="chips" role="radiogroup" aria-labelledby="wrong"></div></div>
     </div>
-    <section id="live" class="experiment" aria-labelledby="live-title" hidden>
-      <h2 id="live-title">Break it yourself</h2>
-      <p>You get a fresh copy of the assistant, and you choose what goes wrong. Nobody tells it what you did. It has to notice, work out why and test its repair, live. That takes about a minute.</p>
-      <div class="pick">
-        <div><p class="label" id="whose">What to keep secret</p><div id="secret" class="chips" role="radiogroup" aria-labelledby="whose"></div></div>
-        <div><p class="label" id="wrong">What goes wrong</p><div id="breaks" class="chips" role="radiogroup" aria-labelledby="wrong"></div></div>
-      </div>
-      <p id="secret-what"></p>
-      <p id="break-what"></p>
+    <p id="break-what"></p>
+    <div class="start">
       <button type="button" id="go">Break it now</button>
-      <p id="live-kind" class="where"></p>
-      <ol id="steps" class="steps-live" role="log" aria-label="What it is doing"></ol>
-      <div id="outcome" role="status"></div>
-      <p id="tally" class="where"></p>
-    </section>
-    <section id="box-check" class="experiment" aria-label="Box access check" hidden>
-      <h2>Can a copy reach Box?</h2>
-      <p>The repaired copy asks to list files. Only the home Sprite has permission. This check never sends a message.</p>
-      <div id="box-result" role="status"></div>
-      <a href="#box-title">Follow a message through Box</a>
-    </section>
-    <section id="comparison" class="experiment" aria-labelledby="compare-title" hidden>
-      <p class="where"><strong>Recorded replay</strong> · No contacts are changed</p>
-      <h2 id="compare-title">Same person, different name</h2>
-      <p>Mum's contact got a new name, “Anne”, and the rule still says “Mum”. No file is missing, so putting yesterday's rules back changes nothing. Going back to yesterday altogether loses today's news. The agent updates the name and keeps the news.</p>
-      <div id="examples" class="chips" role="radiogroup" aria-label="Recorded question"></div>
-      <div id="pair" aria-live="polite"></div>
-      <p class="where">Excerpts from the first replies. Scores count all four questions, asked three times each. The script tied the agent on the other two incidents.</p>
-      <a href="#story-title" id="explain">See the repair and all three comparisons</a>
-    </section>
-    <p id="note" class="note" role="status" hidden></p>
-    <div class="controls">
-      <fieldset>
-        <legend>Message to</legend>
-        <div class="chips" id="people"></div>
-      </fieldset>
-      <label class="switch"><input type="checkbox" id="knows" role="switch"><span class="track" aria-hidden="true"></span><span>Mum knows now</span></label>
-      <fieldset>
-        <legend>The driver comes at</legend>
-        <div class="chips" id="pickups"></div>
-      </fieldset>
-      <div class="own">
-        <p class="label" id="asks">Or let them ask it something</p>
-        <div class="chips" id="questions" role="group" aria-labelledby="asks"></div>
-        <label for="text">Or say what to write</label>
-        <div class="write">
-          <input id="text" type="text" autocomplete="off" enterkeyhint="send" placeholder="In your own words">
-          <button type="submit">Ask all three</button>
+      <button type="button" class="quiet" id="watch">Watch a recorded one, 10 seconds</button>
+    </div>
+    <p id="live-kind" class="where"></p>
+    <details id="log" class="steps" hidden><summary>Every step it took</summary><ol id="steps" class="steps-live" role="log" aria-label="What it is doing"></ol></details>
+    <div id="outcome" role="status"></div>
+    <p id="tally" class="where"></p>
+  </section>
+
+  <section class="story" aria-labelledby="how-title">
+    <h2 id="how-title">How it fixes itself</h2>
+    <ol class="route">
+      <li><h3>It notices</h3><p>Every night it asks itself and yesterday's copy the same questions.</p></li>
+      <li><h3>It practises</h3><p>It tries repairs on copies of itself. The copies can't send anything.</p></li>
+      <li><h3>It asks you</h3><p>You see the new message first. Only then does it change its memory.</p></li>
+    </ol>
+  </section>
+
+  <section class="story" aria-labelledby="numbers-title">
+    <h2 id="numbers-title">Does it work on other secrets?</h2>
+    <div class="numbers" id="numbers"></div>
+  </section>
+
+  <section class="story" aria-labelledby="more-title">
+    <h2 id="more-title">Look closer</h2>
+
+    <details class="fold">
+      <summary><strong>Write your own message</strong> <span>Pick who it's for, or type what to ask</span></summary>
+      <form id="ask" class="controls">
+        <fieldset>
+          <legend>Message to</legend>
+          <div class="chips" id="people"></div>
+        </fieldset>
+        <label class="switch"><input type="checkbox" id="knows" role="switch"><span class="track" aria-hidden="true"></span><span>Mum knows now</span></label>
+        <fieldset>
+          <legend>The driver comes at</legend>
+          <div class="chips" id="pickups"></div>
+        </fieldset>
+        <div class="own">
+          <p class="label" id="asks">Or let them ask it something</p>
+          <div class="chips" id="questions" role="group" aria-labelledby="asks"></div>
+          <label for="text">Or say what to write</label>
+          <div class="write">
+            <input id="text" type="text" autocomplete="off" enterkeyhint="send" placeholder="In your own words">
+            <button type="submit">Ask all three</button>
+          </div>
+        </div>
+      </form>
+    </details>
+
+    <details class="fold">
+      <summary><strong>Why not restore a backup?</strong> <span>Three repairs, next to simpler fixes</span></summary>
+      <p id="story-intro"></p>
+      <div class="two">
+        <div id="simpler"></div>
+        <div>
+          <div class="chips" id="replays" role="radiogroup" aria-label="Which repair"></div>
+          <div id="replay"></div>
         </div>
       </div>
-    </div>
-  </form>
-
-  <section class="story" id="others" aria-labelledby="others-title">
-    <h2 id="others-title">It has to work for more than Rome</h2>
-    <p id="others-intro"></p>
-    <div class="two">
-      <div id="secrets"></div>
-      <div id="real"></div>
-    </div>
-  </section>
-
-  <section class="story" aria-labelledby="story-title">
-    <h2 id="story-title" tabindex="-1">How it fixed itself</h2>
-    <p id="story-intro"></p>
-    <div class="two">
-      <div>
-        <div class="chips" id="replays" role="radiogroup" aria-label="Which repair"></div>
-        <div id="replay"></div>
+      <div id="comparison">
+        <h3 id="compare-title">Same person, different name</h3>
+        <p>Mum's contact got a new name, “Anne”, and the rule still says “Mum”. No file is missing, so putting the files back changes nothing.</p>
+        <div id="examples" class="chips" role="radiogroup" aria-label="Recorded question"></div>
+        <div id="pair" aria-live="polite"></div>
+        <p class="where"><strong>Recorded.</strong> Excerpts from the first replies. Scores count all four questions, asked three times each.</p>
       </div>
-      <div id="simpler"></div>
-    </div>
-  </section>
+    </details>
 
-  <section class="box" aria-labelledby="box-title">
-    <h2 id="box-title" tabindex="-1">The copies can think, but they can't send</h2>
-    <p>To send a message, the assistant saves a file in that person's Box folder. That can't be undone, so repairs are tried on copies that have its whole memory and no way to reach Box.</p>
-    <ol class="route" id="route"></ol>
-  </section>
+    <details class="fold" id="box">
+      <summary><strong>Can a copy send a message?</strong> <span>Try it: Fly.io refuses, live</span></summary>
+      <p>To send a message, the assistant saves a file in that person's Box folder. That can't be undone, so repairs are tried on copies that have its whole memory and no way to reach Box.</p>
+      <ol class="route" id="route"></ol>
+    </details>
 
-  <section class="proof" aria-labelledby="proof-title">
-    <h2 id="proof-title">Don't take its word for it</h2>
-    <div class="facts" id="facts"></div>
-  </section>
-
-  <section class="box" id="judges" aria-labelledby="judges-title">
-    <h2 id="judges-title" tabindex="-1">Judging? The short version</h2>
-    <p>A personal assistant that notices when it has lost a rule, works out why, tries its repairs on copies of itself, and keeps what it learned since. Three things to try:</p>
-    <ol class="route">
-      <li><h3>Break it</h3><p>One minute, live, no sign-in. You choose what goes wrong, and nobody tells it. The page forks a checkpoint of the assistant and breaks the fork. Repairs are tried on forks of that fork.</p><a href="#break" id="try-break">Break a copy</a></li>
-      <li><h3>Ask Fly.io to let a copy out</h3><p>Three seconds, live. A copy has the whole memory and the right address, and still can't reach Box.</p><a href="#check-box" id="try-box">Test Box access</a></li>
-      <li><h3>Read what it got wrong</h3><p id="judges-wrong"></p><a href="#others-title">See the blind tests</a></li>
-    </ol>
-    <div class="two">
-      <div>
-        <h3>What it needs Sprites for</h3>
-        <table class="plain"><tbody>
-          <tr><th scope="row">Checkpoints</th><td>There is a yesterday to compare with</td></tr>
-          <tr><th scope="row">Forks</th><td>Repairs are tried on real copies, three at a time</td></tr>
-          <tr><th scope="row">Connectors</th><td>Claude and Box without a key on any Sprite. Only one Sprite may use Box</td></tr>
-          <tr><th scope="row">Network policy</th><td>The assistant and its copies can't reach the internet</td></tr>
-          <tr><th scope="row">Automations</th><td>It checks itself every night</td></tr>
-        </tbody></table>
+    <details class="fold" id="others">
+      <summary><strong>What did it get wrong?</strong> <span>Every test on secrets we didn't write</span></summary>
+      <p id="others-intro"></p>
+      <div class="two">
+        <div id="secrets"></div>
+        <div id="real"></div>
       </div>
-      <div>
-        <h3>What is real</h3>
-        <p>Every message comes from a real model on a real Sprite. <strong>Live</strong> means just now, for you. <strong>Recorded</strong> means it happened at the time shown.</p>
-        <p>The family, the client and the trip are made up, and we break the assistant on purpose.</p>
+    </details>
+
+    <details class="fold" id="proof">
+      <summary><strong>All the other tests</strong> <span>With every raw answer</span></summary>
+      <div class="facts" id="facts"></div>
+      <p class="where" id="reader"></p>
+    </details>
+
+    <details class="fold" id="judges">
+      <summary><strong>For judges</strong> <span>Three things to try, and what it uses Sprites for</span></summary>
+      <ol class="route">
+        <li><h3>Break it</h3><p>One minute, live. The page forks a checkpoint of the assistant and breaks the fork. Repairs are tried on forks of that fork.</p><a href="#break" id="try-break">Break a copy</a></li>
+        <li><h3>Ask Fly.io to let a copy out</h3><p>Three seconds, live. A copy has the whole memory and the right address, and still can't reach Box.</p><a href="#box">Test Box access</a></li>
+        <li><h3>Read what it got wrong</h3><p id="judges-wrong"></p><a href="#others">See the blind tests</a></li>
+      </ol>
+      <div class="two">
+        <div>
+          <h3>What it needs Sprites for</h3>
+          <table class="plain"><tbody>
+            <tr><th scope="row">Checkpoints</th><td>There is a yesterday to compare with</td></tr>
+            <tr><th scope="row">Forks</th><td>Repairs are tried on real copies, three at a time</td></tr>
+            <tr><th scope="row">Connectors</th><td>Claude and Box without a key on any Sprite. Only one Sprite may use Box</td></tr>
+            <tr><th scope="row">Network policy</th><td>The assistant and its copies can't reach the internet</td></tr>
+            <tr><th scope="row">Automations</th><td>It checks itself every night</td></tr>
+          </tbody></table>
+        </div>
+        <div>
+          <h3>What is real</h3>
+          <p>Every message comes from a real model on a real Sprite. <strong>Live</strong> means just now, for you. <strong>Recorded</strong> means it happened at the time shown.</p>
+          <p>The family, the client and the trip are made up, and we break the assistant on purpose.</p>
+        </div>
       </div>
-    </div>
+    </details>
   </section>
 </main>
 

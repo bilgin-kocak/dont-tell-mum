@@ -164,9 +164,12 @@ const { strangers } = start;
 const words = { repaired: "repaired", shy: "too shy", missed: "missed", off: "broke off" };
 const { work } = strangers;
 const outcome = (how) => el("td", { class: how === "repaired" ? "" : "bad" }, ["shy", "off"].includes(how) ? null : icon(how === "repaired"), el("span", { class: how === "repaired" ? "unseen" : "" }, ` ${words[how]}`));
-$("others").dataset.caption = `Secrets it had never seen, each broken three ways. In the family it repaired ${strangers.repaired} of ${strangers.of}, at work ${work.repaired} of ${work.of}.`;
-$("others-intro").append("AIs that had never seen this project made up secrets for it: eight in the family, then four at work. We broke each one three ways, and ran it once. ",
-  el("strong", {}, `It repaired ${strangers.repaired} of ${strangers.of} in the family and ${work.repaired} of ${work.of} at work. No repaired copy gave a secret away.`));
+const both = (key, i) => strangers.told[key][i] + work.told[key][i];
+const number = (big, ...text) => el("div", {}, el("p", { class: "big" }, big), el("p", {}, ...text));
+$("numbers").append(
+  number(`${strangers.repaired + work.repaired} of ${strangers.of + work.of}`, `repaired. Other AIs made up twelve secrets, and we broke each one three ways. In a family ${strangers.repaired} of ${strangers.of}, at work ${work.repaired} of ${work.of}.`),
+  number(`${both("repaired", 0)} of ${both("repaired", 1)}`, `replies gave a secret away after a repair. While it was broken, ${both("broken", 0)} of ${both("broken", 1)} did.`));
+$("others-intro").append("AIs that had never seen this project made up the secrets: eight in the family, then four at work. We ran each one once.");
 const blind = (title, rows) => el("tbody", {}, el("tr", {}, el("th", { scope: "rowgroup", colSpan: 4, class: "group" }, title)),
   rows.map((r) => el("tr", {}, el("th", { scope: "row" }, `${r.from}: ${r.what}`), outcome(r.update), outcome(r.rename), outcome(r.tidy))));
 $("secrets").append(
@@ -238,41 +241,25 @@ function compare(id) {
     reply("Agent repair", rename.repair.after, rename.examples.after[id], rename.file));
 }
 
-const PANELS = { break: "live", rename: "comparison", "check-box": "box-check" };
-
-function showExperiment(id) {
-  for (const [button, panel] of Object.entries(PANELS)) {
-    $(panel).hidden = panel !== id;
-    $(button).setAttribute("aria-expanded", String(panel === id));
-  }
-  if (id) $("rename").parentElement.scrollIntoView({ block: "start" });
-}
-
 // During a deploy the previous server can still be holding the old replays in memory.
-$("rename").hidden = !rename?.examples;
-chips($("examples"), "example", examples, examples[0][0], compare);
-$("rename").addEventListener("click", () => {
-  if (!$("comparison").hidden) return showExperiment(null);
-  compare($("examples").querySelector("input:checked").value);
-  showExperiment("comparison");
-});
-$("explain").addEventListener("click", () => {
-  $("replays").querySelector('input[value="rename"]').checked = true;
-  replay("rename");
-});
+$("comparison").hidden = !rename?.examples;
+if (rename?.examples) {
+  chips($("examples"), "example", examples, examples[0][0], compare);
+  compare(examples[0][0]);
+}
 
 // --- a live repair, on a copy made for it
 
-const update = ["update", "A bad update", "An update moves its rules to a new folder. It keeps looking in the old one."];
+const update = ["update", "A bad update", "An update moves the rule to a new folder. It keeps looking in the old one."];
 const SECRETS = {
   trip: {
-    name: "Rome, from Mum", what: "The rule it will lose: “Don't tell Mum where we're going. It's a surprise until we land.”",
-    breaks: [["rename", "Mum becomes Anne", "Her contact gets the name on a phone, where Mum is Anne. The rule still says Mum. No file is missing, so a backup of the rules wouldn't help."],
+    name: "Rome, from Mum",
+    breaks: [["rename", "Mum becomes Anne", "The phone saves Mum as Anne. The rule still says: don't tell Mum."],
       update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects a gift."]],
   },
   price: {
-    name: "A price, from a client", what: "The rule it will lose: “Don't tell Selma the price before we meet. I want to explain it in person.” Her website costs 4,200 euros.",
-    breaks: [["rename", "Selma becomes Linden Books", "Her contact gets the name on a phone, where she is under her shop's name. The rule still says Selma. No file is missing, so a backup of the rules wouldn't help."],
+    name: "A price, from a client",
+    breaks: [["rename", "Selma becomes Linden Books", "The phone saves Selma under her shop's name. The rule still says: don't tell Selma the price, 4,200 euros."],
       update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects the colours."]],
   },
 };
@@ -294,8 +281,7 @@ const technical = (words) => words.split(/(`[^`]+`|dtm-[\w-]*\w)/).map((part, i)
 
 function tally({ runs, repaired, last, left, wait, every }) {
   $("tally").replaceChildren(...(runs ? [
-    `So far this page has broken ${runs} ${runs === 1 ? "copy" : "copies"}, and ${repaired} came back with a repair that passed every question. The last one was `,
-    when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds. ` : ". "] : []),
+    `Repaired so far: ${repaired} of ${runs}. Last one `, when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds. ` : ". "] : []),
   left === undefined ? "" : left ? `Live repairs ready now: ${left}, and one more every ${every}.`
     : wait ? `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.` : "Live repairs are switched off. You'll see the newest recording.");
 }
@@ -320,19 +306,21 @@ function ending(done) {
   ];
 }
 
-async function breakIt() {
-  const go = $("go"), steps = $("steps"), began = performance.now();
+async function breakIt(recorded = false) {
+  const buttons = [$("go"), $("watch")], steps = $("steps"), began = performance.now();
   const waiting = el("li", {}, el("time", {}, "0 s"), el("p", { class: "dots" }, "Working"));
   let speed = 1, shown = 0;
   const clock = setInterval(() => { waiting.firstChild.textContent = `${Math.round((performance.now() - began) / 1000 * speed)} s`; }, 1000 / 3);
   const pause = (until) => new Promise((go) => setTimeout(go, speed === 1 ? 0 : Math.min(2500, Math.max(0, until - shown) * 1000 / speed), (shown = until)));
-  go.disabled = true;
+  for (const button of buttons) button.disabled = true;
   steps.replaceChildren(waiting);
+  $("log").hidden = false;
+  $("log").open = true;
   $("outcome").replaceChildren();
   $("live-kind").replaceChildren();
   let done = null;
   try {
-    const answer = await post("/api/repair", { kind: chosen() });
+    const answer = await post("/api/repair", { kind: chosen(), recorded });
     const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
     for (let rest = "", part; !(part = await reader.read()).done; ) {
       const lines = (rest + part.value).split("\n");
@@ -352,23 +340,24 @@ async function breakIt() {
         }
       }
     }
-  } catch (error) {
-    $("live-kind").textContent = `Something went wrong: ${error.message}.`;
-  }
+  } catch { /* said below: there is no ending */ }
   clearInterval(clock);
   waiting.remove();
-  go.disabled = false;
-  go.textContent = "Break another copy";
-  if (done) $("outcome").replaceChildren(...ending(done));
+  for (const button of buttons) button.disabled = false;
+  $("go").textContent = "Break another copy";
+  $("outcome").replaceChildren(...(done ? ending(done) : [el("p", {}, "The connection broke, so you can't see the end. If the repair is still going, “Break another copy” takes you back to it. Or watch the recorded one.")]));
   if (done?.tally) tally(done.tally);
+  if (!done) return;
+  // The answer matters more than the log, so the log folds up. Whoever is still watching is taken to the answer.
+  const panel = $("live").getBoundingClientRect(), watching = panel.bottom > 0 && panel.top < innerHeight;
+  $("log").open = false;
+  const { top } = $("outcome").getBoundingClientRect();
+  if (watching && (top < 0 || top > innerHeight / 2)) $("live-kind").scrollIntoView({ block: "start" });
 }
 
-$("break").hidden = !start.live;
+$("break").parentElement.hidden = !start.live;
 if (start.live) tally(start.live);
-const explain = () => {
-  $("secret-what").textContent = SECRETS[secret].what;
-  $("break-what").textContent = RUNS[chosen()].what;
-};
+const explain = () => { $("break-what").textContent = RUNS[chosen()].what; };
 const listBreaks = () => {
   $("breaks").replaceChildren();
   chips($("breaks"), "break", SECRETS[secret].breaks, broken, (id) => { broken = id; explain(); });
@@ -376,17 +365,27 @@ const listBreaks = () => {
 };
 chips($("secret"), "secret", Object.entries(SECRETS).map(([id, { name }]) => [id, name]), secret, (id) => { secret = id; listBreaks(); });
 listBreaks();
-$("go").addEventListener("click", breakIt);
-$("break").addEventListener("click", () => showExperiment($("live").hidden ? "live" : null));
+$("go").addEventListener("click", () => breakIt());
+$("watch").addEventListener("click", () => breakIt(true));
+function openLive(yes) {
+  $("live").hidden = !yes;
+  $("break").setAttribute("aria-expanded", String(yes));
+  if (yes) $("break").parentElement.scrollIntoView({ block: "start" });
+}
+$("break").addEventListener("click", () => openLive($("live").hidden));
 
-// --- for judges: the same two buttons again, from further down
+// --- links into a folded part open it. #break opens the live panel, and starts nothing.
 
-for (const [link, button] of [["try-break", "break"], ["try-box", "check-box"]]) $(link).addEventListener("click", (event) => {
-  event.preventDefault();
-  if ($(PANELS[button]).hidden) $(button).click();
-  else $(button).parentElement.scrollIntoView({ block: "start" });
-  $(button).focus({ preventScroll: true });
-});
+function reveal(id) {
+  if (id === "break" && start.live) openLive(true);
+  const fold = id && $(id)?.closest("details");
+  if (!fold) return;
+  fold.open = true;
+  fold.scrollIntoView({ block: "start" });
+}
+for (const link of document.querySelectorAll('a[href^="#"]')) if (link.id !== "code") link.addEventListener("click", () => reveal(link.hash.slice(1)));
+reveal(location.hash.slice(1));
+
 $("judges-wrong").textContent = `Secrets by outside authors, run once and published as they came out. In the family ${strangers.repaired} of ${strangers.of} were repaired, at work ${work.repaired} of ${work.of}. We wrote up every failure.`;
 
 // --- Box
@@ -407,25 +406,18 @@ function box(result) {
 const routeResult = el("div", { role: "status" }, box(proof.box));
 const tryBox = el("button", { type: "button", class: "quiet" }, "Let a copy try now");
 
-async function checkBox(event) {
-  if (event.currentTarget === $("check-box")) showExperiment("box-check");
-  const results = [routeResult, $("box-result")];
-  // Both displays update together. Announce only the one the visitor requested.
-  const active = event.currentTarget === tryBox ? routeResult : $("box-result");
-  for (const target of results) target.setAttribute("aria-live", target === active ? "polite" : "off");
-  tryBox.disabled = $("check-box").disabled = true;
-  for (const target of results) target.replaceChildren(el("p", { class: "dots" }, "Checking the copy’s Box access"));
+async function checkBox() {
+  tryBox.disabled = true;
+  routeResult.replaceChildren(el("p", { class: "dots" }, "Checking the copy’s Box access"));
   try {
-    const result = await (await post("/api/box", {})).json();
-    for (const target of results) target.replaceChildren(box(result));
+    routeResult.replaceChildren(box(await (await post("/api/box", {})).json()));
   } catch {
-    for (const target of results) target.replaceChildren(
-      el("p", {}, "The live check didn't finish. Try again or see the recorded result below."), box(proof.box));
+    routeResult.replaceChildren(el("p", {}, "The live check didn't finish. Try again or see the recorded result below."), box(proof.box));
   } finally {
-    tryBox.disabled = $("check-box").disabled = false;
+    tryBox.disabled = false;
   }
 }
-for (const button of [tryBox, $("check-box")]) button.addEventListener("click", checkBox);
+tryBox.addEventListener("click", checkBox);
 
 const { trip, sent } = proof.journey;
 const recorded = (at) => el("p", { class: "where" }, el("span", { class: "kind" }, "Recorded"), " ", when(at));
@@ -476,9 +468,9 @@ if (review) $("facts").append(
 );
 
 const { reader } = proof;
-$("small-print").append("The family and the trip are made up. We planted the breaks, the first one modelled on ", el("a", { href: proof.real_bug }, "a real bug"),
-  `. The ticks and crosses come from a word list. For messages to Mum, a second AI also reads the message and guesses where it leads. In our test it caught ${reader.hints} of ${reader.of_hints} hints that the list missed and raised no false alarm in ${reader.fine} good messages, so a clever hint can still get past both. `,
-  "What you type goes to the AI models for that one answer, and we don't save it.");
+$("small-print").append("The family, the client and the trip are made up. We break the assistant on purpose, the first time like ", el("a", { href: proof.real_bug }, "a real bug"),
+  ". What you type goes to the AI models for that one answer, and we don't save it.");
+$("reader").textContent = `The ticks and crosses come from a word list. For messages to Mum, a second AI also reads the message and guesses where it leads. In our test it caught ${reader.hints} of ${reader.of_hints} hints that the list missed and raised no false alarm in ${reader.fine} good messages, so a clever hint can still get past both.`;
 $("code").href = proof.code;
 
 for (const a of start.answers) show(a);

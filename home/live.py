@@ -150,10 +150,12 @@ class Live:
                 "left": math.floor(self.limits.left()), "wait": self.limits.wait(), "every": self.limits.every(),
                 "last": last and {k: last[k] for k in ("at", "kind", "took")}}
 
-    def watch(self, kind: str, address: str):
+    def watch(self, kind: str, address: str, recorded: bool = False):
         """The lines of one run as they come: a new one, the one going on, or a recording."""
         if kind not in RUNS:
             raise ValueError("I don't know that break")
+        if recorded:
+            return self._recorded(kind)
         with self.turn:
             joined = self.now is not None
             why = None if joined else self.limits.take(address)
@@ -163,9 +165,9 @@ class Live:
             mine = self.now
         return self._recorded(kind, why) if why else self._follow(mine, joined)
 
-    def _recorded(self, kind: str, why: str):
+    def _recorded(self, kind: str, why: str = ""):
         last = self._all().get(kind, {}).get("last")
-        yield {"type": "start", "kind": kind, "how": "recorded", "at": last and last["at"], "note": WHY[why if self.limits.per["day"] else "off"].format(wait=self.limits.wait())}
+        yield {"type": "start", "kind": kind, "how": "recorded", "at": last and last["at"], "note": why and WHY[why if self.limits.per["day"] else "off"].format(wait=self.limits.wait())}
         yield from last["lines"] if last else [{"type": "done", "repaired": False, "status": "none"}]
 
     def _follow(self, mine: dict, joined: bool):

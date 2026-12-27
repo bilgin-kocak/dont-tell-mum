@@ -165,6 +165,14 @@ class Watching(unittest.TestCase):
     def see(self, kind="update", who="a"):
         return [line for line in self.live.watch(kind, who) if line["type"] != "beat"]
 
+    def test_a_recording_on_request_starts_and_costs_nothing(self):
+        self.assertEqual([line["status"] for line in list(self.live.watch("update", "a", True))[1:]], ["none"])
+        self.see()
+        left = self.live.limits.left()
+        first, *_, done = self.live.watch("update", "a", True)
+        self.assertEqual((first["how"], first["note"], done["repaired"]), ("recorded", "", True))
+        self.assertEqual((self.started, self.live.limits.left() >= left), (["update"], True))
+
     def test_a_run_is_shown_counted_and_kept(self):
         first, step, done = self.see()
         self.assertEqual((first["how"], step, done["repaired"]), ("live", STEP, True))

@@ -188,7 +188,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/ask":
             return self.guard(lambda: self.stream(site.ask(demo.clean(body), body.get("fresh") is True, self.address())))
         if path == "/api/repair":
-            return self.guard(lambda: self.stream(site.live.watch(str(body.get("kind")), self.address())))
+            return self.guard(lambda: self.stream(site.live.watch(str(body.get("kind")), self.address(), body.get("recorded") is True)))
         if path == "/api/wake":
             return self.guard(lambda: self.reply(202, {"ok": site.wake() is None}))
         if path == "/api/box":
