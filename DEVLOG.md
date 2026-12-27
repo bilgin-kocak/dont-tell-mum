@@ -477,3 +477,7 @@ A second reader scored our live demo as "a slow text log", next to five other en
 - Seven real runs with the new code: 7 of 7, 44 to 65 s. One more never started, because two of ours wanted the same name.
 - The first version left the broken copy's red marks next to the word "Repaired", and called one repair "Move surprise.md to surprise.md". Both were found by looking at pictures of a real run.
 - Live on 27 December, after the owner had seen it. We ran one real repair on the public page: repaired in 54 s, no page errors. The key scan found nothing.
+
+## 27 December 2026: the contest text, shorter
+
+The form says "a sentence or two is perfect" and our description had seven sentences. It has two now. The other answers in [text.md](docs/submission/text.md) are shorter as well, and tell the judges what the dots mean. Nothing has been sent.
