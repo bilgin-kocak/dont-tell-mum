@@ -44,7 +44,7 @@ The seven runs by hand, with every step, are in [`runs.json`](runs.json). The se
 - They go to Claude and to copies that are deleted at the end. The copies can't reach the internet.
 - They are never written to the real assistant, to a log or to the page's files. The page counts only whether the repair worked. We searched both for our own secrets: nothing.
 - Nobody else can watch the run. A second visitor is asked to wait.
-- They use the same allowance as the other live repairs, 24 a day for everybody together. A secret that is turned away costs nothing.
+- They use the same allowance as the other live repairs, one for everybody together. A secret that is turned away costs nothing.
 
 In phase 9 we decided against this, because it puts a stranger's words into a memory. That is still true. But it is the memory of a copy that lives for a minute, and never the real one.
 

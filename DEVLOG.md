@@ -481,3 +481,7 @@ A second reader scored our live demo as "a slow text log", next to five other en
 ## 27 December 2026: the contest text, shorter
 
 The form says "a sentence or two is perfect" and our description had seven sentences. It has two now. The other answers in [text.md](docs/submission/text.md) are shorter as well, and tell the judges what the dots mean. Nothing has been sent.
+
+## 27 December 2026: twice as many live repairs
+
+The page now has 48 live repairs a day instead of 24, one more every half hour, and up to 16 saved up. The owner said yes to the cost: at 15 to 30 cents each, at most about $14 a day. The reason: after our own tests and one visit by a second reader only one was left, and a judge who comes next should see a live one.

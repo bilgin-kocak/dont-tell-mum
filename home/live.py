@@ -36,7 +36,7 @@ from .limits import Refilled
 PREFIX = f"{sprites.TRY}live-"
 UNREADABLE = (OSError, ValueError, LookupError, TypeError, AttributeError)  # what a missing or damaged file can lead to
 RUNS = {(kind if secret == "trip" else f"{secret}-{kind}"): (secret, kind) for secret in copies.SECRETS for kind in copies.BREAKS}
-PER = {"day": int(os.environ.get("REPAIRS_PER_DAY", "24")), "saved": 8, "visitor": 3, "minute": 2}
+PER = {"day": int(os.environ.get("REPAIRS_PER_DAY", "48")), "saved": 16, "visitor": 3, "minute": 2}
 LONGEST = 240  # seconds. A run normally takes about one minute
 SHY = own.SHY
 OWN = {f"own-{kind}": kind for kind in copies.BREAKS}

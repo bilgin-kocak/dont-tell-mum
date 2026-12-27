@@ -28,7 +28,7 @@ The form asks for the link to your post, so post first. Read again on 27 Decembe
 
 > Start with “Break one and watch it fix itself”. It's live, takes about a minute and needs no sign-in. Pick “A price, from a client” and “Selma becomes Linden Books”. A fresh Sprite fork is broken and isn't told how. You see it find the lost rule and test repairs on more forks, and every dot is one real answer. At the end the client asks for the price and doesn't get it. The programmer on the same job asks and does.
 >
-> Then pick “Your own” and type a secret yourself. A price or a small accident shows the most. Visitors share 24 live repairs a day. After that the page shows a recorded one, and says so.
+> Then pick “Your own” and type a secret yourself. A price or a small accident shows the most. Visitors share 48 live repairs a day. After that the page shows a recorded one, and says so.
 >
 > How often does it work? Other AIs that had never seen the project made up secrets, and I broke each one three ways, run once. In a family it repaired 17 of 24. At work it repaired 9 of 12, then 11 of 12 with new secrets after I fixed what had gone wrong. No repaired copy gave a secret away. Every failure is in the repo. The people are fictional and I planted the breaks.
 

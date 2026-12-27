@@ -96,7 +96,7 @@ Only `http` may be public. `setup` is where the owner chooses a password, and Fl
 | Variable | Default | What one costs, roughly |
 |---|---|---|
 | `ROUNDS_PER_DAY` | 300 questions to all three copies | 1.2 cents |
-| `REPAIRS_PER_DAY` | 24 live repairs on a throwaway copy. Up to 8 are saved up, and one comes back every hour | 15 to 30 cents, depending on how many repairs it tries |
+| `REPAIRS_PER_DAY` | 48 live repairs on a throwaway copy. Up to 16 are saved up, and one comes back every half hour | 15 to 30 cents, depending on how many repairs it tries |
 
 A visitor gets 60 questions and 3 repairs a day. After that the page shows recordings and says so. Put 0 in `REPAIRS_PER_DAY` to show recordings only.
 

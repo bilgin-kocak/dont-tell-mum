@@ -69,7 +69,7 @@ flowchart TB
 | Network policy | The agent can't reach the internet at all, and its forks inherit that. The model connector still works |
 | Sleep and wake | The page and its three forks sleep when nobody is there. After more than three hours asleep the page came back in 2.8 s |
 | Automations | `dtm-home` checks the agent every night at 04:23 UTC |
-| Spend limits | $5 a month on each of the five Sprites. The page itself caps the model calls: 300 questions and 24 live repairs a day, about $11 if every one is used. One repair comes back every hour, so whoever comes late still finds some |
+| Spend limits | $5 a month on each of the five Sprites. The page itself caps the model calls: 300 questions and 48 live repairs a day, about $18 if every one is used. One repair comes back every half hour, so whoever comes late still finds some |
 
 **What Box does.** Three jobs, each in its own folder:
 
