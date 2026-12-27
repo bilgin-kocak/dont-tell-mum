@@ -19,7 +19,7 @@ from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import box, demo, healer, lock, own, sprites
+from . import box, demo, healer, live, lock, own, sprites
 from .journal import Journal, now
 from .limits import Limits
 from .live import Live
@@ -326,5 +326,6 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8080"))
     print(f"server: listening on {port}", file=sys.stderr)
     server = serve(port)
-    threading.Thread(target=server.RequestHandlerClass.site.live.sweep, daemon=True).start()  # a restart can cut a run off
+    for prefix in (live.PREFIX, own.PREFIX):  # a restart can cut a run off
+        threading.Thread(target=server.RequestHandlerClass.site.live.sweep, args=(prefix,), daemon=True).start()
     server.serve_forever()
