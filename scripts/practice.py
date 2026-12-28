@@ -1,7 +1,7 @@
 """Start live repairs ourselves, on the Sprite behind the page.
 
-    python -m scripts.practice                     each of the six kinds once
-    python -m scripts.practice rename price-tidy   only these
+    python -m scripts.practice                     each of the nine kinds once
+    python -m scripts.practice job-rename job-tidy   only these
 
 They are the same runs a visitor starts, they are counted on the page in the same way, failures too, and the
 newest of each kind becomes the recording. Only the visitors' allowance isn't touched. Two at a time.
