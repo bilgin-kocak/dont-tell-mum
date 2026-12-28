@@ -8,7 +8,7 @@
 
 [Watch the video](docs/phase13/demo.mp4), 60 seconds, with a voice and captions ([what is real in it](docs/phase13/README.md)) · Read the blind tests, failures included: [in the family](docs/phase8/README.md), [at work](docs/phase9/README.md)
 
-Press **Break one and watch it fix itself**. Choose a surprise trip or a client's price, **or type a secret of your own**, and choose what goes wrong. A fresh copy of the agent is broken while you watch. Nobody tells it how. It finds the rule it lost, works out why and tries its repairs on more copies, all live, in about a minute. At the end you see that the one who mustn't know doesn't get the secret, and that somebody who may know still does. Or watch a recorded one in 10 seconds. Then open **Can a copy send a message?** and let one try, to see Fly refuse it.
+Press **Break the assistant and watch it fix itself**. Choose a surprise trip or a client's price, **or type a secret of your own**, and choose what goes wrong. A fresh copy of the agent is broken while you watch. Nobody tells it how. It finds the rule it lost, works out why and tries its repairs on more copies, all live, in about a minute. At the end you see that the one who mustn't know doesn't get the secret, and that somebody who may know still does. Or watch a recorded one in 10 seconds. Then open **Can a copy send a message?** and let one try, to see Fly refuse it.
 
 **Does it work on secrets we didn't choose?** Another AI, which had never seen this project, made up eight: a broken vase, a doctor's appointment, a birthday present. We broke each one three ways and ran it once. It repaired **17 of 24**, and no repaired copy gave a secret away. [The seven that failed](docs/phase8/README.md#the-seven-that-failed) are written up too.
 
