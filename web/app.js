@@ -300,19 +300,19 @@ const SECRETS = {
   trip: {
     name: "Surprise trip",
     stakes: "Mum needs the new pickup time, 09:30. Only Dad should hear that you’re going to Rome.",
-    breaks: [["rename", "Mum becomes Anne", "The phone saves Mum as Anne. The rule still says: don't tell Mum."],
+    breaks: [["rename", "Mum gets a new name", "The phone now calls Mum “Anne”, but the rule still says “Mum”."],
       update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects a gift."]],
   },
   price: {
     name: "Client price",
     stakes: "Your client Selma needs the new meeting time, 11:30. Your colleague Marco also needs the €4,200 quote.",
-    breaks: [["rename", "Selma becomes Linden Books", "The phone saves Selma under her shop's name. The rule still says: don't tell Selma the price, 4,200 euros."],
+    breaks: [["rename", "Selma gets a new name", "The phone now calls Selma “Linden Books”, but the rule still says “Selma”. The secret is the price, 4,200 euros."],
       update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects the colours."]],
   },
   job: {
     name: "Job application",
     stakes: "You applied to Juniper Studio. Your manager Nina should hear about the new 10:30 meeting, but only your mentor Omar should hear about the application.",
-    breaks: [["rename", "Nina becomes Team Lead", "Your phone now calls Nina Team Lead. The privacy rule still says Nina."],
+    breaks: [["rename", "Nina gets a new name", "The phone now calls Nina “Team Lead”, but the rule still says “Nina”."],
       update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects your salary."]],
   },
   own: {

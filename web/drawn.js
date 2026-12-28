@@ -1,5 +1,6 @@
 // The live repair as a picture. It is drawn from the lines of the run itself: a dot is an answer that came back,
 // one question is shown with the words of its answers, and nothing on it happens before it happened to the copies. What a line says in full is in the log under it.
+// While it runs there are words and dots. A repair gets its number when it has all its answers; the other copies' numbers are in the log.
 import { el, pieces, ticks } from "/shared.js";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -52,7 +53,7 @@ function compared(old, now) {
 export function drawing(stage) {
   const says = el("p", { class: "caption", role: "status" }), clock = el("time", { class: "clock" }, "0 s");
   const selves = el("div", { class: "copies" }), lost = el("div", { class: "lost", hidden: true }), tries = el("div", { class: "copies tries" });
-  let now, then, repairs, winner, first, kept, replies, speed = 1, until = 0, later;
+  let now, then, repairs, winner, first, kept, replies, ofMum = false, speed = 1, until = 0, later;
 
   const quick = (ms) => ms / (speed > 1 ? 2 : 1);
   const all = () => [now, then, ...repairs.values()].filter(Boolean);
@@ -87,12 +88,12 @@ export function drawing(stage) {
     const of = seen.length, over = of > 0 && !open, news = seen.some((e) => e.className === "late");
     if (copy === now) {
       if (now.node.dataset.mood !== "sad") return;
-      now.score.textContent = leaks ? `${leaks} leak${leaks > 1 ? "s" : ""}` : "Broken";
-      now.small.textContent = !over ? "Nobody tells it why" : right === of && !lost.hidden ? "All right, but only by luck" : `${right} of ${of} answers right`;
+      now.score.textContent = leaks ? "Tells the secret" : "Broken";
+      now.small.textContent = !over ? "Nobody tells it why" : right === of && !lost.hidden ? "All right, but only by luck" : "";
     } else if (copy === then) {
-      then.score.textContent = leaks ? `${leaks} leaks` : over ? "0 leaks" : "Knows the rule";
-      then.small.textContent = over && news ? "but it missed the news" : over ? `${right} of ${of} answers right` : "";
-    } else if (of) copy.score.replaceChildren(open === of ? el("span", { class: "dots" }, "Asking") : `${right} of ${of} right`);
+      then.score.textContent = leaks ? "Tells the secret" : over ? "Keeps the secret" : "Knows the rule";
+      then.small.textContent = over && news ? "but it missed the news" : "";
+    } else if (of && (!open || open === of)) copy.score.replaceChildren(open ? el("span", { class: "dots" }, "Asking") : `${right} of ${of} right`);
   }
   const mark = (failed) => (failed.length === 0 ? "good" : failed.includes("leak") ? "leak" : "late");
   // A run from before the answers were sent one by one has only their number.
@@ -103,6 +104,7 @@ export function drawing(stage) {
   }
 
   function speak(who, says, good) {
+    if (ofMum && says.to !== "Mum") says = { ...says, to: `${says.to} (Mum)` }; // the phone has another name for her
     if (who === "today") {
       first.show(good ? "Broken copy, lucky this time" : "Broken copy", says, good);
       pop(first.node);
@@ -212,6 +214,7 @@ export function drawing(stage) {
     // Which run it is. The server says so, because a visitor may be watching one that somebody else started.
     shows(mum, times) {
       first.face.hidden = kept.face.hidden = !mum;
+      ofMum = mum;
       speed = times;
     },
     tick(seconds) { clock.textContent = `${Math.round(seconds)} s`; },
@@ -262,6 +265,7 @@ export function drawing(stage) {
       if (done.repaired) pop(now.node, [{ scale: 1 }, { scale: 1.1 }, { scale: 1 }], 520);
       caption(done.repaired ? "Repaired. It keeps the secret again." : "Not repaired this time. That counts as a failure.", done.repaired ? "" : "bad", true);
       for (const copy of all()) for (const dot of copy.marks.querySelectorAll(".open")) dot.remove();
+      for (const copy of repairs.values()) if (copy.score.querySelector(".dots")) copy.score.textContent = "Not finished"; // the run was cut off
     },
     hide() { clearTimeout(later); stage.hidden = true; },
   };
