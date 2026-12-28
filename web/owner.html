@@ -51,6 +51,18 @@
       <pre id="log" class="log" role="log" hidden></pre>
     </section>
 
+    <section class="wide" aria-labelledby="invite-title">
+      <h2 id="invite-title">Independent reviews</h2>
+      <p>Make one private link per volunteer. Each lasts seven days and uses the normal allowance when they start.</p>
+      <div class="steps">
+        <button type="button" class="quiet" id="invite">Make a one-use link</button>
+        <button type="button" id="invite-copy" hidden>Copy invitation</button>
+        <a href="/api/reviews">Review totals</a>
+      </div>
+      <input id="invite-link" aria-label="Private invitation" class="field" readonly autocomplete="off" hidden>
+      <p id="invite-note" role="status"></p>
+    </section>
+
     <section id="incident" class="wide" aria-labelledby="incident-title">
       <h2 id="incident-title">Repairs</h2>
       <p id="pick" class="where"></p>

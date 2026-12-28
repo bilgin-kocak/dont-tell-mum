@@ -98,7 +98,11 @@ Only `http` may be public. `setup` is where the owner chooses a password, and Fl
 | `ROUNDS_PER_DAY` | 300 questions to all three copies | 1.2 cents |
 | `REPAIRS_PER_DAY` | 48 live repairs on a throwaway copy. Up to 16 are saved up, and one comes back every half hour | 15 to 30 cents, depending on how many repairs it tries |
 
-A visitor gets 60 questions and 3 repairs a day. After that the page shows recordings and says so. Put 0 in `REPAIRS_PER_DAY` to show recordings only.
+A visitor gets 60 questions and 3 repairs a day. Put 0 in `REPAIRS_PER_DAY` to show recordings only. The trip and price have six recordings checked into the repo. Each job example stays live-only until its first completed run. Visitors can explicitly choose the client recording if the job case has none yet. Typed secrets are never replayed publicly.
+
+After deploying, the owner can optionally run `.venv/bin/python -m scripts.practice job-rename job-update job-tidy` from the checkout on dtm-home. This spends model credits, updates the public counters and saves the actual outcomes, including failed repairs. It bypasses the visitor allowance. Avoid running practice while a public repair is in progress.
+
+For [independent reviews](volunteer-test.md), sign in at `/owner` to make a one-use link per person. Private tests share the same repair allowance. The controller writes the SQLite ledger under the journal’s `public/` folder on first use. The public API returns totals only. No new connector or service is required.
 
 ## 7. The daily check
 

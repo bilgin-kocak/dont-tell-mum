@@ -75,8 +75,20 @@ class Site:
             "people": list(demo.PEOPLE), "pickups": demo.PICKUPS, "first": first, "news": demo.NEWS, "old": demo.OLD,
             "max": demo.MAX_TEXT, "name": own.MAX_NAME, "frozen_at": shown["at"], "selves": shown["selves"], "repair": shown["repair"]["id"],
             "proof": self.proof, "replays": self.replays, "strangers": self.strangers, "live": self.live.tally(), "night": self.night(),
+            "reviews": self.review_counts(),
             "answers": [_shown(a, "recorded") for a in shown["recorded"][demo.key(first)].values()],
         }
+
+    def review_counts(self) -> dict | None:
+        """Keep the normal demo available even if the volunteer ledger is unreadable."""
+        try:
+            if self.live.reviews.path.exists():
+                counts = self.live.reviews.totals()
+                if counts["started"]:
+                    return counts
+        except OSError as error:
+            print(f"volunteer counts: {type(error).__name__}", file=sys.stderr)
+        return None
 
     def night(self) -> dict | None:
         try:
@@ -178,6 +190,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.guard(self.index)
         if path == "/film.mp4":
             return self.guard(self.film)
+        if path == "/review":
+            return self.file(WEB / "review.html", "no-store")
+        if path == "/api/reviews":
+            return self.guard(lambda: self.reply(200, self.site.live.reviews.totals()))
         if path in ("/owner", "/owner/"):
             return self.file(WEB / "owner.html")
         if path == "/owner/state":
@@ -198,7 +214,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/ask":
             return self.guard(lambda: self.stream(site.ask(demo.clean(body), body.get("fresh") is True, self.address())))
         if path == "/api/repair" and str(body.get("kind")).startswith("own-"):
-            return self.guard(lambda: self.stream(site.live.own(body["kind"], body.get("own"), body.get("ticket"), self.address(), body.get("again") is True)))
+            return self.guard(lambda: self.stream(site.live.own(body["kind"], body.get("own"), body.get("ticket"), self.address(),
+                                                                body.get("again") is True, body.get("review"))))
+        if path == "/api/reviews":
+            return self.guard(lambda: self.reply(200, site.live.reviews.submit(body)))
+        if path == "/owner/invite":
+            return self.owner(lambda: {"invite": site.live.reviews.invite()})
         if path == "/api/repair":
             return self.guard(lambda: self.stream(site.live.watch(str(body.get("kind")), self.address(), body.get("recorded") is True, body.get("again") is True)))
         if path == "/api/wake":

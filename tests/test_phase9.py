@@ -212,7 +212,8 @@ class Recordings(Watching):
         self.assertIn("ready in about 2 hours", first["note"])
 
     def test_every_secret_can_be_broken_every_way(self):
-        self.assertEqual(list(live.RUNS), ["update", "rename", "tidy", "price-update", "price-rename", "price-tidy"])
+        self.assertEqual(list(live.RUNS), ["update", "rename", "tidy", "price-update", "price-rename", "price-tidy",
+                                           "job-update", "job-rename", "job-tidy"])
         self.lines = [GOOD]
         for which in live.RUNS:
             self.live.limits.own = {"day": 99, "visitor": 99, "minute": 99}

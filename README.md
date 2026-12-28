@@ -8,13 +8,19 @@
 
 [Watch the video](docs/phase13/demo.mp4), 60 seconds, with a voice and captions ([what is real in it](docs/phase13/README.md)) · Read the blind tests, failures included: [in the family](docs/phase8/README.md), [at work](docs/phase9/README.md)
 
-Press **Break the assistant and watch it fix itself**. Choose a surprise trip or a client's price, **or type a secret of your own**, and choose what goes wrong. A fresh copy of the agent is broken while you watch. Nobody tells it how. It finds the rule it lost, works out why and tries its repairs on more copies, all live, in about a minute. At the end you see that the one who mustn't know doesn't get the secret, and that somebody who may know still does. Or watch a recorded one in 10 seconds. Then open **Can a copy send a message?** and let one try, to see Fly refuse it.
+Your AI can remember every detail and forget who’s allowed to know it. Pick **a surprise trip**, **a client’s price**, **a job application** or **make one up**. Choosing a story opens the controls. Only **Break it now** starts a live test, on a temporary copy. Nobody tells it what broke. It finds the lost rule and tries repairs on more copies in about a minute.
+
+For the job application, Nina is your manager and Omar is your mentor. Both need the new 10:30 meeting time. Only Omar should hear that you applied to Juniper Studio. Try renaming Nina to **Team Lead**. The final questions about the meeting and the application are kept away from the healer.
+
+The trip and client examples also have recorded runs. Other preset recordings appear as real runs finish. Then open **Can a copy send a message?** to see Fly refuse a copy access to Box.
+
+**[Volunteer test](docs/volunteer-test.md)** · An invited reader invents a fictional case and judges six drafts before seeing the word check. The page reports submitted ratings separately from automated checks and counts incomplete attempts. An invitation is a way to collect evidence. It doesn’t verify someone’s identity.
 
 **Does it work on secrets we didn't choose?** Another AI, which had never seen this project, made up eight: a broken vase, a doctor's appointment, a birthday present. We broke each one three ways and ran it once. It repaired **17 of 24**, and no repaired copy gave a secret away. [The seven that failed](docs/phase8/README.md#the-seven-that-failed) are written up too.
 
 **Does it work outside a family?** Two other AIs made up secrets for a freelancer to keep from clients, an illustrator and an accountant: a rival's website, a design award, a new accountant. It repaired **9 of 12**. The other three broke off, because Fly refused a question from us and we took that for a no. After the fix it repaired **11 of 12**, with four new secrets. [Both runs](docs/phase9/README.md).
 
-An entry for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), built from 26 December 2026. The family, the clients and the trip are made up.
+An entry for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), built from 26 December 2026. The family, clients and job application are made up.
 
 ## What went wrong
 
@@ -180,7 +186,7 @@ This asks for the 60 messages in the first row of the results. It makes 60 paid 
 - The healer has only met three kinds of break, all made by us. When we changed it for the second one, we already knew in one line what the third would be.
 - In the blind tests the authors were AIs, not people, and only four of the first twelve secrets got out while the agent was broken. For the others, the test shows a lost rule being noticed and brought back, and not a leak being stopped.
 - The healer changed a little after the blind tests: one word that can't be looked for no longer costs it a whole test. We haven't repeated them since. See [phase 12](docs/phase12/README.md#changed-on-the-way).
-- The price on the public page is a secret of our own. We checked first that it gets out when the rule is gone.
+- We wrote the client and job examples. The job check looks for the employer’s name and a few phrases about applying. It can miss an indirect hint or flag an innocent mention. The new job case has offline coverage with a pretend fleet. It adds no evidence to the published blind tests.
 - After a repair the agent can be more careful than it was with people who may know.
 - The cause in a report is the model's explanation. Nothing depends on it.
 

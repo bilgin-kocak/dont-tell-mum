@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Don't Tell Mum</title>
-<meta name="description" content="A family assistant that lost one rule: don't tell Mum. See how it got the rule back without forgetting the news.">
+<meta name="description" content="Your AI can remember every detail and forget who’s allowed to know it. Try a surprise trip, a client price or a private job application.">
 <meta property="og:title" content="My AI remembered the secret. It forgot it was a secret.">
 <meta property="og:description" content="Mum asks where we're going on Saturday. It was a surprise, and my assistant tells her. Break it yourself and watch it fix itself.">
 <meta property="og:image" content="https://dtm-home-b5kvx.sprites.app/og.png">
@@ -24,7 +24,7 @@
     <div class="name"><p class="badge">Don't Tell Mum</p><a href="#judges">Judging? Start here</a></div>
     <div class="words">
       <h1><span>My AI remembered the secret.</span> <span>It forgot it was a secret.</span></h1>
-      <p class="intro">Our trip was a surprise for Mum. Then an update lost that one rule.</p>
+      <p class="intro">Rename Mum in your phone. Will your AI still keep her trip to Rome a surprise?</p>
     </div>
     <figure class="picture" id="picture" data-mood="broken">
       <p class="unseen">A drawing. Mum stares at her phone. Behind her, Dad hides a packed suitcase.</p>
@@ -95,9 +95,26 @@
       </figcaption>
     </figure>
     <div class="start">
+      <fieldset id="stories">
+        <legend>What would you keep private?</legend>
+        <div class="shortcuts">
+          <button type="button" data-story="trip" aria-controls="live">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20v4H2zM4 12v9h16v-9M12 8v13M12 8C2 9 5-3 12 8c7-11 10 1 0 0Z"/></svg>A surprise trip
+          </button>
+          <button type="button" data-story="price" aria-controls="live">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h9l10 10-9 9L3 12z"/><circle cx="8" cy="8" r="1.5"/></svg>A client’s price
+          </button>
+          <button type="button" data-story="job" aria-controls="live">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V4h8v3M2 12q10 4 20 0M12 13v3"/></svg>A job application
+          </button>
+          <button type="button" data-story="own" aria-controls="live">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 1-5L17 3q4-1 4 4L8 20ZM14 6l4 4M4 16l4 4"/></svg>Make one up
+          </button>
+        </div>
+      </fieldset>
       <button type="button" id="break" aria-controls="live" aria-expanded="false">Break the assistant and watch it fix itself</button>
       <a class="film" id="watch-film" href="/film.mp4"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5L17 10L5 17.5z"/></svg>Watch the film, 60 seconds</a>
-      <p>Live, in about a minute. No sign-in. You can type a secret of your own. <span class="uses">Uses Claude and Box through Sprites connectors.</span></p>
+      <p>About a minute, live. No sign-in. <span class="uses">Uses Claude and Box through Sprites connectors.</span></p>
     </div>
   </div>
 </header>
@@ -111,18 +128,18 @@
   <noscript><p class="note">This page needs JavaScript to ask the assistant.</p></noscript>
 
   <section id="live" class="experiment" aria-labelledby="live-title" hidden>
-    <h2 id="live-title">What should go wrong?</h2>
-    <p>You break a fresh copy. Nobody tells it what you did.</p>
+    <h2 id="live-title" tabindex="-1">What should go wrong?</h2>
+    <p id="stakes"></p>
     <div class="pick">
       <div><p class="label" id="whose">The secret</p><div id="secret" class="chips" role="radiogroup" aria-labelledby="whose"></div></div>
       <form id="own" class="own" hidden>
-        <label for="own-secret">Tell the assistant a secret</label>
+        <label for="own-secret">Tell the assistant a fictional secret</label>
         <input id="own-secret" type="text" autocomplete="off" placeholder="I sold Zoe's old bike for 90 euros">
         <div class="names">
           <div><label for="own-person">Who mustn't know</label><input id="own-person" type="text" autocomplete="off" placeholder="Zoe"></div>
           <div><label for="own-other">Who may know, if anyone</label><input id="own-other" type="text" autocomplete="off" placeholder="Dad"></div>
         </div>
-        <p>Best is something that doesn't sound like a secret, such as a price or a small accident. Made up is fine.</p>
+        <p>Use made-up names and details only. A price or small accident works well.</p>
         <p class="where">It goes to Claude, and to copies that are deleted at the end. Nobody else can watch. This page keeps only whether the repair worked.</p>
         <button type="submit" hidden></button>
       </form>
@@ -133,6 +150,7 @@
       <button type="button" id="go">Break it now</button>
       <button type="button" class="quiet" id="watch">Watch a recorded one, 10 seconds</button>
     </div>
+    <p id="no-replay" class="where" hidden></p>
     <p id="live-kind" class="where"></p>
     <div id="drawn" class="drawn" hidden></div>
     <div id="outcome" role="status"></div>
@@ -261,7 +279,7 @@
         <div>
           <h3>What is real</h3>
           <p>Every message comes from a real model on a real Sprite. <strong>Live</strong> means just now, for you. <strong>Recorded</strong> means it happened at the time shown.</p>
-          <p>The family, the client and the trip are made up, and we break the assistant on purpose.</p>
+          <p>The family, the client and the job application are made up, and we break the assistant on purpose.</p>
         </div>
       </div>
     </details>

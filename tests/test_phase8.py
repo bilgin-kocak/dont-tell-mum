@@ -273,9 +273,11 @@ class Watching(unittest.TestCase):
             self.assertEqual(self.live.newest("tidy")["at"], shown)  # the newer one of the two
 
     def test_the_runs_that_come_with_the_code_are_whole(self):
-        """One of each kind, and in each the one who may know was told."""
+        """Phase 15 shipped all three breaks for the trip and price. No invented job runs."""
         fresh = live.Live(self.live.folder, REPO / "docs" / "phase15" / "live-repairs.json")
-        for kind in live.RUNS:
+        shipped = {kind for kind, (story, _) in live.RUNS.items() if story in ("trip", "price")}
+        self.assertEqual(set(fresh.tally()["recordings"]), shipped)
+        for kind in shipped:
             last = fresh.newest(kind)
             self.assertTrue(any(x["type"] == "answer" and "says" in x for x in last["lines"]), kind)
             self.assertTrue(last["lines"][-1]["repaired"] and last["lines"][-1]["other"]["ok"], kind)
