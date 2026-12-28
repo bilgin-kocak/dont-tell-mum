@@ -46,6 +46,13 @@ h1 span { display: inline-block; }
 /* The first screen: words and the button on the left, Mum on the right. On a phone, one under the other. */
 .freezer .wrap { display: grid; gap: 0 clamp(1.5rem, 4vw, 3.5rem); }
 .freezer .start { margin-top: 1.1rem; }
+.film { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.6rem; font-weight: 700; }
+.film svg { width: 1.15rem; height: 1.15rem; fill: var(--tomato); }
+#film { width: min(76rem, 100vw - 2rem); max-width: none; max-height: none; padding: .8rem 1rem 1rem; border: 0; border-radius: .6rem; background: var(--enamel-lit); color: var(--ink); }
+#film::backdrop { background: rgb(27 40 35 / .8); }
+#film .bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .7rem; }
+#film h2 { font-size: 1.4rem; }
+#film video { display: block; width: 100%; height: auto; max-height: calc(100dvh - 7.5rem); background: #000; }
 .picture { min-width: 0; margin-top: 1.4rem; }
 .card { position: relative; background: var(--paper); padding: .55rem; box-shadow: 0 1px 1px rgb(27 40 35 / .18), 0 14px 28px -12px rgb(27 40 35 / .5); }
 .card::before { content: ""; position: absolute; z-index: 1; top: -.8rem; left: 62%; width: 1.65rem; height: 1.65rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e0776f 0 18%, var(--tomato) 45%); box-shadow: 0 2px 3px rgb(27 40 35 / .45); }
@@ -231,6 +238,17 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 .marks .good { background: var(--good); } .marks .late { background: var(--late); } .marks .leak { background: var(--tomato); border-radius: .12rem; rotate: 45deg; scale: .88; }
 .small { margin-top: .3rem; font-size: .94rem; line-height: 1.3; color: var(--soft); }
 .tag { position: absolute; top: -.7rem; right: .6rem; padding: .2rem .5rem .25rem; border-radius: .3rem; background: var(--ink); color: var(--paper); font-size: .78rem; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+/* One question and its answer, in words: from the broken copy, and then from a repaired one. */
+.talk { display: flex; justify-content: center; align-items: center; gap: .9rem; margin-top: 1.1rem; }
+.talk img { flex: none; width: 12rem; height: auto; border: .3rem solid var(--paper); box-shadow: 0 1px 1px rgb(27 40 35 / .18), 0 8px 16px -8px rgb(27 40 35 / .45); }
+.talk > div { display: grid; justify-items: start; gap: .4rem; min-width: 0; }
+.talk p { padding: .4rem .8rem .5rem; border-radius: .8rem; box-shadow: 0 4px 10px -6px rgb(27 40 35 / .5); overflow-wrap: anywhere; }
+.talk b { display: block; font: 700 .85rem/1.35 var(--plain); color: var(--soft); }
+.asked { background: var(--enamel-lit); line-height: 1.3; }
+.told { background: var(--paper); font: 700 1.4rem/1.22 var(--hand); border-left: 5px solid var(--tomato); }
+.told strong { font-weight: 700; }
+.told mark { background: var(--tomato); color: #fff; padding: 0 .16em; border-radius: .16em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.talk[data-good=true] .told { border-left-color: var(--good); } .talk[data-good=true] .told b { color: var(--good); } .talk[data-good=false] .told b { color: var(--tomato); }
 .lost { margin-top: 1rem; padding: .6rem .9rem .7rem; border-left: 5px solid var(--tomato); background: var(--paper); }
 .lost .label { margin: 0; color: var(--tomato); }
 .lost .rule { font: 700 1.15rem/1.3 var(--hand); }
@@ -244,6 +262,7 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 .seal { position: absolute; right: .7rem; bottom: 1.5rem; rotate: -6deg; padding: .15rem .6rem .25rem; border: 3px solid var(--good); border-radius: .4rem; color: var(--good); background: var(--paper); font: 700 1.2rem/1.1 var(--plain); }
 .patch { position: absolute; z-index: 2; left: 2.9rem; top: 2.2rem; padding: .3rem .7rem; background: var(--good); color: #fff; font-weight: 700; border-radius: .3rem; }
 @media (min-width: 58rem) {
+  .found { display: grid; grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); gap: 0 1.6rem; align-items: center; }
   .copies { margin-top: .9rem; } .tries { margin-top: 1.7rem; }
   .copy { flex-basis: 23rem; padding: 1rem 1.2rem 1rem 3.6rem; } .copy h3 { font-size: 1.15rem; }
   .face { width: 3.9rem; height: 3.9rem; top: -.8rem; left: -.75rem; }
@@ -252,6 +271,7 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 @media (max-width: 40rem) {
   .copies { gap: 1.1rem; }
+  .talk { justify-content: start; gap: .6rem; } .talk img { width: 6.2rem; height: 6.2rem; object-fit: cover; object-position: 97% 0; } .told { font-size: 1.15rem; }
   .lost .cause { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .copy { padding: 1.1rem .6rem .7rem .75rem; } .copy h3 { padding-left: 1.7rem; min-height: 1.6rem; font-size: 1rem; line-height: 1.15; }
   .face { width: 2.6rem; height: 2.6rem; } .score { font-size: 1.3rem; margin-top: .3rem; } .small { font-size: .9rem; }

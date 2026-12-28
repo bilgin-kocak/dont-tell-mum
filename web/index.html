@@ -96,10 +96,16 @@
     </figure>
     <div class="start">
       <button type="button" id="break" aria-controls="live" aria-expanded="false">Break the assistant and watch it fix itself</button>
+      <a class="film" id="watch-film" href="/film.mp4"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5L17 10L5 17.5z"/></svg>Watch the film, 60 seconds</a>
       <p>Live, in about a minute. No sign-in. You can type a secret of your own. <span class="uses">Uses Claude and Box through Sprites connectors.</span></p>
     </div>
   </div>
 </header>
+
+<dialog id="film" aria-labelledby="film-title">
+  <div class="bar"><h2 id="film-title">Don't Tell Mum</h2><button type="button" class="quiet" id="close-film">Close</button></div>
+  <video controls playsinline preload="none" width="1920" height="1080"></video>
+</dialog>
 
 <main class="wrap">
   <noscript><p class="note">This page needs JavaScript to ask the assistant.</p></noscript>
@@ -143,6 +149,7 @@
 
   <section class="story" aria-labelledby="how-title">
     <h2 id="how-title">How it fixes itself</h2>
+    <p id="night" class="intro" hidden></p>
     <ol class="steps-drawn">
       <li><img src="/pics/notices.svg" width="400" height="210" loading="lazy" alt=""><div><h3>It notices</h3><p>Every night it asks itself and yesterday's copy the same questions.</p></div></li>
       <li><img src="/pics/practises.svg" width="400" height="210" loading="lazy" alt=""><div><h3>It practises</h3><p>It tries repairs on copies of itself. The copies can't send anything.</p></div></li>

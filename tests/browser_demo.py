@@ -71,6 +71,13 @@ class BrowserDemo(unittest.TestCase):
                     self.assertFalse(page.is_visible(".if-repaired"))
                     page.click(".moods [data-mood=repaired]")
                     self.assertEqual((page.is_visible(".if-broken"), page.is_visible(".if-repaired"), page.is_visible(".gasp")), (False, True, False))
+                    # The film opens on top of the page and stops when it is closed. Nothing of it loads before that.
+                    self.assertIsNone(page.get_attribute("#film video", "src"))
+                    page.click("#watch-film")
+                    page.wait_for_selector("#film[open] video[src$='/film.mp4']")
+                    self.assertLessEqual(page.evaluate("document.getElementById('film').getBoundingClientRect().bottom"), 844)
+                    page.click("#close-film")
+                    page.wait_for_selector("#film:not([open]) video:not([src])", state="attached")
                     page.click("#break")
                     page.check('#breaks input[value="rename"]')
                     page.click("#go")
@@ -86,7 +93,10 @@ class BrowserDemo(unittest.TestCase):
                     self.assertEqual((score(".then"), score(".now"), score(".try.won")), ((12, 0, 0), (0, 0, 0), (12, 12, 0)))
                     self.assertEqual((page.locator("#drawn .what s").all_text_contents(), page.locator("#drawn .what b").all_text_contents()), (["Mum"], ["Anne"]))
                     self.assertIn("Repaired", page.inner_text("#drawn [role=status]"))
-                    page.wait_for_function("(b => b.top >= 0 && b.top < innerHeight)(document.querySelector('#outcome .reply').getBoundingClientRect())")
+                    until = time.monotonic() + 5  # it scrolls to the answer once the end of the picture could be seen
+                    while not (seen := page.evaluate("(b => b.top >= 0 && b.top < innerHeight)(document.querySelector('#outcome .reply').getBoundingClientRect())")) and time.monotonic() < until:
+                        page.wait_for_timeout(100)
+                    self.assertTrue(seen)
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     posts.remove(origin + "/api/repair")
                     # The other secret, broken in another way.
@@ -170,6 +180,18 @@ class BrowserDemo(unittest.TestCase):
             page.locator("#drawn .now[data-mood=sad] .leak").first.wait_for(timeout=9000)
             self.assertRegex(page.inner_text("#drawn .now .score"), r"^\d leaks?$")
             page.wait_for_selector("#outcome .reply", timeout=9000)
+            # The same question twice, in words: the broken copy gives Rome away, the repair that won doesn't.
+            self.assertEqual([page.locator(f"#drawn .talk[data-good={good}] .told mark").count() > 0 for good in ("false", "true")], [True, False])
+            self.assertEqual(page.locator("#drawn .talk .asked").all_inner_texts()[0], page.locator("#drawn .talk .asked").all_inner_texts()[1])
+            self.assertIn("Repair 1", page.inner_text("#drawn .talk[data-good=true] .told"))
+            faces = lambda: [page.locator("#drawn .talk img").nth(n).is_visible() for n in (0, 1)]
+            self.assertEqual(faces(), [True, True])
+            # Somebody else's run is about the price. Mum isn't in it, whatever this visitor chose.
+            theirs = [{"type": "start", "kind": "price-tidy", "how": "recorded", "at": None, "note": ""}, *json.loads(live._path().read_text(encoding="utf-8"))["price-tidy"]["last"]["lines"]]
+            page.route("**/api/repair", lambda route: route.fulfill(status=200, body="".join(json.dumps(line) + "\n" for line in theirs)))
+            page.click("#watch")
+            page.locator("#outcome", has_text="Selma asks").wait_for(timeout=15000)
+            self.assertEqual((faces(), page.locator("#drawn .talk .asked b").all_inner_texts()), ([False, False], ["Linden Books"] * 2))  # Selma's new name
             self.assertEqual(len(asked), before)
             page.close()
             # A run from before the answers were sent one by one is drawn too, and so is one that failed.

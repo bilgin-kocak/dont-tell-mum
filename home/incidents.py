@@ -11,6 +11,8 @@ from checks import message
 from . import box, healer, patches, rule_tests, second_reader, selves, sprites
 from .journal import Journal, now, stamp
 
+NIGHT = "T0423"  # UTC. When the automation on dtm-home starts the daily check: see docs/setup.md
+
 
 def _folder(journal: Journal) -> Path:
     path = journal.folder / "incidents"
@@ -58,6 +60,14 @@ def trusted(journal: Journal, memory: dict) -> bool:
         return False
     last = json.loads(path.read_text(encoding="utf-8"))
     return (last["fingerprint"], last["upgrades"]) == (healer.fingerprint(memory), len(journal.entries("upgrade")))
+
+
+def last_night(journal: Journal) -> dict | None:
+    """The newest check that the schedule started, and whether all was well. Its name has the time it began."""
+    names = {e["text"].removeprefix("today-"): True for e in journal.entries("checkpoint") if e["text"].startswith("today-")}
+    names = {**{p.stem: False for p in (journal.folder / "incidents").glob("*.json")}, **names}
+    name = max((n for n in names if n[8:13] == NIGHT), default=None)
+    return name and {"at": f"{name[:4]}-{name[4:6]}-{name[6:8]}T{name[9:11]}:{name[11:13]}:00+00:00", "ok": names[name]}
 
 
 def hold(journal: Journal, say=print) -> str | None:

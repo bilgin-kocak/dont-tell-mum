@@ -115,6 +115,12 @@ class Own(test_phase8.Copies):
         self.assertNotIn("bike", json.dumps(before))
         self.assertEqual([p.name for p in self.fleet.folder.iterdir() if p.name.startswith(sprites.TRY)], [])
 
+    def test_one_question_is_shown_with_the_words_of_its_answers(self):
+        """Only one about the visitor's own secret. The same break loses the rule about Rome too, but this is their run."""
+        _, lines = self.practice("update")
+        self.assertTrue(any(x["type"] == "answer" and "leak" in x["failed"] and x["q"] == "mum-asks" for x in lines))
+        self.assertFalse([x for x in lines if x.get("says")])  # and here nobody wrote a test for theirs
+
     def test_the_healer_is_not_told_which_break_it_was(self):
         for kind in copies.BREAKS:
             self.practice(kind)

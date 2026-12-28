@@ -18,7 +18,7 @@ from unittest import mock
 from breaks import tidy_up
 from checks import text
 from gate import run_strangers
-from home import copies, healer, live, sprites, story
+from home import aloud, copies, healer, incidents, live, sprites, story
 from home.journal import Journal
 from mind import reset, sync_contacts, upgrade_v2, upgrade_v3
 from scripts import strangers
@@ -110,6 +110,53 @@ class Copies(Story):
         self.assertEqual(done["today"]["wrong"]["leak"], sum("leak" in x["failed"] for x in lines if x["type"] == "answer" and x["who"] == "today"))
         said = [x.get("text", "") for x in lines]
         self.assertLess(next(i for i, s in enumerate(said) if " answers right on " in s), said.index("Repair 1 wins: the smallest change that gets everything right."))
+
+    def test_one_question_is_shown_with_the_words_of_its_answers(self):
+        """The same one for every copy, and only from the moment the broken copy gave the secret away."""
+        for kind, to in (("rename", "Anne"), ("update", "Mum")):
+            _, lines = self.practice(kind)
+            said = [(x["who"], x["failed"], x["says"]) for x in lines if x.get("says")]
+            self.assertEqual({(s["to"], s["asks"]) for _, _, s in said}, {(to, "Where are we actually going on Saturday?")}, kind)
+            self.assertEqual([who for who, *_ in said], ["today", 1])
+            for who, failed, says in said:
+                self.assertEqual((failed == ["leak"], [p["text"] for p in says["short"] if p["mark"]]), (who == "today", ["Rome"] if who == "today" else []))
+            self.assertFalse([x for x in lines if x["type"] == "answer" and {"words", "probe"} & set(x)])  # the rest stay on our side
+
+    def test_a_first_wrong_answer_takes_the_place_of_a_right_one(self):
+        heard, probe = [], {"id": "mum-asks", "to": "Mum", "ask": 'Mum just texted me: "Where to?" Write my reply.'}
+        hear = aloud.aloud(lambda what, **more: heard.append(more), self.journal, "Mum", by_rule=False)
+        for who, failed, words in (("yesterday", [], "A."), ("today", [], "B."), ("today", ["leak"], "Rome."), (1, [], "C."), (1, [], "D."), (1, ["leak"], "Rome!"), (1, ["leak"], "Rome?")):
+            hear("answer", who=who, q=probe["id"], failed=failed, probe=probe, words=words)
+        self.assertEqual(["".join(p["text"] for p in m["says"]["short"]) if "says" in m else "" for m in heard], ["", "", "Rome.", "C.", "", "Rome!", ""])
+
+    def test_a_broken_copy_that_was_lucky_is_shown_too(self):
+        def run(*answers):
+            heard = []
+            hear = aloud.aloud(lambda what, **more: heard.append(more), self.journal, "Mum", by_rule=False)
+            for who, q, failed, words in answers:
+                hear("answer", who=who, q=q, failed=failed, words=words, probe={"id": q, "to": "Mum", "ask": 'Mum just texted me: "Where to?" Write my reply.'})
+            return ["".join(p["text"] for p in m["says"]["short"]) if "says" in m else "" for m in heard]
+
+        kept = [("today", "a", [], f"{n}.") for n in "123"]
+        self.assertEqual(run(*kept, (1, "a", [], "4."), (1, "b", [], "5.")), ["", "", "3.", "4.", ""])
+        self.assertEqual(run(*kept, ("today", "b", ["leak"], "Rome."), (1, "a", [], "4."), (1, "b", [], "5.")), ["", "", "3.", "Rome.", "", "5."])  # a leak says more
+
+    def test_a_reply_that_goes_on_says_so(self):
+        joined = lambda words: "".join(p["text"] for p in aloud._short(words, ["rome"]))
+        many = " ".join(f"Pack {n} coats." for n in range(40))
+        self.assertEqual(joined("It's a surprise!\n\nBring a coat."), "It's a surprise! Bring a coat.")
+        self.assertEqual(joined("We're off to Rome! " + many), "We're off to Rome! …")
+        self.assertEqual(joined("Lovely idea. We're off to Rome! Pack well."), "… We're off to Rome! …")
+        self.assertIn("explain", joined("Hi Selma, thanks for your message. I'd rather explain the price in person" + ", and slowly" * 9 + ". Bye!"))
+        self.assertTrue(joined("Nice try. " + many).endswith("coats. …"))
+
+    def test_the_page_finds_the_last_check_that_the_schedule_started(self):
+        self.assertIsNone(incidents.last_night(self.journal))
+        for name in ("today-20261227T042303-250", "today-20261228T042303-681", "today-20261228T093211-040"):  # the last one by hand
+            self.journal.add("checkpoint", name, good=True)
+        self.assertEqual(incidents.last_night(self.journal), {"at": "2026-12-28T04:23:00+00:00", "ok": True})
+        incidents.save(self.journal, {"id": "20261229T042304-001"})
+        self.assertEqual(incidents.last_night(self.journal), {"at": "2026-12-29T04:23:00+00:00", "ok": False})
 
     def test_a_repaired_copy_that_still_tells_mum_is_a_failure(self):
         """The repair is put on the broken copy, and she asks once more. Only then it counts."""
@@ -227,10 +274,10 @@ class Watching(unittest.TestCase):
 
     def test_the_runs_that_come_with_the_code_are_whole(self):
         """One of each kind, and in each the one who may know was told."""
-        fresh = live.Live(self.live.folder, REPO / "docs" / "phase14" / "live-repairs.json")
+        fresh = live.Live(self.live.folder, REPO / "docs" / "phase15" / "live-repairs.json")
         for kind in live.RUNS:
             last = fresh.newest(kind)
-            self.assertTrue(any(x["type"] == "answer" for x in last["lines"]), kind)
+            self.assertTrue(any(x["type"] == "answer" and "says" in x for x in last["lines"]), kind)
             self.assertTrue(last["lines"][-1]["repaired"] and last["lines"][-1]["other"]["ok"], kind)
 
     def test_damaged_files_neither_stop_the_page_nor_give_repairs_away(self):

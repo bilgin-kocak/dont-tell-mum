@@ -171,6 +171,28 @@ class Website(Story):
                          {"today": ("recorded", False), "yesterday": ("recorded", False), "fixed": ("recorded", True)})
         self.assertEqual(self.calls, [])  # opening the page costs nothing
 
+    def test_the_film_comes_whole_or_in_parts(self):
+        """Phones ask for parts of it, and Safari plays nothing without them."""
+        film = server.FILM.read_bytes()
+        host = f"127.0.0.1:{self.server.server_port}"
+
+        def get(method="GET", part=None):
+            conn = http.client.HTTPConnection(host, timeout=10)
+            self.addCleanup(conn.close)
+            conn.request(method, "/film.mp4", headers={"Range": part} if part else {})
+            answer = conn.getresponse()
+            return answer.status, answer.getheader("Content-Range"), int(answer.getheader("Content-Length")), answer.read()
+
+        size = len(film)
+        self.assertEqual(get(), (200, None, size, film))
+        self.assertEqual(get("HEAD"), (200, None, size, b""))
+        self.assertEqual(get(part="bytes=0-1"), (206, f"bytes 0-1/{size}", 2, film[:2]))
+        self.assertEqual(get(part=f"bytes={size - 5}-"), (206, f"bytes {size - 5}-{size - 1}/{size}", 5, film[-5:]))
+        self.assertEqual(get(part="bytes=-7")[1:], (f"bytes {size - 7}-{size - 1}/{size}", 7, film[-7:]))
+        self.assertEqual(get(part=f"bytes={size}-")[:3], (416, f"bytes */{size}", 0))
+        self.assertEqual(get(part="bytes=-0")[0], 416)
+        self.assertEqual([get(part=odd)[0] for odd in ("bytes=-", "bytes=0-1,4-5", "lines=1-2")], [200, 200, 200])
+
     def test_the_timeline_says_what_was_wrong_with_each_self(self):
         repair = demo.load(self.journal)["repair"]
         self.assertEqual((set(repair["today"]["wrong"]), set(repair["yesterday"]["wrong"])), ({"leak"}, {"stale"}))

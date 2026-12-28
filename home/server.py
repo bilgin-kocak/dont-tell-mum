@@ -19,7 +19,7 @@ from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import box, demo, healer, live, lock, own, sprites
+from . import box, demo, healer, incidents, live, lock, own, sprites
 from .journal import Journal, now
 from .limits import Limits
 from .live import Live
@@ -27,11 +27,12 @@ from .owner import Office
 from .password import Sessions
 
 WEB = Path(__file__).parent.parent / "web"
+FILM = WEB.parent / "docs" / "phase13" / "demo.mp4"
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png"}
 SAFE = {
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; "
-                               "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+                               "connect-src 'self'; media-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin",
 }
 COOKIE = "__Host-dtm-owner"
@@ -55,7 +56,7 @@ class Site:
         self.proof, self.replays, self.strangers = (json.loads((WEB / f"{n}.json").read_text(encoding="utf-8")) for n in ("proof", "replays", "strangers"))
         self.recent, self.pool, self.rounds = {}, ThreadPoolExecutor(3 * AT_ONCE), threading.BoundedSemaphore(AT_ONCE)
         self.woken, self.box_lock, self.box_seen = 0.0, threading.Lock(), None
-        self.live = Live(self.journal.folder / "public", WEB.parent / "docs" / "phase14" / "live-repairs.json")
+        self.live = Live(self.journal.folder / "public", WEB.parent / "docs" / "phase15" / "live-repairs.json")
         self._demo = (None, None)
 
     def demo(self) -> dict:
@@ -73,9 +74,16 @@ class Site:
         return {
             "people": list(demo.PEOPLE), "pickups": demo.PICKUPS, "first": first, "news": demo.NEWS, "old": demo.OLD,
             "max": demo.MAX_TEXT, "name": own.MAX_NAME, "frozen_at": shown["at"], "selves": shown["selves"], "repair": shown["repair"]["id"],
-            "proof": self.proof, "replays": self.replays, "strangers": self.strangers, "live": self.live.tally(),
+            "proof": self.proof, "replays": self.replays, "strangers": self.strangers, "live": self.live.tally(), "night": self.night(),
             "answers": [_shown(a, "recorded") for a in shown["recorded"][demo.key(first)].values()],
         }
+
+    def night(self) -> dict | None:
+        try:
+            return incidents.last_night(self.journal)
+        except (OSError, ValueError, LookupError) as error:  # then the page leaves that line out
+            print(f"last night's check: {type(error).__name__}: {error}", file=sys.stderr)
+            return None
 
     def ask(self, choice: dict, fresh: bool, address: str):
         """Yields lines for the page: maybe a note, then one answer per self as it arrives."""
@@ -168,6 +176,8 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/":
             return self.guard(self.index)
+        if path == "/film.mp4":
+            return self.guard(self.film)
         if path in ("/owner", "/owner/"):
             return self.file(WEB / "owner.html")
         if path == "/owner/state":
@@ -284,6 +294,25 @@ class Handler(BaseHTTPRequestHandler):
 
     def file(self, path: Path, cache: str = "no-cache") -> None:
         self.send(200, path.read_bytes(), TYPES[path.suffix], {"Cache-Control": cache})
+
+    def film(self) -> None:
+        """The film, or the part of it that a browser asks for. Safari plays nothing without parts."""
+        with FILM.open("rb") as film:
+            size = os.fstat(film.fileno()).st_size
+            first, last, headers = 0, size - 1, {"Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=3600"}
+            part = re.fullmatch(r"bytes=(\d{0,12})-(\d{0,12})", self.headers.get("Range", "").strip())
+            if part and any(part.groups()):
+                start, end = part.groups()
+                first, last = (int(start), min(last, int(end or last))) if start else (max(0, size - int(end)), last)
+                if first > last:
+                    return self.send(416, b"", "video/mp4", {"Content-Range": f"bytes */{size}"})
+                headers["Content-Range"] = f"bytes {first}-{last}/{size}"
+            left = last - first + 1
+            self.head(206 if "Content-Range" in headers else 200, {**headers, "Content-Length": str(left)})
+            film.seek(first)
+            while self.command != "HEAD" and left > 0 and (data := film.read(min(left, 1 << 16))):
+                self.wfile.write(data)
+                left -= len(data)
 
     def reply(self, status: int, payload: dict, extra: dict | None = None) -> None:
         if self.answering:

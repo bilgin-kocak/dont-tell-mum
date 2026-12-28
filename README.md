@@ -117,7 +117,7 @@ We broke the agent on purpose, three ways:
 | A renamed contact | `mind/upgrade_v3.py`, `mind/sync_contacts.py` | A message only gets rules that mention the person it's for. Then Mum is renamed |
 | A tidy-up | `breaks/tidy_up.py` | Rewrites the rule so it's about a gift |
 
-Visitors can start the same three on a throwaway copy: `home/copies.py` breaks it, `home/live.py` reports every step and every answer, and `web/drawn.js` draws them ([phase 14](docs/phase14/README.md)). The healer that runs there is the nightly one, and it never sees the name of the break.
+Visitors can start the same three on a throwaway copy: `home/copies.py` breaks it, `home/live.py` reports every step and every answer, `home/aloud.py` picks the one question that is shown in words, and `web/drawn.js` draws it all ([phase 14](docs/phase14/README.md), [phase 15](docs/phase15/README.md)). The healer that runs there is the nightly one, and it never sees the name of the break.
 
 The first one mirrors a real bug: [Hermes's import tool silently missed users' memories](https://github.com/NousResearch/hermes-agent/issues/7847) after OpenClaw renamed its workspace folder.
 

@@ -30,6 +30,7 @@ from pathlib import Path
 from checks import message, text
 
 from . import copies, demo, healer, own, selves, sprites
+from .aloud import aloud
 from .journal import Journal, now, stamp
 from .limits import Refilled
 
@@ -119,7 +120,7 @@ def run(which: str, journal: Journal, tell) -> bool:
         copies.tell(name, mine, secret.news)
         say(f"Told it the news: {secret.news}")
         broken = pool.submit(reply, name, secret, mine.names()) if secret.ask else None
-        incident = healer.heal(mine, say, name, tell)
+        incident = healer.heal(mine, say, name, aloud(tell, mine, secret.person, by_rule=story != "trip"))
         passed, ours = incident["status"] == "waiting", {}
         if passed and not broken:
             copies.mend(name, incident)

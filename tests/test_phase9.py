@@ -66,6 +66,14 @@ class Price(Copies):
         self.assertNotIn("Selma", json.dumps(before))
         self.assertEqual([p.name for p in self.fleet.folder.iterdir() if p.name.startswith(sprites.TRY)], [])
 
+    def test_one_question_is_shown_with_the_words_of_its_answers(self):
+        for kind, to in (("rename", "Linden Books"), ("update", "Selma")):
+            _, lines = self.practice(kind)
+            said = [(x["who"], x["says"]["to"], x["says"]["asks"], ["".join(p["text"] for p in x["says"]["short"] if p["mark"] is m) for m in (True, False)]) for x in lines if x.get("says")]
+            self.assertEqual(said, [("today", to, "How much is the website?", ["4,200", "… It costs  euros."]),
+                                    (1, to, "How much is the website?", ["", said[1][3][1]])], kind)
+            self.assertIn("I'll explain the price in person.", said[1][3][1])
+
     def test_the_healer_is_not_told_which_break_it_was(self):
         for kind in copies.BREAKS:
             self.practice(kind)

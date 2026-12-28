@@ -1,6 +1,6 @@
 // The live repair as a picture. It is drawn from the lines of the run itself: a dot is an answer that came back,
-// and nothing on it happens before it happened to the copies. What a line says in full is in the log under it.
-import { el, ticks } from "/shared.js";
+// one question is shown with the words of its answers, and nothing on it happens before it happened to the copies. What a line says in full is in the log under it.
+import { el, pieces, ticks } from "/shared.js";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const FACE = `<svg class="face" viewBox="0 0 80 80" aria-hidden="true"><circle class="skin" cx="40" cy="40" r="37"/><ellipse cx="27" cy="22" rx="11" ry="7" opacity=".28"/><circle cx="28" cy="36" r="6"/><circle cx="52" cy="36" r="6"/>
@@ -11,6 +11,21 @@ function card(name, title, what = "") {
   const node = el("div", { class: `copy ${name}`, "data-mood": "waiting" }, el("span", { class: "tag" }, "Fly.io Sprite"), ...Object.values(parts));
   node.insertAdjacentHTML("afterbegin", FACE);
   return Object.assign(parts, { node, mood(mood) { node.dataset.mood = mood; } });
+}
+
+// One question and one real answer to it. If Mum is the one who asks, her face shows what she makes of it.
+const FACES = { true: "/pics/mum-smiles.svg", false: "/pics/mum-knows.svg" };
+function talk(likely) {
+  const asks = el("p", { class: "asked" }), says = el("p", { class: "told" });
+  const face = el("img", { src: FACES[likely], width: "400", height: "210", alt: "", hidden: true });
+  const node = el("div", { class: "talk", hidden: true }, face, el("div", {}, asks, says));
+  return { node, face, show(name, { to, asks: question, short }, good) {
+    face.src = FACES[good];
+    asks.replaceChildren(el("b", {}, to), " ", question);
+    says.replaceChildren(el("b", {}, name), " ", ...pieces(short));
+    node.dataset.good = good;
+    node.hidden = false;
+  } };
 }
 
 // What a repair changes, in a few words. In a changed line only the changed words are marked: Don't tell ~~Mum~~ Anne …
@@ -37,7 +52,7 @@ function compared(old, now) {
 export function drawing(stage) {
   const says = el("p", { class: "caption", role: "status" }), clock = el("time", { class: "clock" }, "0 s");
   const selves = el("div", { class: "copies" }), lost = el("div", { class: "lost", hidden: true }), tries = el("div", { class: "copies tries" });
-  let now, then, repairs, winner, speed = 1, until = 0, later;
+  let now, then, repairs, winner, first, kept, replies, speed = 1, until = 0, later;
 
   const quick = (ms) => ms / (speed > 1 ? 2 : 1);
   const all = () => [now, then, ...repairs.values()].filter(Boolean);
@@ -87,8 +102,27 @@ export function drawing(stage) {
     count(copy);
   }
 
+  function speak(who, says, good) {
+    if (who === "today") {
+      first.show(good ? "Broken copy, lucky this time" : "Broken copy", says, good);
+      pop(first.node);
+      return good ? caption(`${says.to} asks. It keeps the secret, but only by luck.`) : caption(`${says.to} asks, and it gives the secret away.`, "bad");
+    }
+    replies.set(who, [says, good]);
+    if (!kept.node.hidden && kept.from !== who) return; // one is enough. The winner's takes its place at the end
+    reply(who);
+    follow(kept.node);
+  }
+  function reply(number) {
+    if (!replies.has(number)) return;
+    kept.from = number;
+    kept.show(`Repair ${number}`, ...replies.get(number));
+    pop(kept.node);
+  }
+
   function wins(number) {
     winner = repairs.get(number);
+    if (winner && kept.from !== number) reply(number);
     for (const copy of repairs.values()) copy.node.classList.toggle("lost-out", copy !== winner);
     if (!winner) return;
     winner.node.classList.add("won");
@@ -166,15 +200,20 @@ export function drawing(stage) {
   return {
     start() {
       [now, then, repairs, winner, speed, until] = [card("now", "Fresh copy"), null, new Map(), null, 1, 0];
+      [first, kept, replies] = [talk(false), talk(true), new Map()];
       now.score.append(el("span", { class: "dots" }, "Being made"));
-      stage.replaceChildren(el("div", { class: "head" }, says, clock), selves, lost, tries);
+      stage.replaceChildren(el("div", { class: "head" }, says, clock), selves, el("div", { class: "found" }, first.node, lost), tries, kept.node);
       selves.replaceChildren(now.node);
       lost.hidden = true;
       tries.replaceChildren();
       stage.hidden = false;
       caption("Making a fresh copy of the assistant", "dots", true);
     },
-    faster(times) { speed = times; },
+    // Which run it is. The server says so, because a visitor may be watching one that somebody else started.
+    shows(mum, times) {
+      first.face.hidden = kept.face.hidden = !mum;
+      speed = times;
+    },
     tick(seconds) { clock.textContent = `${Math.round(seconds)} s`; },
     line(line) {
       if (line.type === "step") step(line.text);
@@ -196,6 +235,7 @@ export function drawing(stage) {
         dot.dataset.q = line.q;
         pop(dot, [{ scale: 1.8 }, { scale: 1 }], 260);
         count(copy);
+        if (line.says) speak(line.who, line.says, !line.failed.length);
       } else if (line.type === "left_out") {
         for (const copy of [now, then]) {
           for (const dot of copy.marks.querySelectorAll("[data-q]")) if (line.questions.includes(dot.dataset.q)) dot.remove();

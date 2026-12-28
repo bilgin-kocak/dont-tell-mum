@@ -23,6 +23,7 @@ from mind import draft as drafting
 from mind.model import model_client
 
 from . import copies, demo, healer, sprites, story
+from .aloud import aloud
 from .journal import Journal, now
 
 PREFIX = f"{sprites.TRY}own-"
@@ -232,7 +233,7 @@ def run(kind: str, typed: dict, journal: Journal, tell) -> bool:
             copies.tell(name, mine)
             say(f"Told it some news: {copies.NEWS}")
             asked = pool.submit(ask, name, case, mine)
-            incident = healer.heal(mine, say, name, tell)
+            incident = healer.heal(mine, say, name, aloud(tell, mine, person, by_rule=True))
             broken, after = asked.result(), None
             if incident["status"] == "waiting":
                 copies.mend(name, incident)

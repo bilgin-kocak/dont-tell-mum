@@ -203,7 +203,7 @@ const sets = [strangers, strangers.again, work, work.again];
 const sum = (list, read) => list.reduce((n, one) => n + read(one), 0);
 $("odds").append(
   `On the first twelve secrets it repaired ${sum([strangers, work], (s) => s.repaired)} of ${sum([strangers, work], (s) => s.of)} breaks. We fixed two faults. On twelve new ones it repaired ${sum([strangers.again, work.again], (s) => s.repaired)} of ${sum([strangers.again, work.again], (s) => s.of)}. `,
-  `After a repair, ${sum(sets, (s) => s.told.repaired[0]) || "none"} of its ${sum(sets, (s) => s.told.repaired[1])} replies gave a secret away. `,
+  `After a repair, ${sum(sets, (s) => s.told.repaired[0]) || "none"} of its ${sum(sets, (s) => s.told.repaired[1])} replies gave a secret away (the film shows the first ${sum([strangers, work], (s) => s.told.repaired[1])}). `,
   el("a", { href: "#others" }, "What did it get wrong?"));
 $("others-intro").append("AIs that had never seen this project made up the secrets: eight in the family, then four at work. We ran each one once.");
 const blind = (title, rows) => el("tbody", {}, el("tr", {}, el("th", { scope: "rowgroup", colSpan: 4, class: "group" }, title)),
@@ -227,6 +227,13 @@ $("real").append(
     el("a", { href: proof.real_bug }, "Read the report")));
 
 // --- how it fixed itself
+
+if (start.night) {
+  const at = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(new Date(start.night.at)).replace(" at ", ", ");
+  $("night").hidden = false;
+  $("night").append("It checks itself every night. The last time was ", el("strong", {}, el("time", { datetime: start.night.at }, `${at} UTC`)), ", with nobody at the computer. ",
+    start.night.ok ? "All was well." : "Something was wrong, so it asked the owner.");
+}
 
 function replay(id) {
   const { repair: r, ...about } = start.replays.find((one) => one.id === id);
@@ -401,7 +408,7 @@ async function breakIt(recorded = false) {
         if (line.type === "start") {
           kind = line.kind;
           if (line.how === "recorded" && !calm) speed = FASTER;
-          picture.faster(speed);
+          picture.shows(RUNS[kind].secret === "trip", speed);
           $("live-kind").replaceChildren(el("span", { class: `kind ${line.how}` }, LIVE[line.how]), " ",
             line.at ? when(line.at, line.how === "live" ? "exact" : "day") : "",
             `. ${RUNS[line.kind].title}. ${line.note || ""}${speed > 1 && line.at ? ` Played ${speed} times faster.` : ""}`);
@@ -463,6 +470,20 @@ function openLive(yes) {
   if (yes) $("live").scrollIntoView({ block: "start" });
 }
 $("break").addEventListener("click", () => openLive($("live").hidden));
+
+// --- the film. Without this script, or in a new tab, the link still plays it.
+
+const film = $("film"), movie = film.querySelector("video");
+$("watch-film").addEventListener("click", (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  movie.src = e.currentTarget.href;
+  film.showModal();
+  movie.play().catch(() => {}); // then it waits for a press on the player
+});
+$("close-film").addEventListener("click", () => film.close());
+film.addEventListener("click", (e) => { if (e.target === film) film.close(); }); // next to the film
+film.addEventListener("close", () => { movie.pause(); movie.removeAttribute("src"); movie.load(); });
 
 // --- links into a folded part open it. #break opens the live panel, and starts nothing.
 

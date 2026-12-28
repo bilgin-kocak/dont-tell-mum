@@ -499,3 +499,14 @@ A second reader said the page feels like a test report after the headline. The o
 ## 28 December 2026: the button says what it breaks
 
 A second reader trying the page said that "Break one" doesn't say one what, and that the connectors are hard to see at the start. The button now says "Break the assistant and watch it fix itself", and one line under it names Claude and Box. The button at the end of the page and the text for link previews changed with it. Nothing else did.
+
+## 28 December 2026: Phase 15, real words in the live repair
+
+Compared with the strongest other entry, our weakest minute was the live repair: a visitor mostly watched dots. The owner asked for three changes, to be shown before they go live. [Phase 15](docs/phase15/README.md).
+
+- The live repair now shows one question with the real answers to it, from the broken copy and then from the repair that won. The healer asks and decides as before.
+- The first version took the whole sentence with the new time into a short quote and began one with "Hi Selma, thanks for your message." and nothing else. A quote now begins where the reply begins, is longer, and has three dots where words are left out.
+- In one of the first six recordings no words appeared, because the broken copy had kept the secret by luck. Now such an answer is shown too, and called luck.
+- The pictures we took to check it showed a mistake: a visitor who joined somebody else's run got the face for the secret they had picked, not for the one that was running. The server now says which run it is before anything is drawn.
+- The page has a link to the film, and a line with the time and the result of the last nightly check. The checks of 27 and 28 December both started by themselves at 04:23 UTC and found nothing wrong.
+- Another AI had sent a pull request with a film button, a form for volunteers and a paid nightly drill. We took the idea for the button. The form has no results to show yet, and the drill isn't needed to prove that the check runs.
