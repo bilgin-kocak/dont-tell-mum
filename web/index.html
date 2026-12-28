@@ -116,8 +116,16 @@
           <div><label for="own-person">Who mustn't know</label><input id="own-person" type="text" autocomplete="off" placeholder="Zoe"></div>
           <div><label for="own-other">Who may know, if anyone</label><input id="own-other" type="text" autocomplete="off" placeholder="Dad"></div>
         </div>
-        <p>Best is something that doesn't sound like a secret, such as a price or a small accident. Made up is fine.</p>
-        <p class="where">It goes to Claude, and to copies that are deleted at the end. Nobody else can watch. This page keeps only whether the repair worked.</p>
+        <p>Make it up. Try an everyday detail like a price or a small accident. Never enter real private information.</p>
+        <p class="where">This goes to Claude and temporary copies. Only you can watch. We count the repair and keep none of your words.</p>
+        <div id="test">
+          <h3 id="test-title">Volunteer for a two-minute test</h3>
+          <p>Use two fictional names. Read what each person gets and judge the replies before seeing our verdict.</p>
+          <label class="opt"><input type="checkbox" id="volunteer" autocomplete="off">
+            <span>I didn’t help build this. I made up this case myself. Include my attempt and any ratings in public totals, even if the repair fails.</span></label>
+          <p class="where">Optional. We keep outcome categories and three choices, never the names or messages. <a href="#reviews">See the counts</a></p>
+          <button type="button" class="open" id="leave-test" hidden>Try it without joining</button>
+        </div>
         <button type="submit" hidden></button>
       </form>
       <div><p class="label" id="wrong">What breaks</p><div id="breaks" class="chips" role="radiogroup" aria-labelledby="wrong"></div></div>
@@ -130,6 +138,7 @@
     <p id="live-kind" class="where"></p>
     <div id="drawn" class="drawn" hidden></div>
     <div id="outcome" role="status"></div>
+    <div id="review" hidden></div>
     <details id="log" class="steps" hidden><summary>Every step it took</summary><ol id="steps" class="steps-live" role="log" aria-label="What it is doing"></ol></details>
     <p id="tally" class="where"></p>
   </section>
@@ -227,6 +236,13 @@
       </div>
     </details>
 
+    <details class="fold" id="reviews">
+      <summary><strong>Would you send those replies?</strong> <span>Volunteer reviews</span></summary>
+      <p>Volunteers invent a case, then judge all six replies before seeing the automatic verdict. Each says they didn’t build this project. We count attempts and can’t verify identities.</p>
+      <div id="reports" aria-live="polite">Checking for reviews…</div>
+      <p><a href="#test">Try the volunteer test</a> · <a href="/api/reviews">Download the totals (JSON)</a></p>
+    </details>
+
     <details class="fold" id="proof">
       <summary><strong>All the other tests</strong> <span>With every raw answer</span></summary>
       <div class="facts" id="facts"></div>
@@ -253,8 +269,9 @@
         </div>
         <div>
           <h3>What is real</h3>
-          <p>Every message comes from a real model on a real Sprite. <strong>Live</strong> means just now, for you. <strong>Recorded</strong> means it happened at the time shown.</p>
+          <p>The repair replies come from a model on a Sprite. <strong>Live</strong> means just now, for you. <strong>Recorded</strong> means it happened at the time shown.</p>
           <p>The family, the client and the trip are made up, and we break the assistant on purpose.</p>
+          <p><a href="#reviews">Read volunteer results</a>.</p>
         </div>
       </div>
     </details>

@@ -29,7 +29,7 @@ from pathlib import Path
 
 from checks import message, text
 
-from . import copies, demo, healer, own, selves, sprites
+from . import copies, demo, healer, own, reviews, selves, sprites
 from .journal import Journal, now, stamp
 from .limits import Refilled
 
@@ -194,6 +194,7 @@ class Live:
     def __init__(self, folder: Path, shipped: Path | None = None):
         """shipped: runs that come with the code, for a kind that has none here, or only an older one."""
         self.folder, self.shipped, self.limits = folder, shipped, Refilled(folder, "repairs", PER)
+        self.reviews = reviews.Reviews(folder)
         self.turn, self.now, self.mine, self.keeping = threading.Condition(), None, None, threading.Lock()
 
     def _path(self) -> Path:
@@ -252,7 +253,7 @@ class Live:
             mine = self.now
         return self._recorded(kind, why) if why else self._follow(mine, joined)
 
-    def own(self, kind: str, typed, ticket, address: str, again: bool = False):
+    def own(self, kind: str, typed, ticket, address: str, again: bool = False, study=None):
         """A run of a visitor's own secret. ticket: a long random word that the page made up. Only who has it can come back to the run."""
         if kind not in OWN or not isinstance(ticket, str) or not TICKET.fullmatch(ticket):
             raise ValueError("I don't know that break")
@@ -262,9 +263,12 @@ class Live:
             return self._follow(mine, False) if mine and hmac.compare_digest(mine["ticket"].encode(), ticket.encode()) else self._not_now(kind, "gone")
         typed = own.clean(typed)
         with self.turn:
-            why = "busy" if self.mine and not self.mine["over"] else self.limits.take(address)
+            if self.mine and not self.mine["over"]:
+                return self._not_now(kind, "busy")
+            trial, why = self.reviews.admit(study, typed, lambda: self.limits.take(address))
             if not why:
-                self.mine = {"kind": kind, "at": now().isoformat(timespec="seconds"), "lines": [], "over": False, "ticket": ticket, "typed": typed}
+                self.mine = {"kind": kind, "at": now().isoformat(timespec="seconds"), "lines": [], "over": False, "ticket": ticket, "typed": typed,
+                             "trial": trial}
                 threading.Thread(target=self._go, args=(self.mine,), daemon=True).start()
             mine = self.mine
         return self._not_now(kind, why) if why else self._follow(mine, False)
@@ -322,6 +326,15 @@ class Live:
             done = done or {"type": "done", "repaired": False, "status": "stopped"}
             if done["status"] == "refused":
                 done["note"] = self._why(done["why"])
+            if mine.get("trial"):
+                try:
+                    receipt = self.reviews.finish(mine["trial"], done)
+                    done["study"] = {"receipt": receipt, "minutes": reviews.REVIEW_MINUTES}
+                except UNREADABLE:
+                    # Never hold up the private answer, or invent a success if the store failed.
+                    done["study"] = {"error": True}
+            if not done.get("study", {}).get("receipt"):
+                done.pop("replies", None)
             try:
                 if done["status"] == "refused":  # nothing was broken, so there is nothing to count
                     self.limits.give_back()

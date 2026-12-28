@@ -389,5 +389,21 @@ footer p + p { margin-top: .7rem; }
   .dots::after { width: 1.1em; }
 }
 
+/* A visitor can judge their own case before seeing the checks. */
+#test { margin-top: 1rem; padding: 1rem; background: var(--paper); border-left: .25rem solid var(--ink); }
+#own, #review, #reviews { scroll-margin-top: 1rem; }
+#test h3, #review h3, #reports h3 { font-size: 1.4rem; }
+#test .opt { display: flex; gap: .65rem; align-items: flex-start; cursor: pointer; }
+#test input { flex: none; width: 1.3rem; height: 1.3rem; min-height: 0; margin: .15rem 0 0; accent-color: var(--ink); }
+#review form > * + *, #reviews > #reports { margin-top: .7rem; }
+#reports { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem 2rem; }
+#reports > div { border-top: 1px solid var(--rule); padding-top: .75rem; }
+#reports .where, #review blockquote { margin-top: .5rem; }
+#reports th, #reports td { padding-right: .3rem; }
+#review, #reports, #outcome { overflow-wrap: anywhere; }
+#review blockquote { border-top: 1px solid var(--rule); padding-top: .55rem; }
+#review .reply p { font-size: .96rem; }
+#review .reply .where { margin-top: .15rem; }
+
 /* Last, because every font shorthand above resets it. The serif's own digits hang below the line and make times hard to read. */
 h1, h2, h3, .short, .message, blockquote, .badge { font-variant-numeric: lining-nums; }

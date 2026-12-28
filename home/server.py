@@ -2,9 +2,9 @@
 
     python -m home.server
 
-The public side can do four things: ask the three frozen forks for messages, wake them, let a fork try
-to reach Box, and start a repair on a copy made for it (live.py). It never writes to dtm-agent or to
-the three forks, and nothing a visitor types reaches any memory.
+The public page can ask the three frozen forks for messages, wake them, let a fork try to reach
+Box, start a repair on a temporary copy (live.py) and collect optional ratings (reviews.py).
+It never writes to dtm-agent or the three frozen forks.
 """
 
 import ipaddress
@@ -19,7 +19,7 @@ from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import box, demo, healer, live, lock, own, sprites
+from . import box, demo, healer, live, lock, own, reviews, sprites
 from .journal import Journal, now
 from .limits import Limits
 from .live import Live
@@ -168,6 +168,8 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/":
             return self.guard(self.index)
+        if path == "/api/reviews":
+            return self.guard(lambda: self.reply(200, self.site.live.reviews.totals()))
         if path in ("/owner", "/owner/"):
             return self.file(WEB / "owner.html")
         if path == "/owner/state":
@@ -188,7 +190,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/ask":
             return self.guard(lambda: self.stream(site.ask(demo.clean(body), body.get("fresh") is True, self.address())))
         if path == "/api/repair" and str(body.get("kind")).startswith("own-"):
-            return self.guard(lambda: self.stream(site.live.own(body["kind"], body.get("own"), body.get("ticket"), self.address(), body.get("again") is True)))
+            return self.guard(lambda: self.stream(site.live.own(body["kind"], body.get("own"), body.get("ticket"), self.address(),
+                                                               body.get("again") is True, body.get("study"))))
+        if path == "/api/reviews":
+            return self.guard(lambda: self.reply(200, {"ok": site.live.reviews.submit(body) is None}))
         if path == "/api/repair":
             return self.guard(lambda: self.stream(site.live.watch(str(body.get("kind")), self.address(), body.get("recorded") is True, body.get("again") is True)))
         if path == "/api/wake":
@@ -197,6 +202,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.guard(lambda: self.reply(200, site.try_box()))
         if path == "/owner/login":
             return self.guard(lambda: self.login(str(body.get("password", ""))))
+        if path == "/owner/invite":
+            return self.owner(lambda: {"invite": site.live.reviews.invite(), "days": reviews.INVITE_DAYS})
         if path == "/owner/logout":
             site.sessions.end(self.cookie())
             return self.reply(200, {"ok": True}, {"Set-Cookie": f"{COOKIE}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict"})
