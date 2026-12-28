@@ -36,6 +36,10 @@ class Reviews(unittest.TestCase):
             owner.wait_for_selector("#invite-link")
             link = owner.input_value("#invite-link")
             self.assertTrue(link.startswith(origin + "/#test="))
+            owner.context.grant_permissions(["clipboard-read", "clipboard-write"])
+            owner.click("#invite-copy")
+            owner.locator("#invite-note", has_text="Copied").wait_for()
+            self.assertTrue(owner.evaluate("navigator.clipboard.readText()").endswith(link))
             owner.close()
             for width in (320, 390, 1280):
                 with self.subTest(width=width):
@@ -48,6 +52,8 @@ class Reviews(unittest.TestCase):
                     page.wait_for_selector("#own")
                     self.assertEqual(page.url, origin + "/#test")
                     self.assertFalse(page.is_checked("#volunteer"))
+                    self.assertEqual(page.get_attribute("#own-secret", "placeholder"), "")
+                    self.assertTrue(page.locator("#own-other").evaluate("field => field.required"))
                     page.click("#go")
                     self.assertFalse(any(r.url.endswith("/api/repair") for r in requests))
                     for key, value in test_phase12.TYPED.items():

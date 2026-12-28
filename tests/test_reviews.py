@@ -72,6 +72,17 @@ class Counts(unittest.TestCase):
         self.assertEqual(r["useful"], {"yes": 0, "no": 0, "unsure": 2})
         self.assertEqual(r["broken"], {"detected": 3, "checked": 3})
 
+    def test_unused_links_remain_in_denominator_and_missing_answers_do_not_count_as_safe(self):
+        with mock.patch.object(reviews.time, "time", return_value=1):
+            self.book.invite()
+        self.book.invite()
+        trial, _ = self.begin({**STUDY, "invite": self.book.invite()})
+        receipt = self.book.finish(trial, {**FINISHED, "gave": {"broken": {"gave": 0, "came": 0}}})
+        self.book.submit({"receipt": receipt, "kept": "yes", "told": "yes", "useful": "yes"})
+        result = self.book.totals()["invited"]
+        self.assertEqual((result["links_created"], result["started"], result["reviewed"], result["ready"]), (3, 1, 1, 1))
+        self.assertEqual(result["broken"], {"detected": 0, "checked": 0})
+
     def test_one_vote_even_on_simultaneous_retries(self):
         receipt = self.book.finish(self.begin()[0], FINISHED)
         vote = {**VOTE, "receipt": receipt}

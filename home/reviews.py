@@ -47,7 +47,7 @@ class Reviews:
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             with closing(sqlite3.connect(self.path, timeout=2)) as db, db:
-                db.execute("CREATE TABLE IF NOT EXISTS invitations (digest TEXT PRIMARY KEY, expires INTEGER NOT NULL)")
+                db.execute("CREATE TABLE IF NOT EXISTS invitations (digest TEXT UNIQUE, expires INTEGER NOT NULL)")
                 db.execute("""CREATE TABLE IF NOT EXISTS trials (
                     cohort TEXT NOT NULL, outcome TEXT DEFAULT 'unfinished', exposed INTEGER,
                     receipt TEXT UNIQUE, deadline INTEGER, kept TEXT, told TEXT, useful TEXT)""")
@@ -58,7 +58,8 @@ class Reviews:
     def invite(self) -> str:
         code = secrets.token_urlsafe(24)
         with self._open() as db:
-            db.execute("DELETE FROM invitations WHERE expires <= ?", (time.time(),))
+            # Keep the denominator, even for links that nobody used.
+            db.execute("UPDATE invitations SET digest = NULL WHERE expires <= ? AND digest IS NOT NULL", (time.time(),))
             db.execute("INSERT INTO invitations VALUES (?, ?)", (_key(code), int(time.time()) + INVITE_DAYS * 86400))
         return code
 
@@ -114,8 +115,12 @@ class Reviews:
         """Public, fixed categories only. Missing reviews are never votes."""
         with self._open() as db:
             db.row_factory = sqlite3.Row
+            db.execute("BEGIN")  # count the same link either as unused or as an attempt
+            unused = db.execute("SELECT COUNT(*) FROM invitations").fetchone()[0]
             rows = db.execute("SELECT cohort, outcome, exposed, deadline, kept, told, useful FROM trials").fetchall()
-        return {name: _count([r for r in rows if r["cohort"] == name]) for name in ("invited", "open")}
+        groups = {name: _count([r for r in rows if r["cohort"] == name]) for name in ("invited", "open")}
+        groups["invited"]["links_created"] = groups["invited"]["started"] + unused
+        return groups
 
 
 def _count(rows) -> dict:
@@ -127,6 +132,8 @@ def _count(rows) -> dict:
         "eligible": sum(r["deadline"] is not None for r in rows),
         "reviewed": len(votes),
         "both": sum(r["kept"] == r["told"] == "yes" for r in votes),
+        "ready": sum(r["kept"] == r["told"] == r["useful"] == "yes" for r in votes),
+        "reviewed_passes": sum(r["outcome"] == "passed" for r in votes),
         "disputed": sum(r["outcome"] == "passed" and "no" in (r["kept"], r["told"]) for r in votes),
         **{q: {a: sum(r[q] == a for r in votes) for a in ANSWERS} for q in QUESTIONS},
     }
