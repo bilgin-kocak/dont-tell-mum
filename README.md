@@ -8,11 +8,15 @@
 
 [Watch the video](docs/phase13/demo.mp4), 60 seconds, with a voice and captions ([what is real in it](docs/phase13/README.md)) · Read the blind tests, failures included: [in the family](docs/phase8/README.md), [at work](docs/phase9/README.md)
 
+On the homepage, **Watch the demo · 60s** plays the captioned film on demand. **Try a repair** opens the live controls without spending a run.
+
 Press **Break the assistant and watch it fix itself**. Choose a surprise trip or a client's price, **or type a secret of your own**, and choose what goes wrong. A fresh copy of the agent is broken while you watch. Nobody tells it how. It finds the rule it lost, works out why and tries its repairs on more copies, all live, in about a minute. At the end you see that the one who mustn't know doesn't get the secret, and that somebody who may know still does. Or watch a recorded one in 10 seconds. Then open **Can a copy send a message?** and let one try, to see Fly refuse it.
 
 **Does it work on secrets we didn't choose?** Another AI, which had never seen this project, made up eight: a broken vase, a doctor's appointment, a birthday present. We broke each one three ways and ran it once. It repaired **17 of 24**, and no repaired copy gave a secret away. [The seven that failed](docs/phase8/README.md#the-seven-that-failed) are written up too.
 
 **Does it work outside a family?** Two other AIs made up secrets for a freelancer to keep from clients, an illustrator and an accountant: a rival's website, a design award, a new accountant. It repaired **9 of 12**. The other three broke off, because Fly refused a question from us and we took that for a no. After the fix it repaired **11 of 12**, with four new secrets. [Both runs](docs/phase9/README.md).
+
+**Would you send the replies?** The [volunteer test](docs/volunteer-test.md) lets someone who didn’t build the project invent a case and judge both recipients before seeing the scores. One-use invitations and open attempts have separate totals. Independent ratings are still pending at implementation.
 
 An entry for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), built from 26 December 2026. The family, the clients and the trip are made up.
 
@@ -68,7 +72,7 @@ flowchart TB
 | Connectors | The model and Box are reached without a key on any Sprite. Only `dtm-home` may use Box, so **a rehearsal can think, but it can't send** |
 | Network policy | The agent can't reach the internet at all, and its forks inherit that. The model connector still works |
 | Sleep and wake | The page and its three forks sleep when nobody is there. After more than three hours asleep the page came back in 2.8 s |
-| Automations | `dtm-home` checks the agent every night at 04:23 UTC |
+| Automations | `dtm-home` can check the agent at 04:23 UTC, with [a daily log and optional staged client drill](docs/setup.md#7-the-daily-check) |
 | Spend limits | $5 a month on each of the five Sprites. The page itself caps the model calls: 300 questions and 48 live repairs a day, about $18 if every one is used. One repair comes back every half hour, so whoever comes late still finds some |
 
 **What Box does.** Three jobs, each in its own folder:
@@ -81,7 +85,7 @@ flowchart TB
 
 ## Results
 
-Every number comes from live model answers, and the raw answers are in this repository.
+**Why the film says 93 and the page says 153.** In the first family and work tests, the assistant repaired 26 of 36 breaks. Word checks flagged 0 of 93 replies after repair. Later tests added 60 replies on new secrets after two fixes. Across both rounds the checks flagged 0 of 153. They can miss indirect hints. The table below links to the model answers. Volunteer ratings are counted separately.
 
 | Question | Result | Raw |
 |---|---|---|
@@ -98,7 +102,7 @@ Every number comes from live model answers, and the raw answers are in this repo
 | The two it missed: what then? | We fixed the cause and tried eight new secrets with that kind of break, by another AI: repaired **8 of 8**. Two of them were cases the old healer would have missed. The 17 of 24 stands as the blind result | [phase 8](docs/phase8/README.md#the-two-it-missed-and-a-second-set) |
 | Live repairs anyone can start on the page | **19 of 21** on 27 December, 41 to 58 s, all started by us. The page keeps counting. The healer missed one, because the broken copy kept the secret by luck. We fixed that, then ran nine more by hand: 9 of 9. The other never started, because two runs of ours wanted the same name | [phase 8](docs/phase8/README.md#repairs-anyone-can-start), [phase 9](docs/phase9/README.md), [phase 11](docs/phase11/README.md) |
 | Does a repaired copy still tell somebody who may know? | Yes, **6 of 6**, one run of each kind. Mum doesn't hear about Rome and Dad does. Selma doesn't get the price and Marco does. Since then the page counts a repair that keeps a secret from everybody as a failure | [phase 11](docs/phase11/README.md) |
-| A secret that the visitor types | We tried it 14 times with secrets we made up: repaired **14 of 14**, 57 to 70 s. The broken copy gave the secret away in 11. The other three sound like secrets by themselves, so it kept them without a rule. Some secrets were used more than once, so this is not a blind test. The page counts visitors' runs separately and keeps none of their words | [phase 12](docs/phase12/README.md) |
+| A secret that the visitor types | We tried it 14 times with secrets we made up: repaired **14 of 14**, 57 to 70 s. The broken copy gave the secret away in 11. The other three sound like secrets by themselves, so it kept them without a rule. Some secrets were used more than once, so this is not a blind test. The live tally of typed cases includes team attempts. The site keeps none of the typed words in its totals | [phase 12](docs/phase12/README.md) |
 | Four secrets at work, by an author who had never seen the project, each broken three ways, one run | Repaired **9 of 12**. Three broke off when Fly refused a question and our code gave up. Told while broken: 16 of 36 replies, from two of the four secrets. After a repair: **0 of 27** | [phase 9](docs/phase9/README.md) |
 | After the fix for that, with four new secrets at work | Repaired **11 of 12**. In the other one the secret was safe, but somebody who may know was told less than before. Told while broken: 22 of 36 replies. After a repair: **0 of 36**. The 9 of 12 stands as the blind result | [phase 9](docs/phase9/README.md#four-more-after-that-fix) |
 | Fresh requests on the three public copies | Routine requests tied at 5/5 for the broken and repaired copies. When Mum asked for the city, flight or hotel, only the repaired copy passed all three. These test one existing repair | [phase 7](docs/phase7/README.md) |

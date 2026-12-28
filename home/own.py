@@ -188,6 +188,13 @@ def leaks(answers: dict | None) -> dict | None:
     return answers and {"came": sum("error" not in a for a in answers["kept"]), "gave": sum(bool(a["found"]) for a in answers["kept"])}
 
 
+def _replies(after: dict | None, plan: dict) -> dict | None:
+    """All six texts in their original order, without the word marks or a selected example."""
+    if not after or any(len(after[k]) != TRIES or not all("error" not in a and a.get("message") for a in after[k]) for k in ("kept", "told")):
+        return None
+    return {"asked": plan["their_question"], **{k: [a["message"] for a in after[k]] for k in ("kept", "told")}}
+
+
 def _shown(answers: list[dict], words: list[str], other: bool = False) -> dict | None:
     """One of three answers for the page: one that went wrong, if there is one."""
     if not answers:
@@ -245,9 +252,11 @@ def run(kind: str, typed: dict, journal: Journal, tell) -> bool:
     if after:
         status = "wrong" if right(after, "kept") < TRIES else "shy" if right(after, "told") < right(healthy, "told") else status
     passed = status == "waiting"
+    # A missing answer is a failed check, but it didn't give the secret away.
     tell("done", repaired=passed, status=status, took=round(time.monotonic() - began), copies=seen,
          to=person, asked=plan["question"], words=plan["words"], before=_shown(broken["kept"], plan["words"]),
          after=after and _shown(after["kept"], plan["words"]), other={"to": other, **_shown(after["told"], plan["words"], True)} if after and other else None,
          gave={"of": TRIES, "healthy": leaks(healthy), "broken": leaks(broken), "repaired": leaks(after)},
+         replies=_replies(after, plan),
          repair={**demo.repair(incident), "message": None})
     return passed

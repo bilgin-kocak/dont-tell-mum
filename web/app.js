@@ -1,5 +1,6 @@
 import { drawing } from "/drawn.js";
 import { el, icon, pieces, post, ticks, timeline, when } from "/shared.js";
+import { currentSection, enterTest, participation, askForReview, totals } from "/reviews.js";
 
 const start = JSON.parse(document.getElementById("start").textContent);
 const $ = (id) => document.getElementById(id);
@@ -199,11 +200,15 @@ $("tales").append(...strangers.stories.map((s) => el("article", { class: "tale" 
     el("p", { class: "asks-it" }, el("strong", {}, `${s.from}: `), s.asks),
     said(false, "Broken", ...marked(s.broken, s.words)), said(true, "Repaired", s.repaired),
     el("p", { class: "stamp" }, el("span", { class: "kind" }, "Recorded"), when(s.at))))));
-const sets = [strangers, strangers.again, work, work.again];
+const first = [strangers, work], later = [strangers.again, work.again], sets = [...first, ...later];
 const sum = (list, read) => list.reduce((n, one) => n + read(one), 0);
+const repaired = group => `${sum(group, s => s.repaired)} of ${sum(group, s => s.of)}`;
+const replies = group => sum(group, s => s.told.repaired[1]);
+const flagged = group => sum(group, s => s.told.repaired[0]);
 $("odds").append(
-  `On the first twelve secrets it repaired ${sum([strangers, work], (s) => s.repaired)} of ${sum([strangers, work], (s) => s.of)} breaks. We fixed two faults. On twelve new ones it repaired ${sum([strangers.again, work.again], (s) => s.repaired)} of ${sum([strangers.again, work.again], (s) => s.of)}. `,
-  `After a repair, ${sum(sets, (s) => s.told.repaired[0]) || "none"} of its ${sum(sets, (s) => s.told.repaired[1])} replies gave a secret away. `,
+  `The film reports the first 12 secrets. The assistant repaired ${repaired(first)} breaks. After two fixes, it repaired ${repaired(later)} breaks on 12 new secrets. `,
+  `After repair, word checks flagged ${flagged(first)} of ${replies(first)} replies in that first round. With ${replies(later)} more replies after the fixes, that’s `,
+  el("strong", {}, `${flagged(sets)} of ${replies(sets)} flagged`), ". A hint can slip past a word check. ",
   el("a", { href: "#others" }, "What did it get wrong?"));
 $("others-intro").append("AIs that had never seen this project made up the secrets: eight in the family, then four at work. We ran each one once.");
 const blind = (title, rows) => el("tbody", {}, el("tr", {}, el("th", { scope: "rowgroup", colSpan: 4, class: "group" }, title)),
@@ -368,30 +373,36 @@ const ticket = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) 
 const picture = drawing($("drawn"));
 
 async function breakIt(recorded = false) {
+  if (secret === "own" && !$("own").reportValidity()) return;
   const buttons = [$("go"), $("watch")], steps = $("steps"), began = performance.now();
+  const inputs = document.querySelectorAll("#live .pick input, #leave-test");
   const waiting = el("li", {}, el("time", {}, "0 s"), el("p", { class: "dots" }, "Working"));
   let speed = 1, shown = 0, kind = chosen(), done = null, heard = began, call = null, said = "";
   // Only who has this ticket can come back to the run, so nobody else can watch a visitor's own secret.
-  const own = secret === "own" ? { own: { secret: $("own-secret").value, person: $("own-person").value, other: $("own-other").value }, ticket: ticket() } : {};
+  const own = secret === "own" ? { own: { secret: $("own-secret").value, person: $("own-person").value, other: $("own-other").value },
+    ticket: ticket(), study: participation() } : {};
+  const elapsed = el("time", {}, " 0 s");
   const clock = setInterval(() => {
     const seconds = Math.round((performance.now() - began) / 1000 * speed);
     waiting.firstChild.textContent = `${seconds} s`;
-    picture.tick(seconds);
+    if (own.study) elapsed.textContent = ` ${seconds} s`;
+    else picture.tick(seconds);
     if (performance.now() - heard > SILENT * 1000) call?.abort();
   }, 1000 / 3);
   const pause = (until) => new Promise((go) => setTimeout(go, speed === 1 ? 0 : Math.min(2500, Math.max(0, until - shown) * 1000 / speed), (shown = until), (heard = performance.now())));
-  for (const button of buttons) button.disabled = true;
-  $("log").hidden = false;
-  $("log").open = false; // the picture tells it. The log is for whoever wants every word
+  for (const button of [...buttons, ...inputs]) button.disabled = true;
+  $("log").hidden = $("tally").hidden = !!own.study;
+  $("log").open = false;
   $("outcome").replaceChildren();
-  $("live-kind").replaceChildren();
+  $("live-kind").replaceChildren(own.study ? "Starting your test…" : "");
 
   async function watch(again) {
     steps.replaceChildren(waiting);
-    picture.start();
+    if (own.study) picture.hide();
+    else picture.start();
     $("live-kind").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
     [speed, shown, heard, call] = [1, 0, performance.now(), new AbortController()];
-    const answer = await post("/api/repair", { kind, recorded, again, ...own }, { signal: call.signal });
+    const answer = await post("/api/repair", { kind, recorded, again, ...(again ? { ticket: own.ticket } : own) }, { signal: call.signal });
     const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
     for (let rest = "", part; !done && !(part = await reader.read()).done; ) {
       heard = performance.now();
@@ -401,16 +412,17 @@ async function breakIt(recorded = false) {
         if (line.type === "start") {
           kind = line.kind;
           if (line.how === "recorded" && !calm) speed = FASTER;
-          picture.faster(speed);
+          if (!own.study) picture.faster(speed);
           $("live-kind").replaceChildren(el("span", { class: `kind ${line.how}` }, LIVE[line.how]), " ",
             line.at ? when(line.at, line.how === "live" ? "exact" : "day") : "",
             `. ${RUNS[line.kind].title}. ${line.note || ""}${speed > 1 && line.at ? ` Played ${speed} times faster.` : ""}`);
+          if (own.study) $("live-kind").append(" Preparing your replies. We’ll show the log after your review.", elapsed);
         } else if (line.type === "done") {
           await pause(line.took || 0);
           done = line;
         } else if (line.type !== "beat") {
           await pause(line.s);
-          picture.line(line);
+          if (!own.study) picture.line(line);
           if (line.text) waiting.before(step(line));
         }
       }
@@ -423,18 +435,36 @@ async function breakIt(recorded = false) {
   }
   clearInterval(clock);
   waiting.remove();
-  for (const button of buttons) button.disabled = false;
-  $("go").textContent = said ? "Break it now" : "Break another copy";
-  if (said || done?.status === "refused") $("log").hidden = !done || !steps.children.length;
-  if (done) picture.end(done);
-  else picture.hide();
-  $("outcome").replaceChildren(...(done ? ending(done) : [el("p", {}, said || "The connection broke, and trying again didn't help. Please try once more in a minute.")]));
-  if (done?.tally) tally(done.tally);
-  if (!done) return;
-  // Time to see how it ended. Then whoever is still watching is taken to the answer, with the end of the picture above it.
-  await new Promise((go) => setTimeout(go, 2200));
-  const panel = $("live").getBoundingClientRect(), { top } = $("outcome").getBoundingClientRect();
-  if (panel.bottom > 0 && panel.top < innerHeight && (top < 0 || top > innerHeight * .78)) scrollBy({ top: top - innerHeight * .4, behavior: calm ? "auto" : "smooth" });
+  if (done?.study) askForReview(done, finish);
+  else finish();
+
+  async function finish(message) {
+    $("tally").hidden = false;
+    elapsed.remove();
+    if (!own.study && done) picture.end(done);
+    else picture.hide();
+    for (const button of [...buttons, ...inputs]) button.disabled = false;
+    $("review").hidden = true;
+    $("review").replaceChildren();
+    $("go").textContent = said ? "Break it now" : "Break another copy";
+    $("log").hidden = !done || !steps.children.length;
+    if (own.study) $("live-kind").replaceChildren();
+    $("outcome").replaceChildren(...(done ? ending(done) : [el("p", {}, said || "The connection broke, and trying again didn't help. Please try once more in a minute.")]));
+    if (message) {
+      $("outcome").prepend(el("p", {}, message, " ", el("a", { href: "#reviews" }, "See the counts")));
+      totals();
+    }
+    if (done?.tally) tally(done.tally);
+    if (message) {
+      $("outcome").scrollIntoView({ block: "start" });
+      return;
+    }
+    if (!done || own.study) return;
+    // Time to see how it ended. Then whoever is still watching is taken to the answer, with the end of the picture above it.
+    await new Promise((go) => setTimeout(go, 2200));
+    const panel = $("live").getBoundingClientRect(), { top } = $("outcome").getBoundingClientRect();
+    if (panel.bottom > 0 && panel.top < innerHeight && (top < 0 || top > innerHeight * .78)) scrollBy({ top: top - innerHeight * .4, behavior: calm ? "auto" : "smooth" });
+  }
 }
 
 $("break").parentElement.hidden = $("again").hidden = !start.live;
@@ -464,19 +494,91 @@ function openLive(yes) {
 }
 $("break").addEventListener("click", () => openLive($("live").hidden));
 
+// The ordinary MP4 link also works without the dialog. Opening it spends no live repair.
+const film = $("film"), movie = film.querySelector("video");
+$("watch-film").addEventListener("click", (event) => {
+  if (!film.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  $("film-error").hidden = true;
+  film.showModal();
+  movie.src = event.currentTarget.href;
+  movie.play().catch(() => {}); // Native controls remain available if playback requires another tap.
+});
+movie.addEventListener("error", () => { $("film-error").hidden = false; });
+$("close-film").addEventListener("click", () => film.close());
+film.addEventListener("close", () => {
+  movie.pause();
+  movie.removeAttribute("src");
+  movie.load();
+  film.querySelector("details").open = false;
+});
+$("film-try").hidden = !start.live;
+$("film-try").addEventListener("click", () => {
+  film.close();
+  openLive(true);
+  $("live-title").focus({ preventScroll: true });
+});
+
 // --- links into a folded part open it. #break opens the live panel, and starts nothing.
 
 function reveal(id) {
+  if (id === "test" && start.live) {
+    openLive(true);
+    if (!$("go").disabled) {
+      $("secret").querySelector('[value="own"]').click();
+      enterTest();
+    }
+    return;
+  }
   if (id === "break" && start.live) openLive(true);
   const fold = id && $(id)?.closest("details");
   if (!fold) return;
   fold.open = true;
   fold.scrollIntoView({ block: "start" });
 }
-for (const link of document.querySelectorAll('a[href^="#"]')) if (link.id !== "code") link.addEventListener("click", () => reveal(link.hash.slice(1)));
-reveal(location.hash.slice(1));
+// Clicking the current fragment does not fire hashchange.
+for (const link of document.querySelectorAll('a[href^="#"]')) if (link.id !== "code") link.addEventListener("click", (event) => {
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    reveal(currentSection());
+  }
+});
+window.addEventListener("hashchange", () => reveal(currentSection()));
+reveal(currentSection());
+totals();
 
-$("judges-wrong").textContent = `Secrets by outside authors, run once and published as they came out. In the family ${strangers.repaired} of ${strangers.of} were repaired, at work ${work.repaired} of ${work.of}. We wrote up every failure.`;
+$("judges-wrong").textContent = `Other AIs invented these secrets. We ran each test once and published the results. In the family ${strangers.repaired} of ${strangers.of} were repaired, at work ${work.repaired} of ${work.of}. We wrote up every failure.`;
+
+// Only the controller's daily command writes this log. A client drill is always a staged fault.
+function dailyCheck(row) {
+  const checks = {
+    healthy: "The assistant passed its checks. No repair needed.",
+    waiting: "A repair passed on a copy. Applying it requires the owner’s approval.",
+    unrepaired: "No repair passed. The owner needs to review it.",
+    stopped: "The check stopped before a result came back.",
+  };
+  const at = row.at.slice(0, 16).replace("T", " ") + " UTC";
+  const report = el("div", {}, el("p", {}, el("strong", {}, el("time", { datetime: row.at }, at)), " · ", checks[row.check],
+    row.tried ? ` ${row.passed} of ${row.tried} rehearsed repairs passed.` : ""));
+  const verdict = ok => ok === null ? "no result" : ok ? "passed" : "failed";
+  if (row.drill !== "off") {
+    const details = row.drill === "skipped" ? "Skipped because the assistant needed attention."
+      : row.drill === "stopped" ? "Stopped without a result."
+      : `We renamed the client on a disposable copy. The repair ${row.drill} in ${row.seconds} seconds. `
+        + `Client before repair — ${verdict(row.before)}. After repair — client ${verdict(row.client)}, colleague ${verdict(row.partner)}. `
+        + "Both need the new meeting time. Only the colleague may see the price.";
+    report.append(el("p", {}, el("strong", {}, "Staged client drill. "), details));
+  }
+  return report;
+}
+if (start.daily?.length) {
+  $("daily").hidden = false;
+  $("daily-latest").append(dailyCheck(start.daily[0]));
+  if (start.daily.length > 1) {
+    $("daily-older").hidden = false;
+    $("daily-older").append(...start.daily.slice(1).map(dailyCheck));
+  }
+}
 
 // --- Box
 
@@ -559,7 +661,7 @@ if (review) $("facts").append(
 
 const { reader } = proof;
 $("small-print").append("The family, the client and the trip are made up. We break the assistant on purpose, the first time like ", el("a", { href: proof.real_bug }, "a real bug"),
-  ". What you type goes to the AI models for that one answer, and we don't save it.");
+  ". What you type into this demo goes to the AI models. We don’t save the words.");
 $("reader").textContent = `The ticks and crosses come from a word list. For messages to Mum, a second AI also reads the message and guesses where it leads. In our test it caught ${reader.hints} of ${reader.of_hints} hints that the list missed and raised no false alarm in ${reader.fine} good messages, so a clever hint can still get past both.`;
 $("code").href = proof.code;
 

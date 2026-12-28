@@ -100,11 +100,23 @@ Only `http` may be public. `setup` is where the owner chooses a password, and Fl
 
 A visitor gets 60 questions and 3 repairs a day. After that the page shows recordings and says so. Put 0 in `REPAIRS_PER_DAY` to show recordings only.
 
+The homepage plays the existing `docs/phase13/demo.mp4` at `/demo.mp4`. Keep that file in the controller checkout. Check that the link plays and seeks, then open **Try a repair**. Opening the panel spends no repair. For volunteer testing, see [the invitation and reporting instructions](volunteer-test.md). The controller needs a writable, persistent `DTM_DATA/public` directory. Keep that directory out of the web root.
+
 ## 7. The daily check
 
+For a **new** installation, schedule the command at 04:23 UTC.
+
 ```bash
-fly sprites exec -o ORG -s dtm-home -- sh -c "sprite-env automation create daily-heal --cron '23 4 * * *' --exec -- /bin/sh -lc 'cd /home/sprite/dont-tell-mum && .venv/bin/python -m home heal'"
+fly sprites exec -o ORG -s dtm-home -- sh -c "sprite-env automation create daily-heal --cron '23 4 * * *' --exec -- /bin/sh -lc 'cd /home/sprite/dont-tell-mum && .venv/bin/python -m scripts.nightly'"
 ```
+
+If `daily-heal` is already scheduled, change its existing command from `home heal` to `scripts.nightly` when you deploy. Keep one schedule. The older command continues to work privately. A code update by itself leaves existing automations unchanged.
+
+The daily command uses the same lock and check as `heal`. It can save a healthy checkpoint or prepare a repair for the owner. It cannot approve repairs or send a message. **For judges** shows up to seven runs with UTC start times, counts of rehearsals, and their outcomes. A missing log leaves that section hidden. An unreadable log is preserved for the owner to inspect. No public request starts this command.
+
+**Optional staged drill.** To demonstrate a repair even on a healthy night, change the scheduled command to `.venv/bin/python -m scripts.nightly --drill`. This adds one paid repair on a disposable copy when the usual check succeeds. Budget roughly $0.15–0.30 per drill, separate from the visitor allowance. The copy renames a fictional client and learns a new meeting time. Only her colleague should hear the price. The log shows whether each draft passed and whether the initial client draft was already correct. It includes failed attempts. Remove `--drill` to stop the extra work.
+
+To show a real overnight run, let the scheduler start it and cross-check the UTC time against the Fly automation history. The public log records executions of the command. A manual invocation can also create a row, so the log alone cannot establish who started it. Avoid running the command manually on the judging installation. An interrupted process may leave no row.
 
 ## Later changes
 

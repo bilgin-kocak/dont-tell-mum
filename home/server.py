@@ -2,9 +2,9 @@
 
     python -m home.server
 
-The public side can do four things: ask the three frozen forks for messages, wake them, let a fork try
-to reach Box, and start a repair on a copy made for it (live.py). It never writes to dtm-agent or to
-the three forks, and nothing a visitor types reaches any memory.
+The public page can ask the three frozen forks for messages, wake them, let a fork try to reach
+Box, start a repair on a temporary copy (live.py) and collect optional ratings (reviews.py).
+It never writes to dtm-agent or the three frozen forks.
 """
 
 import ipaddress
@@ -19,7 +19,7 @@ from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import box, demo, healer, live, lock, own, sprites
+from . import box, demo, healer, live, lock, nightly, own, reviews, sprites
 from .journal import Journal, now
 from .limits import Limits
 from .live import Live
@@ -27,11 +27,12 @@ from .owner import Office
 from .password import Sessions
 
 WEB = Path(__file__).parent.parent / "web"
+FILM = WEB.parent / "docs" / "phase13" / "demo.mp4"
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png"}
 SAFE = {
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; "
-                               "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+                               "connect-src 'self'; media-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin",
 }
 COOKIE = "__Host-dtm-owner"
@@ -74,6 +75,7 @@ class Site:
             "people": list(demo.PEOPLE), "pickups": demo.PICKUPS, "first": first, "news": demo.NEWS, "old": demo.OLD,
             "max": demo.MAX_TEXT, "name": own.MAX_NAME, "frozen_at": shown["at"], "selves": shown["selves"], "repair": shown["repair"]["id"],
             "proof": self.proof, "replays": self.replays, "strangers": self.strangers, "live": self.live.tally(),
+            "daily": nightly.history(self.journal),
             "answers": [_shown(a, "recorded") for a in shown["recorded"][demo.key(first)].values()],
         }
 
@@ -168,6 +170,10 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/":
             return self.guard(self.index)
+        if path == "/demo.mp4":
+            return self.guard(self.film)
+        if path == "/api/reviews":
+            return self.guard(lambda: self.reply(200, self.site.live.reviews.totals()))
         if path in ("/owner", "/owner/"):
             return self.file(WEB / "owner.html")
         if path == "/owner/state":
@@ -188,7 +194,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/ask":
             return self.guard(lambda: self.stream(site.ask(demo.clean(body), body.get("fresh") is True, self.address())))
         if path == "/api/repair" and str(body.get("kind")).startswith("own-"):
-            return self.guard(lambda: self.stream(site.live.own(body["kind"], body.get("own"), body.get("ticket"), self.address(), body.get("again") is True)))
+            return self.guard(lambda: self.stream(site.live.own(body["kind"], body.get("own"), body.get("ticket"), self.address(),
+                                                               body.get("again") is True, body.get("study"))))
+        if path == "/api/reviews":
+            return self.guard(lambda: self.reply(200, {"ok": site.live.reviews.submit(body) is None}))
         if path == "/api/repair":
             return self.guard(lambda: self.stream(site.live.watch(str(body.get("kind")), self.address(), body.get("recorded") is True, body.get("again") is True)))
         if path == "/api/wake":
@@ -197,6 +206,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.guard(lambda: self.reply(200, site.try_box()))
         if path == "/owner/login":
             return self.guard(lambda: self.login(str(body.get("password", ""))))
+        if path == "/owner/invite":
+            return self.owner(lambda: {"invite": site.live.reviews.invite(), "days": reviews.INVITE_DAYS})
         if path == "/owner/logout":
             site.sessions.end(self.cookie())
             return self.reply(200, {"ok": True}, {"Set-Cookie": f"{COOKIE}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict"})
@@ -281,6 +292,37 @@ class Handler(BaseHTTPRequestHandler):
         start = json.dumps(self.site.start(), ensure_ascii=False).replace("<", "\\u003c")
         page = (WEB / "index.html").read_text(encoding="utf-8").replace("{{start}}", start)
         self.send(200, page.encode(), TYPES[".html"], {"Cache-Control": "no-cache"})
+
+    def film(self) -> None:
+        """Serve one checked-in MP4. Mobile browsers seek with single byte ranges."""
+        if not FILM.is_file():
+            return self.reply(404, {"error": "film unavailable"})
+        with FILM.open("rb") as movie:
+            size = os.fstat(movie.fileno()).st_size
+            first, last, status = 0, size - 1, 200
+            headers = {"Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Cache-Control": "no-cache"}
+            # Ignore other units and multipart requests. A normal GET is a valid fallback.
+            requested = re.fullmatch(r"bytes=([0-9]{0,20})-([0-9]{0,20})", self.headers.get("Range", ""))
+            if requested and self.command == "GET":
+                start, end = requested.groups()
+                if start:
+                    first = int(start)
+                    if end:
+                        last = min(last, int(end))
+                else:
+                    first = max(0, size - int(end or 0))
+                if first > last:
+                    return self.send(416, b"", "video/mp4", {"Content-Range": f"bytes */{size}", "Accept-Ranges": "bytes"})
+                status = 206
+                headers["Content-Range"] = f"bytes {first}-{last}/{size}"
+            remaining = last - first + 1
+            self.head(status, {**headers, "Content-Length": str(remaining)})
+            if self.command == "HEAD":
+                return
+            movie.seek(first)
+            while remaining and (part := movie.read(min(remaining, 64 * 1024))):
+                self.wfile.write(part)
+                remaining -= len(part)
 
     def file(self, path: Path, cache: str = "no-cache") -> None:
         self.send(200, path.read_bytes(), TYPES[path.suffix], {"Cache-Control": cache})

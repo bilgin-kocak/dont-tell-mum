@@ -14,6 +14,8 @@ The older videos were tours of a page. This one is a story: a broken vase, a ren
 | Selma and Marco | A real repair earlier that day, marked **Recorded** in the film. It is in [`runs.json`](runs.json) under `price`. Their answers are shortened there to the meeting, the price and one quote |
 | 26 of 36 repaired, 0 of 93 replies leaked | The two blind first runs: 17 of 24 and 0 of 66 in [phase 8](../phase8/README.md), 9 of 12 and 0 of 27 in [phase 9](../phase9/README.md). The better results after our fixes aren't counted |
 
+The homepage plays this same file. Its results section also counts later tests with new secrets, after two fixes. Those added 24 family replies and 36 client replies after repair. The word checks flagged 0 of the first 93 and 0 of the next 60, or 0 of 153 combined. They can miss hints. The 26 of 36 figure in the film counts breaks repaired on the first run. It measures something different from replies checked for leaks.
+
 The vase, the family and Mum's last message are made up.
 
 ## What we decided
