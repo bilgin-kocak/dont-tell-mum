@@ -511,3 +511,11 @@ Compared with the strongest other entry, our weakest minute was the live repair:
 - The page has a link to the film, and a line with the time and the result of the last nightly check. The checks of 27 and 28 December both started by themselves at 04:23 UTC and found nothing wrong.
 - Another AI had sent a pull request with a film button, a form for volunteers and a paid nightly drill. We took the idea for the button. The form has no results to show yet, and the drill isn't needed to prove that the check runs.
 - The owner saw the pictures and said yes. It went live at 15:33 UTC. The first live repair on the new page showed its words after 12 s and was done after 52 s. The film plays from the page, and the search for keys found none in the repository or on the five Sprites.
+
+### Later that day: two smaller texts
+
+Another AI judged twelve entries for us, ours among them. About our live repair it said that it is "heavy on text and scores", and that the break "Mum becomes Anne" takes a moment to understand. The owner asked for both to be changed and shown before they go live.
+
+- The break is now called "Mum gets a new name", with the line "The phone now calls Mum “Anne”, but the rule still says “Mum”." In the picture she is "Anne (Mum)". The one about the client changed the same way.
+- While the copies answer, their cards say in words what they do: "Tells the secret", "Keeps the secret". Before, they counted leaks and right answers. A repair still gets its number, such as "12 of 12 right", when all its answers are in. Every other number is in the steps under the picture.
+- A repair that was cut off in the middle now says "Not finished". It would have said "Asking" for ever.

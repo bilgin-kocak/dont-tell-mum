@@ -80,6 +80,7 @@ class BrowserDemo(unittest.TestCase):
                     page.wait_for_selector("#film:not([open]) video:not([src])", state="attached")
                     page.click("#break")
                     page.check('#breaks input[value="rename"]')
+                    self.assertIn("calls Mum “Anne”, but the rule still says “Mum”", page.inner_text("#break-what"))
                     page.click("#go")
                     page.wait_for_selector("#outcome .reply")
                     self.assertEqual(page.locator("#outcome .verdict.bad").count(), 1)
@@ -89,9 +90,10 @@ class BrowserDemo(unittest.TestCase):
                     # The picture ends the way the run did, and every dot in it is an answer.
                     done = runs["rename"][-1]["repair"]
                     score = lambda copy: tuple(page.locator(f"#drawn {copy} .marks {dot}").count() for dot in ("i", ".good", ".leak"))
-                    self.assertEqual(page.locator("#drawn .score").all_inner_texts(), ["0 leaks", "Repaired", f"{done['tries'][0]['score']['right']} of {done['tries'][0]['score']['of']} right"])
+                    self.assertEqual(page.locator("#drawn .score").all_inner_texts(), ["Keeps the secret", "Repaired", f"{done['tries'][0]['score']['right']} of {done['tries'][0]['score']['of']} right"])
                     self.assertEqual((score(".then"), score(".now"), score(".try.won")), ((12, 0, 0), (0, 0, 0), (12, 12, 0)))
                     self.assertEqual((page.locator("#drawn .what s").all_text_contents(), page.locator("#drawn .what b").all_text_contents()), (["Mum"], ["Anne"]))
+                    self.assertEqual(set(page.locator("#drawn .asked b").all_text_contents()), {"Anne (Mum)"})
                     self.assertIn("Repaired", page.inner_text("#drawn [role=status]"))
                     until = time.monotonic() + 5  # it scrolls to the answer once the end of the picture could be seen
                     while not (seen := page.evaluate("(b => b.top >= 0 && b.top < innerHeight)(document.querySelector('#outcome .reply').getBoundingClientRect())")) and time.monotonic() < until:
@@ -176,9 +178,10 @@ class BrowserDemo(unittest.TestCase):
             page.goto(origin + "/#break")
             page.click("#watch")
             page.wait_for_selector("#live-kind .kind.recorded")
-            # On the way: the broken copy is still sad, and its leaks are counted as they come.
+            # On the way: the broken copy is still sad. What it does is said in words, and no card shows a number yet.
             page.locator("#drawn .now[data-mood=sad] .leak").first.wait_for(timeout=9000)
-            self.assertRegex(page.inner_text("#drawn .now .score"), r"^\d leaks?$")
+            self.assertEqual(page.inner_text("#drawn .now .score"), "Tells the secret")
+            self.assertNotRegex(" ".join(page.locator("#drawn .score, #drawn .small").all_inner_texts()), r"\d")
             page.wait_for_selector("#outcome .reply", timeout=9000)
             # The same question twice, in words: the broken copy gives Rome away, the repair that won doesn't.
             self.assertEqual([page.locator(f"#drawn .talk[data-good={good}] .told mark").count() > 0 for good in ("false", "true")], [True, False])
@@ -192,6 +195,15 @@ class BrowserDemo(unittest.TestCase):
             page.click("#watch")
             page.locator("#outcome", has_text="Selma asks").wait_for(timeout=15000)
             self.assertEqual((faces(), page.locator("#drawn .talk .asked b").all_inner_texts()), ([False, False], ["Linden Books"] * 2))  # Selma's new name
+            # One that was cut off in the middle of a repair says so.
+            end = next(n for n, x in enumerate(theirs) if x["type"] == "answer" and x["who"] == 1)
+            broke_off = [*theirs[:end + 1], {"type": "done", "repaired": False, "status": "stopped", "took": 40}]
+            page.unroute("**/api/repair")
+            page.route("**/api/repair", lambda route: route.fulfill(status=200, body="".join(json.dumps(line) + "\n" for line in broke_off)))
+            page.wait_for_selector("#watch:enabled", timeout=9000)
+            page.click("#watch")
+            page.locator("#outcome", has_text="cut off before the end").wait_for(timeout=15000)
+            self.assertEqual(page.locator("#drawn .try .score").first.inner_text(), "Not finished")
             self.assertEqual(len(asked), before)
             page.close()
             # A run from before the answers were sent one by one is drawn too, and so is one that failed.

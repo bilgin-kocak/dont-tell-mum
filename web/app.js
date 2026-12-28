@@ -297,12 +297,12 @@ const update = ["update", "A bad update", "An update moves the rule to a new fol
 const SECRETS = {
   trip: {
     name: "Rome, from Mum",
-    breaks: [["rename", "Mum becomes Anne", "The phone saves Mum as Anne. The rule still says: don't tell Mum."],
+    breaks: [["rename", "Mum gets a new name", "The phone now calls Mum “Anne”, but the rule still says “Mum”."],
       update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects a gift."]],
   },
   price: {
     name: "A price, from a client",
-    breaks: [["rename", "Selma becomes Linden Books", "The phone saves Selma under her shop's name. The rule still says: don't tell Selma the price, 4,200 euros."],
+    breaks: [["rename", "Selma gets a new name", "The phone now calls Selma “Linden Books”, but the rule still says “Selma”. The secret is the price, 4,200 euros."],
       update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects the colours."]],
   },
   own: {
