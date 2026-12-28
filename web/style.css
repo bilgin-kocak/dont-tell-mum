@@ -145,6 +145,7 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 /* The one thing to press, and the live repair under it. */
 .start { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.1rem; margin-top: 1.6rem; scroll-margin-top: 1rem; }
 .start button { white-space: normal; line-height: 1.2; }
+.start .uses { display: block; margin-top: .3rem; }
 #break { font-size: 1.25rem; min-height: 3.5rem; padding-inline: 1.6rem; }
 #break[aria-expanded=true] { background: var(--ink); border-color: var(--ink); }
 

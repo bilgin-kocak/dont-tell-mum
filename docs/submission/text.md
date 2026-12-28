@@ -26,7 +26,7 @@ The form asks for the link to your post, so post first. Read again on 27 Decembe
 
 **Is there anything else you'd like the judges to know?** (optional)
 
-> Start with “Break one and watch it fix itself”. It's live, takes about a minute and needs no sign-in. Pick “A price, from a client” and “Selma becomes Linden Books”. A fresh Sprite fork is broken and isn't told how. You see it find the lost rule and test repairs on more forks, and every dot is one real answer. At the end the client asks for the price and doesn't get it. The programmer on the same job asks and does.
+> Start with “Break the assistant and watch it fix itself”. It's live, takes about a minute and needs no sign-in. Pick “A price, from a client” and “Selma becomes Linden Books”. A fresh Sprite fork is broken and isn't told how. You see it find the lost rule and test repairs on more forks, and every dot is one real answer. At the end the client asks for the price and doesn't get it. The programmer on the same job asks and does.
 >
 > Then pick “Your own” and type a secret yourself. A price or a small accident shows the most. Visitors share 48 live repairs a day. After that the page shows a recorded one, and says so.
 >

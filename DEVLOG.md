@@ -495,3 +495,7 @@ A second reader said the page feels like a test report after the headline. The o
 - The two big numbers became three real stories from the blind tests: a vase, a cat and a lost mailing list. `scripts/strangers.py` takes the words from the raw answers and stops if nobody said them. The three went well, so the full count stands under them: 26 of 36 breaks on the first twelve secrets, 19 of 20 on twelve new ones after we fixed two faults, and a link to what went wrong.
 - Of 153 replies after a repair, none gave a secret away. The page said 93 before, because it counted only the first twelve secrets.
 - The clock times in the notes now stand on the line. A later rule had switched that off.
+
+## 28 December 2026: the button says what it breaks
+
+A second reader trying the page said that "Break one" doesn't say one what, and that the connectors are hard to see at the start. The button now says "Break the assistant and watch it fix itself", and one line under it names Claude and Box. The button at the end of the page and the text for link previews changed with it. Nothing else did.
