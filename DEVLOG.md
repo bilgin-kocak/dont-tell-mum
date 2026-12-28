@@ -531,3 +531,5 @@ Another AI compared us with the other entries again and sent [pull request 5](ht
 - Its new first line said that Mum was renamed. The picture shows an answer from after a bad update, so the line stayed as it was.
 - Going through it as a reader showed four ways to lose somebody's answer: a reload, a secret that can't be tried, a run that breaks off, and friends on one network. All four are fixed and tested.
 - A visitor who starts two repairs in a minute was told "You've started three today". Now it says two in a minute.
+- The owner saw the pictures and said yes. It went live at 20:52 UTC. The page has no errors on a phone or a computer, and the red button is where it was. The search for keys found none in the repository or on the five Sprites.
+- One run with the real assistant, started on the server and not counted: repaired after 65 seconds, all six replies there. The broken copy had kept that secret by itself, so it stopped no leak. The words are in [phase 16](docs/phase16/README.md#checked).
