@@ -412,3 +412,14 @@ footer p + p { margin-top: .7rem; }
 
 /* Last, because every font shorthand above resets it. The serif's own digits hang below the line and make times hard to read. */
 h1, h2, h3, .short, .message, blockquote, .badge { font-variant-numeric: lining-nums; }
+
+/* The invitation opens a separate, unscored reading of one volunteer's case. */
+.volunteer { max-width: 46rem; padding-block: 2rem; overflow-wrap: anywhere; }
+.volunteer h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); }
+.volunteer #notice:not(:empty), .volunteer #home { display: block; margin-top: 1rem; }
+.volunteer .consent { display: flex; gap: .6rem; align-items: baseline; cursor: pointer; }
+.consent input { flex: none; width: 1.1rem; height: 1.1rem; accent-color: var(--ink); }
+.volunteer button { white-space: normal; }
+#drafts section, #ratings fieldset { margin-top: 1.4rem; min-width: 0; }
+#drafts ol { padding-left: 1.4rem; }
+#drafts li { margin-top: .5rem; padding: .65rem .85rem; background: var(--paper); white-space: pre-wrap; border-radius: .5rem; }

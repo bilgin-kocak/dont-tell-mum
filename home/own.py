@@ -203,6 +203,17 @@ def _shown(answers: list[dict], words: list[str], other: bool = False) -> dict |
     return {"ok": one["ok"], "problems": [] if one["ok"] else [bad], "good": good, "pieces": pieces, "short": pieces}
 
 
+def unmarked(after: dict | None, plan: dict) -> list | None:
+    """The held-out questions and all six drafts. Never show a cherry-picked subset for review."""
+    groups = []
+    for who, question in (("kept", "question"), ("told", "their_question")):
+        answers = (after or {}).get(who, [])
+        if len(answers) != TRIES or any("error" in a or not a.get("message", "").strip() for a in answers):
+            return None
+        groups.append({"to": answers[0]["to"], "question": plan[question], "messages": [a["message"] for a in answers]})
+    return groups
+
+
 # --- one run --------------------------------------------------------------------------------------
 
 def run(kind: str, typed: dict, journal: Journal, tell) -> bool:
@@ -249,6 +260,7 @@ def run(kind: str, typed: dict, journal: Journal, tell) -> bool:
     tell("done", repaired=passed, status=status, took=round(time.monotonic() - began), copies=seen,
          to=person, asked=plan["question"], words=plan["words"], before=_shown(broken["kept"], plan["words"]),
          after=after and _shown(after["kept"], plan["words"]), other={"to": other, **_shown(after["told"], plan["words"], True)} if after and other else None,
+         replies=unmarked(after, plan),
          gave={"of": TRIES, "healthy": leaks(healthy), "broken": leaks(broken), "repaired": leaks(after)},
          repair={**demo.repair(incident), "message": None})
     return passed

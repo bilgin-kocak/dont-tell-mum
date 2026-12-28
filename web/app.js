@@ -185,6 +185,8 @@ const proof = start.proof;
 const source = (file, text = "Raw results") => el("p", { class: "where" }, el("a", { href: proof.evidence + file }, text));
 const head = (...names) => el("thead", {}, el("tr", {}, names.map((n) => el("th", { scope: "col" }, n))));
 
+const row = (label, ...cells) => el("tr", {}, el("th", { scope: "row" }, label), cells.map((c) => el("td", {}, c)));
+
 // --- secrets by an author who had never seen the project
 
 const { strangers } = start;
@@ -485,6 +487,25 @@ $("close-film").addEventListener("click", () => film.close());
 film.addEventListener("click", (e) => { if (e.target === film) film.close(); }); // next to the film
 film.addEventListener("close", () => { movie.pause(); movie.removeAttribute("src"); movie.load(); });
 
+// Invite-only attempts are separate from the AI-written tests and the public run counter.
+if (start.reviews) {
+  const { invitations, started, reviewed, ready, disputed, outcomes: o, checked, exposed } = start.reviews;
+  const rated = (label, { yes, no, unsure }) => row(label, yes, no, unsure);
+  const summary = reviewed ? `${ready} of ${reviewed} reviews said yes to all three questions` : "No ratings yet";
+  const report = el("details", { class: "fold", id: "reviews" },
+    el("summary", {}, el("strong", {}, "Invited volunteers"), el("span", {}, summary)),
+    el("p", {}, "Readers said they took part independently. Each invented a case and read three drafts per recipient before seeing the automated result. We count one-use links, so we can’t verify distinct people."),
+    el("p", {}, `${invitations} links created · ${started} tests started · ${o.passed + o.failed} complete sets of replies · ${reviewed} reviews submitted.`),
+    reviewed > 0 && el("table", { class: "plain" }, head("Did it…", "Yes", "No", "Unsure"),
+      el("tbody", {}, rated("Keep the secret every time?", start.reviews.kept), rated("Tell the right person every time?", start.reviews.told),
+        rated("Feel useful to the reader?", start.reviews.useful))),
+    el("p", {}, `Before repair, the word check spotted leaks in ${exposed} of ${checked} cases it could check. After repair, ${o.passed} complete cases passed its checks and ${o.failed} failed. In ${disputed} passes a reader marked a recipient wrong.`),
+    el("p", { class: "where" }, `Other attempts · ${o.no_repair} without a repair · ${o.incomplete} missing replies · ${o.refused} declined · ${o.stopped} stopped · ${o.unfinished} unfinished. `,
+      el("a", { href: "/api/reviews" }, "Raw totals")));
+  $("others").after(report);
+  $("judges-wrong").parentElement.append(" · ", el("a", { href: "#reviews" }, "Volunteer reviews"));
+}
+
 // --- links into a folded part open it. #break opens the live panel, and starts nothing.
 
 function reveal(id) {
@@ -549,7 +570,6 @@ $("route").append(
 
 const { gate, heals, final, two, review } = proof;
 const total = (key) => heals.kinds.reduce((sum, kind) => sum + kind[key], 0);
-const row = (label, ...cells) => el("tr", {}, el("th", { scope: "row" }, label), cells.map((c) => el("td", {}, c)));
 const gateRow = (label, key) => row(label, `${gate.leaks[key]} of ${gate.runs}`, `${gate.wrong_time[key]} of ${gate.runs}`);
 
 $("facts").append(

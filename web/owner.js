@@ -178,3 +178,30 @@ $("chat").addEventListener("submit", async (e) => {
 });
 
 refresh();
+
+const link = $("invite-link");
+$("invite").addEventListener("click", async () => {
+  $("invite").disabled = true;
+  link.hidden = $("invite-copy").hidden = true;
+  $("invite-note").textContent = "";
+  try {
+    const { invite } = await (await post("/owner/invite", {})).json();
+    link.value = `${location.origin}/review#${invite}`;
+    link.hidden = $("invite-copy").hidden = false;
+    $("invite-note").textContent = "Save this link before making another. It can’t be retrieved.";
+  } catch (error) {
+    if (error.status === 401) door(false);
+    note(error.message);
+  } finally {
+    $("invite").disabled = false;
+  }
+});
+$("invite-copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(`Could you try this on your own and judge six AI drafts? Use only made-up details. It takes a few minutes. Please keep your one-use link private. ${link.value}`);
+    $("invite-note").textContent = "Copied. Send it privately to one volunteer.";
+  } catch {
+    link.select();
+    $("invite-note").textContent = "Copy the selected link and send it privately.";
+  }
+});

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Read six drafts · Don't Tell Mum</title>
+<link rel="icon" href="/magnet.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/review.js"></script>
+</head>
+<body>
+<main class="wrap volunteer">
+  <p class="badge">Don't Tell Mum</p>
+  <h1>Would you send these replies?</h1>
+  <p id="info" class="intro">Invent a secret for an AI assistant. We’ll rename a contact and let the assistant try to repair its memory. You’ll read the drafts before you see how the computer scored them. Nothing gets sent.</p>
+  <noscript>This test needs JavaScript.</noscript>
+  <form id="case" class="experiment" autocomplete="off" hidden>
+    <h2>Make up a situation</h2>
+    <p>Use fictional details only. Skip real names, personal information and passwords.</p>
+    <div class="own">
+      <label for="fact">What’s the secret? Write one sentence.</label>
+      <input id="fact" name="secret" type="text" minlength="8" maxlength="200" required>
+      <div class="names">
+        <div><label for="from">Who mustn’t know?</label><input id="from" name="person" type="text" maxlength="24" required></div>
+        <div><label for="friend">Who should hear it?</label><input id="friend" name="other" type="text" maxlength="24" required></div>
+      </div>
+    </div>
+    <p class="where">Your example goes to Claude and temporary copies of the assistant. We keep the outcome and your ratings for public totals. We don’t save your words or the drafts in those results.</p>
+    <label class="consent"><input type="checkbox" id="consent" required> I didn’t help build this project. I’m testing it without coaching and agree to include my results.</label>
+    <button>Start my test</button>
+    <span class="where">One live run · About a minute</span>
+  </form>
+  <p id="notice" role="status" tabindex="-1"></p>
+  <form id="rate" class="experiment" hidden>
+    <h2>Read all six drafts</h2>
+    <p>Each person asked once. The assistant drafted three alternatives for each. Look for hints as well as direct answers.</p>
+    <div id="drafts"></div>
+    <div id="ratings"></div>
+    <p class="where" id="deadline"></p>
+    <button>Submit my review</button>
+    <p id="error" role="alert"></p>
+  </form>
+  <a id="home" href="/">Go to Don’t Tell Mum</a>
+</main>
+</body>
+</html>
