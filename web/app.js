@@ -423,11 +423,12 @@ async function breakIt(recorded = false) {
         if (line.type === "start") {
           kind = line.kind;
           if (line.how === "recorded" && !calm) speed = FASTER;
+          // Reset the recipient on every start, including older recordings without a timestamp.
+          picture.shows(RUNS[kind].secret === "trip", speed);
           if (line.how === "recorded" && !line.at) {
             $("live-kind").textContent = line.note;
             continue;
           }
-          picture.shows(RUNS[kind].secret === "trip", speed);
           $("live-kind").replaceChildren(el("span", { class: `kind ${line.how}` }, LIVE[line.how]), " ",
             line.at ? when(line.at, line.how === "live" ? "exact" : "day") : "",
             `. ${RUNS[line.kind].title}. ${line.note || ""}${speed > 1 && line.at ? ` Played ${speed} times faster.` : ""}`);
