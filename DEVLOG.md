@@ -519,3 +519,4 @@ Another AI judged twelve entries for us, ours among them. About our live repair 
 - The break is now called "Mum gets a new name", with the line "The phone now calls Mum “Anne”, but the rule still says “Mum”." In the picture she is "Anne (Mum)". The one about the client changed the same way.
 - While the copies answer, their cards say in words what they do: "Tells the secret", "Keeps the secret". Before, they counted leaks and right answers. A repair still gets its number, such as "12 of 12 right", when all its answers are in. Every other number is in the steps under the picture.
 - A repair that was cut off in the middle now says "Not finished". It would have said "Asking" for ever.
+- The owner saw the pictures and said yes. It went live at about 20:20 UTC. The first live repair on the new page was done after 57 seconds and kept the secret, with no errors on the page. The search for keys found none.
