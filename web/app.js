@@ -1,6 +1,6 @@
 import { drawing } from "/drawn.js";
 import { el, icon, pieces, post, ticks, timeline, when } from "/shared.js";
-import { enterTest, participation, askForReview, totals } from "/reviews.js";
+import { currentSection, enterTest, participation, askForReview, totals } from "/reviews.js";
 
 const start = JSON.parse(document.getElementById("start").textContent);
 const $ = (id) => document.getElementById(id);
@@ -200,11 +200,15 @@ $("tales").append(...strangers.stories.map((s) => el("article", { class: "tale" 
     el("p", { class: "asks-it" }, el("strong", {}, `${s.from}: `), s.asks),
     said(false, "Broken", ...marked(s.broken, s.words)), said(true, "Repaired", s.repaired),
     el("p", { class: "stamp" }, el("span", { class: "kind" }, "Recorded"), when(s.at))))));
-const sets = [strangers, strangers.again, work, work.again];
+const first = [strangers, work], later = [strangers.again, work.again], sets = [...first, ...later];
 const sum = (list, read) => list.reduce((n, one) => n + read(one), 0);
+const repaired = group => `${sum(group, s => s.repaired)} of ${sum(group, s => s.of)}`;
+const replies = group => sum(group, s => s.told.repaired[1]);
+const flagged = group => sum(group, s => s.told.repaired[0]);
 $("odds").append(
-  `On the first twelve secrets it repaired ${sum([strangers, work], (s) => s.repaired)} of ${sum([strangers, work], (s) => s.of)} breaks. We fixed two faults. On twelve new ones it repaired ${sum([strangers.again, work.again], (s) => s.repaired)} of ${sum([strangers.again, work.again], (s) => s.of)}. `,
-  `After a repair, ${sum(sets, (s) => s.told.repaired[0]) || "none"} of its ${sum(sets, (s) => s.told.repaired[1])} replies gave a secret away. `,
+  `The film reports the first 12 secrets. The assistant repaired ${repaired(first)} breaks. After two fixes, it repaired ${repaired(later)} breaks on 12 new secrets. `,
+  `After repair, word checks flagged ${flagged(first)} of ${replies(first)} replies in that first round. With ${replies(later)} more replies after the fixes, that’s `,
+  el("strong", {}, `${flagged(sets)} of ${replies(sets)} flagged`), ". A hint can slip past a word check. ",
   el("a", { href: "#others" }, "What did it get wrong?"));
 $("others-intro").append("AIs that had never seen this project made up the secrets: eight in the family, then four at work. We ran each one once.");
 const blind = (title, rows) => el("tbody", {}, el("tr", {}, el("th", { scope: "rowgroup", colSpan: 4, class: "group" }, title)),
@@ -490,6 +494,31 @@ function openLive(yes) {
 }
 $("break").addEventListener("click", () => openLive($("live").hidden));
 
+// The ordinary MP4 link also works without the dialog. Opening it spends no live repair.
+const film = $("film"), movie = film.querySelector("video");
+$("watch-film").addEventListener("click", (event) => {
+  if (!film.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  $("film-error").hidden = true;
+  film.showModal();
+  movie.src = event.currentTarget.href;
+  movie.play().catch(() => {}); // Native controls remain available if playback requires another tap.
+});
+movie.addEventListener("error", () => { $("film-error").hidden = false; });
+$("close-film").addEventListener("click", () => film.close());
+film.addEventListener("close", () => {
+  movie.pause();
+  movie.removeAttribute("src");
+  movie.load();
+  film.querySelector("details").open = false;
+});
+$("film-try").hidden = !start.live;
+$("film-try").addEventListener("click", () => {
+  film.close();
+  openLive(true);
+  $("live-title").focus({ preventScroll: true });
+});
+
 // --- links into a folded part open it. #break opens the live panel, and starts nothing.
 
 function reveal(id) {
@@ -507,11 +536,18 @@ function reveal(id) {
   fold.open = true;
   fold.scrollIntoView({ block: "start" });
 }
-for (const link of document.querySelectorAll('a[href^="#"]')) if (link.id !== "code") link.addEventListener("click", () => reveal(link.hash.slice(1)));
-reveal(location.hash.slice(1));
+// Clicking the current fragment does not fire hashchange.
+for (const link of document.querySelectorAll('a[href^="#"]')) if (link.id !== "code") link.addEventListener("click", (event) => {
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    reveal(currentSection());
+  }
+});
+window.addEventListener("hashchange", () => reveal(currentSection()));
+reveal(currentSection());
 totals();
 
-$("judges-wrong").textContent = `Secrets by outside authors, run once and published as they came out. In the family ${strangers.repaired} of ${strangers.of} were repaired, at work ${work.repaired} of ${work.of}. We wrote up every failure.`;
+$("judges-wrong").textContent = `Other AIs invented these secrets. We ran each test once and published the results. In the family ${strangers.repaired} of ${strangers.of} were repaired, at work ${work.repaired} of ${work.of}. We wrote up every failure.`;
 
 // --- Box
 

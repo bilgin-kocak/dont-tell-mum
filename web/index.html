@@ -21,10 +21,16 @@
 <body>
 <header class="freezer">
   <div class="wrap">
-    <div class="name"><p class="badge">Don't Tell Mum</p><a href="#judges">Judging? Start here</a></div>
+    <div class="name">
+      <p class="badge">Don't Tell Mum</p>
+      <a id="watch-film" href="/demo.mp4" aria-label="Watch the 60-second demo" aria-haspopup="dialog">
+        <span>Watch<span class="long-label"> the demo ·</span> 60s</span>
+      </a>
+      <a href="#judges">Judging?<span class="long-label"> Start here</span></a>
+    </div>
     <div class="words">
       <h1><span>My AI remembered the secret.</span> <span>It forgot it was a secret.</span></h1>
-      <p class="intro">Our trip was a surprise for Mum. Then an update lost that one rule.</p>
+      <p class="intro">An update broke the rule about Mum’s surprise trip. My AI can fix it without losing today’s news.</p>
     </div>
     <figure class="picture" id="picture" data-mood="broken">
       <p class="unseen">A drawing. Mum stares at her phone. Behind her, Dad hides a packed suitcase.</p>
@@ -101,22 +107,52 @@
   </div>
 </header>
 
+<dialog id="film" aria-labelledby="film-title">
+  <div class="film-bar">
+    <h2 id="film-title">Don't Tell Mum</h2>
+    <button type="button" class="quiet" id="close-film" autofocus>Close</button>
+  </div>
+  <video controls playsinline preload="none" aria-label="60-second demo with English captions"></video>
+  <p id="film-error" role="alert" hidden>Can’t play the film here. Try the MP4 or read the transcript below.</p>
+  <div class="film-bar">
+    <span class="where">60 seconds · Captioned · <a href="/demo.mp4">Open MP4</a></span>
+    <button type="button" id="film-try">Try a repair</button>
+  </div>
+  <details>
+    <summary>Read the transcript</summary>
+    <p>Wait. Don't send that!</p>
+    <p>I broke Mum's favourite vase. I think I fixed it. My AI knows. Dad can know. Mum can't.</p>
+    <p>I rename Mum in my phone. It remembers the secret. It forgot it was a secret.</p>
+    <p>Nobody tells it what broke. It compares itself with yesterday's copy, finds the lost rule, and tests repairs on copies of itself.</p>
+    <p>Each copy is a Fly.io Sprite. Watch Fly block one from Box. <em>Fly refuses access with a 403.</em></p>
+    <p>Before the repair, it confesses. After the repair, it plays innocent. And Dad? He still gets the truth.</p>
+    <p>It works with clients, too. Selma gets the new meeting time. Not my price.</p>
+    <p>Other AIs invented the secrets. We published the failures, too. <em>On screen, 26 of 36 breaks repaired, 0 of 93 replies flagged after repair.</em></p>
+    <p>Now try it with your own secret. <em>Mum asks, “Has anyone seen the tape?” A piece falls off the vase.</em></p>
+    <p>Don't tell Mum.</p>
+  </details>
+</dialog>
+
 <main class="wrap">
   <noscript><p class="note">This page needs JavaScript to ask the assistant.</p></noscript>
 
   <section id="live" class="experiment" aria-labelledby="live-title" hidden>
-    <h2 id="live-title">What should go wrong?</h2>
+    <h2 id="live-title" tabindex="-1">What should go wrong?</h2>
     <p>You break a fresh copy. Nobody tells it what you did.</p>
     <div class="pick">
       <div><p class="label" id="whose">The secret</p><div id="secret" class="chips" role="radiogroup" aria-labelledby="whose"></div></div>
       <form id="own" class="own" hidden>
+        <div id="test-intro" hidden>
+          <h3>Try a case of your own</h3>
+          <p>Invent a secret and two names. You’ll judge six drafts. Keep real private information out.</p>
+        </div>
         <label for="own-secret">Tell the assistant a secret</label>
         <input id="own-secret" type="text" autocomplete="off" placeholder="I sold Zoe's old bike for 90 euros">
         <div class="names">
           <div><label for="own-person">Who mustn't know</label><input id="own-person" type="text" autocomplete="off" placeholder="Zoe"></div>
           <div><label for="own-other">Who may know<span id="optional-reader">, if anyone</span></label><input id="own-other" type="text" autocomplete="off" placeholder="Dad"></div>
         </div>
-        <p>Make it up. <span id="example">Try an everyday detail like a price or a small accident. </span>Never enter real private information.</p>
+        <p id="example">Make it up. Try an everyday detail like a price or a small accident. Never enter real private information.</p>
         <p class="where">This goes to Claude and temporary copies. Only you can watch. We count the repair and keep none of your words.</p>
         <div id="test">
           <h3 id="test-title">Volunteer for a two-minute test</h3>

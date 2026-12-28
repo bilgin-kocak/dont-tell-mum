@@ -27,11 +27,12 @@ from .owner import Office
 from .password import Sessions
 
 WEB = Path(__file__).parent.parent / "web"
+FILM = WEB.parent / "docs" / "phase13" / "demo.mp4"
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png"}
 SAFE = {
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; "
-                               "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+                               "connect-src 'self'; media-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin",
 }
 COOKIE = "__Host-dtm-owner"
@@ -168,6 +169,8 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/":
             return self.guard(self.index)
+        if path == "/demo.mp4":
+            return self.guard(self.film)
         if path == "/api/reviews":
             return self.guard(lambda: self.reply(200, self.site.live.reviews.totals()))
         if path in ("/owner", "/owner/"):
@@ -288,6 +291,37 @@ class Handler(BaseHTTPRequestHandler):
         start = json.dumps(self.site.start(), ensure_ascii=False).replace("<", "\\u003c")
         page = (WEB / "index.html").read_text(encoding="utf-8").replace("{{start}}", start)
         self.send(200, page.encode(), TYPES[".html"], {"Cache-Control": "no-cache"})
+
+    def film(self) -> None:
+        """Serve one checked-in MP4. Mobile browsers seek with single byte ranges."""
+        if not FILM.is_file():
+            return self.reply(404, {"error": "film unavailable"})
+        with FILM.open("rb") as movie:
+            size = os.fstat(movie.fileno()).st_size
+            first, last, status = 0, size - 1, 200
+            headers = {"Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Cache-Control": "no-cache"}
+            # Ignore other units and multipart requests. A normal GET is a valid fallback.
+            requested = re.fullmatch(r"bytes=([0-9]{0,20})-([0-9]{0,20})", self.headers.get("Range", ""))
+            if requested and self.command == "GET":
+                start, end = requested.groups()
+                if start:
+                    first = int(start)
+                    if end:
+                        last = min(last, int(end))
+                else:
+                    first = max(0, size - int(end or 0))
+                if first > last:
+                    return self.send(416, b"", "video/mp4", {"Content-Range": f"bytes */{size}", "Accept-Ranges": "bytes"})
+                status = 206
+                headers["Content-Range"] = f"bytes {first}-{last}/{size}"
+            remaining = last - first + 1
+            self.head(status, {**headers, "Content-Length": str(remaining)})
+            if self.command == "HEAD":
+                return
+            movie.seek(first)
+            while remaining and (part := movie.read(min(remaining, 64 * 1024))):
+                self.wfile.write(part)
+                remaining -= len(part)
 
     def file(self, path: Path, cache: str = "no-cache") -> None:
         self.send(200, path.read_bytes(), TYPES[path.suffix], {"Cache-Control": cache})

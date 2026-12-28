@@ -6,9 +6,12 @@ const consent = $("volunteer");
 const fields = [...$("own").querySelectorAll('input[type="text"]')];
 const examples = fields.map(field => field.placeholder);
 let invite;
-if (location.hash.startsWith("#test=")) {
-  invite = location.hash.slice(6);
-  history.replaceState(null, "", "#test");
+export function currentSection() {
+  if (location.hash.startsWith("#test=")) {
+    invite = location.hash.slice(6);
+    history.replaceState(null, "", "#test");
+  }
+  return location.hash.slice(1);
 }
 
 function twoReaders() {
@@ -19,6 +22,7 @@ consent.addEventListener("change", twoReaders);
 export function enterTest() {
   // An invitation asks the reader to invent the whole case, without sample answers.
   $("example").hidden = true;
+  $("test-intro").hidden = false;
   fields.forEach(field => { field.placeholder = ""; });
   consent.required = true;
   twoReaders();
@@ -32,6 +36,7 @@ function leaveTest() {
   invite = undefined;
   consent.checked = consent.required = false;
   $("example").hidden = false;
+  $("test-intro").hidden = true;
   fields.forEach((field, i) => { field.placeholder = examples[i]; });
   twoReaders();
   $("leave-test").hidden = true;

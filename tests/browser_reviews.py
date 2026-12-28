@@ -48,6 +48,9 @@ class Reviews(unittest.TestCase):
                     errors, requests = [], []
                     page.on("pageerror", lambda e: errors.append(str(e)))
                     page.on("request", lambda req: requests.append(req))
+                    if width == 320:  # an invitation pasted into a tab already on the homepage
+                        page.goto(origin)
+                        page.wait_for_selector("#selves article")
                     page.goto(link if width == 320 else origin + "/#test")
                     page.wait_for_selector("#own")
                     self.assertEqual(page.url, origin + "/#test")

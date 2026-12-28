@@ -38,7 +38,29 @@ button, input { font: inherit; color: inherit; }
 /* Freezer door */
 .freezer { background: linear-gradient(var(--enamel-lit), var(--enamel)); border-bottom: 2px solid var(--seam); box-shadow: 0 5px 0 var(--enamel-lit), 0 7px 0 var(--seam); padding-block: clamp(1rem, 2.4vw, 1.7rem) clamp(1.1rem, 2.4vw, 1.7rem); }
 .badge { display: inline-block; font: 700 .95rem/1 var(--hand); padding: .4rem .7rem .3rem; border: 1.5px solid var(--ink); border-radius: 99px; margin-bottom: .8rem; }
-.name { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.name { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1.3rem; margin-bottom: .8rem; }
+.name .badge { margin: 0 auto 0 0; }
+#watch-film { display: inline-flex; align-items: center; gap: .45rem; font-weight: 700; text-decoration: none; color: var(--paper); background: var(--ink); border-radius: 99px; padding: .52rem 1rem; }
+#watch-film::before { content: ""; border: .4em solid transparent; border-left: .65em solid; border-right: 0; }
+#watch-film:hover { background: #1f5c4c; }
+#film { width: min(64rem, 96vw); max-width: none; max-height: 96dvh; border: 0; border-radius: .75rem; padding: 0; color: var(--ink); background: var(--paper); }
+#film::backdrop { background: rgb(13 30 24 / .8); }
+#film h2 { font-size: 1.45rem; }
+#film video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 68dvh; background: #000; }
+.film-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .45rem 1rem; padding: .65rem 1rem; }
+.film-bar button { min-height: 2.6rem; padding: .3rem .8rem; }
+#film details, #film-error { padding: 0 1rem .6rem; }
+#film details p { margin-bottom: .6rem; max-width: 48rem; }
+@media (max-width: 34rem) {
+  .name { gap: .3rem .6rem; margin-bottom: .6rem; font-size: .96rem; }
+  .long-label { display: none; }
+  #watch-film { padding: .5rem .75rem; gap: .35rem; }
+}
+@media (max-width: 22rem) {
+  .name .badge { font-size: .8rem; padding-inline: .4rem; }
+  .name { gap: .3rem .45rem; font-size: .88rem; }
+  #watch-film { padding-inline: .55rem; }
+}
 h1 { font-size: clamp(1.7rem, 4.7vw, 3.1rem); }
 h1 span { display: inline-block; }
 .intro { max-width: 47rem; margin-top: .7rem; font-size: clamp(1.0625rem, 1.6vw, 1.2rem); }
