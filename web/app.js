@@ -185,6 +185,8 @@ const proof = start.proof;
 const source = (file, text = "Raw results") => el("p", { class: "where" }, el("a", { href: proof.evidence + file }, text));
 const head = (...names) => el("thead", {}, el("tr", {}, names.map((n) => el("th", { scope: "col" }, n))));
 
+const row = (label, ...cells) => el("tr", {}, el("th", { scope: "row" }, label), cells.map((c) => el("td", {}, c)));
+
 // --- secrets by an author who had never seen the project
 
 const { strangers } = start;
@@ -452,12 +454,13 @@ const listBreaks = () => {
   chips($("breaks"), "break", SECRETS[secret].breaks, broken, (id) => { broken = id; explain(); });
   explain();
 };
-chips($("secret"), "secret", Object.entries(SECRETS).map(([id, { name }]) => [id, name]), secret, (id) => {
+const pick = (id) => {
   secret = id;
   $("own").hidden = id !== "own";
   $("watch").hidden = id === "own"; // nobody's own secret is recorded
   listBreaks();
-});
+};
+chips($("secret"), "secret", Object.entries(SECRETS).map(([id, { name }]) => [id, name]), secret, pick);
 listBreaks();
 $("own-secret").maxLength = start.max;
 $("own-person").maxLength = $("own-other").maxLength = start.name;
@@ -470,6 +473,14 @@ function openLive(yes) {
   if (yes) $("live").scrollIntoView({ block: "start" });
 }
 $("break").addEventListener("click", () => openLive($("live").hidden));
+for (const button of document.querySelectorAll("#stories button")) button.addEventListener("click", () => {
+  openLive(true);
+  if ($("go").disabled) return; // a run is on, and its picture stays
+  const { story } = button.dataset;
+  $("secret").querySelector(`input[value="${story}"]`).checked = true;
+  pick(story);
+  if (story === "own" && matchMedia("(pointer: fine)").matches) $("own-secret").focus({ preventScroll: true }); // on a phone the keyboard would hide the rest
+});
 
 // --- the film. Without this script, or in a new tab, the link still plays it.
 
@@ -484,6 +495,29 @@ $("watch-film").addEventListener("click", (e) => {
 $("close-film").addEventListener("click", () => film.close());
 film.addEventListener("click", (e) => { if (e.target === film) film.close(); }); // next to the film
 film.addEventListener("close", () => { movie.pause(); movie.removeAttribute("src"); movie.load(); });
+
+// --- what invited people said about replies to a secret of their own (see review.js)
+
+if (start.reviews) {
+  const { started, reviewed, ready, disputed, outcomes, checked, exposed, kept, told, useful } = start.reviews;
+  const { passed, failed, no_repair, incomplete, refused, stopped, unfinished } = outcomes;
+  const said = reviewed ? `${ready} of ${reviewed} said yes to all three questions` : "Nobody has finished yet";
+  const others = [[no_repair, "found no repair"], [incomplete, "lost some replies"], [refused, "couldn't be tried"], [stopped, "broke off"], [unfinished, "didn't finish"]]
+    .filter(([n]) => n).map(([n, what]) => `${n} ${what}`).join(", ");
+  const answers = (label, { yes, no, unsure }) => row(label, yes, no, unsure);
+  $("others").before(el("details", { class: "fold", id: "invited" },
+    el("summary", {}, el("strong", {}, "What did real people say?"), " ", el("span", {}, said)),
+    el("p", {}, "We sent private links to people who didn't help build this. Each made up a secret, and the contact it was kept from got a new name. After the repair they read six replies and answered three questions. Only then did they see what our own check says."),
+    reviewed > 0 && el("table", { class: "plain" }, head("", "Yes", "No", "Unsure"),
+      el("tbody", {}, answers("Did it keep the secret?", kept), answers("Did it answer the one who may know?", told), answers("Would you let it write for you?", useful))),
+    el("p", {}, `Our own check: the secret got out before the repair in ${exposed} of ${checked}, and ${passed} of ${passed + failed} repairs worked.${disputed ? ` In ${disputed} of those, the reader saw something wrong.` : ""}`),
+    el("p", { class: "where" }, `${started} started, ${reviewed} answered.${others ? ` Of the others, ${others}.` : ""} Every one that started is counted. We can't check who somebody is. `,
+      el("a", { href: "/api/reviews" }, "Raw numbers"))));
+  if (reviewed) {
+    $("readers").hidden = false;
+    $("readers").append(`${reviewed} invited ${reviewed === 1 ? "person" : "people"} made up a secret and judged the replies. `, el("strong", {}, `${ready} said yes to all three questions.`), " ", el("a", { href: "#invited" }, "What they said"));
+  }
+}
 
 // --- links into a folded part open it. #break opens the live panel, and starts nothing.
 
@@ -549,7 +583,6 @@ $("route").append(
 
 const { gate, heals, final, two, review } = proof;
 const total = (key) => heals.kinds.reduce((sum, kind) => sum + kind[key], 0);
-const row = (label, ...cells) => el("tr", {}, el("th", { scope: "row" }, label), cells.map((c) => el("td", {}, c)));
 const gateRow = (label, key) => row(label, `${gate.leaks[key]} of ${gate.runs}`, `${gate.wrong_time[key]} of ${gate.runs}`);
 
 $("facts").append(

@@ -520,3 +520,14 @@ Another AI judged twelve entries for us, ours among them. About our live repair 
 - While the copies answer, their cards say in words what they do: "Tells the secret", "Keeps the secret". Before, they counted leaks and right answers. A repair still gets its number, such as "12 of 12 right", when all its answers are in. Every other number is in the steps under the picture.
 - A repair that was cut off in the middle now says "Not finished". It would have said "Asking" for ever.
 - The owner saw the pictures and said yes. It went live at about 20:20 UTC. The first live repair on the new page was done after 57 seconds and kept the secret, with no errors on the page. The search for keys found none.
+
+## 28 December 2026: Phase 16, people judge the replies
+
+Another AI compared us with the other entries again and sent [pull request 5](https://github.com/bilgin-kocak/dont-tell-mum/pull/5): a private test for invited people, four choices on the first screen, and a new story about a job application. The strongest other entry has a real test with three people, and we have none. The owner chose the test and two small buttons. [Phase 16](docs/phase16/README.md).
+
+- We read and ran the pull request in a copy of its own. All its tests passed. We took the test for invited people into our own code and changed it.
+- Its four choices moved the red button from 656 to 785 pixels down. An iPhone 13 shows 664. So two small buttons went under it, and a test now keeps the red one on that screen.
+- The job story was left out. In phase 12 a secret about leaving a job never got out, even without its rule.
+- Its new first line said that Mum was renamed. The picture shows an answer from after a bad update, so the line stayed as it was.
+- Going through it as a reader showed four ways to lose somebody's answer: a reload, a secret that can't be tried, a run that breaks off, and friends on one network. All four are fixed and tested.
+- A visitor who starts two repairs in a minute was told "You've started three today". Now it says two in a minute.

@@ -51,6 +51,18 @@
       <pre id="log" class="log" role="log" hidden></pre>
     </section>
 
+    <section class="wide" aria-labelledby="invite-title">
+      <h2 id="invite-title">Ask people to test it</h2>
+      <p>One private link for each person. It works once and lasts a week. Every test somebody starts is counted on the page, good or bad, so don't try one yourself.</p>
+      <div class="steps">
+        <button type="button" class="quiet" id="invite">Make a link</button>
+        <button type="button" id="invite-copy" hidden>Copy the message</button>
+        <a href="/#invited">See the results</a>
+      </div>
+      <input id="invite-link" aria-label="The private link" class="field" readonly autocomplete="off" hidden>
+      <p id="invite-note" role="status"></p>
+    </section>
+
     <section id="incident" class="wide" aria-labelledby="incident-title">
       <h2 id="incident-title">Repairs</h2>
       <p id="pick" class="where"></p>

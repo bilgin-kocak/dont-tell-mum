@@ -33,6 +33,7 @@ from . import copies, demo, healer, own, selves, sprites
 from .aloud import aloud
 from .journal import Journal, now, stamp
 from .limits import Refilled
+from .reviews import Reviews
 
 PREFIX = f"{sprites.TRY}live-"
 UNREADABLE = (OSError, ValueError, LookupError, TypeError, AttributeError)  # what a missing or damaged file can lead to
@@ -46,7 +47,7 @@ TICKET = re.compile(r"[\w-]{16,64}")
 BEAT = 5  # seconds between signs of life, so a visitor who left is noticed
 WHY = {
     "visitor": "You've started three today, so this is a recording of the newest one.",
-    "minute": "You've started three today, so this is a recording of the newest one.",
+    "minute": "That's two in a minute, so this is a recording of the newest one.",
     "day": "All the live repairs are used up for the moment. This is a recording of the newest one. The next live one is ready in about {wait}.",
     "again": "The connection broke, so this is the newest one that finished.",
     "off": "Live repairs are switched off at the moment. This is a recording of the newest one.",
@@ -195,6 +196,7 @@ class Live:
     def __init__(self, folder: Path, shipped: Path | None = None):
         """shipped: runs that come with the code, for a kind that has none here, or only an older one."""
         self.folder, self.shipped, self.limits = folder, shipped, Refilled(folder, "repairs", PER)
+        self.reviews = Reviews(folder)
         self.turn, self.now, self.mine, self.keeping = threading.Condition(), None, None, threading.Lock()
 
     def _path(self) -> Path:
@@ -253,7 +255,7 @@ class Live:
             mine = self.now
         return self._recorded(kind, why) if why else self._follow(mine, joined)
 
-    def own(self, kind: str, typed, ticket, address: str, again: bool = False):
+    def own(self, kind: str, typed, ticket, address: str, again: bool = False, review=None):
         """A run of a visitor's own secret. ticket: a long random word that the page made up. Only who has it can come back to the run."""
         if kind not in OWN or not isinstance(ticket, str) or not TICKET.fullmatch(ticket):
             raise ValueError("I don't know that break")
@@ -263,9 +265,18 @@ class Live:
             return self._follow(mine, False) if mine and hmac.compare_digest(mine["ticket"].encode(), ticket.encode()) else self._not_now(kind, "gone")
         typed = own.clean(typed)
         with self.turn:
-            why = "busy" if self.mine and not self.mine["over"] else self.limits.take(address)
+            if self.mine and not self.mine["over"]:
+                return self._not_now(kind, "busy")
+            trial = None
+            if review is not None:
+                if kind != "own-rename":
+                    raise ValueError("An invited test uses a renamed contact.")
+                trial, why = self.reviews.start(review, typed, lambda: self.limits.take(f"invited {review['invite']}"))  # friends may share an address
+            else:
+                why = self.limits.take(address)
             if not why:
-                self.mine = {"kind": kind, "at": now().isoformat(timespec="seconds"), "lines": [], "over": False, "ticket": ticket, "typed": typed}
+                self.mine = {"kind": kind, "at": now().isoformat(timespec="seconds"), "lines": [], "over": False,
+                             "ticket": ticket, "typed": typed, "trial": trial}
                 threading.Thread(target=self._go, args=(self.mine,), daemon=True).start()
             mine = self.mine
         return self._not_now(kind, why) if why else self._follow(mine, False)
@@ -313,7 +324,7 @@ class Live:
                         line = json.loads(raw)
                         if line["type"] == "done":
                             done = line
-                        else:
+                        elif not mine.get("trial"):  # an invited reader judges first, and sees no scores before that
                             self._add(mine, line)
                 finally:
                     stop.cancel()
@@ -321,6 +332,7 @@ class Live:
             print(f"live repair: {type(error).__name__}: {error}", file=sys.stderr)
         finally:
             done = done or {"type": "done", "repaired": False, "status": "stopped"}
+            replies = done.pop("replies", None)
             if done["status"] == "refused":
                 done["note"] = self._why(done["why"])
             try:
@@ -331,7 +343,14 @@ class Live:
             except UNREADABLE as error:  # an unreadable file is left as it is, for somebody to look at
                 print(f"live repair: couldn't keep this run: {type(error).__name__}: {error}", file=sys.stderr)
             finally:
-                last = {**done, "tally": self.tally()}
+                if mine.get("trial"):
+                    try:
+                        last = self.reviews.finish(mine["trial"], done, replies)
+                    except UNREADABLE as error:
+                        print(f"invited test: {type(error).__name__}", file=sys.stderr)
+                        last = {"type": "done", "status": "unavailable"}
+                else:
+                    last = {**done, "tally": self.tally()}
                 with self.turn:
                     mine["lines"].append(last)
                     mine["over"] = True

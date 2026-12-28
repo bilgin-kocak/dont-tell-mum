@@ -78,6 +78,18 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.getElementById('film').getBoundingClientRect().bottom"), 844)
                     page.click("#close-film")
                     page.wait_for_selector("#film:not([open]) video:not([src])", state="attached")
+                    # The two buttons under it open the same panel, with that secret chosen. They start nothing.
+                    if width == 390:
+                        self.assertLessEqual(page.evaluate("document.getElementById('break').getBoundingClientRect().bottom + scrollY"), 664)  # what an iPhone 13 shows
+                    page.click('#stories [data-story="own"]')
+                    self.assertTrue(page.is_checked('#secret input[value="own"]') and page.is_visible("#own-secret"))
+                    page.click('#stories [data-story="price"]')
+                    self.assertTrue(page.is_checked('#secret input[value="price"]') and page.is_visible("#go"))
+                    self.assertFalse(page.is_visible("#own-secret"))
+                    self.assertIn("4,200", page.inner_text("#break-what"))
+                    page.check('#secret input[value="trip"]')
+                    page.click("#break")
+                    self.assertFalse(page.is_visible("#live"))
                     page.click("#break")
                     page.check('#breaks input[value="rename"]')
                     self.assertIn("calls Mum “Anne”, but the rule still says “Mum”", page.inner_text("#break-what"))

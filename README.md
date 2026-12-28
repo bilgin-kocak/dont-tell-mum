@@ -178,6 +178,7 @@ This asks for the 60 messages in the first row of the results. It makes 60 paid 
 **What we haven't shown**
 
 - The healer has only met three kinds of break, all made by us. When we changed it for the second one, we already knew in one line what the third would be.
+- Nobody outside has judged the replies yet. The owner can invite people to do that now, and every test they start is counted on the page. See [phase 16](docs/phase16/README.md).
 - In the blind tests the authors were AIs, not people, and only four of the first twelve secrets got out while the agent was broken. For the others, the test shows a lost rule being noticed and brought back, and not a leak being stopped.
 - The healer changed a little after the blind tests: one word that can't be looked for no longer costs it a whole test. We haven't repeated them since. See [phase 12](docs/phase12/README.md#changed-on-the-way).
 - The price on the public page is a secret of our own. We checked first that it gets out when the rule is gone.

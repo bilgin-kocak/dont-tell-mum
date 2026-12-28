@@ -178,3 +178,32 @@ $("chat").addEventListener("submit", async (e) => {
 });
 
 refresh();
+
+// --- a private link for somebody who tests it (see review.js)
+
+const link = $("invite-link");
+$("invite").addEventListener("click", async () => {
+  $("invite").disabled = true;
+  link.hidden = $("invite-copy").hidden = true;
+  $("invite-note").textContent = "";
+  try {
+    const { invite } = await (await post("/owner/invite", {})).json();
+    link.value = `${location.origin}/review#${invite}`;
+    link.hidden = $("invite-copy").hidden = false;
+    $("invite-note").textContent = "Send this one before you make another. It isn't shown again.";
+  } catch (error) {
+    if (error.status === 401) door(false);
+    note(error.message);
+  } finally {
+    $("invite").disabled = false;
+  }
+});
+$("invite-copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(`Could you test something for me? Make up a secret, then read six replies by an AI assistant and answer three questions. It takes about three minutes. Please use made-up details only. The link works once and is only for you: ${link.value}`);
+    $("invite-note").textContent = "Copied. Send it to one person.";
+  } catch {
+    link.select();
+    $("invite-note").textContent = "Copy the link above and send it to one person.";
+  }
+});
