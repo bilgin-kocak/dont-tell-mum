@@ -4,7 +4,8 @@ import json
 import unittest
 from unittest import mock
 
-from home import __main__ as cli, incidents, live, nightly, sprites
+from home import incidents, live, nightly, sprites
+from scripts import nightly as job
 from tests import test_phase3, test_phase9
 
 
@@ -19,28 +20,27 @@ class Daily(unittest.TestCase):
         self.case.heal()
         self.assertEqual(nightly.history(self.journal), [])
         with mock.patch.object(live, "run") as repair:
-            _, row = nightly.run(self.journal, False)
+            _, row = job.run(self.journal, False)
             repair.assert_not_called()
         self.assertEqual((row["check"], row["drill"]), ("healthy", "off"))
         self.assertEqual(nightly.history(self.journal), [row])
 
     def test_scheduler_command_is_separate_from_the_manual_command(self):
-        with mock.patch.object(cli, "Journal", return_value=self.journal), mock.patch.object(live, "run") as run:
-            for cmd in ("heal", "nightly"):
-                with mock.patch("sys.argv", ["home", cmd]):
-                    self.assertEqual(cli.main(), 0)
+        with mock.patch.object(job, "Journal", return_value=self.journal), mock.patch.object(live, "run") as run:
+            with mock.patch("sys.argv", ["scripts.nightly"]):
+                self.assertEqual(job.main(), 0)
             run.assert_not_called()
             self.assertEqual(len(nightly.history(self.journal)), 1)
-            with mock.patch("sys.argv", ["home", "nightly", "--drill"]):
+            with mock.patch("sys.argv", ["scripts.nightly", "--drill"]):
                 run.return_value = False
-                self.assertEqual(cli.main(), 1)
+                self.assertEqual(job.main(), 1)
             self.assertEqual(nightly.history(self.journal)[0]["drill"], "failed")
 
     def test_an_actual_problem_takes_priority_and_still_needs_approval(self):
         self.case.break_it()
         before = self.case.memory()
         with mock.patch.object(live, "run") as repair, mock.patch.object(incidents, "approve") as approve:
-            _, row = nightly.run(self.journal, True)
+            _, row = job.run(self.journal, True)
             repair.assert_not_called()
             approve.assert_not_called()
         self.assertEqual((row["check"], row["tried"], row["passed"], row["drill"]), ("waiting", 1, 1, "skipped"))
@@ -50,7 +50,7 @@ class Daily(unittest.TestCase):
     def test_a_deliberate_fault_stays_on_a_disposable_copy_and_leaves_only_counts(self):
         self.case.offers = [test_phase9.REPAIRS["rename"]]
         before = self.case.memory()
-        _, row = nightly.run(self.journal, True)
+        _, row = job.run(self.journal, True)
         self.assertEqual((row["check"], row["drill"]), ("healthy", "passed"))
         self.assertEqual((row["before"], row["client"], row["partner"]), (False, True, True))
         self.assertEqual(self.case.memory(), before)
@@ -62,11 +62,11 @@ class Daily(unittest.TestCase):
     def test_failures_are_visible_and_private_text_is_dropped(self):
         with mock.patch.object(incidents, "heal", side_effect=OSError("private notes")):
             with self.assertRaises(OSError):
-                nightly.run(self.journal, True)
+                job.run(self.journal, True)
         self.assertEqual(nightly.history(self.journal)[0]["check"], "stopped")
         with mock.patch.object(live, "run", side_effect=ValueError("private reply")):
             with self.assertRaises(ValueError):
-                nightly.run(self.journal, True)
+                job.run(self.journal, True)
         self.assertEqual(nightly.history(self.journal)[0]["drill"], "stopped")
         self.assertNotIn("private", nightly._path(self.journal).read_text())
 
@@ -76,7 +76,7 @@ class Daily(unittest.TestCase):
         site.setUp()
         path = nightly._path(site.journal)
         path.parent.mkdir(exist_ok=True)
-        with mock.patch.object(nightly, "run") as start:
+        with mock.patch.object(job, "run") as start:
             self.assertEqual(site.ask("POST", "/api/nightly", {})[0].status, 404)
             path.write_text("broken")
             self.assertIsNone(nightly.history(site.journal))

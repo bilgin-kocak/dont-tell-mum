@@ -61,8 +61,8 @@ class Film(unittest.TestCase):
             self.assertFalse(page.is_visible("#daily"))
             row = dict(at="2026-12-28T04:23:00Z", check="healthy", tried=0, passed=0, drill="passed",
                        before=False, client=True, partner=True, seconds=48)
-            nightly._save(site.journal, {**row, "at": "2026-12-27T04:23:00Z", "drill": "failed", "partner": False})
-            nightly._save(site.journal, row)
+            nightly.save(site.journal, {**row, "at": "2026-12-27T04:23:00Z", "drill": "failed", "partner": False})
+            nightly.save(site.journal, row)
             page.reload()
             page.wait_for_selector("#daily-latest")
             self.assertIn("2026-12-28 04:23 UTC", page.inner_text("#daily-latest"))

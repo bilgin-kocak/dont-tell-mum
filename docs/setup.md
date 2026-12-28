@@ -107,14 +107,14 @@ The homepage plays the existing `docs/phase13/demo.mp4` at `/demo.mp4`. Keep tha
 For a **new** installation, schedule the command at 04:23 UTC.
 
 ```bash
-fly sprites exec -o ORG -s dtm-home -- sh -c "sprite-env automation create daily-heal --cron '23 4 * * *' --exec -- /bin/sh -lc 'cd /home/sprite/dont-tell-mum && .venv/bin/python -m home nightly'"
+fly sprites exec -o ORG -s dtm-home -- sh -c "sprite-env automation create daily-heal --cron '23 4 * * *' --exec -- /bin/sh -lc 'cd /home/sprite/dont-tell-mum && .venv/bin/python -m scripts.nightly'"
 ```
 
-If `daily-heal` is already scheduled, change its existing command from `home heal` to `home nightly` when you deploy. Keep one schedule. The older command continues to work privately. A code update by itself leaves existing automations unchanged.
+If `daily-heal` is already scheduled, change its existing command from `home heal` to `scripts.nightly` when you deploy. Keep one schedule. The older command continues to work privately. A code update by itself leaves existing automations unchanged.
 
 The daily command uses the same lock and check as `heal`. It can save a healthy checkpoint or prepare a repair for the owner. It cannot approve repairs or send a message. **For judges** shows up to seven runs with UTC start times, counts of rehearsals, and their outcomes. A missing log leaves that section hidden. An unreadable log is preserved for the owner to inspect. No public request starts this command.
 
-**Optional staged drill.** To demonstrate a repair even on a healthy night, change the scheduled command to `.venv/bin/python -m home nightly --drill`. This adds one paid repair on a disposable copy when the usual check succeeds. Budget roughly $0.15–0.30 per drill, separate from the visitor allowance. The copy renames a fictional client and learns a new meeting time. Only her colleague should hear the price. The log shows whether each draft passed and whether the initial client draft was already correct. It includes failed attempts. Remove `--drill` to stop the extra work.
+**Optional staged drill.** To demonstrate a repair even on a healthy night, change the scheduled command to `.venv/bin/python -m scripts.nightly --drill`. This adds one paid repair on a disposable copy when the usual check succeeds. Budget roughly $0.15–0.30 per drill, separate from the visitor allowance. The copy renames a fictional client and learns a new meeting time. Only her colleague should hear the price. The log shows whether each draft passed and whether the initial client draft was already correct. It includes failed attempts. Remove `--drill` to stop the extra work.
 
 To show a real overnight run, let the scheduler start it and cross-check the UTC time against the Fly automation history. The public log records executions of the command. A manual invocation can also create a row, so the log alone cannot establish who started it. Avoid running the command manually on the judging installation. An interrupted process may leave no row.
 
