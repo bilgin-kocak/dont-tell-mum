@@ -38,11 +38,19 @@ Attach the video, [`docs/phase13/demo.mp4`](../phase13/demo.mp4): 60 seconds, 6 
 
 > My AI remembered the secret. It forgot it was a secret.
 >
-> So it practised fixes on copies of itself and repaired its own memory. It wasn't told what I broke.
+> So it practised fixes on copies of itself and repaired its own memory. Nobody told it what I broke.
 >
-> Type a secret of your own, break it and watch: https://dtm-home-b5kvx.sprites.app
+> Type a secret of your own, break it and watch, live:
+> https://dtm-home-b5kvx.sprites.app
 >
-> @flydotio
+> Made for Hack-mas on @flydotio Sprites
+
+Then a reply under it:
+
+> Does it always work? No. Other AIs made up 24 secrets for it. On the first 12 it repaired 26 of 36 breaks. I fixed two faults, and on 12 new ones it repaired 19 of 20.
+>
+> Code and every raw answer, failures too:
+> https://github.com/bilgin-kocak/dont-tell-mum
 
 ## A longer one, for LinkedIn or Reddit
 
