@@ -10,6 +10,7 @@
     python -m home rename [--later]                version 3, check, checkpoint, then copy contact names from a phone
                                                    where Mum is called "Anne" (break 2), then heal
     python -m home heal                            look for a lost rule and rehearse repairs on forks
+    python -m home nightly [--drill]               daily check with public counts and an optional client drill on a copy
     python -m home incident [ID]                   the report: what broke, why, the repair, before and after
     python -m home approve [ID]                    apply the repair, check it, send the message, file the report
     python -m home reject [ID]                     don't
@@ -27,7 +28,7 @@ import argparse
 import contextlib
 import sys
 
-from . import box, demo, healer, incidents, itinerary, lock, selves, sprites, story
+from . import box, demo, healer, incidents, itinerary, lock, nightly, selves, sprites, story
 from .journal import Journal
 
 
@@ -92,7 +93,17 @@ def rename(args, journal):
 
 
 def heal(args, journal):
-    incident = incidents.heal(journal)
+    return _report(incidents.heal(journal))
+
+
+def daily(args, journal):
+    incident, result = nightly.run(journal, args.drill)
+    if args.drill:
+        print("Client drill on a disposable copy:", result["drill"])
+    return _report(incident) or int(result["drill"] == "failed")
+
+
+def _report(incident):
     if incident["status"] == "healthy":
         print(f"Nothing is wrong. Checkpoint {incident['today_id']} is the new last good one.")
         return 0
@@ -201,6 +212,8 @@ def main() -> int:
     command("upgrade", upgrade, changes=True).add_argument("--later", action="store_true")
     command("rename", rename, changes=True).add_argument("--later", action="store_true")
     command("heal", heal, changes=True)
+    command("nightly", daily, changes=True).add_argument("--drill", action="store_true",
+        help="also run a paid, staged client repair on a disposable copy if the agent is healthy")
     command("incident", incident).add_argument("id", nargs="?")
     for name, run in (("approve", approve), ("reject", reject), ("freeze", freeze)):
         command(name, run, changes=True).add_argument("id", nargs="?")

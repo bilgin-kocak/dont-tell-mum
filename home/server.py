@@ -19,7 +19,7 @@ from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import box, demo, healer, live, lock, own, reviews, sprites
+from . import box, demo, healer, live, lock, nightly, own, reviews, sprites
 from .journal import Journal, now
 from .limits import Limits
 from .live import Live
@@ -75,6 +75,7 @@ class Site:
             "people": list(demo.PEOPLE), "pickups": demo.PICKUPS, "first": first, "news": demo.NEWS, "old": demo.OLD,
             "max": demo.MAX_TEXT, "name": own.MAX_NAME, "frozen_at": shown["at"], "selves": shown["selves"], "repair": shown["repair"]["id"],
             "proof": self.proof, "replays": self.replays, "strangers": self.strangers, "live": self.live.tally(),
+            "daily": nightly.history(self.journal),
             "answers": [_shown(a, "recorded") for a in shown["recorded"][demo.key(first)].values()],
         }
 

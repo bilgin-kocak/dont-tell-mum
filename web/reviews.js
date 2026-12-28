@@ -134,7 +134,14 @@ export async function totals() {
     if (!answer.ok) throw new Error();
     const results = await answer.json();
     $("reports").replaceChildren(report("One-use invitations", results.invited), report("Open volunteers", results.open));
+    const { reviewed, started, ready } = results.invited;
+    $("review-counts").textContent = reviewed
+      ? `One-use invitations brought ${reviewed} reviews from ${started} attempts. In ${ready} reviews, both readers got the right information and the volunteer would send the drafts as written.`
+      : "We’re waiting for the first review from a one-use invitation.";
   } catch {
-    if (!call.signal.aborted) $("reports").textContent = "The volunteer counts are unavailable right now.";
+    if (!call.signal.aborted) {
+      $("review-counts").textContent = "";
+      $("reports").textContent = "The volunteer counts are unavailable right now.";
+    }
   }
 }

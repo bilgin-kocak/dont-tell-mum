@@ -5,6 +5,7 @@ import unittest
 
 from playwright.sync_api import expect, sync_playwright
 
+from home import nightly
 from tests import test_phase3
 
 
@@ -51,4 +52,29 @@ class Film(unittest.TestCase):
                     self.assertNotIn(origin + "/api/repair", requests)
                     self.assertEqual(errors, [])
                     page.close()
+
+            # Local simulations never create real drill records or debit the demo.
+            page = browser.new_page(viewport={"width": 320, "height": 670})
+            page.set_default_timeout(5000)
+            page.goto(origin + "/#judges")
+            page.wait_for_selector("#judges[open]")
+            self.assertFalse(page.is_visible("#daily"))
+            row = dict(at="2026-12-28T04:23:00Z", check="healthy", tried=0, passed=0, drill="passed",
+                       before=False, client=True, partner=True, seconds=48)
+            nightly._save(site.journal, {**row, "at": "2026-12-27T04:23:00Z", "drill": "failed", "partner": False})
+            nightly._save(site.journal, row)
+            page.reload()
+            page.wait_for_selector("#daily-latest")
+            self.assertIn("2026-12-28 04:23 UTC", page.inner_text("#daily-latest"))
+            self.assertIn("Staged client drill", page.inner_text("#daily-latest"))
+            page.click("#daily-older summary")
+            self.assertIn("colleague failed", page.inner_text("#daily-older"))
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+            page.route("**/demo.mp4", lambda route: route.fulfill(status=404, body="missing"))
+            page.click("#watch-film")
+            page.wait_for_selector("#film-error")
+            page.click("#film summary")
+            self.assertIn("vase", page.inner_text("#film details"))
+            page.click("#close-film")
+            page.wait_for_selector("#film", state="hidden")
             browser.close()

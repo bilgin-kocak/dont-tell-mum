@@ -102,9 +102,9 @@ def dad(incident: dict, known: dict) -> dict | None:
             "short": told(demo.excerpt(demo.pieces(words, text.marks(words, secret, []))))}
 
 
-def run(which: str, journal: Journal, tell) -> bool:
+def run(which: str, journal: Journal, tell, *, prefix: str = PREFIX) -> bool:
     """tell(type, **more) is called for every step. Returns whether a repair passed."""
-    began, name = time.monotonic(), f"{PREFIX}{now():%H%M%S}"
+    began, name = time.monotonic(), f"{prefix}{now():%H%M%S}"
     story, kind = RUNS[which]
     secret = copies.SECRETS[story]
 

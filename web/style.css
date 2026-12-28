@@ -332,6 +332,9 @@ td.bad { color: var(--tomato); font-weight: 700; }
 .route .answer p { margin-top: 0; }
 .route > li > a { display: inline-block; margin-top: .5rem; font-weight: 700; }
 #judges .plain :is(th, td) { white-space: normal; }
+#daily { margin-top: 1.5rem; padding: 1rem; background: var(--paper); border-left: .25rem solid var(--ink); }
+#daily p { max-width: 48rem; margin-top: .4rem; }
+#daily-older > div + div { margin-top: .8rem; border-top: 1px solid var(--rule); }
 #judges .plain th { font-weight: 700; padding-right: 1.2rem; }
 
 .timeline { list-style: none; margin-top: 1.6rem; }

@@ -292,6 +292,11 @@
         <li><h3>Ask Fly.io to let a copy out</h3><p>Three seconds, live. A copy has the whole memory and the right address, and still can't reach Box.</p><a href="#box">Test Box access</a></li>
         <li><h3>Read what it got wrong</h3><p id="judges-wrong"></p><a href="#others">See the blind tests</a></li>
       </ol>
+      <div id="daily" hidden>
+        <h3>Daily check log</h3>
+        <div id="daily-latest"></div>
+        <details id="daily-older" hidden><summary>Earlier checks</summary></details>
+      </div>
       <div class="two">
         <div>
           <h3>What it needs Sprites for</h3>
@@ -300,14 +305,15 @@
             <tr><th scope="row">Forks</th><td>Repairs are tried on real copies, three at a time</td></tr>
             <tr><th scope="row">Connectors</th><td>Claude and Box without a key on any Sprite. Only one Sprite may use Box</td></tr>
             <tr><th scope="row">Network policy</th><td>The assistant and its copies can't reach the internet</td></tr>
-            <tr><th scope="row">Automations</th><td>It checks itself every night</td></tr>
+            <tr><th scope="row">Automations</th><td>The daily check can run while the owner sleeps</td></tr>
           </tbody></table>
         </div>
         <div>
           <h3>What is real</h3>
           <p>The repair replies come from a model on a Sprite. <strong>Live</strong> means just now, for you. <strong>Recorded</strong> means it happened at the time shown.</p>
           <p>The family, the client and the trip are made up, and we break the assistant on purpose.</p>
-          <p><a href="#reviews">See volunteer reviews and unreviewed attempts</a>.</p>
+          <p id="review-counts"></p>
+          <p><a href="#reviews">See volunteer reviews and unreviewed attempts</a></p>
         </div>
       </div>
     </details>
