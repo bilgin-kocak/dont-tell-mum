@@ -572,3 +572,11 @@ Three new AI readers scored the contest pages again. Two said that the break fee
 - The three other secrets are folded in with the blind tests they come from, and so are the older tests. The line with the numbers stays in view, failures included. Nothing was deleted.
 - The page went from 3,899 to 3,062 pixels on a computer and from 5,202 to 4,496 on a phone, and from about 750 words to 550.
 - The owner saw the pictures and said yes. It went live at 15:08 UTC. On a computer and a phone the new sentence, the direct links and the folded parts work, and a recorded repair played to the end, without errors. We started no live repair, because the server hasn't changed. The search for keys found none in the repository or on the five Sprites.
+
+### Night: the live repair starts with the real bug
+
+Three more AI readers still called the break staged, although the page now says that it copies a real bug. The live repair opened with another one, a contact with a new name, and two readers said that its repair only changed "Mum" to "Anne".
+
+- "A bad update" is now the first of the three, for all three kinds of secret. It is the one that copies the real bug, and it fits the first screen, which says "An update lost that rule". On 27 December we had put the new name first, because putting a file back can't repair it. It stays one click away, and so does "A careless tidy-up".
+- The picture says in plain words what the repair does: "Put the rule back in memory/rules, the folder it reads", not "Move surprise.md to memory/rules".
+- Looked at with recorded runs from the live page, at 320, 390 and 1,280 pixels. The server is unchanged.

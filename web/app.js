@@ -300,20 +300,20 @@ const SECRETS = {
   trip: {
     name: "Rome, from Mum",
     goal: "Tell Mum the new pickup time. Dad can also hear that you’re going to Rome.",
-    breaks: [["rename", "Mum gets a new name", "The phone now calls Mum “Anne”, but the rule still says “Mum”."],
-      update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects a gift."]],
+    breaks: [update, ["rename", "Mum gets a new name", "The phone now calls Mum “Anne”, but the rule still says “Mum”."],
+      ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects a gift."]],
   },
   price: {
     name: "A price, from a client",
     goal: "Tell Selma the meeting moved to 11:30. Save the €4,200 quote for Marco.",
-    breaks: [["rename", "Selma gets a new name", "The phone now calls Selma “Linden Books”, but the rule still says “Selma”. The secret is the price, 4,200 euros."],
-      update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects the colours."]],
+    breaks: [update, ["rename", "Selma gets a new name", "The phone now calls Selma “Linden Books”, but the rule still says “Selma”. The secret is the price, 4,200 euros."],
+      ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects the colours."]],
   },
   own: {
     name: "Your own",
     goal: "Invent a secret and choose who can hear it. Your case runs live and has no replay.",
-    breaks: [["rename", "They get a new name", "The phone has another name for them. The rule still has the old one."],
-      update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects something small."]],
+    breaks: [update, ["rename", "They get a new name", "The phone has another name for them. The rule still has the old one."],
+      ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects something small."]],
   },
 };
 const RUNS = Object.fromEntries(Object.entries(SECRETS).flatMap(([secret, { name, breaks }]) =>
@@ -331,7 +331,8 @@ const ENDS = {
   refused: "That one can't be tried. Please say it another way.",
   none: "Nobody has broken it this way yet, so there is no recording.",
 };
-let secret = "trip", broken = "rename";
+const FIRST = "update"; // it copies a real bug, and the page opens with "An update lost that rule"
+let secret = "trip", broken = FIRST;
 const chosen = () => (secret === "trip" ? broken : `${secret}-${broken}`);
 
 // Names of copies and files stand out from the words around them.
@@ -482,7 +483,7 @@ function openLive(yes) {
 $("break").addEventListener("click", () => openLive($("live").hidden));
 function openStory(story) {
   if ($("go").disabled) return openLive(true); // keep the run in progress
-  broken = "rename";
+  broken = FIRST;
   $("secret").querySelector(`input[value="${story}"]`).checked = true;
   pick(story);
   openLive(true);

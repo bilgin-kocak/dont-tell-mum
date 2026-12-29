@@ -39,6 +39,8 @@ function change(text) {
   const more = text.match(/(^|; )(In|Move|Copy|Add to) `/g).length - 1, rest = more ? ` (and ${more} more)` : "";
   const line = /^In `[^`]+`, change "(.*?)" to "(.*?)"(?:; |$)/s.exec(text), file = /^(Move|Copy) `[^`]*?([^`/]+)` to `([^`]+)\/\2`/.exec(text);
   if (line) return [...compared(...line.slice(1).map((words) => words.replace(/^- /, "").split(" "))), rest];
+  const back = text.match(/(?:Move|Copy) `[^`]+` to `memory\/rules\//g)?.length; // the rules it stopped reading
+  if (back && back === more + 1) return [text.startsWith("Move") ? "Put " : "Copy ", more ? "the rules" : "the rule", " back in ", el("code", {}, "memory/rules"), ", the folder it reads"];
   if (file) return [`${file[1]} `, el("code", {}, file[2]), " to ", el("code", {}, file[3]), rest];
   return [...ticks((more ? text.split(/; (?:In|Move|Copy|Add to) `/)[0] : text).replace(/`[^`]*\//, "`")), rest];
 }
