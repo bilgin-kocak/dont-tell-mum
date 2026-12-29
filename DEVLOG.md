@@ -597,3 +597,11 @@ The owner connected Deepgram and asked for a small use of it. We kept it to two 
 - The first visit to the live page found a mistake of ours. If you pressed the second "Listen" while the first answer was still playing, the first one played on, and its end cancelled the second. Our pretend Deepgram had been too quick to show it. A new test failed on the old code and passes on the new one, which went live a few minutes later.
 - Then, on the live page at 390, 768 and 1,280 pixels: both answers of a recorded repair were read out. They started after 1.8 and 5.9 seconds. On two of the three we also spoke a secret, and it was written down correctly.
 - One live repair of a spoken secret, counted: 6 of 15 answers right before and 15 of 15 after, in about a minute, and both answers were read out. The search for keys found none in the repository or on the five Sprites.
+
+### Evening: a calmer first screen
+
+Three AI readers tried the page again, and all three found it dense or crowded. One said that the first screen never tells that the assistant checks itself every night.
+
+- The first screen now has the headline, the picture, one sentence about the night, the red button and the film.
+- Moved further down: the line about the five invited people and the line about the connectors, both to "How it fixes itself". The three secrets are now the last thing in the story, under "And Rome?", in place of a second red button. The red button still offers all three.
+- Nothing was taken away and the server is unchanged. Tests check that the sentence fits on the first screen of five phones, and that the first screen keeps to one thing to press besides the film and the picture's switch.

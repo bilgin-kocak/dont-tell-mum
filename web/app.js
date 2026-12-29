@@ -451,7 +451,7 @@ async function breakIt(recorded = false) {
   if (panel.bottom > 0 && panel.top < innerHeight && (top < 0 || top > innerHeight * .78)) scrollBy({ top: top - innerHeight * .4, behavior: calm ? "auto" : "smooth" });
 }
 
-$("break").parentElement.hidden = $("again").hidden = !start.live;
+$("break").parentElement.hidden = $("stories").hidden = !start.live;
 if (start.live) tally(start.live);
 const explain = () => $("break-what").replaceChildren(RUNS[chosen()].what, ...(broken === "update" ? [" ", el("a", { href: proof.real_bug }, "It copies a real bug")] : []));
 const listBreaks = () => {

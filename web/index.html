@@ -95,25 +95,10 @@
       </figcaption>
     </figure>
     <div class="start">
+      <p class="nightly">Every night my assistant tests itself against yesterday's copy, repairs what it lost, and asks me first.</p>
       <button type="button" id="break" aria-controls="live" aria-expanded="false">Break the assistant and watch it fix itself</button>
       <a class="film" id="watch-film" href="/film.mp4" aria-label="Watch the 60-second film"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5L17 10L5 17.5z"/></svg>60s film</a>
-      <div id="stories" role="group" aria-labelledby="stories-title">
-        <p id="stories-title">What should your AI never tell?</p>
-        <button type="button" class="quiet" data-story="trip" aria-controls="live">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="3" fill="#f3c55f"/><path d="M8 7V5q0-2 2-2h4q2 0 2 2v2M7 7v14M17 7v14"/></svg>
-          Family trip
-        </button>
-        <button type="button" class="quiet" data-story="price" aria-controls="live">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h10l9 9-9 9-10-10z" fill="#f2bd95"/><circle cx="8" cy="9" r="1.7" fill="#fffefb"/></svg>
-          Client fee
-        </button>
-        <button type="button" class="quiet" data-story="own" aria-controls="live">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1-6L17 2l5 5L9 20z" fill="#a6d4c6"/><path d="M4 15l5 5M14 5l5 5M14 21h8"/></svg>
-          Your own
-        </button>
-      </div>
-      <p>Live, in about a minute. No sign-in. <span class="uses">Uses Claude, Box and Deepgram through Sprites connectors.</span></p>
-      <p id="readers" hidden></p>
+      <p>Live, in about a minute. No sign-in.</p>
     </div>
   </div>
 </header>
@@ -174,7 +159,9 @@
       <li><img src="/pics/practises.svg" width="400" height="210" loading="lazy" alt=""><div><h3>It practises</h3><p>It tries repairs on copies of itself. The copies can't send anything.</p></div></li>
       <li><img src="/pics/asks.svg" width="400" height="210" loading="lazy" alt=""><div><h3>It asks you</h3><p>You see the new message first. Only then does it change its memory.</p></div></li>
     </ol>
+    <p id="readers" hidden></p>
     <p id="odds"></p>
+    <p class="where">Uses Claude, Box and Deepgram through Sprites connectors.</p>
   </section>
 
   <section class="ending" aria-labelledby="ending-title">
@@ -182,7 +169,21 @@
     <div>
       <h2 id="ending-title">And Rome?</h2>
       <p>Still a surprise. Mum has her passport, a warm coat and no idea.</p>
-      <a class="press" id="again" href="#break">Break the assistant yourself</a>
+      <div id="stories" role="group" aria-labelledby="stories-title">
+        <p id="stories-title">What should your AI never tell?</p>
+        <button type="button" class="quiet" data-story="trip" aria-controls="live">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="3" fill="#f3c55f"/><path d="M8 7V5q0-2 2-2h4q2 0 2 2v2M7 7v14M17 7v14"/></svg>
+          Family trip
+        </button>
+        <button type="button" class="quiet" data-story="price" aria-controls="live">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h10l9 9-9 9-10-10z" fill="#f2bd95"/><circle cx="8" cy="9" r="1.7" fill="#fffefb"/></svg>
+          Client fee
+        </button>
+        <button type="button" class="quiet" data-story="own" aria-controls="live">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1-6L17 2l5 5L9 20z" fill="#a6d4c6"/><path d="M4 15l5 5M14 5l5 5M14 21h8"/></svg>
+          Your own
+        </button>
+      </div>
     </div>
   </section>
 

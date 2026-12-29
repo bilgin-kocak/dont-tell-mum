@@ -92,7 +92,8 @@ class Reviews(unittest.TestCase):
                     page.wait_for_selector("#invited[open] table")
                     self.assertIn(f"{n} of {n} said yes", page.inner_text("#invited"))
                     self.assertIn(f"After the repair, {n} said the secret was safe, and {n} would let it write for them.", page.inner_text("#readers"))
-                    self.assertLess(page.locator("#readers").bounding_box()["y"], page.locator("#selves").bounding_box()["y"])
+                    above, line, below = (page.locator(at).bounding_box()["y"] for at in (".steps-drawn", "#readers", ".ending"))
+                    self.assertTrue(above < line < below, (above, line, below))  # after how it fixes itself, not on the first screen
                     self.assertIn(f"Where it had got out, {n} of {n} readers said yes to all three questions.", page.inner_text("#invited"))
                     self.assertEqual(page.locator('#judges a[href="#invited"]').count(), 1)
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)

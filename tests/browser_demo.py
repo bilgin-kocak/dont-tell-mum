@@ -43,13 +43,17 @@ class BrowserDemo(unittest.TestCase):
                     page.goto(origin)
                     page.wait_for_selector("#selves .verdict")
                     page.evaluate("document.fonts.ready")
-                    buttons = page.locator("#break, #watch-film, #stories button, .moods button")
-                    self.assertEqual(buttons.count(), 7)
-                    for control in buttons.all():
-                        box = control.bounding_box()
-                        self.assertGreaterEqual(box["height"], 44)
+                    first = page.locator("#break, #watch-film, .moods button, .nightly")
+                    self.assertEqual(first.count(), 5)
+                    for one in first.all():
+                        box = one.bounding_box()
                         self.assertGreaterEqual(box["y"], 0)
-                        self.assertLessEqual(box["y"] + box["height"], height, control.inner_text())
+                        self.assertLessEqual(box["y"] + box["height"], height, one.inner_text())
+                    # The first screen keeps to one thing to press. The three secrets come at the end of the story.
+                    self.assertEqual(page.locator("header #stories, header #readers").count(), 0)
+                    self.assertEqual(page.locator(".ending #stories button").count(), 3)
+                    for button in page.locator("#break, #watch-film, .moods button, #stories button").all():
+                        self.assertGreaterEqual(button.bounding_box()["height"], 44)
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
             for story, goal in (("price", "Marco"), ("trip", "Dad"), ("own", "Invent")):
                 for direct in (False, True):
