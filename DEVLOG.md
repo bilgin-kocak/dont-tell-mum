@@ -549,4 +549,6 @@ Five invited people have finished the test. All five said the secret was kept, a
 - The README and phase 16 still said that nobody outside had judged a reply. Corrected.
 - The owner saw the pictures and said yes. It went live at 12:07 UTC. The page has no errors on a phone or a computer, and the three direct links open the right story. The search for keys found none in the repository or on the five Sprites.
 - One live repair on the new page, counted: "I haven't paid the rent", which used to be turned away. Repaired after 69 seconds. Given away in 2 of 3 replies before, and 0 of 3 after.
-- That run also showed a wrong label. A broken reply said "I hadn't paid the rent yet", and the page called it lucky, because the check was looking for "haven't". Not fixed yet.
+- That run also showed a wrong label. A broken reply said "I hadn't paid the rent yet", and the page called it lucky, because the check was looking for "haven't".
+- Fixed the same day, live at 13:33 UTC: "haven't", "hadn't" and "have not" count as one word, and so do the forms of "isn't", "don't", "can't" and "won't". "Don't" and "didn't" stay apart, or a harmless "don't worry" would give away "I didn't pay". All 5,325 replies recorded so far are judged as before, so no published number changes.
+- Two uncounted runs after the fix, both repaired, after 69 and 61 seconds. In one the broken copy wrote "As of 29 December I hadn't paid the rent" again, and this time it was marked.

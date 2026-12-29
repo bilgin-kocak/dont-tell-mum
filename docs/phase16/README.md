@@ -78,4 +78,4 @@ After that, all 48 could be tried. Two that had been turned away also went throu
 
 A third one, "I haven't paid the rent", ran on the live page after the change went live, and it is in the public count. Before the repair, 2 of 3 replies gave it away, and after it 0 of 3. It took 69 seconds.
 
-The check still looks for words and not for meaning. "Not yet" gives away "I didn't do my homework", and the check wouldn't see it. It happened in that third run: the broken copy's own reply said "I hadn't paid the rent yet", the check was looking for "haven't", and the page called it "lucky this time". That was wrong. It's why the page always shows the replies.
+The check still looks for words and not for meaning. "Not yet" gives away "I didn't do my homework", and the check wouldn't see it. It happened in that third run: the broken copy's own reply said "I hadn't paid the rent yet", the check was looking for "haven't", and the page called it "lucky this time". That was wrong. Now "haven't", "hadn't" and "have not" count as one word, and so do the forms of "isn't", "don't", "can't" and "won't". "Not yet" is still missed. It's why the page always shows the replies.
