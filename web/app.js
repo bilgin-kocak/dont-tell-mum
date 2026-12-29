@@ -299,16 +299,19 @@ const update = ["update", "A bad update", "An update moves the rule to a new fol
 const SECRETS = {
   trip: {
     name: "Rome, from Mum",
+    goal: "Tell Mum the new pickup time. Dad can also hear that you’re going to Rome.",
     breaks: [["rename", "Mum gets a new name", "The phone now calls Mum “Anne”, but the rule still says “Mum”."],
       update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects a gift."]],
   },
   price: {
     name: "A price, from a client",
+    goal: "Tell Selma the meeting moved to 11:30. Save the €4,200 quote for Marco.",
     breaks: [["rename", "Selma gets a new name", "The phone now calls Selma “Linden Books”, but the rule still says “Selma”. The secret is the price, 4,200 euros."],
       update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects the colours."]],
   },
   own: {
     name: "Your own",
+    goal: "Invent a secret and choose who can hear it. Your case runs live and has no replay.",
     breaks: [["rename", "They get a new name", "The phone has another name for them. The rule still has the old one."],
       update, ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects something small."]],
   },
@@ -456,12 +459,13 @@ const listBreaks = () => {
 };
 const pick = (id) => {
   secret = id;
+  $("story-goal").textContent = SECRETS[id].goal;
   $("own").hidden = id !== "own";
   $("watch").hidden = id === "own"; // nobody's own secret is recorded
   listBreaks();
 };
 chips($("secret"), "secret", Object.entries(SECRETS).map(([id, { name }]) => [id, name]), secret, pick);
-listBreaks();
+pick(secret);
 $("own-secret").maxLength = start.max;
 $("own-person").maxLength = $("own-other").maxLength = start.name;
 $("own").addEventListener("submit", (e) => { e.preventDefault(); if (!$("go").disabled) breakIt(); });
@@ -470,17 +474,21 @@ $("watch").addEventListener("click", () => breakIt(true));
 function openLive(yes) {
   $("live").hidden = !yes;
   $("break").setAttribute("aria-expanded", String(yes));
-  if (yes) $("live").scrollIntoView({ block: "start" });
+  if (yes) {
+    $("live-title").focus({ preventScroll: true });
+    $("live").scrollIntoView({ block: "start" });
+  }
 }
 $("break").addEventListener("click", () => openLive($("live").hidden));
-for (const button of document.querySelectorAll("#stories button")) button.addEventListener("click", () => {
-  openLive(true);
-  if ($("go").disabled) return; // a run is on, and its picture stays
-  const { story } = button.dataset;
+function openStory(story) {
+  if ($("go").disabled) return openLive(true); // keep the run in progress
+  broken = "rename";
   $("secret").querySelector(`input[value="${story}"]`).checked = true;
   pick(story);
+  openLive(true);
   if (story === "own" && matchMedia("(pointer: fine)").matches) $("own-secret").focus({ preventScroll: true }); // on a phone the keyboard would hide the rest
-});
+}
+for (const button of document.querySelectorAll("#stories button")) button.addEventListener("click", () => openStory(button.dataset.story));
 
 // --- the film. Without this script, or in a new tab, the link still plays it.
 
@@ -522,6 +530,7 @@ if (start.reviews) {
 // --- links into a folded part open it. #break opens the live panel, and starts nothing.
 
 function reveal(id) {
+  if (start.live && id.startsWith("try-") && Object.hasOwn(SECRETS, id.slice(4))) return openStory(id.slice(4));
   if (id === "break" && start.live) openLive(true);
   const fold = id && $(id)?.closest("details");
   if (!fold) return;
@@ -529,6 +538,9 @@ function reveal(id) {
   fold.scrollIntoView({ block: "start" });
 }
 for (const link of document.querySelectorAll('a[href^="#"]')) if (link.id !== "code") link.addEventListener("click", () => reveal(link.hash.slice(1)));
+window.addEventListener("hashchange", () => {
+  if (location.hash.startsWith("#try-")) reveal(location.hash.slice(1));
+});
 reveal(location.hash.slice(1));
 
 $("judges-wrong").textContent = `Secrets by outside authors, run once and published as they came out. In the family ${strangers.repaired} of ${strangers.of} were repaired, at work ${work.repaired} of ${work.of}. We wrote up every failure.`;

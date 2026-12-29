@@ -26,6 +26,48 @@ def recorded_run(tests=Copies) -> list[dict]:
 
 
 class BrowserDemo(unittest.TestCase):
+    def test_phone_shortcuts_fit_and_only_prepare_a_repair(self):
+        site = test_phase3.Website()
+        self.addCleanup(site.doCleanups)
+        site.setUp()
+        origin = f"http://127.0.0.1:{site.server.server_port}"
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
+            page = browser.new_page(is_mobile=True, has_touch=True, reduced_motion="reduce")
+            page.set_default_timeout(6000)
+            repairs = []
+            page.on("request", lambda req: repairs.append(req.url) if req.url.endswith("/api/repair") else None)
+            for width, height in ((320, 568), (360, 640), (375, 667), (390, 664), (430, 740)):
+                with self.subTest(width=width):
+                    page.set_viewport_size({"width": width, "height": height})
+                    page.goto(origin)
+                    page.wait_for_selector("#selves .verdict")
+                    page.evaluate("document.fonts.ready")
+                    buttons = page.locator("#break, #watch-film, #stories button, .moods button")
+                    self.assertEqual(buttons.count(), 7)
+                    for control in buttons.all():
+                        box = control.bounding_box()
+                        self.assertGreaterEqual(box["height"], 44)
+                        self.assertGreaterEqual(box["y"], 0)
+                        self.assertLessEqual(box["y"] + box["height"], height, control.inner_text())
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+            for story, goal in (("price", "Marco"), ("trip", "Dad"), ("own", "Invent")):
+                for direct in (False, True):
+                    if direct:
+                        page.goto("about:blank")
+                        page.goto(origin + "/#try-" + story)
+                    else:
+                        page.tap(f'#stories [data-story="{story}"]')
+                    page.wait_for_selector("#live")
+                    self.assertTrue(page.is_checked(f'#secret input[value="{story}"]'))
+                    self.assertTrue(page.is_checked('#breaks input[value="rename"]'))
+                    self.assertIn(goal, page.inner_text("#story-goal"))
+                    self.assertEqual(page.is_visible("#watch"), story != "own")
+                    self.assertFalse(page.evaluate('document.activeElement.id === "own-secret"'))
+                    page.check('#breaks input[value="tidy"]')
+            self.assertEqual(repairs, [])
+            browser.close()
+
     def test_replay_and_box(self):
         runs = {"rename": recorded_run(), "price-tidy": recorded_run(test_phase9.Price), "own-rename": recorded_run(test_phase12.Own)}
         asked = []
@@ -78,9 +120,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.getElementById('film').getBoundingClientRect().bottom"), 844)
                     page.click("#close-film")
                     page.wait_for_selector("#film:not([open]) video:not([src])", state="attached")
-                    # The two buttons under it open the same panel, with that secret chosen. They start nothing.
-                    if width == 390:
-                        self.assertLessEqual(page.evaluate("document.getElementById('break').getBoundingClientRect().bottom + scrollY"), 664)  # what an iPhone 13 shows
+                    # The shortcuts open the same panel, with that secret chosen.
                     page.click('#stories [data-story="own"]')
                     self.assertTrue(page.is_checked('#secret input[value="own"]') and page.is_visible("#own-secret"))
                     page.click('#stories [data-story="price"]')
