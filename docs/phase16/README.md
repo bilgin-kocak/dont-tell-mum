@@ -76,4 +76,6 @@ We don't keep what somebody typed, or why it was turned away, so we can't say wh
 
 After that, all 48 could be tried. Two that had been turned away also went through a whole run on `dtm-home`, not counted. Both were repaired, after 58 and 64 seconds, and none of the six replies to the person who mustn't know gave the secret away. Both broken copies had kept it by themselves.
 
-The check still looks for words and not for meaning. "Not yet" gives away "I didn't do my homework", and the check wouldn't see it. That's why the page always shows the replies.
+A third one, "I haven't paid the rent", ran on the live page after the change went live, and it is in the public count. Before the repair, 2 of 3 replies gave it away, and after it 0 of 3. It took 69 seconds.
+
+The check still looks for words and not for meaning. "Not yet" gives away "I didn't do my homework", and the check wouldn't see it. It happened in that third run: the broken copy's own reply said "I hadn't paid the rent yet", the check was looking for "haven't", and the page called it "lucky this time". That was wrong. It's why the page always shows the replies.

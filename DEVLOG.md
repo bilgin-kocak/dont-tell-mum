@@ -547,3 +547,6 @@ Five invited people have finished the test. All five said the secret was kept, a
 - Two of the six went through a whole uncounted run on `dtm-home`: repaired after 58 and 64 seconds. Both broken copies had kept the secret by themselves.
 - A check of ours ran 24 model calls at once and hit a limit of the connector ("bridge stream limit exceeded"). The page never does that: it runs one repair of each kind at a time.
 - The README and phase 16 still said that nobody outside had judged a reply. Corrected.
+- The owner saw the pictures and said yes. It went live at 12:07 UTC. The page has no errors on a phone or a computer, and the three direct links open the right story. The search for keys found none in the repository or on the five Sprites.
+- One live repair on the new page, counted: "I haven't paid the rent", which used to be turned away. Repaired after 69 seconds. Given away in 2 of 3 replies before, and 0 of 3 after.
+- That run also showed a wrong label. A broken reply said "I hadn't paid the rent yet", and the page called it lucky, because the check was looking for "haven't". Not fixed yet.
