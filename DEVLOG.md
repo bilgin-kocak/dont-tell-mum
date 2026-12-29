@@ -606,3 +606,15 @@ Three AI readers tried the page again, and all three found it dense or crowded. 
 - Moved further down: the line about the five invited people and the line about the connectors, both to "How it fixes itself". The three secrets are now the last thing in the story, under "And Rome?", in place of a second red button. The red button still offers all three.
 - Nothing was taken away and the server is unchanged. Tests check that the sentence fits on the first screen of five phones, and that the first screen keeps to one thing to press besides the film and the picture's switch.
 - The owner looked at the pictures and said yes. It went live at 17:51 UTC on 29 December. Afterwards the live page opened without errors, the film played, the live repair could be started and the files were the same as in the repository. The search for keys found none in 151 commits or on the five Sprites.
+
+### Late evening: the rest of the page, and the quiet moments of a repair
+
+Three new AI readers no longer called the first screen crowded, but all three called the page below it dense. One said that for long stretches of a live repair only the timer moves.
+
+- We played a recorded repair at its own speed. The second computer stood empty for about 30 seconds, although three things really happened: a second copy was made and asked, the two memories were compared, and the copies for the repairs were made. The picture now shows them.
+- The second computer is first the backup. It gets the same questions, and every dot is one of its answers, as before for the others. In the family story it keeps the secret and still has the old pickup time, so the picture also shows why going back to a backup isn't enough.
+- While the repairs are being copied, the page shows the cause that the assistant found, in its own words. Until now you had to open the log to read it.
+- Two small drawings move while there is nothing else to see: pages going into a new computer, and a magnifying glass over two sheets. They only say that it is busy, and they stand still for whoever asked for less motion.
+- The dots after a sentence no longer push its words around, and on a phone the page now scrolls to the second computer when it should.
+- The numbers of the 24 blind tests moved from the story to "Other secrets it had to keep". One sentence and a link stay. The line about the last night is one sentence now.
+- The healer and the server are unchanged.

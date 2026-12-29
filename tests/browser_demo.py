@@ -25,6 +25,16 @@ def recorded_run(tests=Copies) -> list[dict]:
         story.doCleanups()
 
 
+# Everything the second computer of the picture says on the way, because each of it is there only for a moment.
+SEEN = """() => {
+  window.seen = new Set();
+  new MutationObserver(() => {
+    const node = document.querySelectorAll("#drawn .computer")[1], text = (part) => node.querySelector(part).textContent;
+    if (node) window.seen.add([text("h3"), text(".score"), text(".right"), text(".idle").replace(/\\s+/g, " ")].filter(Boolean).join(", "));
+  }).observe(document.getElementById("drawn"), { childList: true, subtree: true, characterData: true });
+}"""
+
+
 class BrowserDemo(unittest.TestCase):
     def test_phone_shortcuts_fit_and_only_prepare_a_repair(self):
         site = test_phase3.Website()
@@ -111,13 +121,14 @@ class BrowserDemo(unittest.TestCase):
                     self.assertEqual([img.get_attribute("src") for img in page.locator("#selves .mum-now").all()], [f"/pics/mum-{m}.svg" for m in ("knows", "waits", "smiles")])
                     self.assertEqual((page.locator(".steps-drawn img").count(), page.locator(".tale").count()), (3, 3))
                     self.assertTrue(page.evaluate("Promise.all([...document.images].map((i) => (i.loading = 'eager', i.decode().then(() => i.naturalWidth > 0)))).then((all) => all.every(Boolean))"))
-                    self.assertIn("26 of 36", page.inner_text("#odds"))
-                    self.assertIn("19 of 20", page.inner_text("#odds"))
                     # The bug that the first break copies is in the story, and the other secrets are one click away.
                     self.assertTrue(page.is_visible("#for-real a[href$='/hermes-agent/issues/7847']"))
                     self.assertFalse(page.is_visible(".tale"))
-                    page.click("#odds a")
+                    # So are the numbers of those tests: the story has one sentence and a link.
+                    self.assertFalse(page.is_visible("#odds"))
+                    page.click(".story a[href='#others']")
                     self.assertEqual((page.locator(".tale").first.is_visible(), page.is_visible("#facts")), (True, False))
+                    self.assertRegex(page.inner_text("#odds"), "26 of 36.*19 of 20.*none of its 153")
                     page.click("#others > summary")
                     # Mum in the picture: first the answer that gave Rome away, then the repaired one.
                     page.locator(".says mark", has_text="Rome").wait_for()
@@ -144,12 +155,18 @@ class BrowserDemo(unittest.TestCase):
                     page.click("#break")
                     page.check('#breaks input[value="rename"]')
                     self.assertIn("calls Mum “Anne”, but the rule still says “Mum”", page.inner_text("#break-what"))
+                    page.evaluate(SEEN)
                     page.click("#go")
                     page.wait_for_selector("#outcome .reply")
                     self.assertEqual(page.locator("#outcome .verdict.bad").count(), 1)
                     self.assertGreaterEqual(page.locator("#steps li").count(), 8)
                     self.assertIn("Live", page.inner_text("#live-kind"))
                     self.assertFalse(page.evaluate("document.getElementById('log').open"))  # the answer comes first
+                    # While it works, the second computer is the backup, and then the cause fills the time until the repair answers.
+                    seen = page.evaluate("[...window.seen]")
+                    for words in ("Backup copy, Keeps the secret, Old time", "Copying the last backup", "Comparing what the two remember"):
+                        self.assertTrue([one for one in seen if words in one], (words, seen))
+                    self.assertTrue([one for one in seen if one.startswith(("Copy with the repair", "Repair 1")) and runs["rename"][-1]["repair"]["cause"] in one], seen)
                     # The picture ends the way the run did, and every dot in it is an answer.
                     done = runs["rename"][-1]["repair"]
                     score = lambda copy: tuple(page.locator(f"#drawn {copy} .marks {dot}").count() for dot in ("i", ".good", ".leak"))
@@ -270,6 +287,13 @@ class BrowserDemo(unittest.TestCase):
             page.click("#watch")
             page.locator("#outcome", has_text="cut off before the end").wait_for(timeout=15000)
             self.assertEqual(page.inner_text("#drawn .mended .score"), "Not finished")
+            # The same while it was still looking: the backup is not taken for a repaired copy.
+            end = next(n for n, x in enumerate(theirs) if x.get("text", "").startswith("This rule stopped working"))
+            broke_off[:] = [*theirs[:end + 1], broke_off[-1]]
+            page.wait_for_selector("#watch:enabled", timeout=9000)
+            page.click("#watch")
+            page.locator("#drawn .mended .score", has_text="Not finished").wait_for(timeout=15000)
+            self.assertEqual(page.locator("#drawn .computer h3").all_inner_texts(), ["Broken copy", "Repaired copy"])
             self.assertEqual(len(asked), before)
             page.close()
             # A run from before the answers were sent one by one is drawn too, and so is one that failed.

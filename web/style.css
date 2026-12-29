@@ -151,8 +151,8 @@ button.open:hover { background: none; text-decoration-thickness: 2px; }
 details { font-size: .94rem; color: var(--soft); }
 summary { cursor: pointer; padding: .5rem 0; width: fit-content; text-decoration: underline; text-underline-offset: .2em; }
 code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
-.dots::after { content: "…"; animation: dots 1.2s steps(4) infinite; display: inline-block; width: 1.1em; overflow: hidden; vertical-align: bottom; }
-@keyframes dots { from { width: 0; } to { width: 1.1em; } }
+.dots::after { content: "…"; display: inline-block; animation: dots 1.2s steps(4) infinite; }
+@keyframes dots { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } } /* the words before it never move */
 
 /* The one thing to press, and the live repair under it. */
 .start { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.1rem; margin-top: 1.6rem; scroll-margin-top: 1rem; }
@@ -250,6 +250,21 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 .tag { flex: none; padding: .25rem .55rem .3rem; border-radius: .3rem; background: var(--ink); color: var(--paper); font-size: .85rem; font-weight: 700; line-height: 1.1; white-space: nowrap; }
 .screen { flex: 1; display: flex; flex-direction: column; min-height: 13.5rem; margin-top: .6rem; border-radius: .4rem; background: var(--paper); color: var(--ink); overflow: hidden; }
 .idle { margin: auto; padding: 1rem; font: 400 1.2rem/1.35 var(--hand); text-align: center; text-wrap: balance; color: var(--soft); }
+.idle > span { display: block; }
+.why { margin-bottom: .7rem; font-size: 1.1rem; color: var(--ink); overflow-wrap: anywhere; } .why b { display: block; font: 700 .85rem/1.5 var(--plain); color: var(--soft); }
+.art { display: block; height: 3.5rem; margin: 0 auto .5rem; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.art .from { stroke: var(--soft); stroke-width: 4; } .art .from rect { fill: var(--soft); } .art .to { stroke: var(--seam); stroke-width: 3; } .art .to rect { stroke-dasharray: 6 6; }
+.art .page, .art .sheets { fill: var(--enamel-lit); stroke: var(--soft); stroke-width: 2; }
+.art .page { translate: 67px 13px; } .art .page:nth-of-type(4) { translate: 89px 13px; } .art .page:nth-of-type(5) { translate: 111px 13px; }
+.art .glass { stroke: var(--ink); stroke-width: 5; } .art .glass circle { fill: rgb(255 254 251 / .55); stroke-width: 4; }
+@media (prefers-reduced-motion: no-preference) {
+  .art .page { animation: carry 2.1s linear infinite; } .art .page:nth-of-type(4) { animation-delay: -.7s; } .art .page:nth-of-type(5) { animation-delay: -1.4s; }
+  .art .glass { animation: look 1.5s ease-in-out infinite alternate; }
+  .marks .open { animation: open .7s ease-in-out infinite alternate; }
+}
+@keyframes carry { from { translate: 24px 13px; opacity: 0; } 20%, 80% { opacity: 1; } to { translate: 155px 13px; opacity: 0; } }
+@keyframes look { from { translate: 0 -4px; } 50% { translate: 38px 12px; } to { translate: 76px 0; } }
+@keyframes open { to { background: var(--seam); } }
 .talk { --face: min(13rem, 44%); --wall: #8fc0a9; flex: 1; display: grid; grid-template-columns: var(--face) minmax(0, 1fr); } .talk[data-good=false] { --wall: #f3c55f; }
 .talk > div { grid-column: 2; align-self: center; display: grid; justify-items: start; gap: .5rem; padding: .9rem; }
 .talk img { width: 100%; height: 13.6rem; align-self: end; object-fit: cover; object-position: 100% 100%; } .talk:has(img:not([hidden])) { background: linear-gradient(90deg, var(--wall) var(--face), transparent 0); }
@@ -432,7 +447,6 @@ footer p + p { margin-top: .7rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .dots::after { width: 1.1em; }
 }
 
 /* Last, because every font shorthand above resets it. The serif's own digits hang below the line and make times hard to read. */

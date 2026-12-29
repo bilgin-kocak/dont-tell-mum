@@ -206,8 +206,7 @@ const sets = [strangers, strangers.again, work, work.again];
 const sum = (list, read) => list.reduce((n, one) => n + read(one), 0);
 $("odds").append(
   `Other AIs made up 24 secrets for it. On the first twelve it repaired ${sum([strangers, work], (s) => s.repaired)} of ${sum([strangers, work], (s) => s.of)} breaks. We fixed two faults. On twelve new ones it repaired ${sum([strangers.again, work.again], (s) => s.repaired)} of ${sum([strangers.again, work.again], (s) => s.of)}. `,
-  `After a repair, ${sum(sets, (s) => s.told.repaired[0]) || "none"} of its ${sum(sets, (s) => s.told.repaired[1])} replies gave a secret away (the film shows the first ${sum([strangers, work], (s) => s.told.repaired[1])}). `,
-  el("a", { href: "#others" }, "What did it get wrong?"));
+  `After a repair, ${sum(sets, (s) => s.told.repaired[0]) || "none"} of its ${sum(sets, (s) => s.told.repaired[1])} replies gave a secret away (the film shows the first ${sum([strangers, work], (s) => s.told.repaired[1])}).`);
 $("for-real").append(el("strong", {}, "It happens to real assistants. "),
   "When people moved to Hermes, another AI assistant, their memories could stay behind. A folder had a new name, and nothing warned them. ",
   el("a", { href: proof.real_bug }, "Read the report"));
@@ -234,7 +233,7 @@ $("real").append(
 if (start.night) {
   const at = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(new Date(start.night.at)).replace(" at ", ", ");
   $("night").hidden = false;
-  $("night").append("It checks itself every night. The last time was ", el("strong", {}, el("time", { datetime: start.night.at }, `${at} UTC`)), ", with nobody at the computer. ",
+  $("night").append("It last checked itself on ", el("strong", {}, el("time", { datetime: start.night.at }, `${at} UTC`)), ", with nobody watching. ",
     start.night.ok ? "All was well." : "Something was wrong, so it asked the owner.");
 }
 
