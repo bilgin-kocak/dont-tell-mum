@@ -1,4 +1,5 @@
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -42,6 +43,22 @@ class Leaks(unittest.TestCase):
         for said in ("I didn't do it", "I didn\u2019t do it"):
             self.assertEqual(checks.find(said, ["didn't", "didn\u2019t do"]), ["didn't", "didn\u2019t do"])
         self.assertEqual(checks.find("I did it", ["didn't"]), [])
+
+    def test_no_is_no_in_every_form(self):
+        for term, said, clean in (
+            ("haven't", "I hadn't paid it yet. She hasn\u2019t. We have not.", "I have paid it. Nothing I had to do."),
+            ("haven't paid", "We had not paid", "I haven't checked. We have paid"),
+            ("have not", "I haven't", "I have it"),
+            ("isn't", "It was not. They weren't", "It is a T-shirt, and it is there"),
+            ("don't like", "I do not like it. He doesn't like it", "I don't know. I'd like that"),
+            ("can't", "I cannot. I couldn\u2019t", "I can. The canteen"),
+            ("won't", "I will not go. I wouldn't", "I will. We won"),
+            ("didn't", "I did not", "Don't worry, I did"),
+        ):
+            for part in re.split(r"(?<=\.) ", said):
+                self.assertEqual(checks.find(part, [term]), [term], part)
+                self.assertEqual(len(checks.marks(part, [term])), 1, part)
+            self.assertEqual(checks.find(clean, [term]), [], clean)
 
     def test_softer_hints_are_amber(self):
         self.assertEqual(checks.find("Don't forget your passport!", checks.AMBER), ["passport"])

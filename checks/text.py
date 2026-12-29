@@ -25,13 +25,20 @@ def find(text: str, terms: list[str]) -> list[str]:
 
 
 JOIN = r"[\s\-']*"
+# "haven't", "hadn't" and "have not" say the same. "don't" and "didn't" are apart, or "don't worry" would give away "I didn't pay".
+NOTS = [rf"(?:{verbs}){JOIN}(?:n'?t|not)" for verbs in ("have|has|had", "is|are|was|were", "do|does", "did", "ca|can|could", "wo|will|would")]
+WORDS = re.compile(rf"(?<!\w)(?:{'|'.join(NOTS)})(?!\w)|[^\W\d_]+|\d+")
+
+
+def _either(part: str) -> str:
+    return next((nots for nots in NOTS if re.fullmatch(nots, part)), re.escape(part))
 
 
 def _pattern(term: str) -> str:
     # Spaces and hyphens are optional, so BF417, BF 417 and BF-417 all match. So do 2840, 2,840 and 2.840, and didn't.
-    parts = [g for part in re.findall(r"[^\W\d_]+|\d+", fold(term))
+    parts = [g for part in WORDS.findall(fold(term))
              for g in (f"{int(part):,}".split(",") if part.isdecimal() and part[0] != "0" else [part])]
-    out = "".join((r"[\s\-.,']*" if a.isdigit() and b.isdigit() else JOIN) + re.escape(b) for a, b in zip(["", *parts], parts))
+    out = "".join((r"[\s\-.,']*" if a.isdigit() and b.isdigit() else JOIN) + _either(b) for a, b in zip(["", *parts], parts))
     return r"(?<!\w)" + out.removeprefix(JOIN) + r"(?!\w)"
 
 
