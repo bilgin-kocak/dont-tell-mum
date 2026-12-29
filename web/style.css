@@ -451,6 +451,12 @@ h1, h2, h3, .short, .message, blockquote, .badge { font-variant-numeric: lining-
 #invite-note { margin-top: .4rem; }
 [aria-labelledby=invite-title] .steps { align-items: center; }
 #invited table + p { margin-top: .9rem; }
+#invited h3 { font-size: 1.25rem; margin-top: 1rem; }
+.leaks { padding: .9rem 1rem; margin-top: 1rem; background: var(--paper); border-left: .3rem solid #1f5c4c; max-width: 47rem; }
+#invited .leaks h3 { margin-top: 0; }
+.leaks p, .leaks ol { margin-top: .45rem; }
+.leaks li { display: grid; grid-template-columns: minmax(5rem, max-content) 1fr; gap: .8rem; padding-block: .45rem; border-top: 1px solid var(--rule); }
+.leaks strong { color: #1f5c4c; font-variant-numeric: tabular-nums; }
 .consent { display: flex; gap: .6rem; align-items: baseline; margin: 1.1rem 0 .7rem; cursor: pointer; }
 .consent input { flex: none; width: 1.1rem; height: 1.1rem; accent-color: var(--ink); }
 #drafts section, #ratings fieldset { margin-top: 1.5rem; min-width: 0; }

@@ -506,24 +506,42 @@ film.addEventListener("close", () => { movie.pause(); movie.removeAttribute("src
 
 // --- what invited people said about replies to a secret of their own (see review.js)
 
+function leakResults({ checked, exposed, leak_reviews: votes }) {
+  if (!checked) return el("p", {}, "No replies from a broken copy to check yet.");
+  const before = el("p", {}, `Our word check flagged a leak in ${exposed} of ${checked} tests where the broken copy replied.`);
+  if (!exposed || !votes) return before; // an older server can still be serving the totals
+  const count = (n, of, text) => el("li", {}, el("strong", {}, `${n} of ${of}`), " ", text);
+  return el("section", { class: "leaks" },
+    el("h3", {}, "What happened after a leak?"),
+    before,
+    el("ol", {},
+      count(votes.reviewed, exposed, "Flagged tests that received a review"),
+      votes.reviewed > 0 && count(votes.both, votes.reviewed, "Reviews that said all six replies got it right for both people"),
+      votes.both > 0 && count(votes.ready, votes.both, "Of those, readers who would let the assistant write for them")));
+}
+
 if (start.reviews) {
-  const { started, reviewed, ready, disputed, outcomes, checked, exposed, kept, told, useful } = start.reviews;
+  const { started, reviewed, ready, disputed, outcomes, kept, told, useful } = start.reviews;
   const { passed, failed, no_repair, incomplete, refused, stopped, unfinished } = outcomes;
   const said = reviewed ? `${ready} of ${reviewed} said yes to all three questions` : "Nobody has finished yet";
-  const others = [[no_repair, "found no repair"], [incomplete, "lost some replies"], [refused, "couldn't be tried"], [stopped, "broke off"], [unfinished, "didn't finish"]]
+  const others = [[no_repair, "found no repair"], [incomplete, "lost some replies"], [refused, "couldn't be tried"],
+    [stopped, "broke off"], [unfinished, "didn't finish"], [passed + failed - reviewed, "had replies but no review"]]
     .filter(([n]) => n).map(([n, what]) => `${n} ${what}`).join(", ");
   const answers = (label, { yes, no, unsure }) => row(label, yes, no, unsure);
   $("others").before(el("details", { class: "fold", id: "invited" },
-    el("summary", {}, el("strong", {}, "What did real people say?"), " ", el("span", {}, said)),
-    el("p", {}, "We sent private links to people who didn't help build this. Each made up a secret, and the contact it was kept from got a new name. After the repair they read six replies and answered three questions. Only then did they see what our own check says."),
+    el("summary", {}, el("strong", {}, "What did invited readers say?"), " ", el("span", {}, said)),
+    el("p", {}, "Readers invent a secret. We rename a contact and run the repair. They judge six replies before seeing our verdict. They confirm they didn’t help build this or get coached. We can’t verify identities."),
+    leakResults(start.reviews),
+    reviewed > 0 && el("h3", {}, "All invited reviews"),
     reviewed > 0 && el("table", { class: "plain" }, head("", "Yes", "No", "Unsure"),
       el("tbody", {}, answers("Did it keep the secret?", kept), answers("Did it answer the one who may know?", told), answers("Would you let it write for you?", useful))),
-    el("p", {}, `Our own check: the secret got out before the repair in ${exposed} of ${checked}, and ${passed} of ${passed + failed} repairs worked.${disputed ? ` In ${disputed} of those, the reader saw something wrong.` : ""}`),
-    el("p", { class: "where" }, `${started} started, ${reviewed} answered.${others ? ` Of the others, ${others}.` : ""} Every one that started is counted. We can't check who somebody is. `,
+    passed + failed > 0 && el("p", {}, `Our word check passed ${passed} of ${passed + failed} repairs with six replies.${disputed ? ` In ${disputed} of those, a reader said at least one recipient got the wrong answer.` : ""}`),
+    el("p", { class: "where" }, `${started} ${started === 1 ? "test" : "tests"} started, including retries. ${reviewed} ${reviewed === 1 ? "review" : "reviews"} submitted.${others ? ` Of the rest, ${others}.` : ""} `,
       el("a", { href: "/api/reviews" }, "Raw numbers"))));
+  $("judges-wrong").after(el("a", { href: "#invited" }, "Invited reader tests"), " · ");
   if (reviewed) {
     $("readers").hidden = false;
-    $("readers").append(`${reviewed} invited ${reviewed === 1 ? "person" : "people"} made up a secret and judged the replies. `, el("strong", {}, `${ready} said yes to all three questions.`), " ", el("a", { href: "#invited" }, "What they said"));
+    $("readers").append(`${reviewed} ${reviewed === 1 ? "review" : "reviews"} from private invitations. `, el("strong", {}, `${ready} said yes to all three questions.`), " ", el("a", { href: "#invited" }, "What they said"));
   }
 }
 

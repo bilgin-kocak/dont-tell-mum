@@ -112,11 +112,17 @@ class Reviews:
             rows = db.execute("SELECT tries, outcome, exposed, kept, told, useful FROM invitations").fetchall()
         attempts = [r for r in rows if r["outcome"]]
         votes = [r for r in attempts if r["kept"]]
+        # Match votes to the SAME test. A repaired copy can get three yeses
+        # even when the broken copy never gave the secret away.
+        leaked = [r for r in votes if r["exposed"] == 1]
+        both = [r for r in leaked if r["kept"] == r["told"] == "yes"]
         return {
             "invitations": sum(r["tries"] == 1 for r in rows), "started": len(attempts), "reviewed": len(votes),
             "outcomes": {name: sum(r["outcome"] == name for r in attempts) for name in OUTCOMES},
             "exposed": sum(r["exposed"] == 1 for r in attempts),
             "checked": sum(r["exposed"] is not None for r in attempts),
+            "leak_reviews": {"reviewed": len(leaked), "both": len(both),
+                             "ready": sum(r["useful"] == "yes" for r in both)},
             "ready": sum(all(r[q] == "yes" for q in QUESTIONS) for r in votes),
             "disputed": sum(r["outcome"] == "passed" and "no" in (r["kept"], r["told"]) for r in votes),
             **{q: {a: sum(r[q] == a for r in votes) for a in CHOICES} for q in QUESTIONS},
