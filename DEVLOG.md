@@ -533,3 +533,17 @@ Another AI compared us with the other entries again and sent [pull request 5](ht
 - A visitor who starts two repairs in a minute was told "You've started three today". Now it says two in a minute.
 - The owner saw the pictures and said yes. It went live at 20:52 UTC. The page has no errors on a phone or a computer, and the red button is where it was. The search for keys found none in the repository or on the five Sprites.
 - One run with the real assistant, started on the server and not counted: repaired after 65 seconds, all six replies there. The broken copy had kept that secret by itself, so it stopped no leak. The words are in [phase 16](docs/phase16/README.md#checked).
+
+## 29 December 2026: Five people's answers, a new first screen, and an apostrophe
+
+Five invited people have finished the test. All five said the secret was kept, and four would let the assistant write for them. A sixth was turned away three times, because their secret couldn't be tried. Another AI sent [pull request 6](https://github.com/bilgin-kocak/dont-tell-mum/pull/6) with a new first screen and a box about leaks. The owner chose four things to build.
+
+- We read and ran the pull request in a copy of its own. All its tests passed. On a phone of 390 by 664 pixels its red button ends at 559 pixels instead of 656, and all choices fit on the first screen.
+- We took the first screen, with a trip, a client's fee and a secret of your own as three choices, the links that open each of them, and the counters on the owner page.
+- The red button keeps its words, because the contest form names it. That makes it two lines on a phone. It ends at 554 pixels and the choices at 652.
+- The box about leaks, with three "2 of 2" rows, became one sentence. The invitation and consent texts stay as they were while people are testing.
+- What people said was 2,245 pixels down on a phone. Now it's in the first part of the page, 852 pixels down, and on the first screen of a computer.
+- We put 48 ordinary made-up secrets through the step that decides if one can be tried. Six were turned away. Four had an apostrophe in the words to look for, which our word search couldn't find, and two were too short. Both are fixed, and all 48 pass. We don't know if that is what stopped the sixth person, because we don't keep what somebody types.
+- Two of the six went through a whole uncounted run on `dtm-home`: repaired after 58 and 64 seconds. Both broken copies had kept the secret by themselves.
+- A check of ours ran 24 model calls at once and hit a limit of the connector ("bridge stream limit exceeded"). The page never does that: it runs one repair of each kind at a time.
+- The README and phase 16 still said that nobody outside had judged a reply. Corrected.

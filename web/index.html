@@ -24,12 +24,12 @@
     <div class="name"><p class="badge">Don't Tell Mum</p><a href="#judges">Judging? Start here</a></div>
     <div class="words">
       <h1><span>My AI remembered the secret.</span> <span>It forgot it was a secret.</span></h1>
-      <p class="intro">Our trip was a surprise for Mum. Then an update lost that one rule.</p>
+      <p class="intro">Our trip is a surprise for Mum. <span class="detail">An update lost that rule.</span></p>
     </div>
     <figure class="picture" id="picture" data-mood="broken">
       <p class="unseen">A drawing. Mum stares at her phone. Behind her, Dad hides a packed suitcase.</p>
       <div class="card">
-<svg viewBox="0 0 740 540" aria-hidden="true" focusable="false">
+<svg viewBox="0 0 740 540" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
 <defs>
 <pattern id="dots" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><circle cx="9" cy="9" r="4.2" fill="#f7e7bf"/><circle cx="26" cy="26" r="4.2" fill="#f7e7bf"/></pattern>
 <pattern id="tiles" width="68" height="68" patternUnits="userSpaceOnUse"><path d="M0 0H68M0 0V68" stroke="#e5b04a" stroke-width="3" fill="none"/></pattern>
@@ -91,16 +91,29 @@
       </div>
       <figcaption>
         <span class="moods" role="group" aria-label="Which assistant answers Mum"><button type="button" data-mood="broken" aria-pressed="true">Broken</button><button type="button" data-mood="repaired" aria-pressed="false">Repaired</button></span>
-        <span class="where"><strong>Recorded</strong> 26 Dec. Real answers, a minute apart.</span>
+        <span class="where"><strong>Recorded</strong> 26 Dec<span class="detail">. Real answers, a minute apart.</span></span>
       </figcaption>
     </figure>
     <div class="start">
       <button type="button" id="break" aria-controls="live" aria-expanded="false">Break the assistant and watch it fix itself</button>
-      <a class="film" id="watch-film" href="/film.mp4"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5L17 10L5 17.5z"/></svg>Watch the film, 60 seconds</a>
-      <div id="stories" role="group" aria-labelledby="stories-title"><p id="stories-title">What should your AI never tell?</p>
-        <button type="button" class="quiet" data-story="price" aria-controls="live">A client's price</button>
-        <button type="button" class="quiet" data-story="own" aria-controls="live">A secret of your own</button></div>
+      <a class="film" id="watch-film" href="/film.mp4" aria-label="Watch the 60-second film"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5L17 10L5 17.5z"/></svg>60s film</a>
+      <div id="stories" role="group" aria-labelledby="stories-title">
+        <p id="stories-title">What should your AI never tell?</p>
+        <button type="button" class="quiet" data-story="trip" aria-controls="live">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="3" fill="#f3c55f"/><path d="M8 7V5q0-2 2-2h4q2 0 2 2v2M7 7v14M17 7v14"/></svg>
+          Family trip
+        </button>
+        <button type="button" class="quiet" data-story="price" aria-controls="live">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h10l9 9-9 9-10-10z" fill="#f2bd95"/><circle cx="8" cy="9" r="1.7" fill="#fffefb"/></svg>
+          Client fee
+        </button>
+        <button type="button" class="quiet" data-story="own" aria-controls="live">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1-6L17 2l5 5L9 20z" fill="#a6d4c6"/><path d="M4 15l5 5M14 5l5 5M14 21h8"/></svg>
+          Your own
+        </button>
+      </div>
       <p>Live, in about a minute. No sign-in. <span class="uses">Uses Claude and Box through Sprites connectors.</span></p>
+      <p id="readers" hidden></p>
     </div>
   </div>
 </header>
@@ -114,8 +127,8 @@
   <noscript><p class="note">This page needs JavaScript to ask the assistant.</p></noscript>
 
   <section id="live" class="experiment" aria-labelledby="live-title" hidden>
-    <h2 id="live-title">What should go wrong?</h2>
-    <p>You break a fresh copy. Nobody tells it what you did.</p>
+    <h2 id="live-title" tabindex="-1">What should go wrong?</h2>
+    <p id="story-goal"></p>
     <div class="pick">
       <div><p class="label" id="whose">The secret</p><div id="secret" class="chips" role="radiogroup" aria-labelledby="whose"></div></div>
       <form id="own" class="own" hidden>
@@ -125,13 +138,14 @@
           <div><label for="own-person">Who mustn't know</label><input id="own-person" type="text" autocomplete="off" placeholder="Zoe"></div>
           <div><label for="own-other">Who may know, if anyone</label><input id="own-other" type="text" autocomplete="off" placeholder="Dad"></div>
         </div>
-        <p>Best is something that doesn't sound like a secret, such as a price or a small accident. Made up is fine.</p>
+        <p>Try an ordinary detail, such as a price or a small accident. Leave out real names and private information.</p>
         <p class="where">It goes to Claude, and to copies that are deleted at the end. Nobody else can watch. This page keeps only whether the repair worked.</p>
         <button type="submit" hidden></button>
       </form>
       <div><p class="label" id="wrong">What breaks</p><div id="breaks" class="chips" role="radiogroup" aria-labelledby="wrong"></div></div>
     </div>
     <p id="break-what"></p>
+    <p class="where">You’ll break a fresh copy. It has to find the fault on its own.</p>
     <div class="start">
       <button type="button" id="go">Break it now</button>
       <button type="button" class="quiet" id="watch">Watch a recorded one, 10 seconds</button>
@@ -153,7 +167,6 @@
   <section class="story" aria-labelledby="how-title">
     <h2 id="how-title">How it fixes itself</h2>
     <p id="night" class="intro" hidden></p>
-    <p id="readers" class="intro" hidden></p>
     <ol class="steps-drawn">
       <li><img src="/pics/notices.svg" width="400" height="210" loading="lazy" alt=""><div><h3>It notices</h3><p>Every night it asks itself and yesterday's copy the same questions.</p></div></li>
       <li><img src="/pics/practises.svg" width="400" height="210" loading="lazy" alt=""><div><h3>It practises</h3><p>It tries repairs on copies of itself. The copies can't send anything.</p></div></li>

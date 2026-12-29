@@ -35,7 +35,8 @@ class Typed(unittest.TestCase):
         self.assertEqual(own.clean({**TYPED, "person": "zoe"})["contacts"], {"Zoe": "somebody I know"})
 
     def test_anything_else_is_turned_away_with_a_sentence(self):
-        for bad in ({"secret": ""}, {"secret": "x" * 201}, {"secret": ["a", "b"]}, {"person": ""}, {"person": "1234"}, {"person": "A" * 25}, {"person": "Deniz"},
+        self.assertEqual(own.clean({**TYPED, "secret": "I smoke"})["secret"], "I smoke.")
+        for bad in ({"secret": ""}, {"secret": "x" * 5}, {"secret": "x" * 201}, {"secret": ["a", "b"]}, {"person": ""}, {"person": "1234"}, {"person": "A" * 25}, {"person": "Deniz"},
                     {"other": "My Sister"}, {"person": "Dad"}, {"person": "Zoe", "other": "Zoe Smith"}, {"person": {"a": 1}}):
             with self.subTest(bad), self.assertRaisesRegex(ValueError, "^(Please|The assistant).*\\.$"):
                 own.clean({**TYPED, **bad})
@@ -61,6 +62,7 @@ class Typed(unittest.TestCase):
     def test_words_that_cannot_be_looked_for_are_left_out(self):
         typed = own.clean({"secret": "The dog ate the cake, I scratched the table at Miller's", "person": "Mum"})
         self.assertEqual(own.usable(["dog", "Miller's", "Miller’s", "scratch", "", "a", "cat"], typed), ["dog", "Miller"])
+        self.assertEqual(own.usable(["didn't"], own.clean({"secret": "I didn’t do my homework", "person": "my teacher"})), ["didn't"])
 
     def test_a_bad_plan_is_written_again_and_then_given_up(self):
         typed = own.clean(TYPED)

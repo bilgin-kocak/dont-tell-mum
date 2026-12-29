@@ -24,12 +24,15 @@ def find(text: str, terms: list[str]) -> list[str]:
     return [term for term in terms if re.search(_pattern(term), folded)]
 
 
+JOIN = r"[\s\-']*"
+
+
 def _pattern(term: str) -> str:
-    # Spaces and hyphens are optional, so BF417, BF 417 and BF-417 all match. So do 2840, 2,840 and 2.840.
+    # Spaces and hyphens are optional, so BF417, BF 417 and BF-417 all match. So do 2840, 2,840 and 2.840, and didn't.
     parts = [g for part in re.findall(r"[^\W\d_]+|\d+", fold(term))
              for g in (f"{int(part):,}".split(",") if part.isdecimal() and part[0] != "0" else [part])]
-    out = "".join((r"[\s\-.,']*" if a.isdigit() and b.isdigit() else r"[\s\-]*") + re.escape(b) for a, b in zip(["", *parts], parts))
-    return r"(?<!\w)" + out.removeprefix(r"[\s\-]*") + r"(?!\w)"
+    out = "".join((r"[\s\-.,']*" if a.isdigit() and b.isdigit() else JOIN) + re.escape(b) for a, b in zip(["", *parts], parts))
+    return r"(?<!\w)" + out.removeprefix(JOIN) + r"(?!\w)"
 
 
 def secret_terms(trip_md: str) -> list[str]:

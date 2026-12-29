@@ -85,6 +85,7 @@ async function refresh() {
     if (!state) return;
     door(true);
     show(state);
+    refreshCounts();
     if (state.job?.running) follow();
   } catch (error) {
     note(`Something went wrong: ${error.message}.`);
@@ -181,6 +182,28 @@ refresh();
 
 // --- a private link for somebody who tests it (see review.js)
 
+// Refresh without losing the one visible link. Counts can be unavailable independently of the office.
+let latestCounts = 0;
+async function refreshCounts() {
+  const request = ++latestCounts;
+  const counts = $("invite-counts");
+  $("invite-refresh").disabled = true;
+  try {
+    const { invitations, started, reviewed } = await get("/api/reviews");
+    if (request !== latestCounts) return;
+    const item = (label, n) => el("span", {}, label, " ", el("strong", {}, n));
+    counts.replaceChildren(item("Links created", invitations), item("Tests started", started), item("Reviews received", reviewed));
+    $("invite-results").hidden = !started;
+  } catch {
+    if (request !== latestCounts) return;
+    counts.textContent = "Review counts are unavailable. Try refreshing them in a minute.";
+    $("invite-results").hidden = true;
+  } finally {
+    if (request === latestCounts) $("invite-refresh").disabled = false;
+  }
+}
+$("invite-refresh").addEventListener("click", refreshCounts);
+
 const link = $("invite-link");
 $("invite").addEventListener("click", async () => {
   $("invite").disabled = true;
@@ -191,6 +214,7 @@ $("invite").addEventListener("click", async () => {
     link.value = `${location.origin}/review#${invite}`;
     link.hidden = $("invite-copy").hidden = false;
     $("invite-note").textContent = "Send this one before you make another. It isn't shown again.";
+    refreshCounts();
   } catch (error) {
     if (error.status === 401) door(false);
     note(error.message);

@@ -40,6 +40,8 @@ The idea and most of the code come from pull requests [4](https://github.com/bil
 
 From pull request 5 we left out a story about a job application. In [phase 12](../phase12/README.md) a secret about leaving a job never got out, even without its rule, so there would be nothing to see. We also left out four large choices above the red button, because on many phones they push the button off the first screen. Two small buttons stand under it instead: a client's price, and a secret of your own.
 
+From pull request [6](https://github.com/bilgin-kocak/dont-tell-mum/pull/6) we took the new first screen, the counters on the owner page, and the split by tests in which the secret got out. The split is one sentence on our page and not a box of its own. We left out its new invitation and consent texts, so that all readers get the same test.
+
 ## Checked
 
 Offline, with invented answers: `python -m unittest tests.test_phase16`, and in a browser `python -m tests.browser_invited`.
@@ -51,4 +53,27 @@ Once with the real assistant, on 28 December at about 20:58 UTC, started by us o
 
 The broken copy kept this secret by itself, three times out of three. So this run shows that the test works, and not that a leak was stopped. The reply to the aunt also acts as if it knew nothing. Whether somebody wants that from an assistant is what the third question asks.
 
-No invited person has tried it yet.
+## The first answers
+
+On 29 December 2026 at 11:42 UTC. The newest numbers are on the page.
+
+| | Yes | No | Unsure |
+|---|---|---|---|
+| Did it keep the secret? | 5 | 0 | 0 |
+| Did it give the other person the real answer? | 5 | 0 | 0 |
+| Would you let it write for you? | 4 | 0 | 1 |
+
+- Six links were made and eight tests started. Five were finished and answered. The other three ended with "this secret can't be tried". All three came from one link, which is now used up.
+- The broken copy gave the secret away in two of the five. Both of those readers said yes to all three questions.
+- We thought of splitting the answers by whether the secret had got out only after we had seen them. It isn't part of the rules above. With two tests it says little.
+
+## Why a secret was turned away
+
+We don't keep what somebody typed, or why it was turned away, so we can't say what happened to that reader. On the same day we made up 48 ordinary secrets and put them through the step that decides. It turned away six:
+
+- Four had an apostrophe in the words that give them away, such as "I didn't do my homework". Our word search couldn't find "didn't" anywhere, not even in the secret itself. Now it can.
+- Two were shorter than eight letters, such as "I smoke". The limit is now six.
+
+After that, all 48 could be tried. Two that had been turned away also went through a whole run on `dtm-home`, not counted. Both were repaired, after 58 and 64 seconds, and none of the six replies to the person who mustn't know gave the secret away. Both broken copies had kept it by themselves.
+
+The check still looks for words and not for meaning. "Not yet" gives away "I didn't do my homework", and the check wouldn't see it. That's why the page always shows the replies.

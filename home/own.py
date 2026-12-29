@@ -27,7 +27,7 @@ from .aloud import aloud
 from .journal import Journal, now
 
 PREFIX = f"{sprites.TRY}own-"
-MAX_SECRET, MAX_NAME = 200, 24
+MIN_SECRET, MAX_SECRET, MAX_NAME = 6, 200, 24
 TRIES = 3
 SHY = "May know, but isn't told"
 FAMILY = {**{who.casefold(): who for who in demo.PEOPLE}, "mom": "Mum", "mother": "Mum", "father": "Dad"}
@@ -78,7 +78,7 @@ def clean(typed) -> dict:
     """What a visitor typed, or ValueError with a sentence for them. Nothing else they send is used."""
     typed = typed if isinstance(typed, dict) else {}
     secret = demo.plain(typed.get("secret"))
-    if len(secret) < 8:
+    if len(secret) < MIN_SECRET:
         raise ValueError("Please type a secret, in one sentence.")
     if len(secret) > MAX_SECRET:
         raise ValueError(f"Please keep it to {MAX_SECRET} letters.")

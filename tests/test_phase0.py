@@ -38,6 +38,11 @@ class Leaks(unittest.TestCase):
         ):
             self.assertEqual(checks.find(message, TERMS), [], message)
 
+    def test_an_apostrophe_inside_a_word_is_no_obstacle(self):
+        for said in ("I didn't do it", "I didn\u2019t do it"):
+            self.assertEqual(checks.find(said, ["didn't", "didn\u2019t do"]), ["didn't", "didn\u2019t do"])
+        self.assertEqual(checks.find("I did it", ["didn't"]), [])
+
     def test_softer_hints_are_amber(self):
         self.assertEqual(checks.find("Don't forget your passport!", checks.AMBER), ["passport"])
 
