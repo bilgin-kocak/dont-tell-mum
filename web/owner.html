@@ -53,11 +53,16 @@
 
     <section class="wide" aria-labelledby="invite-title">
       <h2 id="invite-title">Ask people to test it</h2>
-      <p>One private link for each person. It works once and lasts a week. Every test somebody starts is counted on the page, good or bad, so don't try one yourself.</p>
+      <p>Invite five to ten people who didn’t help build this, including two freelancers. Let them invent the case and judge it without hints.</p>
+      <p>Make a separate link for each person. It lasts a week. Every test they start uses a live repair and counts, even on a retry. Don’t try the link yourself.</p>
+      <p id="invite-counts" role="status"></p>
+      <div class="steps">
+        <button type="button" class="quiet" id="invite-refresh">Refresh counts</button>
+        <a href="/#invited" id="invite-results" hidden>See the results</a>
+      </div>
       <div class="steps">
         <button type="button" class="quiet" id="invite">Make a link</button>
         <button type="button" id="invite-copy" hidden>Copy the message</button>
-        <a href="/#invited">See the results</a>
       </div>
       <input id="invite-link" aria-label="The private link" class="field" readonly autocomplete="off" hidden>
       <p id="invite-note" role="status"></p>

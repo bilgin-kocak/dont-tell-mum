@@ -95,6 +95,30 @@ class Counts(unittest.TestCase):
             self.assertEqual([s for s in pool.map(send, range(4)) if s], [{"passed": False, "exposed": 1}])
         counts = self.book.totals()
         self.assertEqual((counts["outcomes"]["failed"], counts["reviewed"], counts["ready"], counts["useful"]["unsure"]), (1, 1, 0, 1))
+        self.assertEqual(counts["leak_reviews"], {"reviewed": 1, "both": 0, "ready": 0})
+
+    def test_only_match_readers_to_leaks_on_their_own_test(self):
+        yes = dict.fromkeys(reviews.QUESTIONS, "yes")
+
+        def rate(came, gave, answers, repaired=True):
+            done = {**FINISHED, "gave": {"broken": {"came": came, "gave": gave}}, "repaired": repaired}
+            receipt = self.book.finish(self.begin(), done, done["replies"])["receipt"]
+            if answers:
+                self.book.submit({"receipt": receipt, **answers})
+
+        rate(3, 0, yes)  # already kept it
+        rate(0, 0, yes)  # no before replies to check
+        rate(3, 1, None)  # nobody answered
+        self.book.finish(self.begin(), {**FINISHED, "after": None}, None)
+        self.assertEqual(self.book.totals()["leak_reviews"], {"reviewed": 0, "both": 0, "ready": 0})
+        rate(3, 1, {**yes, "kept": "unsure"})
+        rate(3, 2, {**yes, "told": "no"})
+        rate(3, 3, {**yes, "useful": "no"})
+        rate(1, 1, yes, repaired=False)  # readers can disagree with the word check
+        counts = self.book.totals()
+        self.assertEqual((counts["started"], counts["checked"], counts["exposed"]), (8, 7, 6))
+        self.assertEqual((counts["reviewed"], counts["ready"]), (6, 3))
+        self.assertEqual(counts["leak_reviews"], {"reviewed": 4, "both": 2, "ready": 1})
 
 
 class Website(unittest.TestCase):
@@ -141,6 +165,7 @@ class Website(unittest.TestCase):
         self.assertEqual(answer.getheader("Cache-Control"), "no-store")
         counts = json.loads(raw)
         self.assertEqual((counts["started"], counts["reviewed"], counts["disputed"]), (1, 1, 1))
+        self.assertEqual(counts["leak_reviews"], {"reviewed": 1, "both": 0, "ready": 0})
         saved = b"".join(f.read_bytes() for f in self.live.folder.iterdir())
         for private in ("bike", "euros", "Sister", code, TICKET, receipt):
             self.assertNotIn(private, raw)
