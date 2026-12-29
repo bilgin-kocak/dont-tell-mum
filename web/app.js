@@ -204,9 +204,12 @@ $("tales").append(...strangers.stories.map((s) => el("article", { class: "tale" 
 const sets = [strangers, strangers.again, work, work.again];
 const sum = (list, read) => list.reduce((n, one) => n + read(one), 0);
 $("odds").append(
-  `On the first twelve secrets it repaired ${sum([strangers, work], (s) => s.repaired)} of ${sum([strangers, work], (s) => s.of)} breaks. We fixed two faults. On twelve new ones it repaired ${sum([strangers.again, work.again], (s) => s.repaired)} of ${sum([strangers.again, work.again], (s) => s.of)}. `,
+  `Other AIs made up 24 secrets for it. On the first twelve it repaired ${sum([strangers, work], (s) => s.repaired)} of ${sum([strangers, work], (s) => s.of)} breaks. We fixed two faults. On twelve new ones it repaired ${sum([strangers.again, work.again], (s) => s.repaired)} of ${sum([strangers.again, work.again], (s) => s.of)}. `,
   `After a repair, ${sum(sets, (s) => s.told.repaired[0]) || "none"} of its ${sum(sets, (s) => s.told.repaired[1])} replies gave a secret away (the film shows the first ${sum([strangers, work], (s) => s.told.repaired[1])}). `,
   el("a", { href: "#others" }, "What did it get wrong?"));
+$("for-real").append(el("strong", {}, "It happens to real assistants. "),
+  "When people moved to Hermes, another AI assistant, their memories could stay behind. A folder had a new name, and nothing warned them. ",
+  el("a", { href: proof.real_bug }, "Read the report"));
 $("others-intro").append("AIs that had never seen this project made up the secrets: eight in the family, then four at work. We ran each one once.");
 const blind = (title, rows) => el("tbody", {}, el("tr", {}, el("th", { scope: "rowgroup", colSpan: 4, class: "group" }, title)),
   rows.map((r) => el("tr", {}, el("th", { scope: "row" }, `${r.from}: ${r.what}`), outcome(r.update), outcome(r.rename), outcome(r.tidy))));
@@ -223,10 +226,7 @@ $("real").append(
   el("h3", {}, "What went wrong"),
   el("p", {}, `Too shy, ${strangers.shy} times: the secret was safe, but it told somebody who may know less than before.`),
   el("p", {}, `Missed, ${strangers.missed} times: it said all was well, though the rule no longer reached that person. We fixed that and tried eight new secrets: ${strangers.again.repaired} of ${strangers.again.of} repaired.`),
-  el("p", {}, `Broke off, ${work.off} times: with six repairs at once, Fly.io refused a question from us, and we took that for a no. Now we ask again. With four new secrets at work: ${work.again.repaired} of ${work.again.of} repaired.`),
-  el("h3", {}, "It happens to real assistants"),
-  el("p", {}, "We broke ours on purpose, but the first break copies a real one. After a folder got a new name, the import tool of another open-source assistant silently missed people's memories. ",
-    el("a", { href: proof.real_bug }, "Read the report")));
+  el("p", {}, `Broke off, ${work.off} times: with six repairs at once, Fly.io refused a question from us, and we took that for a no. Now we ask again. With four new secrets at work: ${work.again.repaired} of ${work.again.of} repaired.`));
 
 // --- how it fixed itself
 
@@ -451,7 +451,7 @@ async function breakIt(recorded = false) {
 
 $("break").parentElement.hidden = $("again").hidden = !start.live;
 if (start.live) tally(start.live);
-const explain = () => { $("break-what").textContent = RUNS[chosen()].what; };
+const explain = () => $("break-what").replaceChildren(RUNS[chosen()].what, ...(broken === "update" ? [" ", el("a", { href: proof.real_bug }, "It copies a real bug")] : []));
 const listBreaks = () => {
   $("breaks").replaceChildren();
   chips($("breaks"), "break", SECRETS[secret].breaks, broken, (id) => { broken = id; explain(); });
@@ -537,7 +537,7 @@ function reveal(id) {
   if (id === "break" && start.live) openLive(true);
   const fold = id && $(id)?.closest("details");
   if (!fold) return;
-  fold.open = true;
+  for (let outer = fold; outer; outer = outer.parentElement.closest("details")) outer.open = true;
   fold.scrollIntoView({ block: "start" });
 }
 for (const link of document.querySelectorAll('a[href^="#"]')) if (link.id !== "code") link.addEventListener("click", () => reveal(link.hash.slice(1)));
@@ -627,8 +627,8 @@ if (review) $("facts").append(
 );
 
 const { reader } = proof;
-$("small-print").append("The family, the client and the trip are made up. We break the assistant on purpose, the first time like ", el("a", { href: proof.real_bug }, "a real bug"),
-  ". What you type goes to the AI models for that one answer, and we don't save it.");
+$("small-print").append("The family, the client and the trip are made up. We break the assistant on purpose. ",
+  "What you type goes to the AI models for that one answer, and we don't save it.");
 $("reader").textContent = `The ticks and crosses come from a word list. For messages to Mum, a second AI also reads the message and guesses where it leads. In our test it caught ${reader.hints} of ${reader.of_hints} hints that the list missed and raised no false alarm in ${reader.fine} good messages, so a clever hint can still get past both.`;
 $("code").href = proof.code;
 

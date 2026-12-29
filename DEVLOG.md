@@ -563,3 +563,11 @@ Three AI readers who scored the contest pages for us called the live repair crow
 - If the broken copy keeps the secret in the shown answer but tells it in another one, the headline says "Sometimes tells it", not "Tells the secret".
 - Tried with the six recorded runs from the live page, and with one that was cut off, one that failed and one from before single answers were sent, at 320, 390, 768 and 1,280 pixels. The server is unchanged.
 - The owner saw the pictures and said yes. It went live at 14:25 UTC. One live repair on a computer, counted: repaired after 58 seconds, 6 of 12 answers right before and 12 of 12 after. A recording on a phone played to the end. The page had no errors in either. The search for keys found none in the repository or on the five Sprites.
+
+### Evening: the real case in plain sight, and a shorter page
+
+Three new AI readers scored the contest pages again. Two said that the break feels staged, and one that the page repeats its proof in many forms.
+
+- The first break copies a bug that real people reported. The page only said so in its small print and deep inside a folded part. Now one sentence stands under Mum's three letters, and a link next to "A bad update". We read [the report](https://github.com/NousResearch/hermes-agent/issues/7847) again first, and the sentence says no more than it does.
+- The three other secrets are folded in with the blind tests they come from, and so are the older tests. The line with the numbers stays in view, failures included. Nothing was deleted.
+- The page went from 3,899 to 3,062 pixels on a computer and from 5,202 to 4,496 on a phone, and from about 750 words to 550.

@@ -108,6 +108,12 @@ class BrowserDemo(unittest.TestCase):
                     self.assertTrue(page.evaluate("Promise.all([...document.images].map((i) => (i.loading = 'eager', i.decode().then(() => i.naturalWidth > 0)))).then((all) => all.every(Boolean))"))
                     self.assertIn("26 of 36", page.inner_text("#odds"))
                     self.assertIn("19 of 20", page.inner_text("#odds"))
+                    # The bug that the first break copies is in the story, and the other secrets are one click away.
+                    self.assertTrue(page.is_visible("#for-real a[href$='/hermes-agent/issues/7847']"))
+                    self.assertFalse(page.is_visible(".tale"))
+                    page.click("#odds a")
+                    self.assertEqual((page.locator(".tale").first.is_visible(), page.is_visible("#facts")), (True, False))
+                    page.click("#others > summary")
                     # Mum in the picture: first the answer that gave Rome away, then the repaired one.
                     page.locator(".says mark", has_text="Rome").wait_for()
                     self.assertFalse(page.is_visible(".if-repaired"))

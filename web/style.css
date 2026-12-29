@@ -181,6 +181,9 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 .said mark { background: var(--tomato-wash); color: #8c1a13; font-weight: 700; padding: 0 .12em; border-radius: .15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .tale .stamp { margin-top: .8rem; }
 #odds { margin-top: 1.4rem; }
+.story > .for-real { margin-top: 1.7rem; border-left: 5px solid var(--tomato); padding-left: 1rem; }
+.for-real a { white-space: nowrap; }
+#others > .tales { margin-bottom: 1.6rem; }
 
 /* The end of the story */
 .ending { margin-top: clamp(2.8rem, 6vw, 4.2rem); background: var(--paper); box-shadow: 0 1px 1px rgb(27 40 35 / .18), 0 14px 28px -12px rgb(27 40 35 / .5); padding: .7rem; max-width: 56rem; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: .5rem clamp(1.2rem, 4vw, 3rem); align-items: center; }
@@ -380,7 +383,6 @@ footer p + p { margin-top: .7rem; }
   /* Three stories side by side: swipe, and the next one shows at the edge. */
   .tales { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(86%, 20rem); overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * clamp(1rem, 4vw, 2.5rem)); padding: 0 clamp(1rem, 4vw, 2.5rem) 1.2rem; scroll-padding-inline: clamp(1rem, 4vw, 2.5rem); }
   .tale { scroll-snap-align: start; }
-  #odds { margin-top: .3rem; }
 }
 @media (max-width: 40rem) {
   /* Everything that makes the point has to be on the first screen of a phone. */
