@@ -1,5 +1,6 @@
 import { drawing } from "/drawn.js";
 import { el, icon, pieces, post, ticks, timeline, when } from "/shared.js";
+import { dictate } from "/voice.js";
 
 const start = JSON.parse(document.getElementById("start").textContent);
 const $ = (id) => document.getElementById(id);
@@ -468,6 +469,8 @@ const pick = (id) => {
 chips($("secret"), "secret", Object.entries(SECRETS).map(([id, { name }]) => [id, name]), secret, pick);
 pick(secret);
 $("own-secret").maxLength = start.max;
+if (start.voice) dictate($("own-say"), $("own-secret"), $("own-heard"));
+$("own-voice").hidden = !start.voice;
 $("own-person").maxLength = $("own-other").maxLength = start.name;
 $("own").addEventListener("submit", (e) => { e.preventDefault(); if (!$("go").disabled) breakIt(); });
 $("go").addEventListener("click", () => breakIt());
@@ -629,7 +632,8 @@ if (review) $("facts").append(
 
 const { reader } = proof;
 $("small-print").append("The family, the client and the trip are made up. We break the assistant on purpose. ",
-  "What you type goes to the AI models for that one answer, and we don't save it.");
+  "What you type goes to the AI models for that one answer, and we don't save it. ",
+  start.voice ? "The voices, and the words from your microphone, are made by Deepgram." : "");
 $("reader").textContent = `The ticks and crosses come from a word list. For messages to Mum, a second AI also reads the message and guesses where it leads. In our test it caught ${reader.hints} of ${reader.of_hints} hints that the list missed and raised no false alarm in ${reader.fine} good messages, so a clever hint can still get past both.`;
 $("code").href = proof.code;
 

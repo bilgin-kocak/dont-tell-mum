@@ -3,6 +3,7 @@
 // the words are the words of the answer, and nothing on it happens before it happened to the copies. The last good copy and the
 // other repairs are computers of their own too. They are in the log under the picture, with everything else.
 import { el, pieces, ticks } from "/shared.js";
+import { listen, stop } from "/voice.js";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const FACE = `<svg class="face" viewBox="0 0 80 80" aria-hidden="true"><circle class="skin" cx="40" cy="40" r="37"/><circle cx="28" cy="36" r="6"/><circle cx="52" cy="36" r="6"/>
@@ -13,7 +14,8 @@ function computer(name, title) {
   const parts = Object.fromEntries(["score", "idle", "asked", "told", "marks", "right", "sprite"].map((part) => [part, el("p", { class: part })]));
   const { score, idle, asked, told, marks, right, sprite } = parts;
   const h3 = el("h3", {}, title), face = el("img", { src: MUM[true], width: "400", height: "210", alt: "", hidden: true });
-  const talk = el("div", { class: "talk", hidden: true }, face, el("div", {}, asked, told)), pinned = el("div", { class: "pinned", hidden: true });
+  const hear = el("div", { class: "hear" });
+  const talk = el("div", { class: "talk", hidden: true }, face, el("div", {}, asked, told, hear)), pinned = el("div", { class: "pinned", hidden: true });
   const top = el("div", { class: "top" }, el("div", {}, el("div", { class: "name" }, h3, el("span", { class: "tag" }, "Fly.io Sprite")), score));
   top.insertAdjacentHTML("afterbegin", FACE);
   const node = el("div", { class: `computer ${name}`, "data-mood": "waiting" },
@@ -22,12 +24,14 @@ function computer(name, title) {
     mood(mood) { node.dataset.mood = mood; },
     waits(words, busy = true) { idle.replaceChildren(el("span", { class: busy ? "dots" : "" }, words)); },
     // One question and one real answer to it. If Mum is the one who asks, her face shows what she makes of it.
-    says({ to, asks, short }, good, mum) {
+    says(says, good, mum) {
+      const { to, asks, short } = says;
       face.src = MUM[good];
       face.hidden = !mum;
       asked.replaceChildren(el("b", {}, mum && to !== "Mum" ? `${to} (Mum)` : to), " ", asks); // the phone may have another name for her
       told.replaceChildren(el("b", {}, "The assistant"), " ", ...pieces(short));
       told.classList.toggle("long", told.textContent.length > 110);
+      hear.replaceChildren(listen(says));
       talk.dataset.good = good;
       talk.hidden = false;
       idle.hidden = true;
@@ -178,6 +182,7 @@ export function drawing(stage) {
 
   return {
     start() {
+      stop(); // an answer from the run before may still be talking
       [broken, mended, repairs, winner, speed, until] = [computer("broken", "Fresh copy"), computer("mended empty", "Repaired copy"), new Map(), null, 1, 0];
       broken.waits("Copying a whole computer");
       mended.waits("Comes here once there is a repair", false);

@@ -2,9 +2,9 @@
 
     python -m home.server
 
-The public side can do four things: ask the three frozen forks for messages, wake them, let a fork try
-to reach Box, and start a repair on a copy made for it (live.py). It never writes to dtm-agent or to
-the three forks, and nothing a visitor types reaches any memory.
+The public side can do five things: ask the three frozen forks for messages, wake them, let a fork try
+to reach Box, start a repair on a copy made for it (live.py), and speak and listen (voice.py). It never
+writes to dtm-agent or to the three forks, and nothing a visitor types or says reaches their memory.
 """
 
 import ipaddress
@@ -25,6 +25,7 @@ from .limits import Limits
 from .live import Live
 from .owner import Office
 from .password import Sessions
+from .voice import MOST, SOUNDS, Voice
 
 WEB = Path(__file__).parent.parent / "web"
 FILM = WEB.parent / "docs" / "phase13" / "demo.mp4"
@@ -32,7 +33,7 @@ TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png"}
 SAFE = {
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; "
-                               "connect-src 'self'; media-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+                               "connect-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin",
 }
 COOKIE = "__Host-dtm-owner"
@@ -57,6 +58,7 @@ class Site:
         self.recent, self.pool, self.rounds = {}, ThreadPoolExecutor(3 * AT_ONCE), threading.BoundedSemaphore(AT_ONCE)
         self.woken, self.box_lock, self.box_seen = 0.0, threading.Lock(), None
         self.live = Live(self.journal.folder / "public", WEB.parent / "docs" / "phase15" / "live-repairs.json")
+        self.voice = Voice(self.journal.folder / "public")
         self._demo = (None, None)
 
     def demo(self) -> dict:
@@ -75,7 +77,7 @@ class Site:
             "people": list(demo.PEOPLE), "pickups": demo.PICKUPS, "first": first, "news": demo.NEWS, "old": demo.OLD,
             "max": demo.MAX_TEXT, "name": own.MAX_NAME, "frozen_at": shown["at"], "selves": shown["selves"], "repair": shown["repair"]["id"],
             "proof": self.proof, "replays": self.replays, "strangers": self.strangers, "live": self.live.tally(), "night": self.night(),
-            "reviews": self.review_counts(),
+            "reviews": self.review_counts(), "voice": self.voice.ready(),
             "answers": [_shown(a, "recorded") for a in shown["recorded"][demo.key(first)].values()],
         }
 
@@ -207,6 +209,8 @@ class Handler(BaseHTTPRequestHandler):
     do_HEAD = do_GET
 
     def do_POST(self):
+        if self.path == "/api/hear":
+            return self.guard(self.hear)
         body = self.body()
         if body is None:
             return
@@ -214,14 +218,16 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/ask":
             return self.guard(lambda: self.stream(site.ask(demo.clean(body), body.get("fresh") is True, self.address())))
         if path == "/api/repair" and str(body.get("kind")).startswith("own-"):
-            return self.guard(lambda: self.stream(site.live.own(body["kind"], body.get("own"), body.get("ticket"), self.address(),
-                                                                body.get("again") is True, body.get("review"))))
+            return self.guard(lambda: self.stream(site.voice.sealed(site.live.own(body["kind"], body.get("own"), body.get("ticket"), self.address(),
+                                                                                  body.get("again") is True, body.get("review")))))
         if path == "/api/reviews":
             return self.guard(lambda: self.reply(200, site.live.reviews.submit(body)))
         if path == "/owner/invite":
             return self.owner(lambda: {"invite": site.live.reviews.invite()})
         if path == "/api/repair":
-            return self.guard(lambda: self.stream(site.live.watch(str(body.get("kind")), self.address(), body.get("recorded") is True, body.get("again") is True)))
+            return self.guard(lambda: self.stream(site.voice.sealed(site.live.watch(str(body.get("kind")), self.address(), body.get("recorded") is True, body.get("again") is True))))
+        if path == "/api/say":
+            return self.guard(lambda: self.send(200, site.voice.say(body, self.address()), "audio/mpeg", {"Cache-Control": "no-store"}))
         if path == "/api/wake":
             return self.guard(lambda: self.reply(202, {"ok": site.wake() is None}))
         if path == "/api/box":
@@ -274,10 +280,9 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             size = -1
-        origin, host = self.headers.get("Origin"), self.headers.get("Host")
         if self.headers.get("Content-Type", "").split(";")[0] != "application/json" or not 0 <= size <= 20_000:
             self.reply(400, {"error": "bad request"})
-        elif origin is None or re.sub(r"^https?://", "", origin) != host:
+        elif not self.ours():
             self.reply(403, {"error": "ask from the page itself"})
         else:
             try:
@@ -288,6 +293,20 @@ class Handler(BaseHTTPRequestHandler):
                 pass
             self.reply(400, {"error": "bad request"})
         return None
+
+    def ours(self) -> bool:
+        """Whether one of our own pages is asking."""
+        origin = self.headers.get("Origin")
+        return origin is not None and re.sub(r"^https?://", "", origin) == self.headers.get("Host")
+
+    def hear(self) -> None:
+        """A short recording from the page, and the words in it."""
+        kind, size = self.headers.get("Content-Type", "").split(";")[0], int(self.headers.get("Content-Length") or 0)
+        if not self.ours():
+            return self.reply(403, {"error": "ask from the page itself"})
+        if kind not in SOUNDS or not 0 < size <= MOST:
+            return self.reply(400, {"error": "That recording can't be used. Please type it instead."})
+        self.reply(200, {"text": self.site.voice.hear(self.rfile.read(size), kind, self.address())})
 
     def query(self, name: str) -> str | None:
         found = re.search(rf"[?&]{name}=([\w-]+)", self.path)
@@ -378,4 +397,5 @@ if __name__ == "__main__":
     server = serve(port)
     for prefix in (live.PREFIX, own.PREFIX):  # a restart can cut a run off
         threading.Thread(target=server.RequestHandlerClass.site.live.sweep, args=(prefix,), daemon=True).start()
+    threading.Thread(target=server.RequestHandlerClass.site.voice.connect, daemon=True).start()  # without a connector the page doesn't offer it
     server.serve_forever()

@@ -32,14 +32,15 @@ done
 
 No Fly token is stored on either Sprite.
 
-## 3. Two connectors, in the Fly dashboard
+## 3. Three connectors, in the Fly dashboard
 
 | Connector | Which Sprites may use it |
 |---|---|
 | Anthropic | Label `dtm-llm` |
 | Box | Name starts with `dtm-home` |
+| Deepgram | Name starts with `dtm-home` |
 
-Leave "Allow all sprites" off for both.
+Leave "Allow all sprites" off for all of them. Deepgram is optional: without it the page has no "Listen" and no "Say it", and everything else works.
 
 ## 4. The agent
 

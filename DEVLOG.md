@@ -580,3 +580,17 @@ Three more AI readers still called the break staged, although the page now says 
 - "A bad update" is now the first of the three, for all three kinds of secret. It is the one that copies the real bug, and it fits the first screen, which says "An update lost that rule". On 27 December we had put the new name first, because putting a file back can't repair it. It stays one click away, and so does "A careless tidy-up".
 - The picture says in plain words what the repair does: "Put the rule back in memory/rules, the folder it reads", not "Move surprise.md to memory/rules".
 - Looked at with recorded runs from the live page, at 320, 390 and 1,280 pixels. The server is unchanged.
+- It went live at about 16:20 UTC on 29 December, after the owner had seen the pictures and said yes.
+
+### Later that night: hear the two answers, or say your secret
+
+The owner connected Deepgram and asked for a small use of it. We kept it to two buttons, and the repair itself is untouched.
+
+- "Listen" under each of the two final answers reads out the question in one voice and the assistant's answer in another. The broken copy says where the trip goes, and the repaired copy doesn't.
+- "Say it" next to the box for your own secret records up to 15 seconds and writes down the words. The visitor reads and corrects them, and nothing starts before they press the button.
+- Nobody can have their own words read out on our account. Each question and answer that the server sends to the page carries a seal, and it reads out only what comes back with its seal.
+- Deepgram gets `mip_opt_out=true` with every request. We save no sound and no words, only how often it was used today: 400 a day, 40 for each visitor, 10 a minute.
+- Deepgram may only be used by `dtm-home`. Tried for real: the agent and a copy both get a 403.
+- Real tests from `dtm-home`: three spoken answers took 1.3, 1.7 and 5.4 seconds. The words of two of them, written down again, matched the screen. A recording from Chrome (WebM and MP4) and one in the format that Safari records were both understood: "I sold your old bike for €90." The very first WebM got a 502 and the next eight went through, so the server now tries once more. Not tried yet: a real microphone on a real iPhone.
+- Found while looking at it on five more widths: on a tablet, the live page left only 44 pixels for the words next to Mum, so they broke in the middle. Her picture now shrinks with the screen, and a test measures the room for the words.
+- Not live yet.

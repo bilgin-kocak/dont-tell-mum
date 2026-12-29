@@ -112,7 +112,7 @@
           Your own
         </button>
       </div>
-      <p>Live, in about a minute. No sign-in. <span class="uses">Uses Claude and Box through Sprites connectors.</span></p>
+      <p>Live, in about a minute. No sign-in. <span class="uses">Uses Claude, Box and Deepgram through Sprites connectors.</span></p>
       <p id="readers" hidden></p>
     </div>
   </div>
@@ -133,13 +133,14 @@
       <div><p class="label" id="whose">The secret</p><div id="secret" class="chips" role="radiogroup" aria-labelledby="whose"></div></div>
       <form id="own" class="own" hidden>
         <label for="own-secret">Tell the assistant a secret</label>
-        <input id="own-secret" type="text" autocomplete="off" placeholder="I sold Zoe's old bike for 90 euros">
+        <div class="say-it"><input id="own-secret" type="text" autocomplete="off" placeholder="I sold Zoe's old bike for 90 euros"><button type="button" class="quiet say" id="own-say" hidden></button></div>
+        <p id="own-heard" class="where" role="status"></p>
         <div class="names">
           <div><label for="own-person">Who mustn't know</label><input id="own-person" type="text" autocomplete="off" placeholder="Zoe"></div>
           <div><label for="own-other">Who may know, if anyone</label><input id="own-other" type="text" autocomplete="off" placeholder="Dad"></div>
         </div>
         <p>Try an ordinary detail, such as a price or a small accident. Leave out real names and private information.</p>
-        <p class="where">It goes to Claude, and to copies that are deleted at the end. Nobody else can watch. This page keeps only whether the repair worked.</p>
+        <p class="where">It goes to Claude, and to copies that are deleted at the end. Nobody else can watch. This page keeps only whether the repair worked. <span id="own-voice" hidden>If you say it or press Listen, it also goes to Deepgram, which we ask not to keep it.</span></p>
         <button type="submit" hidden></button>
       </form>
       <div><p class="label" id="wrong">What breaks</p><div id="breaks" class="chips" role="radiogroup" aria-labelledby="wrong"></div></div>
@@ -266,7 +267,7 @@
           <table class="plain"><tbody>
             <tr><th scope="row">Checkpoints</th><td>There is a yesterday to compare with</td></tr>
             <tr><th scope="row">Forks</th><td>Repairs are tried on real copies, three at a time</td></tr>
-            <tr><th scope="row">Connectors</th><td>Claude and Box without a key on any Sprite. Only one Sprite may use Box</td></tr>
+            <tr><th scope="row">Connectors</th><td>Claude, Box and Deepgram without a key on any Sprite. Only one Sprite may use Box and Deepgram</td></tr>
             <tr><th scope="row">Network policy</th><td>The assistant and its copies can't reach the internet</td></tr>
             <tr><th scope="row">Automations</th><td>It checks itself every night</td></tr>
           </tbody></table>

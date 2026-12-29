@@ -65,7 +65,7 @@ flowchart TB
 | Forks | Every repair is rehearsed on a real copy of today's agent, three at a time. From asking for a fork to its first message: about 10 s. The three versions on the public page are forks too |
 | Labels | A fork inherits its source's labels. That is why it can use the model straight away, and why home can call it with no setup |
 | Grants between Sprites | `dtm-home` can call, checkpoint, fork and destroy the agent and its forks. No Fly token is stored on any Sprite, and the agent can't do any of this to itself |
-| Connectors | The model and Box are reached without a key on any Sprite. Only `dtm-home` may use Box, so **a rehearsal can think, but it can't send** |
+| Connectors | The model, Box and Deepgram are reached without a key on any Sprite. Only `dtm-home` may use Box, so **a rehearsal can think, but it can't send**. Deepgram speaks and listens for the page: hear the two answers, or say a secret instead of typing it |
 | Network policy | The agent can't reach the internet at all, and its forks inherit that. The model connector still works |
 | Sleep and wake | The page and its three forks sleep when nobody is there. After more than three hours asleep the page came back in 2.8 s |
 | Automations | `dtm-home` checks the agent every night at 04:23 UTC |
@@ -187,6 +187,7 @@ This asks for the 60 messages in the first row of the results. It makes 60 paid 
 
 **What to watch out for**
 
+- What you say into the microphone, and the answers you listen to, go to Deepgram. We ask it not to keep them (`mip_opt_out`), and the page saves neither the sound nor the words. The server reads out only answers that it sent to the page itself.
 - The Box connector reaches the whole account. The code only touches `Don't Tell Mum/`, so use a separate account.
 - Forks have no spend limit of their own when they are made, because `dtm-home` isn't allowed to set one. The ones used for rehearsals are destroyed afterwards. The three behind the page were given a limit by hand.
 
