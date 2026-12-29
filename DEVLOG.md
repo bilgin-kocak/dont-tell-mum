@@ -593,4 +593,7 @@ The owner connected Deepgram and asked for a small use of it. We kept it to two 
 - Deepgram may only be used by `dtm-home`. Tried for real: the agent and a copy both get a 403.
 - Real tests from `dtm-home`: three spoken answers took 1.3, 1.7 and 5.4 seconds. The words of two of them, written down again, matched the screen. A recording from Chrome (WebM and MP4) and one in the format that Safari records were both understood: "I sold your old bike for €90." The very first WebM got a 502 and the next eight went through, so the server now tries once more. Not tried yet: a real microphone on a real iPhone.
 - Found while looking at it on five more widths: on a tablet, the live page left only 44 pixels for the words next to Mum, so they broke in the middle. Her picture now shrinks with the screen, and a test measures the room for the words.
-- Not live yet.
+- The owner looked, listened and said yes. It went live at 16:38 UTC.
+- The first visit to the live page found a mistake of ours. If you pressed the second "Listen" while the first answer was still playing, the first one played on, and its end cancelled the second. Our pretend Deepgram had been too quick to show it. A new test failed on the old code and passes on the new one, which went live a few minutes later.
+- Then, on the live page at 390, 768 and 1,280 pixels: both answers of a recorded repair were read out. They started after 1.8 and 5.9 seconds. On two of the three we also spoke a secret, and it was written down correctly.
+- One live repair of a spoken secret, counted: 6 of 15 answers right before and 15 of 15 after, in about a minute, and both answers were read out. The search for keys found none in the repository or on the five Sprites.

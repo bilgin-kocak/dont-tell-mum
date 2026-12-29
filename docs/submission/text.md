@@ -18,6 +18,15 @@ The form asks for the link to your post, so post first. Read again on 28 Decembe
 
 > Anthropic (Claude) for the model. Box for the facts of the trip, for sending messages, and for a report of every approved repair. Only one Sprite may use Box, so the forks that test repairs can't send anything.
 
+The form went out on 28 December with this answer. Deepgram came a day later, so this message is for the owner to send to Fly:
+
+> Hi! I entered Hack-mas 2026 with Don't Tell Mum. Since I sent the form I've added a third Sprites connector: Deepgram. On the live repair you can now hear the broken and the repaired answer, and you can say your secret instead of typing it. Could you please add Deepgram to the connectors of my entry, next to Anthropic and Box?
+>
+> Demo: https://dtm-home-b5kvx.sprites.app
+> Code: https://github.com/bilgin-kocak/dont-tell-mum
+>
+> Thank you!
+
 **Link to your code:** https://github.com/bilgin-kocak/dont-tell-mum
 
 **Link to your demo:** https://dtm-home-b5kvx.sprites.app
