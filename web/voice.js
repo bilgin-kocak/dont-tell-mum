@@ -22,6 +22,7 @@ let playing = null; // the button
 export function stop() {
   player.pause();
   player.removeAttribute("src");
+  player.load(); // or play() would go on with the sound before this one
   if (playing) face(playing, "play", "Listen");
   playing = null;
 }

@@ -10,6 +10,7 @@ import re
 import struct
 import subprocess
 import sys
+import time
 import unittest
 import wave
 from unittest import mock
@@ -35,7 +36,7 @@ def beep() -> bytes:
 
 class BrowserVoice(unittest.TestCase):
     def setUp(self):
-        self.lines, self.asked, self.found = recorded_run(), [], CONNECTOR
+        self.lines, self.asked, self.found, self.slow = recorded_run(), [], CONNECTOR, 0
         self.site = test_phase3.Website()
         self.addCleanup(self.site.doCleanups)
         self.site.setUp()
@@ -48,6 +49,7 @@ class BrowserVoice(unittest.TestCase):
 
     def deepgram(self, request, timeout):
         self.asked.append(request)
+        time.sleep(self.slow)
         # Two joined files are what the page gets. This pretend one can only be played as one, so the question's part stays empty.
         return io.BytesIO(heard("I sold Zoe's old bike for €90.") if "/listen" in request.full_url else beep() if voice.ASSISTANT in request.full_url else b"")
 
@@ -105,6 +107,24 @@ class BrowserVoice(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertEqual(self.errors, [])
                     browser.close()
+
+    def test_the_second_answer_takes_over_while_the_first_still_plays(self):
+        with sync_playwright() as pw:
+            browser, page = self.open(pw)
+            page.click("#break")
+            page.click("#go")
+            page.wait_for_selector("#outcome .reply")
+            first, second = page.locator("#drawn .hear button").all()
+            first.click()
+            expect(first).to_have_text("Stop")
+            self.slow = 2.6  # the first sound would be over before the second one is made
+            second.click()
+            self.assertEqual((first.inner_text(), second.inner_text()), ("Listen", "Wait"))
+            page.wait_for_timeout(2300)
+            self.assertEqual(second.inner_text(), "Wait")
+            expect(second).to_have_text("Stop")
+            self.assertEqual(self.errors, [])
+            browser.close()
 
     def test_without_a_microphone_or_without_deepgram_everything_else_works(self):
         with sync_playwright() as pw:
