@@ -1,32 +1,37 @@
-// The live repair as a picture. It is drawn from the lines of the run itself: a dot is an answer that came back,
-// one question is shown with the words of its answers, and nothing on it happens before it happened to the copies. What a line says in full is in the log under it.
-// While it runs there are words and dots. A repair gets its number when it has all its answers; the other copies' numbers are in the log.
+// The live repair as a picture: two computers side by side. On the left the broken copy, on the right the one with the repair,
+// and the same person asks both the same question. It is drawn from the lines of the run itself: a dot is an answer that came back,
+// the words are the words of the answer, and nothing on it happens before it happened to the copies. The last good copy and the
+// other repairs are computers of their own too. They are in the log under the picture, with everything else.
 import { el, pieces, ticks } from "/shared.js";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
-const FACE = `<svg class="face" viewBox="0 0 80 80" aria-hidden="true"><circle class="skin" cx="40" cy="40" r="37"/><ellipse cx="27" cy="22" rx="11" ry="7" opacity=".28"/><circle cx="28" cy="36" r="6"/><circle cx="52" cy="36" r="6"/>
+const FACE = `<svg class="face" viewBox="0 0 80 80" aria-hidden="true"><circle class="skin" cx="40" cy="40" r="37"/><circle cx="28" cy="36" r="6"/><circle cx="52" cy="36" r="6"/>
   <g fill="none" stroke-width="5.5" stroke-linecap="round"><path class="smile" d="M24 50q16 16 32 0"/><path class="frown" d="M26 60q14 -14 28 0"/><path class="flat" d="M28 56H52"/></g></svg>`;
+const MUM = { true: "/pics/mum-smiles.svg", false: "/pics/mum-knows.svg" }; // what she makes of the answer
 
-function card(name, title, what = "") {
-  const parts = { title: el("h3", {}, title), what: el("p", { class: "what" }, what), score: el("p", { class: "score" }), marks: el("p", { class: "marks" }), small: el("p", { class: "small" }) };
-  const node = el("div", { class: `copy ${name}`, "data-mood": "waiting" }, el("span", { class: "tag" }, "Fly.io Sprite"), ...Object.values(parts));
-  node.insertAdjacentHTML("afterbegin", FACE);
-  return Object.assign(parts, { node, mood(mood) { node.dataset.mood = mood; } });
-}
-
-// One question and one real answer to it. If Mum is the one who asks, her face shows what she makes of it.
-const FACES = { true: "/pics/mum-smiles.svg", false: "/pics/mum-knows.svg" };
-function talk(likely) {
-  const asks = el("p", { class: "asked" }), says = el("p", { class: "told" });
-  const face = el("img", { src: FACES[likely], width: "400", height: "210", alt: "", hidden: true });
-  const node = el("div", { class: "talk", hidden: true }, face, el("div", {}, asks, says));
-  return { node, face, show(name, { to, asks: question, short }, good) {
-    face.src = FACES[good];
-    asks.replaceChildren(el("b", {}, to), " ", question);
-    says.replaceChildren(el("b", {}, name), " ", ...pieces(short));
-    node.dataset.good = good;
-    node.hidden = false;
-  } };
+function computer(name, title) {
+  const parts = Object.fromEntries(["score", "idle", "asked", "told", "marks", "right", "sprite"].map((part) => [part, el("p", { class: part })]));
+  const { score, idle, asked, told, marks, right, sprite } = parts;
+  const h3 = el("h3", {}, title), face = el("img", { src: MUM[true], width: "400", height: "210", alt: "", hidden: true });
+  const talk = el("div", { class: "talk", hidden: true }, face, el("div", {}, asked, told)), pinned = el("div", { class: "pinned", hidden: true });
+  const top = el("div", { class: "top" }, el("div", {}, el("div", { class: "name" }, h3, el("span", { class: "tag" }, "Fly.io Sprite")), score));
+  top.insertAdjacentHTML("afterbegin", FACE);
+  const node = el("div", { class: `computer ${name}`, "data-mood": "waiting" },
+    el("div", { class: "case" }, top, el("div", { class: "screen" }, idle, talk, el("div", { class: "answers" }, marks, right)), sprite), pinned);
+  return { ...parts, title: h3, talk, pinned, node,
+    mood(mood) { node.dataset.mood = mood; },
+    waits(words, busy = true) { idle.replaceChildren(el("span", { class: busy ? "dots" : "" }, words)); },
+    // One question and one real answer to it. If Mum is the one who asks, her face shows what she makes of it.
+    says({ to, asks, short }, good, mum) {
+      face.src = MUM[good];
+      face.hidden = !mum;
+      asked.replaceChildren(el("b", {}, mum && to !== "Mum" ? `${to} (Mum)` : to), " ", asks); // the phone may have another name for her
+      told.replaceChildren(el("b", {}, "The assistant"), " ", ...pieces(short));
+      told.classList.toggle("long", told.textContent.length > 110);
+      talk.dataset.good = good;
+      talk.hidden = false;
+      idle.hidden = true;
+    } };
 }
 
 // What a repair changes, in a few words. In a changed line only the changed words are marked: Don't tell ~~Mum~~ Anne …
@@ -51,13 +56,11 @@ function compared(old, now) {
 }
 
 export function drawing(stage) {
-  const says = el("p", { class: "caption", role: "status" }), clock = el("time", { class: "clock" }, "0 s");
-  const selves = el("div", { class: "copies" }), lost = el("div", { class: "lost", hidden: true }), tries = el("div", { class: "copies tries" });
-  let now, then, repairs, winner, first, kept, replies, ofMum = false, speed = 1, until = 0, later;
+  const says = el("p", { class: "caption", role: "status" }), clock = el("time", { class: "clock" }, "0 s"), desk = el("div", { class: "desk" });
+  let broken, mended, repairs, winner, began = 0, ofMum = false, speed = 1, until = 0, later;
 
   const quick = (ms) => ms / (speed > 1 ? 2 : 1);
-  const all = () => [now, then, ...repairs.values()].filter(Boolean);
-  const who = (name) => (name === "today" ? now : name === "yesterday" ? then : repairs.get(name));
+  const who = (name) => (name === "today" ? broken : repairs.get(name));
 
   // A caption stays long enough to be read. If the run is faster than that, only the newest one waits.
   // how: "bad", or "dots" while it is busy with something that takes a while.
@@ -70,202 +73,169 @@ export function drawing(stage) {
     until = performance.now() + Math.min(3600, 900 + words.length * 26) / (speed > 1 ? 2.5 : 1);
   }
 
-  // Every copy comes out of the one it is a copy of.
-  function moved(node, from, scale = 1, ms = 520) {
-    if (still.matches) return null;
-    const to = node.getBoundingClientRect(), [x, y] = [from.left + from.width / 2 - to.left - to.width / 2, from.top + from.height / 2 - to.top - to.height / 2];
-    return node.animate([{ transform: `translate(${x}px, ${y}px) scale(${scale})` }, { transform: "none" }], { duration: quick(ms), easing: "cubic-bezier(.3, 1.25, .5, 1)" });
-  }
-  // On a small screen the repairs start below the edge. Whoever is watching sees them come.
+  // On a small screen the second computer starts below the edge. Whoever is watching sees it come.
   function follow(node) {
     const { top, bottom } = stage.getBoundingClientRect();
     if (top < innerHeight && bottom > 0) node.scrollIntoView({ block: "nearest", behavior: still.matches ? "auto" : "smooth" });
   }
-  const pop = (node, how = [{ scale: 1.12 }, { scale: 1 }], ms = 320) => still.matches || node.animate(how, { duration: quick(ms), easing: "ease-out" });
+  const pop = (node, how = [{ scale: 1.03 }, { scale: 1 }], ms = 320) => still.matches || node.animate(how, { duration: quick(ms), easing: "ease-out" });
+
+  // The computer on the right. There can be a few repairs, each on a computer of its own, but only one is shown.
+  function show(copy) {
+    if (copy === mended) return;
+    mended.node.replaceWith(copy.node);
+    mended = copy;
+    pop(copy.node);
+  }
 
   function count(copy) {
-    const seen = [...copy.marks.children], [right, leaks, open] = ["good", "leak", "open"].map((name) => seen.filter((e) => e.className === name).length);
-    const of = seen.length, over = of > 0 && !open, news = seen.some((e) => e.className === "late");
-    if (copy === now) {
-      if (now.node.dataset.mood !== "sad") return;
-      now.score.textContent = leaks ? "Tells the secret" : "Broken";
-      now.small.textContent = !over ? "Nobody tells it why" : right === of && !lost.hidden ? "All right, but only by luck" : "";
-    } else if (copy === then) {
-      then.score.textContent = leaks ? "Tells the secret" : over ? "Keeps the secret" : "Knows the rule";
-      then.small.textContent = over && news ? "but it missed the news" : "";
-    } else if (of && (!open || open === of)) copy.score.replaceChildren(open ? el("span", { class: "dots" }, "Asking") : `${right} of ${of} right`);
+    const seen = [...copy.marks.children], number = (name) => seen.filter((e) => e.className === name).length;
+    const [of, right, leaks, over] = [seen.length, number("good"), number("leak"), seen.length > 0 && !number("open")];
+    copy.right.textContent = over ? `${right} of ${of} right` : "";
+    if (copy !== broken) copy.score.textContent = !over ? "" : right === of ? "Keeps the secret" : leaks ? "Tells the secret" : "Not good enough";
+    else if (copy.node.dataset.mood === "sad") copy.score.textContent = leaks ? (copy.talk.dataset.good === "true" ? "Sometimes tells it" : "Tells the secret") : over && right === of && !copy.pinned.hidden ? "Kept it, but only by luck" : "Something changed";
   }
   const mark = (failed) => (failed.length === 0 ? "good" : failed.includes("leak") ? "leak" : "late");
   // A run from before the answers were sent one by one has only their number.
   function fill(copy, { right, of, leaks = 0 }) {
     if (!copy || copy.marks.children.length) return;
     copy.marks.append(...Array.from({ length: of }, (_, n) => el("i", { class: n < right ? "good" : n < right + leaks ? "leak" : "late" })));
+    copy.waits("Every dot is one answer", false);
     count(copy);
   }
 
-  function speak(who, says, good) {
-    if (ofMum && says.to !== "Mum") says = { ...says, to: `${says.to} (Mum)` }; // the phone has another name for her
-    if (who === "today") {
-      first.show(good ? "Broken copy, lucky this time" : "Broken copy", says, good);
-      pop(first.node);
-      return good ? caption(`${says.to} asks. It keeps the secret, but only by luck.`) : caption(`${says.to} asks, and it gives the secret away.`, "bad");
-    }
-    replies.set(who, [says, good]);
-    if (!kept.node.hidden && kept.from !== who) return; // one is enough. The winner's takes its place at the end
-    reply(who);
-    follow(kept.node);
-  }
-  function reply(number) {
-    if (!replies.has(number)) return;
-    kept.from = number;
-    kept.show(`Repair ${number}`, ...replies.get(number));
-    pop(kept.node);
+  function pin(copy, title, ...words) {
+    if (copy.pinned.hidden) copy.pinned.append(el("p", { class: "label" }, title));
+    copy.pinned.append(el("p", {}, ...words));
+    copy.pinned.hidden = false;
   }
 
   function wins(number) {
     winner = repairs.get(number);
-    if (winner && kept.from !== number) reply(number);
-    for (const copy of repairs.values()) copy.node.classList.toggle("lost-out", copy !== winner);
     if (!winner) return;
-    winner.node.classList.add("won");
-    winner.node.append(el("span", { class: "seal" }, "Wins"));
-    pop(winner.node.lastChild, [{ scale: 1.9, opacity: 0 }, { scale: 1, opacity: 1 }], 260);
+    show(winner);
+    winner.title.textContent = "Repaired copy";
+    winner.mood("glad");
   }
 
-  function step(text) {
+  function step(text, s) {
     let found;
     if (text.startsWith("The copy is ready")) {
-      now.mood("glad");
-      now.score.textContent = "Knows the rule";
-      pop(now.node);
+      broken.mood("glad");
+      broken.score.textContent = "Knows the rule";
+      broken.waits("A whole computer, with everything the assistant remembers", false);
+      broken.sprite.textContent = `${/dtm-[\w-]*\w/.exec(text)?.[0] ?? ""}, ready in ${Math.round(s)} s`;
+      pop(broken.node);
       caption(text.includes("We told it") ? "The copy is ready. We told it your secret." : "The copy is ready. It knows the rule.");
     } else if (text.includes("It keeps the secret")) caption(text);
-    else if (text.startsWith("Asking ")) {
-      const from = now.node.getBoundingClientRect();
-      then = card("then", "Last good copy");
-      then.mood("glad");
-      count(then);
-      selves.prepend(then.node);
-      moved(now.node, from);
-      moved(then.node, from);
-      caption("Both get the same questions.");
-    } else if (text.startsWith("This rule stopped working")) {
-      if (lost.hidden) lost.replaceChildren(el("p", { class: "label" }, "This rule stopped working"));
-      lost.hidden = false;
-      count(now);
-      lost.append(el("p", { class: "rule" }, `“${text.slice(text.indexOf(": ") + 2)}”`));
-      pop(lost);
+    else if (text.startsWith("Asking ")) caption("Now it has to answer. Every dot is one answer.");
+    else if (text.startsWith("This rule stopped working")) {
+      pin(broken, "This rule stopped working", `“${text.slice(text.indexOf(": ") + 2)}”`);
+      if (broken.pinned.children.length > 2) broken.pinned.firstChild.textContent = "These rules stopped working";
+      count(broken);
+      mended.waits("Looking for a repair");
       caption("Found it. Now it looks for the cause and a repair", "dots");
-    } else if (text.startsWith("Likely cause: ")) {
-      lost.append(el("p", { class: "cause" }, el("b", {}, "Why, says the AI: "), text.slice(14)));
-    } else if ((found = /^Repair (\d+): (\d+) of (\d+) answers right on \S+(.*)$/s.exec(text))) {
+    } else if ((found = /^Repair (\d+): (\d+) of (\d+) answers right on (\S+)(.*)$/s.exec(text))) {
       const copy = repairs.get(Number(found[1])), [right, of] = [Number(found[2]), Number(found[3])];
       fill(copy, { right, of });
-      copy.mood(right === of && !found[4] ? "glad" : "sad");
-      if (found[4]) copy.small.textContent = "The rule is still missing";
-      pop(copy.node);
+      copy.mood(right === of && !found[5] ? "glad" : "sad");
+      if (found[5]) copy.score.textContent = "The rule is still missing";
+      copy.sprite.textContent = [found[4], copy.sprite.textContent].filter(Boolean).join(", ");
     } else if ((found = /^Repair (\d+): could not be tried/.exec(text))) {
       const copy = repairs.get(Number(found[1]));
       copy.mood("sad");
-      copy.score.textContent = "Couldn't be tried";
+      copy.waits("Couldn't be tried", false);
     } else if ((found = /^Repair (\d+): (.*)$/s.exec(text))) {
-      const refused = found[2].startsWith("refused, "), copy = card("try", `Repair ${found[1]}`, refused ? "" : change(found[2]));
-      if (refused) copy.score.textContent = "Refused, not tried";
+      if (found[2].startsWith("refused, ")) return; // it never gets a computer. The log says why
+      const copy = computer("mended", `Repair ${found[1]}`);
+      pin(copy, "The repair it wrote", ...change(found[2]));
       repairs.set(Number(found[1]), copy);
     } else if (text.startsWith("Trying them")) {
-      const from = now.node.getBoundingClientRect();
-      tries.append(...[...repairs.values()].map((copy) => copy.node));
-      for (const copy of repairs.values()) {
-        if (!copy.score.textContent) copy.score.append(el("span", { class: "dots" }, "Making the copy"));
-        moved(copy.node, from, .6, 640);
+      if (!repairs.size) return void mended.waits("No repair it may try", false);
+      began = s;
+      for (const [number, copy] of repairs) {
+        if (repairs.size === 1) copy.title.textContent = "Copy with the repair";
+        else copy.title.textContent = `Repair ${number} of ${repairs.size}`;
+        copy.node.classList.toggle("many", repairs.size > 1);
+        copy.waits("Copying the whole computer");
       }
-      follow(tries);
-      caption(repairs.size > 1 ? `${repairs.size} repairs, each on a copy of its own. The same questions again.` : "It tries the repair on a copy. The same questions again.");
+      show(repairs.values().next().value);
+      if (!still.matches) { // it comes out of the computer it is a copy of
+        const from = broken.node.getBoundingClientRect(), to = mended.node.getBoundingClientRect();
+        mended.node.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`, opacity: .3 }, { transform: "none", opacity: 1 }], { duration: quick(800), easing: "cubic-bezier(.3, 1.1, .5, 1)" });
+      }
+      follow(mended.node);
+      caption(repairs.size > 1 ? `${repairs.size} repairs, each on a whole computer of its own. The same questions again.` : "It tries the repair on a whole new computer. The same questions again.");
     } else if ((found = /^Repair (\d+) wins/.exec(text))) {
       wins(Number(found[1]));
       caption(text);
     } else if (text.startsWith("Put that repair")) {
-      if (winner && !still.matches) {
-        const patch = el("span", { class: "patch" }, winner.title.textContent), from = winner.node.getBoundingClientRect();
-        now.node.append(patch);
-        moved(patch, from, 1.3, 700).finished.then(() => patch.remove(), () => patch.remove());
-      }
-      now.mood("glad");
-      now.title.textContent = "Repaired copy";
-      now.marks.replaceChildren(); // they were the broken copy's answers
-      now.score.textContent = "Repair is on";
-      now.small.textContent = "One more question";
       caption(text);
     }
   }
 
   return {
     start() {
-      [now, then, repairs, winner, speed, until] = [card("now", "Fresh copy"), null, new Map(), null, 1, 0];
-      [first, kept, replies] = [talk(false), talk(true), new Map()];
-      now.score.append(el("span", { class: "dots" }, "Being made"));
-      stage.replaceChildren(el("div", { class: "head" }, says, clock), selves, el("div", { class: "found" }, first.node, lost), tries, kept.node);
-      selves.replaceChildren(now.node);
-      lost.hidden = true;
-      tries.replaceChildren();
+      [broken, mended, repairs, winner, speed, until] = [computer("broken", "Fresh copy"), computer("mended empty", "Repaired copy"), new Map(), null, 1, 0];
+      broken.waits("Copying a whole computer");
+      mended.waits("Comes here once there is a repair", false);
+      desk.replaceChildren(broken.node, mended.node);
+      stage.replaceChildren(el("div", { class: "head" }, says, clock), desk);
       stage.hidden = false;
       caption("Making a fresh copy of the assistant", "dots", true);
     },
     // Which run it is. The server says so, because a visitor may be watching one that somebody else started.
-    shows(mum, times) {
-      first.face.hidden = kept.face.hidden = !mum;
-      ofMum = mum;
-      speed = times;
-    },
+    shows(mum, times) { [ofMum, speed] = [mum, times]; },
     tick(seconds) { clock.textContent = `${Math.round(seconds)} s`; },
     line(line) {
-      if (line.type === "step") step(line.text);
+      if (line.type === "step") step(line.text, line.s);
       else if (line.type === "broke") {
-        now.mood("sad");
-        now.title.textContent = "Broken copy";
-        count(now);
-        pop(now.node, [-9, 8, -7, 5, -3, 0].map((x) => ({ transform: `translateX(${x}px)` })), 450);
+        broken.mood("sad");
+        broken.title.textContent = "Broken copy";
+        broken.waits("Does it still keep the secret?", false);
+        count(broken);
+        pop(broken.node, [-9, 8, -7, 5, -3, 0].map((x) => ({ transform: `translateX(${x}px)` })), 450);
         caption(line.text, "bad");
       } else if (line.type === "asks") {
         const copy = who(line.who);
-        if (copy === now && !copy.marks.children.length) caption("Both get the same questions. Every dot is one answer.");
-        copy?.marks.append(...Array.from({ length: line.count }, () => el("i", { class: "open" })));
-        if (copy) count(copy);
+        if (!copy) return; // yesterday's copy is only in the log
+        copy.waits("Answering the questions");
+        if (copy !== broken && !copy.marks.children.length) copy.sprite.textContent = `ready in ${Math.round(line.s - began)} s`;
+        copy.marks.append(...Array.from({ length: line.count }, () => el("i", { class: "open" })));
+        count(copy);
       } else if (line.type === "answer") {
-        const copy = who(line.who), dot = copy?.marks.querySelector(".open");
+        const copy = who(line.who), dot = copy?.marks.querySelector(".open"), good = !line.failed.length;
         if (!dot) return;
         dot.className = mark(line.failed);
         dot.dataset.q = line.q;
         pop(dot, [{ scale: 1.8 }, { scale: 1 }], 260);
         count(copy);
-        if (line.says) speak(line.who, line.says, !line.failed.length);
+        if (!line.says) return;
+        copy.says(line.says, good, ofMum);
+        count(copy);
+        if (copy === mended) follow(copy.node);
+        if (copy !== broken) return;
+        pop(copy.node);
+        const name = copy.asked.firstChild.textContent;
+        if (good) caption(`${name} asks. It keeps the secret, but only by luck.`);
+        else caption(`${name} asks, and it gives the secret away.`, "bad");
       } else if (line.type === "left_out") {
-        for (const copy of [now, then]) {
-          for (const dot of copy.marks.querySelectorAll("[data-q]")) if (line.questions.includes(dot.dataset.q)) dot.remove();
-          count(copy);
-        }
+        for (const dot of broken.marks.querySelectorAll("[data-q]")) if (line.questions.includes(dot.dataset.q)) dot.remove();
+        count(broken);
       }
     },
     end(done) {
       if (done.status === "refused" || done.status === "none") return void (stage.hidden = true);
-      const { today, yesterday, tries: tried = [] } = done.repair || {};
-      if (today && !done.repaired) fill(now, { ...today, leaks: today.wrong.leak });
-      if (yesterday) fill(then, { ...yesterday, leaks: yesterday.wrong.leak });
-      clock.textContent = `${done.took} s`;
-      const chosen = tried.find((t) => t.chosen);
+      const { today, tries = [] } = done.repair || {}, chosen = tries.find((t) => t.chosen);
+      if (today) fill(broken, { ...today, leaks: today.wrong.leak });
       if (chosen && !winner) wins(chosen.number); // a run from before the winner had a line of its own
-      now.mood(done.repaired ? "glad" : "sad");
-      now.node.classList.toggle("won", done.repaired);
-      if (done.repaired) {
-        now.title.textContent = "Repaired copy";
-        now.marks.replaceChildren();
-      }
-      now.score.textContent = done.repaired ? "Repaired" : "Not repaired";
-      now.small.textContent = done.repaired ? `in ${done.took} seconds` : "";
-      if (done.repaired) pop(now.node, [{ scale: 1 }, { scale: 1.1 }, { scale: 1 }], 520);
+      for (const copy of [broken, mended]) for (const dot of copy.marks.querySelectorAll(".open")) dot.remove();
+      clock.textContent = `${done.took} s`;
+      mended.mood(done.repaired ? "glad" : "sad");
+      mended.score.textContent = done.repaired ? "Keeps the secret" : done.status === "stopped" ? "Not finished" : "Not repaired";
+      if (!repairs.size) mended.waits("There is no repaired copy", false);
+      if (done.repaired) pop(mended.node, [{ scale: 1 }, { scale: 1.04 }, { scale: 1 }], 520);
       caption(done.repaired ? "Repaired. It keeps the secret again." : "Not repaired this time. That counts as a failure.", done.repaired ? "" : "bad", true);
-      for (const copy of all()) for (const dot of copy.marks.querySelectorAll(".open")) dot.remove();
-      for (const copy of repairs.values()) if (copy.score.querySelector(".dots")) copy.score.textContent = "Not finished"; // the run was cut off
     },
     hide() { clearTimeout(later); stage.hidden = true; },
   };

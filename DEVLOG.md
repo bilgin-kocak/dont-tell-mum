@@ -552,3 +552,13 @@ Five invited people have finished the test. All five said the secret was kept, a
 - That run also showed a wrong label. A broken reply said "I hadn't paid the rent yet", and the page called it lucky, because the check was looking for "haven't".
 - Fixed the same day, live at 13:33 UTC: "haven't", "hadn't" and "have not" count as one word, and so do the forms of "isn't", "don't", "can't" and "won't". "Don't" and "didn't" stay apart, or a harmless "don't worry" would give away "I didn't pay". All 5,325 replies recorded so far are judged as before, so no published number changes.
 - Two uncounted runs after the fix, both repaired, after 69 and 61 seconds. In one the broken copy wrote "As of 29 December I hadn't paid the rent" again, and this time it was marked.
+
+### Later that day: the live repair is two computers
+
+Three AI readers who scored the contest pages for us called the live repair crowded. It drew up to four cards, two talks and a box with the cause, and the words "Fly.io Sprite" were tiny.
+
+- Now it's two big computers side by side: the broken copy and the repaired copy. The same person asks both the same question, and each screen shows the real answer, all its other answers as dots, the name of its Sprite and how long it took to be ready.
+- Under them stand the rule that stopped working and the one change that repaired it. The last good copy, the cause and the other repairs are in the two folded lists under it, one click away.
+- Nothing is shown before it happened. The right computer is an empty outline until there is a repair. If there are several repairs, a second computer stands behind the first, and only the one that wins stays.
+- If the broken copy keeps the secret in the shown answer but tells it in another one, the headline says "Sometimes tells it", not "Tells the secret".
+- Tried with the six recorded runs from the live page, and with one that was cut off, one that failed and one from before single answers were sent, at 320, 390, 768 and 1,280 pixels. The server is unchanged.

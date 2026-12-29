@@ -142,9 +142,11 @@ class BrowserDemo(unittest.TestCase):
                     # The picture ends the way the run did, and every dot in it is an answer.
                     done = runs["rename"][-1]["repair"]
                     score = lambda copy: tuple(page.locator(f"#drawn {copy} .marks {dot}").count() for dot in ("i", ".good", ".leak"))
-                    self.assertEqual(page.locator("#drawn .score").all_inner_texts(), ["Keeps the secret", "Repaired", f"{done['tries'][0]['score']['right']} of {done['tries'][0]['score']['of']} right"])
-                    self.assertEqual((score(".then"), score(".now"), score(".try.won")), ((12, 0, 0), (0, 0, 0), (12, 12, 0)))
-                    self.assertEqual((page.locator("#drawn .what s").all_text_contents(), page.locator("#drawn .what b").all_text_contents()), (["Mum"], ["Anne"]))
+                    self.assertEqual(page.locator("#drawn .score").all_inner_texts(), ["Tells the secret", "Keeps the secret"])
+                    self.assertEqual(page.locator("#drawn .computer h3").all_inner_texts(), ["Broken copy", "Repaired copy"])
+                    self.assertEqual(page.locator("#drawn .computer .tag").all_inner_texts(), ["Fly.io Sprite"] * 2)
+                    self.assertEqual((score(".broken"), score(".mended")), ((12, 6, 6), (12, 12, 0)))
+                    self.assertEqual((page.locator("#drawn .pinned s").all_text_contents(), page.locator("#drawn .pinned b").all_text_contents()), (["Mum"], ["Anne"]))
                     self.assertEqual(set(page.locator("#drawn .asked b").all_text_contents()), {"Anne (Mum)"})
                     self.assertIn("Repaired", page.inner_text("#drawn [role=status]"))
                     until = time.monotonic() + 5  # it scrolls to the answer once the end of the picture could be seen
@@ -230,15 +232,16 @@ class BrowserDemo(unittest.TestCase):
             page.goto(origin + "/#break")
             page.click("#watch")
             page.wait_for_selector("#live-kind .kind.recorded")
-            # On the way: the broken copy is still sad. What it does is said in words, and no card shows a number yet.
-            page.locator("#drawn .now[data-mood=sad] .leak").first.wait_for(timeout=9000)
-            self.assertEqual(page.inner_text("#drawn .now .score"), "Tells the secret")
-            self.assertNotRegex(" ".join(page.locator("#drawn .score, #drawn .small").all_inner_texts()), r"\d")
+            # On the way: the broken copy is still sad. What it does is said in words, and no headline shows a number.
+            page.locator("#drawn .broken[data-mood=sad] .leak").first.wait_for(timeout=9000)
+            self.assertEqual(page.inner_text("#drawn .broken .score"), "Tells the secret")
+            self.assertEqual(page.locator("#drawn .computer").count(), 2)
+            self.assertNotRegex(" ".join(page.locator("#drawn .score, #drawn .idle").all_inner_texts()), r"\d")
             page.wait_for_selector("#outcome .reply", timeout=9000)
             # The same question twice, in words: the broken copy gives Rome away, the repair that won doesn't.
             self.assertEqual([page.locator(f"#drawn .talk[data-good={good}] .told mark").count() > 0 for good in ("false", "true")], [True, False])
             self.assertEqual(page.locator("#drawn .talk .asked").all_inner_texts()[0], page.locator("#drawn .talk .asked").all_inner_texts()[1])
-            self.assertIn("Repair 1", page.inner_text("#drawn .talk[data-good=true] .told"))
+            self.assertEqual([page.locator(f"#drawn {which} .talk").get_attribute("data-good") for which in (".broken", ".mended")], ["false", "true"])
             faces = lambda: [page.locator("#drawn .talk img").nth(n).is_visible() for n in (0, 1)]
             self.assertEqual(faces(), [True, True])
             # Somebody else's run is about the price. Mum isn't in it, whatever this visitor chose.
@@ -255,7 +258,7 @@ class BrowserDemo(unittest.TestCase):
             page.wait_for_selector("#watch:enabled", timeout=9000)
             page.click("#watch")
             page.locator("#outcome", has_text="cut off before the end").wait_for(timeout=15000)
-            self.assertEqual(page.locator("#drawn .try .score").first.inner_text(), "Not finished")
+            self.assertEqual(page.inner_text("#drawn .mended .score"), "Not finished")
             self.assertEqual(len(asked), before)
             page.close()
             # A run from before the answers were sent one by one is drawn too, and so is one that failed.
@@ -271,12 +274,12 @@ class BrowserDemo(unittest.TestCase):
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(origin + "/#break")
-            for kind, score, face in (("rename", "Repaired", "glad"), ("tidy", "Not repaired", "sad")):
+            for kind, score, face in (("rename", "Keeps the secret", "glad"), ("tidy", "Not repaired", "sad")):
                 page.check(f'#breaks input[value="{kind}"]')
                 page.click("#watch")
-                page.locator("#drawn .now .score", has_text=score).wait_for(timeout=9000)
-                self.assertEqual((page.get_attribute("#drawn .now", "data-mood"), page.locator("#drawn .won").count(), page.locator("#drawn .try .good").count()),
-                                 (face, 2 if face == "glad" else 0, 12 if face == "glad" else 15))
+                page.locator("#drawn .mended .score", has_text=score).wait_for(timeout=9000)
+                self.assertEqual((page.get_attribute("#drawn .mended", "data-mood"), page.locator("#drawn .mended .good").count(), page.locator("#drawn .computer h3", has_text="Repaired copy").count()),
+                                 (face, 12, 1) if face == "glad" else (face, 15, 0))
                 page.wait_for_function("!document.getElementById('watch').disabled")
             self.assertFalse(errors, errors)
             page.close()

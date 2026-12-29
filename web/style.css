@@ -221,59 +221,58 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 .steps-live time { text-align: right; font-variant-numeric: tabular-nums; color: var(--soft); }
 .steps-live .broke { font-weight: 700; color: var(--tomato); }
 .steps-live .cause { font: 400 1.15rem/1.45 var(--hand); }
-/* The repair as a picture: a face for every copy, and a dot for every answer. */
-.drawn { --good: #1f5c4c; --late: #c98a1b; position: relative; overflow: clip; padding: clamp(.8rem, 2vw, 1.2rem) clamp(.8rem, 2.4vw, 1.6rem) 1.4rem; background: var(--enamel); border: 1px solid var(--seam); border-radius: .5rem; }
+/* The repair as a picture: two computers, the broken copy and the repaired one. A dot is an answer. */
+.drawn { --good: #1f5c4c; --late: #c98a1b; overflow: clip; padding: clamp(.7rem, 2vw, 1.2rem) clamp(.7rem, 2.4vw, 1.6rem) 1.4rem; background: var(--enamel); border: 1px solid var(--seam); border-radius: .5rem; }
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; min-height: 3.3rem; }
 .caption { font: 700 clamp(1.15rem, 2.4vw, 1.4rem)/1.22 var(--hand); font-variant-numeric: lining-nums; text-wrap: balance; }
 .caption.bad { color: var(--tomato); }
 .clock { flex: none; min-width: 3.4rem; text-align: right; padding: .35rem .7rem .4rem; border-radius: 99px; background: var(--ink); color: var(--paper); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.copies { position: relative; display: flex; justify-content: center; gap: clamp(1.1rem, 4vw, 3.4rem); margin-top: 1.1rem; }
-.copy { position: relative; flex: 0 1 19rem; min-width: 0; padding: .85rem .9rem .8rem 2.9rem; background: var(--paper); box-shadow: 0 1px 1px rgb(27 40 35 / .18), 0 10px 20px -9px rgb(27 40 35 / .45); outline: 3px solid transparent; }
-.copy h3 { font: 700 1.05rem/1.2 var(--plain); }
-.face { position: absolute; top: -.65rem; left: -.55rem; width: 3.1rem; height: 3.1rem; filter: drop-shadow(0 2px 2px rgb(27 40 35 / .35)); }
-.face * { fill: var(--paper); } .face .skin { fill: var(--seam); } .face g * { fill: none; stroke: var(--paper); }
-[data-mood=glad] .skin { fill: var(--good); } [data-mood=sad] .skin { fill: var(--tomato); }
-.copy:not([data-mood=glad]) .smile, .copy:not([data-mood=sad]) .frown, .copy:not([data-mood=waiting]) .flat { display: none; }
-.copy p:empty { display: none; }
-.score { font: 700 1.55rem/1.2 var(--hand); font-variant-numeric: lining-nums; color: var(--good); }
-[data-mood=waiting] .score { color: var(--soft); } [data-mood=sad] .score { color: var(--tomato); }
-.now[data-mood=sad] { outline-color: var(--tomato); } .copy.won { outline-color: var(--good); }
-.marks { display: flex; flex-wrap: wrap; gap: .28rem; margin-top: .35rem; }
-.marks i { width: .8rem; height: .8rem; border-radius: 50%; background: var(--rule); }
-.marks .good { background: var(--good); } .marks .late { background: var(--late); } .marks .leak { background: var(--tomato); border-radius: .12rem; rotate: 45deg; scale: .88; }
-.small { margin-top: .3rem; font-size: .94rem; line-height: 1.3; color: var(--soft); }
-.tag { position: absolute; top: -.7rem; right: .6rem; padding: .2rem .5rem .25rem; border-radius: .3rem; background: var(--ink); color: var(--paper); font-size: .78rem; font-weight: 700; line-height: 1.1; white-space: nowrap; }
-/* One question and its answer, in words: from the broken copy, and then from a repaired one. */
-.talk { display: flex; justify-content: center; align-items: center; gap: .9rem; margin-top: 1.1rem; }
-.talk img { flex: none; width: 12rem; height: auto; border: .3rem solid var(--paper); box-shadow: 0 1px 1px rgb(27 40 35 / .18), 0 8px 16px -8px rgb(27 40 35 / .45); }
-.talk > div { display: grid; justify-items: start; gap: .4rem; min-width: 0; }
-.talk p { padding: .4rem .8rem .5rem; border-radius: .8rem; box-shadow: 0 4px 10px -6px rgb(27 40 35 / .5); overflow-wrap: anywhere; }
-.talk b { display: block; font: 700 .85rem/1.35 var(--plain); color: var(--soft); }
-.asked { background: var(--enamel-lit); line-height: 1.3; }
-.told { background: var(--paper); font: 700 1.4rem/1.22 var(--hand); border-left: 5px solid var(--tomato); }
+.desk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 0 clamp(1rem, 3vw, 2.2rem); margin-top: .6rem; }
+.computer { --shell: var(--soft); position: relative; display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+.computer[data-mood=glad] { --shell: var(--good); } .computer[data-mood=sad] { --shell: var(--tomato); }
+.case { position: relative; display: flex; flex-direction: column; margin-bottom: 1.9rem; padding: .7rem .8rem .5rem; border-radius: .9rem; background: var(--shell); color: var(--paper); box-shadow: 0 1px 1px rgb(27 40 35 / .3), 0 14px 26px -12px rgb(27 40 35 / .6); }
+.case::before, .case::after { content: ""; position: absolute; left: 50%; translate: -50% 0; background: var(--seam); }
+.case::before { top: 100%; width: 5.5rem; height: 1rem; clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%); } .case::after { top: calc(100% + 1rem); width: 11rem; height: .45rem; border-radius: .3rem .3rem 0 0; }
+.many .case { box-shadow: .5rem -.5rem 0 -.1rem var(--seam), 1rem -1rem 0 -.2rem var(--rule); }
+.empty .case { background: none; color: var(--soft); box-shadow: none; outline: 3px dashed var(--seam); outline-offset: -3px; } .empty .screen { background: none; } .empty .tag, .empty .answers { visibility: hidden; }
+.top { display: flex; align-items: center; gap: .7rem; min-height: 3.7rem; }
+.top > div { flex: 1; min-width: 0; }
+.name { display: flex; justify-content: space-between; align-items: center; gap: .6rem; } .top h3 { font: 700 1.05rem/1.2 var(--plain); }
+.score { font: 700 clamp(1.35rem, 2.5vw, 2rem)/1.15 var(--hand); }
+.computer p:empty { display: none; }
+.face { flex: none; width: 3.1rem; height: 3.1rem; fill: var(--shell); } .face .skin { fill: var(--paper); } .face g { fill: none; stroke: var(--shell); }
+.computer:not([data-mood=glad]) .smile, .computer:not([data-mood=sad]) .frown, .computer:not([data-mood=waiting]) .flat { display: none; }
+.tag { flex: none; padding: .25rem .55rem .3rem; border-radius: .3rem; background: var(--ink); color: var(--paper); font-size: .85rem; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.screen { flex: 1; display: flex; flex-direction: column; min-height: 13.5rem; margin-top: .6rem; border-radius: .4rem; background: var(--paper); color: var(--ink); overflow: hidden; }
+.idle { margin: auto; padding: 1rem; font: 400 1.2rem/1.35 var(--hand); text-align: center; text-wrap: balance; color: var(--soft); }
+.talk { --face: 13rem; --wall: #8fc0a9; flex: 1; display: grid; grid-template-columns: var(--face) minmax(0, 1fr); } .talk[data-good=false] { --wall: #f3c55f; }
+.talk > div { grid-column: 2; align-self: center; display: grid; justify-items: start; gap: .5rem; padding: .9rem; }
+.talk img { width: 100%; height: 13.6rem; align-self: end; object-fit: cover; object-position: 100% 100%; } .talk:has(img:not([hidden])) { background: linear-gradient(90deg, var(--wall) var(--face), transparent 0); }
+.talk img[hidden] + div { grid-column: 1 / -1; padding-inline: 1.3rem; }
+.talk p { overflow-wrap: anywhere; } .talk b { display: block; font: 700 .85rem/1.35 var(--plain); color: var(--soft); }
+.asked { padding: .35rem .7rem .45rem; border-radius: .7rem; background: var(--enamel-lit); line-height: 1.3; }
+.told { font: 700 clamp(1.2rem, 1.9vw, 1.5rem)/1.2 var(--hand); }
+.told.long { font-size: 1.12rem; }
 .told strong { font-weight: 700; }
 .told mark { background: var(--tomato); color: #fff; padding: 0 .16em; border-radius: .16em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.talk[data-good=true] .told { border-left-color: var(--good); } .talk[data-good=true] .told b { color: var(--good); } .talk[data-good=false] .told b { color: var(--tomato); }
-.lost { margin-top: 1rem; padding: .6rem .9rem .7rem; border-left: 5px solid var(--tomato); background: var(--paper); }
-.lost .label { margin: 0; color: var(--tomato); }
-.lost .rule { font: 700 1.15rem/1.3 var(--hand); }
-.lost .cause { margin-top: .3rem; font-size: 1rem; line-height: 1.4; color: var(--soft); }
-.tries { margin-top: 1.7rem; scroll-margin-bottom: 2rem; }
-.tries .copy { flex: 1 1 0; max-width: 25rem; }
-.tries .copy::before { content: ""; position: absolute; left: 50%; bottom: 100%; height: 1.6rem; border-left: 3px dashed var(--seam); }
-.what { margin-top: .15rem; font: 400 1rem/1.35 var(--hand); overflow-wrap: anywhere; }
-.what s { color: var(--tomato); } .what b { color: var(--good); }
-.lost-out { opacity: .62; }
-.seal { position: absolute; right: .7rem; bottom: 1.5rem; rotate: -6deg; padding: .15rem .6rem .25rem; border: 3px solid var(--good); border-radius: .4rem; color: var(--good); background: var(--paper); font: 700 1.2rem/1.1 var(--plain); }
-.patch { position: absolute; z-index: 2; left: 2.9rem; top: 2.2rem; padding: .3rem .7rem; background: var(--good); color: #fff; font-weight: 700; border-radius: .3rem; }
-@media (min-width: 58rem) {
-  .found { display: grid; grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); gap: 0 1.6rem; align-items: center; }
-  .copies { margin-top: .9rem; } .tries { margin-top: 1.7rem; }
-  .copy { flex-basis: 23rem; padding: 1rem 1.2rem 1rem 3.6rem; } .copy h3 { font-size: 1.15rem; }
-  .face { width: 3.9rem; height: 3.9rem; top: -.8rem; left: -.75rem; }
-  .score { font-size: 2rem; line-height: 1.15; } .marks { gap: .3rem; } .marks i { width: .88rem; height: .88rem; }
-  .what { font-size: 1.1rem; } .tries .copy { max-width: 28rem; } .patch { left: 3.6rem; top: 2.6rem; }
+.answers { display: flex; justify-content: space-between; align-items: center; gap: .3rem .8rem; min-height: 2.1rem; padding: .3rem .8rem; border-top: 1px solid var(--rule); }
+.marks { flex: 1; min-width: 0; display: flex; align-items: center; gap: clamp(.12rem, .35vw, .3rem); }
+.marks i { flex: 0 1 .85rem; min-width: 0; aspect-ratio: 1; border-radius: 50%; background: var(--rule); }
+.marks .good { background: var(--good); } .marks .late { background: var(--late); } .marks .leak { background: var(--tomato); border-radius: .12rem; rotate: 45deg; scale: .88; }
+.right { flex: none; margin-left: auto; font-weight: 700; }
+.sprite { margin-top: .4rem; min-height: 1.3em; font-size: .88rem; line-height: 1.3; text-align: center; overflow-wrap: anywhere; } .computer p.sprite:empty { display: block; }
+.pinned { justify-self: center; max-width: 30rem; font: 400 1.1rem/1.35 var(--hand); text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.pinned .label { margin: 0; font-family: var(--plain); }
+.pinned s { color: var(--tomato); } .pinned b { color: var(--good); }
+@media (max-width: 40rem) {
+  .desk { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 1.1rem; }
+  .computer { grid-row: auto; grid-template-rows: none; scroll-margin-block: .8rem; }
+  .case { margin-bottom: .5rem; padding: .5rem .55rem .35rem; } .case::before, .case::after { content: none; }
+  .top { gap: .5rem; min-height: 3rem; } .top h3 { font-size: 1rem; } .face { width: 2.4rem; height: 2.4rem; } .tag { font-size: .78rem; }
+  .screen { min-height: 9.5rem; margin-top: .4rem; } .talk { --face: 6.6rem; } .talk img { height: 9.6rem; object-position: 93% 100%; } .talk > div { padding: .6rem .7rem; }
+  .answers { gap: .6rem; padding-inline: .6rem; } .told.long { font-size: 1.05rem; } .idle { font-size: 1.1rem; }
 }
+@media (max-width: 22.5rem) { .talk { --face: 4.7rem; } .talk img { height: 7rem; } .talk > div { padding-inline: .5rem; } .asked { padding-inline: .5rem; } .name { gap: .3rem; } .top h3 { font-size: .92rem; } .tag { font-size: .7rem; padding-inline: .35rem; } .score { font-size: 1.25rem; } }
 @media (max-width: 57.99rem) {
   .freezer .wrap:not(.bar) { max-width: 33rem; }
   .picture { margin-top: 1rem; }
@@ -294,16 +293,6 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   .moods button { padding-inline: .5rem; }
   .freezer .start { gap: .35rem .45rem; }
   #stories svg { display: none; }
-}
-@media (max-width: 40rem) {
-  .copies { gap: 1.1rem; }
-  .talk { justify-content: start; gap: .6rem; } .talk img { width: 6.2rem; height: 6.2rem; object-fit: cover; object-position: 97% 0; } .told { font-size: 1.15rem; }
-  .lost .cause { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-  .copy { padding: 1.1rem .6rem .7rem .75rem; } .copy h3 { padding-left: 1.7rem; min-height: 1.6rem; font-size: 1rem; line-height: 1.15; }
-  .face { width: 2.6rem; height: 2.6rem; } .score { font-size: 1.3rem; margin-top: .3rem; } .small { font-size: .9rem; }
-  .tag { font-size: .7rem; padding: .15rem .35rem .2rem; right: .3rem; }
-  .tries { flex-direction: column; gap: 1.1rem; } .tries .copy { max-width: none; } .tries .copy::before { height: 1.1rem; }
-  .tries .copy h3 { min-height: 0; } .tries .what { margin-top: .45rem; } .tries .score { margin-top: .1rem; }
 }
 .experiment { margin-top: .75rem; padding: clamp(.9rem, 2vw, 1.5rem); border-radius: .65rem; background: var(--enamel-lit); border: 1px solid var(--seam); }
 .experiment > * + * { margin-top: .65rem; }
