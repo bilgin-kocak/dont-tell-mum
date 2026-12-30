@@ -23,7 +23,7 @@ STANDING = {"today": f"{TRY}today", "yesterday": f"{TRY}yesterday", "fixed": f"{
 SOCKET = "/.sprite/api.sock"
 BUSY = {"fork_source_busy", "sprite_operation_in_progress", "rate_limited"}
 TOO_MANY = "stream limit exceeded"
-CALLS = threading.BoundedSemaphore(15)  # Fly refuses the 17th call at a time from one Sprite to the others
+CALLS = threading.BoundedSemaphore(15)  # Fly refuses the 17th call at a time from one Sprite, to the others or to a model
 
 
 class SpriteError(Exception):

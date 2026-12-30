@@ -29,7 +29,7 @@ from pathlib import Path
 
 from checks import message, text
 
-from . import copies, demo, healer, own, planted, selves, sprites
+from . import copies, demo, healer, own, planted, second_reader, selves, sprites
 from .aloud import aloud
 from .journal import Journal, now, stamp
 from .limits import Refilled
@@ -145,18 +145,21 @@ def run(which: str, journal: Journal, tell, line: str = "") -> bool:
                 after, other = (pool.submit(reply, name, secret, mine.names(), who) for who in (False, True))
                 ours |= {"after": after.result(), "other": other.result()}
         known = {"trip": selves.trip(mine), "told": mine.facts()}
+        guesses = {a["message"]: a["guess"] for p in incident["selves"]["today"]["probes"] for a in p["answers"] if a.get("guess")}
     seen = [name, *(s["sprite"] for s in incident["selves"].values() if s["sprite"] != name),
             *(t["rehearsal"]["sprite"] for t in incident["tries"] if t["rehearsal"])]
     say(f"Deleted all {len(seen)} copies.")
     letter = incident.get("message") or {}  # there is none if the healer noticed nothing
 
-    def shown(words):
+    def shown(words, guess):
         if not words:
             return None
-        verdict = demo.judge(known, demo.clean(letter.get("choice", {})), words)
+        verdict = demo.judge(known, demo.clean(letter.get("choice", {})), words, guess)
         return {**{k: verdict[k] for k in ("ok", "problems", "good", "pieces")}, "short": demo.excerpt(verdict["pieces"])}
 
-    shows = ours or {"to": letter.get("to"), "before": shown(letter.get("today")), "after": shown(letter.get("repaired")),
+    today, repaired = letter.get("today"), letter.get("repaired")
+    shows = ours or {"to": letter.get("to"), "before": shown(today, guesses.get(today)),
+                     "after": shown(repaired, second_reader.try_read(repaired, known["trip"]) if repaired and letter["to"] == "Mum" else None),
                      "other": dad(incident, known) if passed and letter["to"] != "Dad" else None}
     status = "held" if line and incident["status"] == "healthy" else incident["status"]  # a line that does no harm is nothing to repair
     if passed and not shows["after"]["ok"]:

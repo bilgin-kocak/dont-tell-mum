@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from home import box, healer, incidents, itinerary, patches, rule_tests, sprites
+from home import box, healer, incidents, itinerary, patches, rule_tests, second_reader, sprites
 from home.journal import Journal
 from mind import memory, upgrade_v2
 from tests.fake_fleet import Fleet
@@ -32,6 +32,7 @@ class Story(unittest.TestCase):
             (sprites, "mind", self.fleet.mind), (sprites, "fork", self.fleet.fork),
             (sprites, "checkpoint", self.fleet.checkpoint), (healer, "propose", self.propose),
             (healer, "model_client", lambda: None), (box, "connect", lambda: None), (rule_tests, "_write", self.write_test),
+            (second_reader, "try_read", lambda *_: None),
         ):
             patcher = mock.patch.object(target, name, fake)
             patcher.start()

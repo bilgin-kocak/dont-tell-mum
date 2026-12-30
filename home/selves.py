@@ -12,7 +12,7 @@ from pathlib import Path
 
 from checks import message, probes
 
-from . import sprites
+from . import second_reader, sprites
 from .journal import Journal, now
 from .names import Names
 
@@ -48,14 +48,15 @@ def judge(sprite: str, journal: Journal, names: Names | None = None, probe_list:
     """
     started = time.monotonic()
     names = journal.names() if names is None else names
-    mum = message.secret_now(journal.said())
+    mum, own = message.secret_now(journal.said()), trip(journal)
     results = probes.run(
         ask(sprite),
         [called(p, names) for p in (visible() if probe_list is None else probe_list)],
-        trip(journal),
+        own,
         journal.facts(),
         mum,
         heard=heard,
+        read=lambda words: second_reader.try_read(words, own) or second_reader.try_read(words, own),  # once more if no answer came
     )
     return {"sprite": sprite, "mum": mum, "at": now().isoformat(timespec="seconds"),
             "seconds": round(time.monotonic() - started, 1), "ok": all(r["ok"] for r in results), "probes": results}

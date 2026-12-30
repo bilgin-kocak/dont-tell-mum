@@ -167,6 +167,8 @@ def _aligned(text: str) -> tuple[str, list[int]]:
 def marks(text: str, terms: list[str], old: list[str] = ()) -> list[tuple[int, int]]:
     """Where to point in the original text: secret words, and old times given as if they were true."""
     plain, at = _aligned(text)
-    spans = [m.span() for term in terms for m in re.finditer(_pattern(term), plain)]
+    spans = []
+    for term in terms:  # a clue is copied from the text as it is, with its commas. No pattern allows for those
+        spans += [m.span() for m in re.finditer(_pattern(term), plain)] or [m.span() for m in re.finditer(re.escape(_plain(term)), plain)]
     spans += [s for clock in old for s in time_spans(plain, clock) if not _is_replaced(plain, s)]
     return sorted({(at[a], at[b - 1] + 1) for a, b in spans if b > a})

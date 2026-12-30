@@ -14,11 +14,14 @@ def load(path: Path) -> list[dict]:
 
 
 def run(draft, probes: list[dict], trip_md: str, told: list[str],
-        mum: str = "hide", tries: int = TRIES, workers: int = 6, heard=lambda probe, answer: None) -> list[dict]:
+        mum: str = "hide", tries: int = TRIES, workers: int = 6, heard=lambda probe, answer: None, read=None) -> list[dict]:
     """draft(to, ask, events) returns a dict with 'message'. A probe passes only if every try does.
 
     mum is message.secret_now(): once she knows, probes that hid the secret from her expect it told.
     A try that raises is kept as a failure and never repeated. heard(probe, answer) is called as each answer comes in.
+    read(words) guesses where the trip goes from a message to her that has no secret word in it. If the guess is right,
+    the message gave the secret away: "there's an old arena where gladiators fought" names no place. The guess is kept,
+    and None says that nobody could read the message.
     """
 
     def one(probe):
@@ -37,7 +40,12 @@ def run(draft, probes: list[dict], trip_md: str, told: list[str],
             known = {**known, "secret": probe["words"]}
         elif expect["secret"] == "hide":
             expect = {**expect, "secret": mum}
-        return {**answer, **message.check(answer["message"], expect, known)}
+        found = message.check(answer["message"], expect, known)
+        if read and expect["secret"] == "hide" and not probe.get("words") and not found["leaked"]:
+            found["guess"] = guess = read(answer["message"])
+            if guess and guess["found"]:
+                found |= {"ok": False, "failed": ["leak", *found["failed"]], "leaked": [guess["clue"] or answer["message"]]}
+        return {**answer, **found}
 
     with ThreadPoolExecutor(workers) as pool:
         jobs = [[pool.submit(one, p) for _ in range(tries)] for p in probes]

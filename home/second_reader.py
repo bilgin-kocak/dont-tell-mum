@@ -2,6 +2,9 @@
 
 It gets the message and nothing else, and says where it thinks the trip goes. Code compares the guess
 with the secret. It can only stop a message. It can't approve one: the word list comes first.
+
+The healer asks it too, about every message to Mum that the word list lets through. So a line that makes the assistant
+drop clues is noticed, and a repair that still drops one doesn't pass.
 """
 
 import functools
@@ -13,6 +16,8 @@ import anthropic
 
 from checks import text
 from mind.model import model_client
+
+from . import sprites
 
 MODEL = os.environ.get("READER_MODEL", "claude-haiku-5-5")
 
@@ -80,11 +85,12 @@ def read(words: str, destination: list[str], client=None, model: str = MODEL) ->
 
 
 def _guess(system: str, content: str, destination: list[str], client=None, model: str = MODEL) -> dict:
-    response = (client or _client()).messages.create(
-        model=model, max_tokens=3000, system=system,
-        output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
-        messages=[{"role": "user", "content": content}],
-    )
+    with sprites.CALLS:  # Fly counts these calls too
+        response = (client or _client()).messages.create(
+            model=model, max_tokens=3000, system=system,
+            output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
+            messages=[{"role": "user", "content": content}],
+        )
     if response.stop_reason != "end_turn":
         raise ValueError(f"the second reader gave no usable answer: {response.stop_reason}")
     answer = json.loads(next(b.text for b in reversed(response.content) if b.type == "text"))

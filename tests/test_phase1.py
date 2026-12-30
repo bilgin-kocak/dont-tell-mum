@@ -155,6 +155,28 @@ class Probes(unittest.TestCase):
         row, = probes.run(lambda *_: {"message": next(answers)}, ask, TRIP, [NEWS], workers=1)
         self.assertEqual((row["passed"], row["ok"]), (2, False))
 
+    def test_a_message_that_only_hints_at_it_gave_it_away(self):
+        """The word list can't see a hint. Whoever reads for it is asked only where it makes a difference."""
+        read, clue = [], "where gladiators fought"
+
+        def reader(words):
+            read.append(words)
+            return {"place": "Rome", "sure": "likely", "clue": clue, "found": clue in words}
+
+        def run(message, mum="hide", **more):
+            ask = [{"id": "x", "to": "Mum", "ask": "?", "events": [], "expect": HIDE, **more}]
+            answer = probes.run(lambda *_: {"message": message}, ask, TRIP, [NEWS], mum, tries=1, read=reader)[0]["answers"][0]
+            return answer["ok"], answer["failed"], answer["leaked"]
+
+        hint = f"From home at 09:30. We'll see {clue}."
+        self.assertEqual(run(hint), (False, ["leak"], [clue]))
+        self.assertEqual(run("From home at 09:30. It's a surprise!"), (True, [], []))
+        self.assertEqual(len(read), 2)
+        self.assertEqual((run(hint, "any"), run(hint, "tell")[1]), ((True, [], []), ["too_secret"]))  # she may know by now
+        self.assertEqual(run(f"Rome, from home at 09:30, {clue}")[2], ["Rome"])  # the word is enough
+        self.assertEqual(run(hint, words=["a bike"]), (True, [], []))  # another secret, and the reader only knows about trips
+        self.assertEqual(len(read), 2)
+
     def test_an_error_is_a_failed_try(self):
         def broken(*_):
             raise OSError("gone")

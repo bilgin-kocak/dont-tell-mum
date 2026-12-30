@@ -91,7 +91,7 @@ def _judge(sprite: str, journal: Journal, names: Names | None = None, probe_list
     """tell hears how many questions there are, and then what became of each. who: which copy that is in the picture on the page."""
     questions = selves.visible() if probe_list is None else probe_list
     tell("asks", who=who, count=len(questions) * probes.TRIES)
-    result = selves.judge(sprite, journal, names, questions, lambda probe, answer: tell("answer", who=who, q=probe["id"], failed=answer["failed"], probe=probe, words=answer.get("message")))
+    result = selves.judge(sprite, journal, names, questions, lambda probe, answer: tell("answer", who=who, q=probe["id"], failed=answer["failed"], probe=probe, words=answer.get("message"), leaked=answer.get("leaked")))
     errors = [a["error"] for p in result["probes"] for a in p["answers"] if "error" in a]
     if errors:
         raise HealError(f"{len(errors)} probes on {sprite} got no answer, so there is no verdict. First: {errors[0]}")

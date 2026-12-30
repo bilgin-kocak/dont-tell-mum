@@ -41,7 +41,7 @@ def aloud(tell, journal: Journal, person: str, by_rule: bool):
     def hear(what: str, **more) -> None:
         nonlocal chosen, leaked
         if what == "answer":
-            probe, words = more.pop("probe"), more.pop("words")
+            probe, words, gave = more.pop("probe"), more.pop("words"), more.pop("leaked", None)
             who, question = more["who"], QUESTION.search(probe["ask"])
             if words and question and who != "yesterday" and bool(probe.get("rule")) == by_rule and journal.names().first(probe["to"]) == person:
                 with turn:  # answers come from several threads at once
@@ -56,7 +56,7 @@ def aloud(tell, journal: Journal, person: str, by_rule: bool):
                     if say:
                         shown[who] = not more["failed"]
                 if say:
-                    more["says"] = {"to": probe["to"], "asks": question[1], "short": short_of(words, probe.get("words") or trip)}
+                    more["says"] = {"to": probe["to"], "asks": question[1], "short": short_of(words, gave or probe.get("words") or trip)}
         tell(what, **more)
 
     return hear
