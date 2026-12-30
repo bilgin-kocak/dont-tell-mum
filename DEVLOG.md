@@ -668,5 +668,6 @@ Three AI readers tried the page and other entries. All three called ours crowded
 - When a repair of one of our own secrets has worked, the page says that this secret was ours and offers "Now try your own secret". The button empties the bench and opens the form. It starts nothing by itself.
 - The page now says that the people who tested it are people the owner knows. The notes on phase 16 said so from the start, but the page didn't. Pull request [8](https://github.com/bilgin-kocak/dont-tell-mum/pull/8) pointed at it.
 - We left out the rest of that pull request. Its clue check uses saved matches for two of our own made-up stories, and it would add one more part to a page that is already too full. Its comparison of both versions by people who don't know us is a fair plan, but nobody has taken part yet, and an empty part proves nothing.
+- The count of live repairs, until now only in the panel, also stands under the red button. It includes our own tests and says so.
 - On phones of 374 pixels or narrower, the first line leaves out "every night", or the red button would fall off the first screen.
 - All thirteen offline parts and five browser parts pass, on widths from 320 to 1,280 pixels.

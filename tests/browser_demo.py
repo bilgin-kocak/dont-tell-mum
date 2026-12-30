@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -203,6 +204,9 @@ class BrowserDemo(unittest.TestCase):
                     self.assertTrue(seen)
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     posts.remove(origin + "/api/repair")
+                    # Under the first button stands the same count as in the panel, and it follows the run.
+                    n, of = re.search(r"Repaired so far: (\d+) of (\d+)", page.inner_text("#tally")).groups()
+                    self.assertEqual(page.inner_text("#so-far"), f"{n} of {of} repaired so far, our own tests included.")
                     # That secret was ours. One press, and it asks for theirs on an empty bench. Nothing starts by itself.
                     page.click("#yours")
                     self.assertTrue(page.is_checked('#secret input[value="own"]') and page.is_visible("#own-secret"))

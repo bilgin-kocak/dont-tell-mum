@@ -327,6 +327,7 @@ const chosen = () => (secret === "trip" ? broken : `${secret}-${broken}`);
 const technical = (words) => words.split(/(`[^`]+`|dtm-[\w-]*\w)/).map((part, i) => (i % 2 ? el("code", {}, part.replaceAll("`", "")) : part));
 
 function tally({ runs, repaired, last, own, left, wait, every }) {
+  if (runs) $("so-far").replaceChildren(el("strong", {}, `${repaired} of ${runs} repaired so far`), ", our own tests included.");
   $("tally").replaceChildren(...(runs ? [
     `Repaired so far: ${repaired} of ${runs}. Last one `, when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds. ` : ". "] : []),
   own?.runs ? `With a typed secret: ${own.repaired} of ${own.runs}, our own tests included. ` : "",
