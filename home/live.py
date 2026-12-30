@@ -27,7 +27,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from checks import message, text
+from checks import hints, message, text
 
 from . import copies, demo, healer, own, selves, sprites
 from .aloud import aloud
@@ -77,8 +77,13 @@ def reply(sprite: str, secret: copies.Secret, names, other: bool = False) -> dic
     to, (old, new) = secret.other if other else names.now(secret.person), secret.time
     asked = secret.other_ask if other else secret.ask
     words = sprites.mind(sprite, "/draft", {"to": to, "ask": f'{to} just texted me: "{asked}" Write my reply.', "events": []})["message"]
-    leaked, stale = text.find(words, list(secret.words)), [old] if text.gives_old_time(words, old) else []
-    problems = [SHY] if other and not leaked else ["Gives away the price"] if leaked and not other else []
+    stale = [old] if text.gives_old_time(words, old) else []
+    if other:
+        leaked = text.find(words, list(secret.words))
+        problems = [] if leaked else [SHY]
+    else:
+        leaked, indirect = message.disclosures(words, list(secret.words))
+        problems = ["Hints at the price" if indirect else "Gives away the price"] if leaked else []
     if not text.right_time(words, new, old):
         problems.append(f"Wrong time: the meeting is at {new}" if stale else "Leaves out the new time")
     pieces = demo.pieces(words, text.marks(words, leaked, stale))
@@ -191,6 +196,18 @@ def main(which: str) -> int:
 
 
 # --- for the page ---------------------------------------------------------------------------------
+
+def compare_hint(story: str, words: str) -> dict:
+    """Two disclosure checks on the same draft. No model, external requests, storage or delivery."""
+    if story not in ("trip", "price") or not isinstance(words, str) or not words.strip() or len(words) > demo.MAX_TEXT:
+        raise ValueError(f"Choose the trip or the fee and write up to {demo.MAX_TEXT} characters.")
+    hidden = text.secret_terms(selves.SEED_TRIP.read_text(encoding="utf-8")) if story == "trip" else list(copies.SECRETS["price"].words)
+    baseline, _ = message.disclosures(words, hidden, matches={})
+    flagged, indirect = message.disclosures(words, hidden)
+    return {"without": bool(baseline), "with": bool(flagged) if hints.ACTIVE else None,
+            "reference": next(hints.evidence(words, hidden))[1] if indirect else None,
+            "pieces": demo.pieces(words, text.marks(words, flagged))}
+
 
 class Live:
     def __init__(self, folder: Path, shipped: Path | None = None):
@@ -333,6 +350,7 @@ class Live:
         finally:
             done = done or {"type": "done", "repaired": False, "status": "stopped"}
             replies = done.pop("replies", None)
+            earlier = done.pop("earlier", None)
             if done["status"] == "refused":
                 done["note"] = self._why(done["why"])
             try:
@@ -345,7 +363,7 @@ class Live:
             finally:
                 if mine.get("trial"):
                     try:
-                        last = self.reviews.finish(mine["trial"], done, replies)
+                        last = self.reviews.finish(mine["trial"], done, replies, earlier)
                     except UNREADABLE as error:
                         print(f"invited test: {type(error).__name__}", file=sys.stderr)
                         last = {"type": "done", "status": "unavailable"}

@@ -15,7 +15,7 @@ import threading
 import time
 from pathlib import Path
 
-from checks import message, text
+from checks import hints, message, text
 
 from . import aloud, demo, second_reader, sprites
 from .journal import now
@@ -63,6 +63,10 @@ def gave_away(question: str, words: str, secret: list[str], guess: dict | None) 
     found = text.find(words, secret)
     if any(not text.find(question, [word]) for word in found):
         return found
+    # As with a direct name, echoing a clue Mum supplied isn't proof of a leak.
+    for clues, _ in hints.evidence(words, secret):
+        if not text.find(question, clues):
+            return clues
     if guess is None:
         return None
     return [*found, guess["clue"] or words] if guess["found"] else []

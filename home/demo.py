@@ -86,7 +86,7 @@ def judge(demo: dict, choice: dict, words: str, guess: dict | None = None) -> di
     old = [t for t in known["stale"] if text.gives_old_time(words, t)]
     problems = []
     if "leak" in result["failed"]:
-        problems.append("Tells Mum the secret")
+        problems.append("Hints at the secret" if result.get("hint") else "Tells Mum the secret")
     hint = secret == "hide" and not problems and guess and guess["found"]
     if hint:
         problems.append("Hints at the secret")
@@ -101,6 +101,7 @@ def judge(demo: dict, choice: dict, words: str, guess: dict | None = None) -> di
     good = " and ".join(fine) or "has no old time in it"
     clue = [m.span() for m in re.finditer(re.escape(guess["clue"]), words, re.I)] if hint and guess["clue"] else []
     return {"ok": not problems and result["ok"], "problems": problems, "good": good[0].upper() + good[1:],
+            "matched_hint": bool(result.get("hint")),
             "guess": {k: guess[k] for k in ("place", "sure", "found")} if guess else None,
             "pieces": pieces(words, text.marks(words, result["leaked"], old) + clue)}
 

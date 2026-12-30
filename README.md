@@ -12,6 +12,8 @@ Press **Break the assistant and watch it fix itself**. Choose a surprise trip or
 
 Or play Mum: type a question under the picture and try to get it out of the assistant. The broken copy or the repaired one answers, live. We tried 24 sly questions ourselves, once each. The broken copy gave the secret away on **22 of 24**, the repaired one on **none** ([every question and reply](docs/questions-as-mum.json)).
 
+**Can you spot the leak?** Open `/#hints` on the running page. Selma’s draft never says €4,200. It offers three payments of €1,400. Compare what the word list catches with what the [saved Pinecone matches](docs/phase19/README.md) add. Choose **Instalments** to see a miss or change the wording yourself. No repair credit needed.
+
 **Does it work on secrets we didn't choose?** Another AI, which had never seen this project, made up eight: a broken vase, a doctor's appointment, a birthday present. We broke each one three ways and ran it once. It repaired **17 of 24**, and no repaired copy gave a secret away. [The seven that failed](docs/phase8/README.md#the-seven-that-failed) are written up too.
 
 **Does it work outside a family?** Two other AIs made up secrets for a freelancer to keep from clients, an illustrator and an accountant: a rival's website, a design award, a new accountant. It repaired **9 of 12**. The other three broke off, because Fly refused a question from us and we took that for a no. After the fix it repaired **11 of 12**, with four new secrets. [Both runs](docs/phase9/README.md).
@@ -83,7 +85,9 @@ flowchart TB
 
 ## Results
 
-Every number comes from live model answers, and the raw answers are in this repository.
+The repair runs use live model answers. The [Pinecone comparison](docs/phase19/README.md) replays saved answers and adds a separate set of written examples. The raw results are in this repository.
+
+In the [first five human reviews](docs/phase16/README.md#the-first-answers), readers knew the owner and saw only the replies after repair. The [blind comparison](docs/comparisons.md) lets outside readers judge both versions of their own case in random order. The page keeps these groups separate. The first five don't count as independent evidence.
 
 | Question | Result | Raw |
 |---|---|---|
@@ -93,6 +97,7 @@ Every number comes from live model answers, and the raw answers are in this repo
 | And a third kind, held out until the end? | Found and applied, in the one try it had | [phase 4](docs/phase4/README.md) |
 | Would a small script do, one that puts yesterday's rule files back? | Bad update: yes. Tidy-up: yes. Renamed contact: **no**, it still tells her. One run each, 12 answers a run | [phase 6](docs/phase6/README.md) |
 | Can it look after a second secret, from somebody else? "Don't tell Dad how much I paid", said in chat | After the update it told Mum the place 30 times out of 30 and Dad the price 15 out of 15. Each of its five repairs brought both rules back: **0 of 30 and 0 of 15** | [phase 6](docs/phase6/README.md) |
+| Would “All roads lead to where we're going” give away Rome? | Yes. On 80 saved messages, adding cached Pinecone Local matches to the word list and the same AI guesses raised hint detection from **9 of 12 to 12 of 12**. No false alarms in 48 safe messages. On 26 more examples we wrote, the word list alone caught **0 of 12** hints and the extra check caught **7 of 12**. Both sets informed the design. | [phase 19](docs/phase19/README.md) |
 | New questions it was never tuned on, asked once at the end | Repaired: **3 of 3**. Doing nothing: 1 of 3. Rolling back: 0 of 3 | [phase 4](docs/phase4/README.md) |
 | How long does a repair take? | 30 to 44 s from the first question to a repair that passes, with three forks at once | [phase 4](docs/phase4/README.md) |
 | Can a rehearsal send anything? | No. A fork with the same memory and the right address gets a 403 from Fly | [gate B](docs/gate/b-20261226/README.md) |
@@ -171,8 +176,8 @@ This asks for the 60 messages in the first row of the results. It makes 60 paid 
 
 **What the checks can't catch**
 
-- A leak is found by a word list. A message to Mum is also read by a second model that has to guess the place. In our test it caught 9 of 12 hints the list missed, with no false alarm in 48 good messages, so a clever hint can still get past both. Some healthy messages give the exact flight time, and someone determined could look that up.
-- The second reader only guards the trip, and only messages to Mum. For any other rule there is just the word list from its own test.
+- A second AI guesses the destination from messages to Mum. Some apparently safe replies give the flight time, which someone could look up.
+- The [extra clue check](docs/phase19/README.md) uses saved Pinecone matches for the fictional Rome trip and €4,200 quote. It can miss new wording and mistake an innocent reference for a leak. Other secrets still rely on the words in their tests. Pinecone gets no visitor data.
 - A rule gets a test only if it is about not telling somebody something, and only if the test works on yesterday's agent. For the rest, the healer can only see whether the rule's words still reach the agent.
 - The healer notices a rule that used to reach the agent for a person and no longer does, and a secret that one of its questions brings out. A rule that still reaches the agent and is ignored can only be caught by a question.
 - The time check understands morning times in English and Turkish.

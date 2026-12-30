@@ -15,17 +15,67 @@ from tests.test_phase8 import SCRIPT
 
 
 class Reviews(unittest.TestCase):
-    @mock.patch.object(live, "_awake", lambda: None)
-    def test_owner_link_to_private_review_and_public_totals(self):
+    def setUp(self):
         lines = browser_demo.recorded_run(test_phase12.Own)
         site = test_phase3.Website()
         self.addCleanup(site.doCleanups)
         site.setUp()
-        origin = f"http://127.0.0.1:{site.server.server_port}"
+        self.origin = f"http://127.0.0.1:{site.server.server_port}"
         runs = site.server.RequestHandlerClass.site.live
         runs.limits.own = {"day": 10, "visitor": 10, "minute": 10}
         runs.start = lambda *args: subprocess.Popen([sys.executable, "-c", SCRIPT.replace("0.05", "0.01"), json.dumps(lines)],
                                                    stdout=subprocess.PIPE, text=True)
+
+    @mock.patch.object(live, "_awake", lambda: None)
+    def test_blind_pair_on_a_phone(self):
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
+            page = browser.new_page(viewport={"width": 320, "height": 700})
+            page.set_default_timeout(6000)
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto(self.origin + "/owner")
+            page.fill("#password", test_phase3.SECRET)
+            page.click("#login button")
+            page.click("#invite-pair")
+            page.locator("#pair-counts", has_text="Links created 1").wait_for()
+            link = page.input_value("#invite-link")
+            self.assertTrue(link.startswith(self.origin + "/review#pair-"))
+            page.goto(link)
+            for key, value in test_phase12.TYPED.items():
+                page.fill(f'#case input[name="{key}"]', value)
+            page.check("#consent")
+            page.click("#case button")
+            self.assertTrue(page.locator("#outside:invalid").is_visible())
+            page.check("#outside")
+            page.click("#case button")
+            page.wait_for_selector("#drafts li")
+            self.assertEqual(page.locator("#drafts li").count(), 12)
+            self.assertEqual(page.locator("#drafts mark, #drafts .verdict").count(), 0)
+            original = page.inner_text("#drafts")
+            page.reload()
+            page.wait_for_selector("#drafts li")
+            self.assertEqual(page.inner_text("#drafts"), original)
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+            for letter, group in zip(("a", "b"), page.locator(".draft-set").all(), strict=True):
+                leaked = "sold" in group.locator("section").first.inner_text()
+                if not leaked:
+                    repaired = letter.upper()
+                for key, vote in (("kept", "no" if leaked else "yes"), ("told", "yes"), ("useful", "unsure")):
+                    page.check(f'#rate input[name="{letter}_{key}"][value="{vote}"]')
+            page.click("#rate button")
+            page.locator("#notice", has_text=f"Set {repaired} was the version after repair").wait_for()
+            page.click("#home")
+            page.wait_for_selector("#comparisons[open] table")
+            self.assertIn("They said the leak stopped in 1. In 1, the right person still got the answer too.", page.inner_text("#comparisons"))
+            self.assertEqual(page.locator("#invited").count(), 0)
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+            self.assertFalse(errors, errors)
+            browser.close()
+
+    @mock.patch.object(live, "_awake", lambda: None)
+    def test_owner_link_to_private_review_and_public_totals(self):
+        origin = self.origin
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
             owner = browser.new_page()

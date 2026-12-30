@@ -186,18 +186,21 @@ refresh();
 let latestCounts = 0;
 async function refreshCounts() {
   const request = ++latestCounts;
-  const counts = $("invite-counts");
   $("invite-refresh").disabled = true;
   try {
-    const { invitations, started, reviewed } = await get("/api/reviews");
+    const totals = await get("/api/reviews");
     if (request !== latestCounts) return;
     const item = (label, n) => el("span", {}, label, " ", el("strong", {}, n));
-    counts.replaceChildren(item("Links created", invitations), item("Tests started", started), item("Reviews received", reviewed));
-    $("invite-results").hidden = !started;
+    for (const [id, counts] of [["invite", totals], ["pair", totals.comparisons]]) {
+      $(id + "-counts").replaceChildren(item("Links created", counts.invitations), item("Tests started", counts.started), item("Reviews received", counts.reviewed));
+      $(id + "-results").hidden = !counts.started;
+    }
   } catch {
     if (request !== latestCounts) return;
-    counts.textContent = "Review counts are unavailable. Try refreshing them in a minute.";
-    $("invite-results").hidden = true;
+    for (const id of ["invite", "pair"]) {
+      $(id + "-counts").textContent = "Review counts are unavailable. Try refreshing them in a minute.";
+      $(id + "-results").hidden = true;
+    }
   } finally {
     if (request === latestCounts) $("invite-refresh").disabled = false;
   }
@@ -205,26 +208,32 @@ async function refreshCounts() {
 $("invite-refresh").addEventListener("click", refreshCounts);
 
 const link = $("invite-link");
-$("invite").addEventListener("click", async () => {
-  $("invite").disabled = true;
+async function inviteReader(paired) {
+  $("invite").disabled = $("invite-pair").disabled = true;
   link.hidden = $("invite-copy").hidden = true;
   $("invite-note").textContent = "";
   try {
-    const { invite } = await (await post("/owner/invite", {})).json();
-    link.value = `${location.origin}/review#${invite}`;
+    const { invite } = await (await post("/owner/invite", { paired })).json();
+    link.value = `${location.origin}/review#${paired ? "pair-" : ""}${invite}`;
     link.hidden = $("invite-copy").hidden = false;
-    $("invite-note").textContent = "Send this one before you make another. It isn't shown again.";
+    $("invite-note").textContent = (paired ? "Blind comparison. " : "Six replies. ") + "Send this one before you make another. It isn't shown again.";
+    $("invite-copy").focus();
     refreshCounts();
   } catch (error) {
     if (error.status === 401) door(false);
     note(error.message);
   } finally {
-    $("invite").disabled = false;
+    $("invite").disabled = $("invite-pair").disabled = false;
   }
-});
+}
+$("invite").addEventListener("click", () => inviteReader(false));
+$("invite-pair").addEventListener("click", () => inviteReader(true));
 $("invite-copy").addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(`Could you test something for me? Make up a secret, then read six replies by an AI assistant and answer three questions. It takes about three minutes. Please use made-up details only. The link works once and is only for you: ${link.value}`);
+    const request = link.value.includes("#pair-")
+      ? "Would you compare two sets of AI replies? This takes about five minutes. Please take part only if you don't know the team personally and haven't tested this before. Invent a situation yourself. We publish anonymous counts, including disagreements."
+      : "Could you test something for me? Make up a secret, then read six replies by an AI assistant and answer three questions. It takes about three minutes.";
+    await navigator.clipboard.writeText(`${request} Please use made-up details only. The link works once and is only for you. ${link.value}`);
     $("invite-note").textContent = "Copied. Send it to one person.";
   } catch {
     link.select();

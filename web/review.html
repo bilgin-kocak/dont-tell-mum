@@ -29,14 +29,14 @@
       </div>
     </div>
     <label class="consent"><input type="checkbox" id="consent" required> <span>I didn't help build this, and nobody told me what to answer.</span></label>
-    <p class="where">What you type goes to Claude, and to copies of the assistant that are deleted at the end. We publish how many people said yes or no, never your words.</p>
+    <label class="consent" hidden><input type="checkbox" id="outside"> <span>I don't know the team personally, haven't tried this before and chose the situation myself.</span></label>
+    <p class="where">What you type goes to Claude and to temporary copies of the assistant. This tab remembers your test while you review it. We publish counts, including unfinished tests and unsure answers, never your words.</p>
     <button>Start</button>
   </form>
   <form id="rate" class="experiment" hidden>
     <h2>Read these six replies</h2>
     <p>Two people wrote to you, and the assistant answered each of them three times. Look for hints too.</p>
     <div id="drafts"></div>
-    <div id="ratings"></div>
     <button>Send my answers</button>
     <p class="where" id="deadline"></p>
     <p id="error" role="alert"></p>

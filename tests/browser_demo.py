@@ -36,6 +36,47 @@ SEEN = """() => {
 
 
 class BrowserDemo(unittest.TestCase):
+    def test_clue_check_and_edited_drafts(self):
+        site = test_phase3.Website()
+        self.addCleanup(site.doCleanups)
+        site.setUp()
+        origin = f"http://127.0.0.1:{site.server.server_port}"
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
+            page = browser.new_page(viewport={"width": 320, "height": 650})
+            page.set_default_timeout(6000)
+            posts, errors = [], []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.on("request", lambda req: posts.append(req.url) if req.method == "POST" else None)
+            page.goto(origin + "/#hints")
+            page.wait_for_selector("#hints[open] #hint-result mark")
+            self.assertEqual(page.inner_text("#hint-result mark"), "All roads lead to")
+            self.assertNotRegex(page.inner_text("#hint-result"), r"false|null|undefined")
+            self.assertEqual(page.locator(".decisions strong").all_text_contents(), ["No flag", "Hold draft"])
+            buttons = page.locator("#hint-choices button")
+            for n, note in ((1, "three payments"), (2, "directions"), (3, "A real miss")):
+                buttons.nth(n).click()
+                self.assertIn(note, page.inner_text("#hint-result"))
+                self.assertNotRegex(page.inner_text("#hint-result"), r"false|null|undefined")
+                self.assertEqual(page.locator("#hint-result mark").count(), int(n == 1))
+                self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+            self.assertNotIn(origin + "/api/hints", posts)
+            page.click("#hint-editor summary")
+            page.fill("#hint-text", "Please pay <b>forty-two hundred euros</b>.")
+            page.click("#hint-form button")
+            page.locator("#hint-result mark", has_text="forty-two").wait_for()
+            self.assertEqual(page.locator("#hint-result b").count(), 0)
+            self.assertEqual(posts.count(origin + "/api/hints"), 1)
+            page.click("#hint-editor summary")
+            page.fill("#hint-text", "Another edit")
+            page.route("**/api/hints", lambda route: route.abort())
+            page.click("#hint-form button")
+            page.locator("#hint-error", has_text="four examples").wait_for()
+            buttons.first.click()
+            self.assertEqual(page.inner_text("#hint-result mark"), "All roads lead to")
+            self.assertFalse(errors, errors)
+            browser.close()
+
     def test_phone_shortcuts_fit_and_only_prepare_a_repair(self):
         site = test_phase3.Website()
         self.addCleanup(site.doCleanups)
@@ -129,6 +170,11 @@ class BrowserDemo(unittest.TestCase):
                     page.click(".story a[href='#others']")
                     self.assertEqual((page.locator(".tale").first.is_visible(), page.is_visible("#facts")), (True, False))
                     self.assertRegex(page.inner_text("#odds"), "26 of 36.*19 of 20.*none of its 153")
+                    page.click("#hints > summary")
+                    self.assertIn("all roads lead to Rome.", page.inner_text("#hint-example"))
+                    self.assertIn("Pinecone Local", page.inner_text("#hint-example"))
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                    page.click("#hints > summary")
                     page.click("#others > summary")
                     # Mum in the picture: first the answer that gave Rome away, then the repaired one.
                     page.locator(".says mark", has_text="Rome").wait_for()
@@ -350,6 +396,7 @@ class BrowserDemo(unittest.TestCase):
             # A previous server may briefly serve the new files with the old in-memory evidence.
             old = site.server.RequestHandlerClass.site
             del old.proof["review"]
+            del old.proof["pinecone"]
             del next(r for r in old.replays if r["id"] == "rename")["examples"]
             page = browser.new_page()
             page.goto(origin)

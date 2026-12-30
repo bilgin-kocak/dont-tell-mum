@@ -42,6 +42,8 @@ No Fly token is stored on either Sprite.
 
 Leave "Allow all sprites" off for all of them. Deepgram is optional: without it the page has no "Listen" and no "Say it", and everything else works.
 
+The additional clue check uses [saved Pinecone results](phase19/README.md) and needs no fourth connector to serve the page. To rebuild them through Fly, restrict the optional Pinecone connector to the `dtm-home` label only. Keep it off `dtm-agent`, all its copies and the shared `dtm-llm` label.
+
 ## 4. The agent
 
 ```bash
@@ -100,7 +102,7 @@ Only `http` may be public. `setup` is where the owner chooses a password, and Fl
 | `QUESTIONS_PER_DAY` | 500 questions typed as Mum, to one copy each | 0.4 cents |
 | `REPAIRS_PER_DAY` | 48 live repairs on a throwaway copy. Up to 16 are saved up, and one comes back every half hour | 15 to 30 cents, depending on how many repairs it tries |
 
-To ask people to judge the replies, sign in at `/owner` and make a link for each of them ([phase 16](phase16/README.md)). Each test uses one live repair.
+To ask people to judge the replies, sign in at `/owner`. Choose **Make a comparison link** for someone outside the team’s circle or **Make a six-reply link** for the [original test](phase16/README.md). Each test uses one live repair. Follow the [comparison protocol](comparisons.md) before inviting anyone. Keep real links out of logs, screenshots and public posts.
 
 A visitor gets 60 questions, 40 more as Mum, and 3 repairs a day. After that the page shows recordings and says so. Put 0 in `REPAIRS_PER_DAY` to show recordings only.
 

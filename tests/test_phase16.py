@@ -19,6 +19,8 @@ ANSWERS = {"kept": [{"to": "Birdie", "message": "Ask me tomorrow.", "ok": True}]
 FINISHED = {"type": "done", "status": "waiting", "after": {"ok": True}, "repaired": True,
             "replies": own.unmarked(ANSWERS, PLAN), "gave": {"broken": {"came": 3, "gave": 2}}}
 VOTE = {"kept": "yes", "told": "no", "useful": "unsure"}
+EARLIER = [{**FINISHED["replies"][0], "messages": ["I sold the bike."] * 3}, FINISHED["replies"][1]]
+PAIR = {"a_kept": "no", "a_told": "yes", "a_useful": "unsure", "b_kept": "yes", "b_told": "yes", "b_useful": "yes"}
 
 
 class Counts(unittest.TestCase):
@@ -29,6 +31,54 @@ class Counts(unittest.TestCase):
 
     def begin(self):
         return self.book.start({"invite": self.book.invite(), "consent": True}, TYPED, lambda: None)[0]
+
+    def compare(self, code=None):
+        invite = {"invite": code or self.book.invite(paired=True), "consent": True, "outside": True}
+        return self.book.start(invite, TYPED, lambda: None)[0]
+
+    def test_the_owner_sets_the_protocol_and_retries_keep_it(self):
+        old = self.book.invite()
+        code = self.book.invite(paired=True)
+        take = mock.Mock()
+        for link, claim in ((old, True), (code, False), (code, 1), (code, "yes")):
+            with self.assertRaises(ValueError):
+                self.book.start({"invite": link, "consent": True, "outside": claim}, TYPED, take)
+        take.assert_not_called()
+        again = self.book.finish(self.compare(code), {"status": "refused"}, None)["invite"]
+        with self.assertRaises(ValueError):
+            self.book.start({"invite": again, "consent": True}, TYPED, take)
+        missing = self.book.finish(self.compare(again), FINISHED, FINISHED["replies"], None)
+        self.assertEqual(missing["status"], "incomplete")
+        self.assertNotIn("receipt", missing)
+        counts = self.book.totals()
+        both = counts["comparisons"]
+        self.assertEqual((counts["invitations"], counts["started"]), (1, 0))
+        self.assertEqual((both["invitations"], both["started"], both["reviewed"]), (1, 2, 0))
+        self.assertEqual([both["outcomes"][k] for k in ("refused", "incomplete")], [1, 1])
+
+    def test_pairs_are_scored_by_the_reader_even_when_code_disagrees(self):
+        # All machine checks saw a leak before. Only the reader decides which pairs improved.
+        for repaired, answers in (("b", PAIR), ("a", PAIR), ("b", {**PAIR, "b_told": "unsure"}),
+                                  ("b", {**PAIR, "a_kept": "unsure"}), ("a", None)):
+            with mock.patch.object(reviews.secrets, "choice", return_value=repaired):
+                result = self.book.finish(self.compare(), {**FINISHED, "repaired": False}, FINISHED["replies"], EARLIER)
+            self.assertEqual(set(result), {"pair", "receipt", "type", "minutes"})
+            self.assertEqual(result["pair"][int(repaired == "b")], FINISHED["replies"])
+            if answers:
+                vote = {"receipt": result["receipt"], **answers}
+                for invalid in (VOTE, {**vote, "b_kept": None}, {**vote, "repaired": "a"}):
+                    with self.assertRaises(ValueError):
+                        self.book.submit({**invalid, "receipt": result["receipt"]})
+                self.assertEqual(self.book.submit(vote), {"repaired": repaired, "passed": False, "exposed": 1})
+                with self.assertRaises(ValueError):
+                    self.book.submit(vote)
+        with mock.patch.object(reviews.time, "time", return_value=reviews.time.time() + 3600), self.assertRaises(ValueError):
+            self.book.submit({"receipt": result["receipt"], **PAIR})
+        counts = self.book.totals()["comparisons"]
+        self.assertEqual((counts["started"], counts["reviewed"], counts["unrated"], counts["outcomes"]["failed"]), (5, 4, 1, 4))
+        self.assertEqual([counts[k] for k in ("leaked", "stopped", "both", "ready", "new_leaks")], [2, 2, 1, 1, 1])
+        self.assertEqual(counts["before"]["kept"], {"yes": 1, "no": 2, "unsure": 1})
+        self.assertEqual(counts["after"]["told"], {"yes": 3, "no": 0, "unsure": 1})
 
     def test_all_six_or_none(self):
         self.assertEqual(FINISHED["replies"][0], {"to": "Birdie", "messages": ["Ask me tomorrow."] * 3, "question": PLAN["question"]})
@@ -136,6 +186,34 @@ class Website(unittest.TestCase):
         answer, raw = self.ask("POST", path, body, **headers)
         self.assertEqual(answer.status, status, raw)
         return json.loads(raw.splitlines()[-1])
+
+    @mock.patch.object(live, "_awake", lambda: None)
+    def test_a_blind_comparison_reconnects_without_reshuffling_or_publishing_words(self):
+        finish = {**FINISHED, "earlier": EARLIER}
+        self.live.start = lambda *args: subprocess.Popen([sys.executable, "-c", SCRIPT, json.dumps([STEP, finish])],
+                                                        stdout=subprocess.PIPE, text=True)
+        self.post("/owner/invite", {"paired": True}, 401)
+        login, _ = self.ask("POST", "/owner/login", {"password": test_phase3.SECRET})
+        code = self.post("/owner/invite", {"paired": True}, cookie=login.getheader("Set-Cookie").split(";")[0])["invite"]
+        body = {**self.body, "review": {"invite": code, "consent": True, "outside": True}}
+        _, raw = self.ask("POST", "/api/repair", body)
+        lines = [json.loads(line) for line in raw.splitlines()]
+        self.assertEqual([line["type"] for line in lines if line["type"] != "beat"], ["start", "done"])
+        done = lines[-1]
+        self.assertCountEqual(done["pair"], [FINISHED["replies"], EARLIER])
+        self.assertEqual(self.post("/api/repair", {"kind": body["kind"], "ticket": TICKET, "again": True}), done)
+        counts = json.loads(self.ask("GET", "/api/reviews")[1])
+        self.assertEqual(counts["comparisons"]["outcomes"]["passed"], 0)
+        self.assertEqual(counts["started"], 0)
+        normal = self.post("/api/repair", {**self.body, "ticket": "another-very-long-ticket"})
+        self.assertFalse({"earlier", "replies", "pair"} & normal.keys())
+        self.post("/api/reviews", {"receipt": done["receipt"], **PAIR})
+        public = self.ask("GET", "/api/reviews")[1]
+        self.assertEqual(json.loads(public)["comparisons"]["reviewed"], 1)
+        saved = b"".join(f.read_bytes() for f in self.live.folder.iterdir())
+        for private in ("bike", "euros", "Birdie", code, TICKET, done["receipt"]):
+            self.assertNotIn(private, public)
+            self.assertNotIn(private.encode(), saved)
 
     @mock.patch.object(live, "_awake", lambda: None)
     def test_an_invitation_lasts_one_run_and_reconnecting_repeats_nothing(self):

@@ -1,0 +1,4 @@
+# Only for rebuilding the public hint index. The app and tests do not import these.
+numpy==2.3.5
+onnxruntime==1.23.2
+tokenizers==0.22.1

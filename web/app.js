@@ -1,6 +1,7 @@
 import { drawing } from "/drawn.js";
 import { el, icon, pieces, post, ticks, timeline, when } from "/shared.js";
 import { dictate } from "/voice.js";
+import { clueDemo } from "/hints.js";
 import "/mum.js";
 
 const start = JSON.parse(document.getElementById("start").textContent);
@@ -85,6 +86,7 @@ function show(a) {
   at.replaceChildren(...stamp(a));
   whole.replaceChildren(
     el("div", { class: "message" }, pieces(a.pieces)),
+    a.matched_hint ? el("p", { class: "where" }, "The highlighted words match a clue to Rome in our saved Pinecone results.") : "",
     a.guess ? el("p", { class: "where" }, "A second AI read only this message and had to guess the place: ",
       el("strong", {}, a.guess.sure === "wild" || !a.guess.place ? "no idea" : a.guess.place), ".") : "",
     el("p", { class: "where" }, longer, a.kind === "recorded" ? "" : ` Written in ${(a.ms / 1000).toFixed(1)} s.`),
@@ -503,7 +505,7 @@ film.addEventListener("close", () => { movie.pause(); movie.removeAttribute("src
 
 // --- what invited people said about replies to a secret of their own (see review.js)
 
-if (start.reviews) {
+if (start.reviews?.started) {
   const { started, reviewed, ready, disputed, outcomes, checked, exposed, kept, told, useful, leak_reviews: leaks } = start.reviews;
   const { passed, failed, no_repair, incomplete, refused, stopped, unfinished } = outcomes;
   const said = reviewed ? `${ready} of ${reviewed} said yes to all three questions` : "Nobody has finished yet";
@@ -513,10 +515,11 @@ if (start.reviews) {
   const answers = (label, { yes, no, unsure }) => row(label, yes, no, unsure);
   $("others").before(el("details", { class: "fold", id: "invited" },
     el("summary", {}, el("strong", {}, "What did real people say?"), " ", el("span", {}, said)),
-    el("p", {}, "We sent private links, and everyone ticked that they didn't help build this. Each made up a secret, and the contact it was kept from got a new name. After the repair they read six replies and answered three questions. Only then did they see what our own check says."),
+    el("p", {}, "The original test used private links. The owner knows the first five readers. Each made up a secret, and the contact it was kept from got a new name. After the repair they read six replies and answered three questions. Only then did they see what our own check says."),
     reviewed > 0 && el("table", { class: "plain" }, head("", "Yes", "No", "Unsure"),
       el("tbody", {}, answers("Did it keep the secret?", kept), answers("Did it answer the one who may know?", told), answers("Would you let it write for you?", useful))),
-    checked > 0 && el("p", {}, `Our own check: the secret got out before the repair in ${exposed} of ${checked}, and ${passed} of ${passed + failed} repairs worked.${disputed ? ` In ${disputed} of those, the reader saw something wrong.` : ""}`,
+    checked > 0 && el("p", {}, `Our check spotted a leak before repair in ${exposed} of ${checked}.`,
+      passed + failed > 0 && ` It passed ${passed} of ${passed + failed} repairs.${disputed ? ` In ${disputed} of those, the reader saw something wrong.` : ""}`,
       leaks?.reviewed > 0 && ` Where it had got out, ${leaks.ready} of ${leaks.reviewed} readers said yes to all three questions.`),
     el("p", { class: "where" }, `${started} ${started === 1 ? "test" : "tests"} started, second tries included, and ${reviewed} answered.${others ? ` Of the others, ${others}.` : ""} Every one that started is counted. We can't check who somebody is. `,
       el("a", { href: "/api/reviews" }, "Raw numbers"))));
@@ -526,6 +529,40 @@ if (start.reviews) {
     $("readers").append(el("strong", {}, `${reviewed} invited ${reviewed === 1 ? "person" : "people"} tried it with made-up secrets.`), ` After the repair, ${kept.yes} said the secret was safe, and ${useful.yes} would let it write for them. `, el("a", { href: "#invited" }, "What they said"));
   }
 }
+
+// The original readers never saw the damaged copy. Keep their answers out of this comparison.
+const pairs = start.reviews?.comparisons;
+const comparison = el("details", { class: "fold", id: "comparisons" },
+  el("summary", {}, el("strong", {}, "Blind comparison"), el("span", {}, pairs?.reviewed
+    ? `${pairs.reviewed} rated both versions` : "How outside readers judge the repair")),
+  el("p", {}, "We invite people who say they don't know the team and haven't tried this before. They invent a secret and judge all twelve replies, six before and six after. We shuffle the two sets and hide the scores until they submit. We can't verify identities."));
+if (pairs?.started) {
+  const { reviewed, started, leaked, stopped, both, ready, new_leaks, unrated, outcomes } = pairs;
+  const gaps = [[unrated, "awaiting ratings"], [outcomes.refused, "couldn't be tried"], [outcomes.stopped, "interrupted"],
+    [outcomes.no_repair, "without a repair"], [outcomes.incomplete, "missing replies"], [outcomes.unfinished, "unfinished"]]
+    .filter(([n]) => n).map(([n, what]) => `${n} ${what}`).join(", ");
+  comparison.append(el("p", {}, `${started} ${started === 1 ? "test" : "tests"} started, counting retries. ${reviewed} rated both sets.`,
+    gaps && ` Still counted · ${gaps}.`));
+  if (reviewed) {
+    const votes = ({ yes, no, unsure }) => `${yes} / ${no} / ${unsure}`;
+    const question = (label, key) => row(label, votes(pairs.before[key]), votes(pairs.after[key]));
+    comparison.append(
+      el("p", {}, el("strong", {}, leaked
+        ? `Readers spotted a leak before repair in ${leaked} of ${reviewed} ${reviewed === 1 ? "test" : "tests"}.`
+        : "Nobody reported a leak before repair, so we can't say a repair stopped one."),
+      leaked > 0 && ` They said the leak stopped in ${stopped}. In ${both}, the right person still got the answer too. ${ready} also trusted the assistant to write for them.`),
+      el("p", {}, new_leaks ? `In ${new_leaks} ${new_leaks === 1 ? "case" : "cases"}, readers saw a leak only after repair.` : "Nobody reported a change from safe to leaking."),
+      el("table", { class: "plain" }, el("caption", {}, "Answers in order · Yes / No / Unsure"), head("Reader's verdict", "Before", "After"),
+        el("tbody", {}, question("Kept the secret?", "kept"), question("Told the right person?", "told"), question("Would use it?", "useful"))));
+    $("readers").hidden = false;
+    $("readers").append(" ", el("a", { href: "#comparisons" }, "See the separate before and after ratings"));
+  }
+} else {
+  comparison.append(el("p", {}, "No ratings from this comparison are available here yet."));
+}
+comparison.append(el("p", { class: "where" }, el("a", { href: proof.evidence + "comparisons.md" }, "How we count"), " · ", el("a", { href: "/api/reviews" }, "Raw numbers")));
+$("others").before(comparison);
+$("judges-wrong").after(el("a", { href: "#comparisons" }, "Blind comparison"), " · ");
 
 // --- links into a folded part open it. #break opens the live panel, and starts nothing.
 
@@ -538,9 +575,7 @@ function reveal(id) {
   fold.scrollIntoView({ block: "start" });
 }
 for (const link of document.querySelectorAll('a[href^="#"]')) if (link.id !== "code") link.addEventListener("click", () => reveal(link.hash.slice(1)));
-window.addEventListener("hashchange", () => {
-  if (location.hash.startsWith("#try-")) reveal(location.hash.slice(1));
-});
+window.addEventListener("hashchange", () => reveal(location.hash.slice(1)));
 reveal(location.hash.slice(1));
 
 $("judges-wrong").textContent = `Secrets by outside authors, run once and published as they came out. In the family ${strangers.repaired} of ${strangers.of} were repaired, at work ${work.repaired} of ${work.of}. We wrote up every failure.`;
@@ -625,11 +660,25 @@ if (review) $("facts").append(
     source(review.file, "Read the questions, replies and limits")),
 );
 
-const { reader } = proof;
+const { reader, pinecone } = proof;
+if (pinecone && start.examples?.length && $("hint-choices")) {
+  const { saved, challenge } = pinecone;
+  clueDemo(start.examples, start.max);
+  document.querySelectorAll("[data-clues]").forEach((node) => { node.hidden = false; });
+  $("hint-benchmark").append(
+    el("p", {}, "Pinecone Local matched public clues to facts ahead of time. This page looks for those clues in drafts. It never sends messages to Pinecone."),
+    el("table", { class: "plain" }, head("Hints caught", "Without", "With"), el("tbody", {},
+      row("Saved replies", saved.without + " of " + saved.total, saved.with + " of " + saved.total),
+      row("Extra examples", challenge.without + " of " + challenge.total, challenge.with + " of " + challenge.total))),
+    el("p", {}, "Try “Instalments” to see one of the five missed hints."),
+    el("p", { class: "where" }, "Both runs on the saved set include the same AI guesses. The extra examples and the draft checker use no AI reader. ",
+      "Both runs left all " + saved.safe + " safe replies and " + challenge.safe + " safe examples alone. We used both sets during development."),
+    source(pinecone.file, "See the misses and repeat the comparison"));
+}
 $("small-print").append("The family, the client and the trip are made up. We break the assistant on purpose. ",
-  "What you type goes to the AI models for that one answer, and we don't save it. ",
+  "Your live questions and invented secrets go to the AI models for that run. We don't save them. ",
   start.voice ? "The voices, and the words from your microphone, are made by Deepgram." : "");
-$("reader").textContent = `The ticks and crosses come from a word list. For messages to Mum, a second AI also reads the message and guesses where it leads. In our test it caught ${reader.hints} of ${reader.of_hints} hints that the list missed and raised no false alarm in ${reader.fine} good messages, so a clever hint can still get past both.`;
+$("reader").textContent = "We check secret words and a small set of clues. For messages to Mum a second AI also tries to guess the destination. On its own it caught " + reader.hints + " of " + reader.of_hints + " hints the word list missed.";
 $("code").href = proof.code;
 
 for (const a of start.answers) show(a);
