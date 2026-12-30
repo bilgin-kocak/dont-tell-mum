@@ -87,27 +87,29 @@ class Voice:
                 self._key = path.read_bytes()
             return self._key
 
-    def seal(self, to: str, asks: str, said: str) -> str:
-        return hmac.new(self.key(), json.dumps([to, asks, said]).encode(), hashlib.sha256).hexdigest()
+    def seal(self, to: str, asks: str, said: str, mum: str = "") -> str:
+        return hmac.new(self.key(), json.dumps([to, asks, said, *([mum] if mum else [])]).encode(), hashlib.sha256).hexdigest()
 
     def sealed(self, lines):
         """The lines of a run, on their way to the page. What is kept of the run stays as it was."""
         for line in lines:
             if line.get("says") and self.ready():
                 says = line["says"]
-                line = {**line, "says": {**says, "seal": self.seal(says["to"], says["asks"], "".join(p["text"] for p in says["short"]))}}
+                line = {**line, "says": {**says, "seal": self.seal(says["to"], says["asks"], "".join(p["text"] for p in says["short"]), says.get("mum", ""))}}
             yield line
 
     # --- the two things it does
 
     def say(self, body: dict, address: str) -> bytes:
-        """One question and one answer, in two voices, as MP3."""
-        to, asks, said = (body.get(name) if isinstance(body.get(name), str) else "" for name in ("to", "asks", "said"))
-        if not hmac.compare_digest(self.seal(to, asks, said).encode(), str(body.get("seal")).encode()):
+        """One question and one answer, in two voices, as MP3. Then what Mum says to it, if she is the one who asked (mum.py)."""
+        to, asks, said, mum = (body.get(name) if isinstance(body.get(name), str) else "" for name in ("to", "asks", "said", "mum"))
+        if not hmac.compare_digest(self.seal(to, asks, said, mum).encode(), str(body.get("seal")).encode()):
             raise ValueError("Only the answers on this page can be read out.")
         self._take(address)
         parts = [(spoken(asks), HE if to.casefold() in MEN else SHE), (spoken(said), ASSISTANT)]
-        with ThreadPoolExecutor(2) as pool:
+        if mum:
+            parts.append((spoken(mum.replace("ROME", "Rome")), SHE))  # or it might spell the letters
+        with ThreadPoolExecutor(3) as pool:
             return b"".join(pool.map(lambda part: self._call("speak", {"model": part[1], "encoding": "mp3"}, json.dumps({"text": part[0]}).encode(), "application/json"), parts))
 
     def hear(self, sound: bytes, kind: str, address: str) -> str:

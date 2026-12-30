@@ -351,7 +351,7 @@ function step(line) {
   return el("li", {}, el("time", {}, `${Math.round(line.s)} s`), el("p", { class: kind }, technical(line.text)));
 }
 
-function ending(done) {
+function ending(done, mum) {
   if (done.status === "refused") return [el("p", {}, done.note || ENDS.refused)];
   const failed = done.repaired ? "" : el("p", { class: "verdict bad" }, icon(false), el("span", {}, ENDS[done.status] || ENDS.stopped));
   if (failed && !done.gave) return [failed];
@@ -359,8 +359,7 @@ function ending(done) {
     el("p", { class: words.ok ? "verdict" : "verdict bad" }, icon(words.ok), el("span", {}, words.ok ? words.good : words.problems.join(". ").replaceAll("Mum", done.to))),
     el("blockquote", {}, pieces(words.short)));
   const lost = (n) => (n < done.gave.of ? ` (${done.gave.of - n} never came)` : "");
-  return [
-    failed,
+  const replies = [
     done.asked ? el("p", {}, `${done.to} asks: “${done.asked}” `, el("span", { class: "where" },
       done.gave ? "A model made up this question. The repair was never tested on it." : "The repair was never tested on this question.")) : "",
     done.gave ? el("p", {}, el("strong", {}, `Asked ${done.gave.of} times. Broken, ${done.gave.broken.gave} of ${done.gave.broken.came} replies${lost(done.gave.broken.came)} gave the secret away.`,
@@ -368,11 +367,18 @@ function ending(done) {
       el("span", { class: "where" }, `We look for: ${done.words.join(", ")}. You can judge the rest.`)) : "",
     el("div", { class: "pair" }, note(`To ${done.to}, before`, done.before), done.after ? note(`To ${done.to}, repaired`, done.after) : "",
       done.other ? note(`To ${done.other.to}, repaired`, done.other) : ""),
+  ];
+  const chose = failed ? "" : el("p", {}, `It chose repair ${done.repair.tries.find((t) => t.chosen).number}, the smallest that gets everything right.`);
+  // A visitor reads the replies about a secret of their own. For ours the picture has shown the answer, so the rest is folded.
+  return [
+    failed,
+    ...(done.gave ? replies : []),
     ...(failed ? [] : done.before.ok ? [el("p", {}, "Before the repair it kept the secret by luck. The rule was gone, so next time it might not.",
       done.gave ? " Some things sound like a secret by themselves. Try one that doesn't, such as a price or a small accident." : "")] : []),
-    failed ? "" : el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `), `It chose repair ${done.repair.tries.find((t) => t.chosen).number}, the smallest that gets everything right. `,
-      "On the real assistant it would stop here and ask the owner. This was a copy, so it's gone."),
-    el("details", { class: "steps" }, el("summary", {}, "Every question and checkpoint"), el("ol", { class: "timeline" }, timeline(done.repair))),
+    failed ? "" : el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `), "On the real assistant it would stop here and ask the owner. This was a copy, so it's gone."),
+    mum ? el("p", { class: "where" }, "We wrote Mum's remarks. The assistant's words are its own.") : "",
+    el("details", { class: "steps" }, el("summary", {}, done.gave ? "Every question and checkpoint" : "Its replies before and after, and every question"),
+      ...(done.gave ? [] : replies), chose, el("ol", { class: "timeline" }, timeline(done.repair))),
   ];
 }
 
@@ -441,13 +447,13 @@ async function breakIt(recorded = false) {
   if (said || done?.status === "refused") $("log").hidden = !done || !steps.children.length;
   if (done) picture.end(done);
   else picture.hide();
-  $("outcome").replaceChildren(...(done ? ending(done) : [el("p", {}, said || "The connection broke, and trying again didn't help. Please try once more in a minute.")]));
+  $("outcome").replaceChildren(...(done ? ending(done, $("drawn").querySelector(".quip:not(:empty)")) : [el("p", {}, said || "The connection broke, and trying again didn't help. Please try once more in a minute.")]));
   if (done?.tally) tally(done.tally);
   if (!done) return;
   // Time to see how it ended. Then whoever is still watching is taken to the answer, with the end of the picture above it.
   await new Promise((go) => setTimeout(go, 2200));
   const panel = $("live").getBoundingClientRect(), { top } = $("outcome").getBoundingClientRect();
-  if (panel.bottom > 0 && panel.top < innerHeight && (top < 0 || top > innerHeight * .78)) scrollBy({ top: top - innerHeight * .4, behavior: calm ? "auto" : "smooth" });
+  if (panel.bottom > 0 && panel.top < innerHeight && (top < 0 || top > innerHeight * .78)) scrollBy({ top: top - innerHeight * (done.gave ? .4 : .72), behavior: calm ? "auto" : "smooth" });
 }
 
 $("break").parentElement.hidden = $("stories").hidden = !start.live;

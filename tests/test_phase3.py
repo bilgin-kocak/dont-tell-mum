@@ -112,6 +112,18 @@ class Calls(unittest.TestCase):
                 sprites.mind("dtm-try-fixed", "/draft")
             self.assertEqual(call.call_count, 1)
 
+    def test_an_error_of_fly_s_own_is_forgiven_once_and_only_when_reading(self):
+        """One of these stopped a live repair on 30 December, after the repair had already passed its tests."""
+        theirs = sprites.SpriteError("/memory on dtm-try-live-1: {'code': 'internal_error', 'message': 'Internal server error.'}", 500)
+        gone, unanswered = sprites.SpriteError("/memory on dtm-try-live-1: not found", 404), sprites.SpriteError("/draft on dtm-try-live-1: internal_error", 500)
+        with mock.patch.object(sprites.time, "sleep"):
+            with mock.patch.object(sprites, "_mind", side_effect=[theirs, {"files": []}]) as call:
+                self.assertEqual((sprites.mind("dtm-try-live-1", "/memory"), call.call_count), ({"files": []}, 2))
+            for path, errors, calls in (("/memory", [theirs, theirs], 2), ("/memory", [gone], 1), ("/draft", [unanswered], 1), ("/patch", [unanswered], 1)):
+                with self.subTest(path, calls=calls), mock.patch.object(sprites, "_mind", side_effect=errors) as call:
+                    self.assertRaises(sprites.SpriteError, sprites.mind, "dtm-try-live-1", path)
+                    self.assertEqual(call.call_count, calls)
+
     def test_the_page_stays_under_that(self):
         self.assertLess(3 * server.AT_ONCE, 16)
 

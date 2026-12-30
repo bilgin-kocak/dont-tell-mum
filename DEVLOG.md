@@ -620,3 +620,14 @@ Three new AI readers no longer called the first screen crowded, but all three ca
 - The healer and the server are unchanged.
 - The owner looked at the pictures and said yes. It went live at 09:23 UTC on 30 December. Afterwards the live page opened without errors, the film played and the files were the same as in the repository. The search for keys found none in the repository or on the five Sprites.
 - One real repair on the live page, watched on a phone-sized screen: 43 seconds, repaired. The backup, the comparison and the likely cause all appeared in their turn, there were no errors, and nothing was wider than the screen.
+
+### Evening: one second try, and a Mum who answers back
+
+Three AI readers tried the page again. One of the two repairs they watched stopped after 48 seconds, although a repair had already got 12 of 12. Fly had answered "Internal server error" once while we read the memory of a copy. It is counted as a failure, 47 of 50, and stays counted.
+
+- Reading a copy's memory is now tried once more if Fly answers with an error of its own. A second error still stops the run. Questions to the assistant and repairs are never sent twice, because an answer that never came is a failure. A test checks each of these.
+- One reader said that the result reads like a test report and not like a joke. So Mum now says what she makes of the answer: "ROME?! I'm telling everyone!" and, after the repair, "Nobody tells me anything." If the broken copy kept the secret by luck, she says "Hm. I'll ask again."
+- We wrote her remarks, and the page says so next to them. The assistant's words are still its own. Her remark is added on the way to the page, so the kept recordings hold only what happened. She says nothing in the stories she isn't in, and none of this reaches the healer.
+- "Listen" now reads out three things: the question, the answer and her remark. The seal covers her remark too, so nobody can put words in her mouth.
+- After a repair, one sentence stays under the picture. The full replies are folded away. For a visitor's own secret they stay open, because there the visitor is the judge.
+- All twelve offline parts and four browser parts pass, on widths from 320 to 1,280 pixels. Not live yet: the owner looks at the pictures first.

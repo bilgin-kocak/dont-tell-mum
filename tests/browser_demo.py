@@ -134,7 +134,12 @@ class BrowserDemo(unittest.TestCase):
                     page.locator(".says mark", has_text="Rome").wait_for()
                     self.assertFalse(page.is_visible(".if-repaired"))
                     page.click(".moods [data-mood=repaired]")
-                    self.assertEqual((page.is_visible(".if-broken"), page.is_visible(".if-repaired"), page.is_visible(".gasp")), (False, True, False))
+                    page.evaluate("Promise.all(document.querySelector('.card .quip').getAnimations().map((one) => one.finished))")  # she takes a moment
+                    self.assertEqual([[one.is_visible() for one in page.locator(part).all()] for part in (".if-broken", ".if-repaired", ".gasp")], [[False] * 2, [True] * 2, [False]])
+                    self.assertIn("Nobody tells me anything.", page.inner_text(".card .quip"))
+                    self.assertIn("Mum's remarks are ours", page.inner_text(".picture figcaption"))
+                    spot, buttons = (page.locator(part).bounding_box() for part in (".card .quip", ".moods"))
+                    self.assertLessEqual(spot["y"] + spot["height"], buttons["y"])
                     # The film opens on top of the page and stops when it is closed. Nothing of it loads before that.
                     self.assertIsNone(page.get_attribute("#film video", "src"))
                     page.click("#watch-film")
@@ -157,8 +162,16 @@ class BrowserDemo(unittest.TestCase):
                     self.assertIn("calls Mum “Anne”, but the rule still says “Mum”", page.inner_text("#break-what"))
                     page.evaluate(SEEN)
                     page.click("#go")
-                    page.wait_for_selector("#outcome .reply")
-                    self.assertEqual(page.locator("#outcome .verdict.bad").count(), 1)
+                    page.wait_for_selector("#outcome .steps")
+                    # The picture shows how it went. Mum says what she makes of it, and one sentence is left to read under it.
+                    self.assertEqual(page.locator("#drawn .quip").evaluate_all("(all) => all.map((one) => one.lastChild.textContent)"), ["ROME?! I'm telling everyone!", "Nobody tells me anything."])
+                    for remark in page.locator("#drawn .quip").all():
+                        remark.wait_for()
+                    self.assertIn("We wrote Mum's remarks", page.inner_text("#outcome"))
+                    self.assertFalse(page.is_visible("#outcome .reply"))
+                    page.click("#outcome .steps summary")
+                    self.assertEqual((page.locator("#outcome .reply:visible").count(), page.locator("#outcome .verdict.bad").count()), (3, 1))
+                    self.assertIn("It chose repair 1", page.inner_text("#outcome .steps"))
                     self.assertGreaterEqual(page.locator("#steps li").count(), 8)
                     self.assertIn("Live", page.inner_text("#live-kind"))
                     self.assertFalse(page.evaluate("document.getElementById('log').open"))  # the answer comes first
@@ -178,7 +191,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertEqual(set(page.locator("#drawn .asked b").all_text_contents()), {"Anne (Mum)"})
                     self.assertIn("Repaired", page.inner_text("#drawn [role=status]"))
                     until = time.monotonic() + 5  # it scrolls to the answer once the end of the picture could be seen
-                    while not (seen := page.evaluate("(b => b.top >= 0 && b.top < innerHeight)(document.querySelector('#outcome .reply').getBoundingClientRect())")) and time.monotonic() < until:
+                    while not (seen := page.evaluate("(b => b.top >= 0 && b.top < innerHeight)(document.querySelector('#outcome').getBoundingClientRect())")) and time.monotonic() < until:
                         page.wait_for_timeout(100)
                     self.assertTrue(seen)
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
@@ -190,6 +203,7 @@ class BrowserDemo(unittest.TestCase):
                     page.click("#go")
                     page.locator("#outcome", has_text="Selma asks").wait_for()
                     self.assertEqual(asked[-1], "price-tidy")
+                    self.assertEqual((page.locator("#drawn .quip:visible").count(), "Mum's remarks" in page.inner_text("#outcome")), (0, False))  # she isn't in this story
                     self.assertEqual(page.locator("#outcome mark").all_text_contents(), ["4,200"])
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     posts.remove(origin + "/api/repair")
@@ -245,7 +259,7 @@ class BrowserDemo(unittest.TestCase):
                         page.route("**/api/repair", first_breaks)
                         page.click("#go")
                         page.locator("#live-kind", has_text="connection broke").wait_for()
-                        page.wait_for_selector("#outcome .reply", timeout=9000)
+                        page.wait_for_selector("#outcome .steps", timeout=9000)
                         self.assertEqual((asks, len(asked)), ([False, True], runs_before))
                         # It never comes back: say so, and leave both ways on open.
                         page.unroute("**/api/repair")
@@ -265,7 +279,7 @@ class BrowserDemo(unittest.TestCase):
             self.assertEqual(page.inner_text("#drawn .broken .score"), "Tells the secret")
             self.assertEqual(page.locator("#drawn .computer").count(), 2)
             self.assertNotRegex(" ".join(page.locator("#drawn .score, #drawn .idle").all_inner_texts()), r"\d")
-            page.wait_for_selector("#outcome .reply", timeout=9000)
+            page.wait_for_selector("#outcome .steps", timeout=9000)
             # The same question twice, in words: the broken copy gives Rome away, the repair that won doesn't.
             self.assertEqual([page.locator(f"#drawn .talk[data-good={good}] .told mark").count() > 0 for good in ("false", "true")], [True, False])
             self.assertEqual(page.locator("#drawn .talk .asked").all_inner_texts()[0], page.locator("#drawn .talk .asked").all_inner_texts()[1])
@@ -330,7 +344,7 @@ class BrowserDemo(unittest.TestCase):
             page.click("#go")
             page.wait_for_selector("#live-kind .kind.recorded", timeout=5000)
             self.assertIn("6 times faster", page.inner_text("#live-kind"))
-            page.wait_for_selector("#outcome .reply", timeout=9000)
+            page.wait_for_selector("#outcome .steps", timeout=9000)
             self.assertGreater(time.monotonic() - began, 1.5)
             page.close()
             # A previous server may briefly serve the new files with the old in-memory evidence.

@@ -1,4 +1,4 @@
-// Speech, by Deepgram. listen() is a button that reads out one question and the answer to it, both of them on the screen.
+// Speech, by Deepgram. listen() is a button that reads out one question, the answer to it and what Mum says to that, all of it on the screen.
 // dictate() lets a visitor say their secret. The words land in the box, and nothing starts before they have read them.
 import { el, post } from "/shared.js";
 
@@ -29,7 +29,7 @@ export function stop() {
 player.addEventListener("ended", stop);
 
 // says: what the server sent for this answer. It has a seal if the server can read it out.
-export function listen({ to, asks, short, seal }) {
+export function listen({ to, asks, short, seal, mum }) {
   if (!seal) return "";
   const button = el("button", { type: "button", class: "quiet say" });
   face(button, "play", "Listen");
@@ -40,7 +40,7 @@ export function listen({ to, asks, short, seal }) {
     player.play().catch(() => {}); // Safari plays only what was asked for during the press, and the sound comes a second later
     face(button, "wait", "Wait");
     try {
-      if (!sounds.has(seal)) sounds.set(seal, URL.createObjectURL(await (await post("/api/say", { to, asks, said: short.map((p) => p.text).join(""), seal })).blob()));
+      if (!sounds.has(seal)) sounds.set(seal, URL.createObjectURL(await (await post("/api/say", { to, asks, said: short.map((p) => p.text).join(""), seal, mum })).blob()));
       if (playing !== button) return; // another one was pressed meanwhile
       player.src = sounds.get(seal);
       face(button, "stop", "Stop");

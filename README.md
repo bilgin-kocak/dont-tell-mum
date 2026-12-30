@@ -187,7 +187,7 @@ This asks for the 60 messages in the first row of the results. It makes 60 paid 
 
 **What to watch out for**
 
-- What you say into the microphone, and the answers you listen to, go to Deepgram. We ask it not to keep them (`mip_opt_out`), and the page saves neither the sound nor the words. The server reads out only answers that it sent to the page itself.
+- What you say into the microphone, and the answers you listen to, go to Deepgram. We ask it not to keep them (`mip_opt_out`), and the page saves neither the sound nor the words. The server reads out only answers that it sent to the page itself, and what Mum says to them. We wrote her four remarks ([`home/mum.py`](home/mum.py)). They change nothing in a repair or in how it is judged.
 - The Box connector reaches the whole account. The code only touches `Don't Tell Mum/`, so use a separate account.
 - Forks have no spend limit of their own when they are made, because `dtm-home` isn't allowed to set one. The ones used for rehearsals are destroyed afterwards. The three behind the page were given a limit by hand.
 

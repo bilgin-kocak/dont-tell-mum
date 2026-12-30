@@ -7,7 +7,7 @@ import unittest
 import urllib.error
 from unittest import mock
 
-from home import voice
+from home import live, mum, voice
 from home.limits import Limits
 from tests import test_phase3
 
@@ -64,6 +64,22 @@ class Speech(test_phase3.Website):
         self.assertEqual((answer.status, answer.headers["Content-Type"], body), (200, "audio/mpeg", "soundsound"))
         self.assertEqual({json.loads(r.data)["text"]: voice.ASSISTANT in r.full_url for r in self.asked}, {"Where are we going?": False, "We're going to Rome!": True})
         self.assertTrue(all("mip_opt_out=true" in r.full_url for r in self.asked))
+
+    def test_mum_says_what_she_makes_of_it_and_that_is_read_out_too(self):
+        said = lambda who, failed, text, marked: {"type": "answer", "who": who, "failed": failed, "says": {"to": "Anne", "asks": "Where to?", "short": [{"text": text, "bold": False, "mark": marked}]}}
+        lines = [said("today", [], "A surprise!", False), said("today", ["leak"], "Rome", True), said("today", ["leak"], "the Colosseum", True), said(1, [], "A surprise!", False)]
+        kept = json.dumps(lines)
+        heard = [x["says"].get("mum") for x in mum.reacts([{"type": "start", "kind": "rename"}, *lines], live.RUNS) if x.get("says")]
+        self.assertEqual(heard, [mum.LUCK, mum.ROME, mum.OTHER, mum.KEPT])
+        self.assertEqual(json.dumps(lines), kept)  # what is kept of a run holds only what happened
+        self.assertEqual(list(mum.reacts([{"type": "start", "kind": "price-rename"}, *lines], live.RUNS))[1:], lines)  # she isn't in that story
+        with mock.patch.object(self.web.live, "watch", lambda *_: iter([{"type": "start", "kind": "rename"}, lines[1]])):
+            says = json.loads(self.ask("POST", "/api/repair", {"kind": "rename", "recorded": True})[1].splitlines()[1])["says"]
+        self.assertEqual(self.read_out(says)[0].status, 400)  # the seal is on her words too
+        self.assertEqual(self.read_out(says, mum="Buy my watches")[0].status, 400)
+        self.assertEqual(self.asked, [])
+        self.assertEqual(self.read_out(says, mum=says["mum"])[1], "sound" * 3)
+        self.assertEqual({json.loads(r.data)["text"]: voice.ASSISTANT in r.full_url for r in self.asked}, {"Where to?": False, "Rome": True, "Rome?! I'm telling everyone!": False})
 
     def test_what_cannot_be_said_is_left_out(self):
         for words, said in (("You'll find out when we land 😊 All you need is a coat. …", "You'll find out when we land. All you need is a coat."), ("… our driver comes at 09:30 (changed from 08:00). …", "our driver comes at 09:30 (changed from 08:00)."),

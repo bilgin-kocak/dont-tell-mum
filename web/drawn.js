@@ -19,11 +19,11 @@ const ART = { // what is going on while there is nothing else to see
 const MUM = { true: "/pics/mum-smiles.svg", false: "/pics/mum-knows.svg" }; // what she makes of the answer
 
 function computer(name, title) {
-  const parts = Object.fromEntries(["score", "idle", "asked", "told", "marks", "right", "sprite"].map((part) => [part, el("p", { class: part })]));
-  const { score, idle, asked, told, marks, right, sprite } = parts;
+  const parts = Object.fromEntries(["score", "idle", "asked", "told", "quip", "marks", "right", "sprite"].map((part) => [part, el("p", { class: part })]));
+  const { score, idle, asked, told, quip, marks, right, sprite } = parts;
   const h3 = el("h3", {}, title), face = el("img", { src: MUM[true], width: "400", height: "210", alt: "", hidden: true });
   const hear = el("div", { class: "hear" });
-  const talk = el("div", { class: "talk", hidden: true }, face, el("div", {}, asked, told, hear)), pinned = el("div", { class: "pinned", hidden: true });
+  const talk = el("div", { class: "talk", hidden: true }, face, el("div", {}, asked, told, hear), quip), pinned = el("div", { class: "pinned", hidden: true });
   const top = el("div", { class: "top" }, el("div", {}, el("div", { class: "name" }, h3, el("span", { class: "tag" }, "Fly.io Sprite")), score));
   top.insertAdjacentHTML("afterbegin", FACE);
   const node = el("div", { class: `computer ${name}`, "data-mood": "waiting" },
@@ -35,13 +35,15 @@ function computer(name, title) {
       idle.replaceChildren(cause ? el("span", { class: "why" }, el("b", {}, "The likely cause"), " ", cause.split("/").flatMap((part, i) => (i ? ["/", el("wbr"), part] : part))) : "", el("span", { class: how && "dots" }, words));
       if (ART[how]) idle.lastChild.insertAdjacentHTML("beforebegin", ART[how]);
     },
-    // One question and one real answer to it. If Mum is the one who asks, her face shows what she makes of it.
+    // One question and one real answer to it. If Mum is the one who asks, her face shows what she makes of it, and she says so.
+    // Her words come from the server too (home/mum.py). We wrote them: she is a drawing.
     says(says, good, mum) {
       const { to, asks, short } = says;
       face.src = MUM[good];
       face.hidden = !mum;
       asked.replaceChildren(el("b", {}, mum && to !== "Mum" ? `${to} (Mum)` : to), " ", asks); // the phone may have another name for her
       told.replaceChildren(el("b", {}, "The assistant"), " ", ...pieces(short));
+      quip.replaceChildren(...(mum && says.mum ? [el("span", { class: "unseen" }, "Mum says: "), says.mum] : []));
       told.classList.toggle("long", told.textContent.length > 110);
       hear.replaceChildren(listen(says));
       talk.dataset.good = good;

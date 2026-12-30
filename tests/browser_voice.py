@@ -85,7 +85,7 @@ class BrowserVoice(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     page.check('#secret input[value="trip"]')
                     page.click("#go")
-                    page.wait_for_selector("#outcome .reply")
+                    page.wait_for_selector("#outcome .steps")
                     buttons = page.locator("#drawn .hear button")
                     expect(buttons).to_have_count(2)
                     # Mum's picture leaves enough room for the words, and nothing in the two computers is cut off.
@@ -100,6 +100,7 @@ class BrowserVoice(unittest.TestCase):
                     expect(buttons.last).to_have_text("Listen")
                     said = {json.loads(r.data)["text"] for r in self.asked}
                     self.assertTrue(any("Rome" in words for words in said) and all("Rome" not in words for words in said if "surprise" in words), said)
+                    self.assertLess({"Rome?! I'm telling everyone!", "Nobody tells me anything."}, said)  # Mum's remarks too, the way they are on the screen
                     asked = len(self.asked)
                     buttons.last.click()
                     expect(buttons.last).to_have_text("Stop")
@@ -113,7 +114,7 @@ class BrowserVoice(unittest.TestCase):
             browser, page = self.open(pw)
             page.click("#break")
             page.click("#go")
-            page.wait_for_selector("#outcome .reply")
+            page.wait_for_selector("#outcome .steps")
             first, second = page.locator("#drawn .hear button").all()
             first.click()
             expect(first).to_have_text("Stop")
@@ -142,7 +143,7 @@ class BrowserVoice(unittest.TestCase):
                 self.assertFalse(page.is_visible("#own-say") or page.is_visible("#own-voice"))
                 page.check('#secret input[value="trip"]')
                 page.click("#go")
-                page.wait_for_selector("#outcome .reply")
+                page.wait_for_selector("#outcome .steps")
                 self.assertEqual((page.locator("#drawn .hear button").count(), self.errors), (0, []))
                 browser.close()
 
