@@ -671,3 +671,5 @@ Three AI readers tried the page and other entries. All three called ours crowded
 - The count of live repairs, until now only in the panel, also stands under the red button. It includes our own tests and says so.
 - On phones of 374 pixels or narrower, the first line leaves out "every night", or the red button would fall off the first screen.
 - All thirteen offline parts and five browser parts pass, on widths from 320 to 1,280 pixels.
+- The owner looked at the pictures and said yes. It went live at 20:43 UTC on 30 December. Afterwards the live page opened without errors, the film played and the files were the same as in the repository. The search for keys found none in the repository or on the five Sprites.
+- One real repair on the live page, at phone size: 50 seconds, 6 of 12 right before and 12 of 12 after, now 53 of 56. The new button then opened an empty form for a secret of one's own.
