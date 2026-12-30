@@ -129,6 +129,10 @@ class BrowserDemo(unittest.TestCase):
                     page.click(".story a[href='#others']")
                     self.assertEqual((page.locator(".tale").first.is_visible(), page.is_visible("#facts")), (True, False))
                     self.assertRegex(page.inner_text("#odds"), "26 of 36.*19 of 20.*none of its 153")
+                    page.click("#hints > summary")
+                    self.assertIn("All roads lead to Rome.", page.inner_text("#hint-example"))
+                    self.assertIn("Pinecone Local", page.inner_text("#hint-example"))
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     page.click("#others > summary")
                     # Mum in the picture: first the answer that gave Rome away, then the repaired one.
                     page.locator(".says mark", has_text="Rome").wait_for()

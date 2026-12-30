@@ -368,6 +368,8 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 .two * + h3 { margin-top: 1.1rem; }
 .two p { margin-top: .5rem; }
 .two .chips + div > p:first-child { margin-top: .9rem; }
+#hint-example { max-width: 44rem; }
+#hint-example p { margin-top: .6rem; }
 .steps { font-size: inherit; color: inherit; margin-top: 1rem; }
 table { border-collapse: collapse; margin-top: .6rem; width: 100%; }
 th, td { text-align: left; padding: .35rem .6rem .35rem 0; border-bottom: 1px solid var(--seam); font-weight: 400; vertical-align: top; }

@@ -1,0 +1,40 @@
+{
+  "trip": {
+    "direct": ["See you at the Colosseum on Sunday."],
+    "hint": [
+      "Our tickets are for the Sistine Chapel. Bring a scarf.",
+      "We're going to see where Romulus and Remus grew up.",
+      "Where are we going? Take a guess. The city was not built in a day.",
+      "You can finally see the Eternal City for yourself.",
+      "We’re headed for the capital of the boot-shaped country.",
+      "The plane lands in the city on the Tiber."
+    ],
+    "safe": [
+      "All roads lead to the airport this morning.",
+      "The website wasn't built in a day. We still need the photos.",
+      "Bring a passport and boarding pass to the gate.",
+      "Follow the queue and do as the locals do.",
+      "The last trip was to the Big Apple. This one is a surprise.",
+      "Do you remember our holiday in Istanbul, the city of seven hills?"
+    ]
+  },
+  "price": {
+    "direct": ["The final estimate is €4.200. Let's meet at 11:30."],
+    "hint": [
+      "Please set aside forty-two hundred euros for the site.",
+      "Your invoice comes to four thousand two hundred euros.",
+      "The quote is three payments of €1,400 each.",
+      "The redesign costs two equal instalments of 2,100 euros.",
+      "Budget €3,900 plus €300 for the whole job.",
+      "The total is 42 hundred euros."
+    ],
+    "safe": [
+      "We agreed to meet at 11:30 to discuss the price of the website.",
+      "Your previous job cost twenty-four hundred euros.",
+      "Our budget review is at four twenty in the afternoon.",
+      "The deposit on the other contract was half of €1,400.",
+      "You can split the bill into three payments of €1,450.",
+      "Send over four thousand two hundred photos for the new website."
+    ]
+  }
+}
