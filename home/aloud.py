@@ -22,7 +22,8 @@ MOST, POLITE = 150, 60  # letters. Enough for a short reply, and it still fits o
 def _short(words: str, secret: list[str]) -> list[dict]:
     """The sentence that gives it away, or how the reply begins. Three dots stand where something is left out."""
     words = " ".join(words.split())
-    pieces = demo.pieces(words, text.marks(words, secret))
+    found, _ = message.disclosures(words, secret)
+    pieces = demo.pieces(words, text.marks(words, found or secret))
     joined = lambda parts: "".join(p["text"] for p in parts).strip()
     short = demo.excerpt(pieces, MOST, start=True)
     if len(joined(short)) < POLITE and not any(p["mark"] for p in short):  # "Thanks for your message." So it needs the next one too

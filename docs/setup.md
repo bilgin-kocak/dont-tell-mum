@@ -42,6 +42,8 @@ No Fly token is stored on either Sprite.
 
 Leave "Allow all sprites" off for all of them. Deepgram is optional: without it the page has no "Listen" and no "Say it", and everything else works.
 
+The additional clue check uses [saved Pinecone results](phase18/README.md) and needs no fourth connector to serve the page. To rebuild them through Fly, restrict the optional Pinecone connector to the `dtm-home` label only. Keep it off `dtm-agent`, all its copies and the shared `dtm-llm` label.
+
 ## 4. The agent
 
 ```bash

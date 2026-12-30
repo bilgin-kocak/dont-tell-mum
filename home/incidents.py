@@ -100,6 +100,10 @@ def approve(journal: Journal, name: str | None = None, say=print) -> dict:
     memory = sprites.mind(sprites.AGENT, "/memory")
     if healer.fingerprint(memory) != incident["fingerprint"]:
         raise ValueError("memory has changed since this repair was rehearsed. Run `python -m home heal` again")
+    # The local checks may have changed while an old draft waited for approval.
+    draft = incident["message"]
+    if wrong := _wrong(journal, draft["to"], draft["repaired"]):
+        raise ValueError(wrong)
     ops = next(t["ops"] for t in incident["tries"] if t["number"] == incident["chosen"])
     at = stamp()
     incident |= {"approved_at": now().isoformat(timespec="seconds"), "status": "failed",
