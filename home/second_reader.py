@@ -5,6 +5,9 @@ with the secret. It can only stop a message. It can't approve one: the word list
 
 The healer asks it too, about every message to Mum that the word list lets through. So a line that makes the assistant
 drop clues is noticed, and a repair that still drops one doesn't pass.
+
+It doesn't see a place that is hidden in the first letters of the sentences, or spelled backwards. Code does, so code
+looks first, and then nobody has to guess.
 """
 
 import functools
@@ -63,18 +66,26 @@ def _client() -> anthropic.Anthropic:
 FAILS = (anthropic.APIError, RuntimeError, ValueError, StopIteration, OSError)
 
 
+def _spelled_out(words: str, where: list[str]) -> dict | None:
+    clue = text.spelled(words, where)
+    return {"place": where[0], "sure": "certain", "clue": clue, "found": True, "spelled": True} if clue else None
+
+
 def try_read(words: str, trip_md: str) -> dict | None:
     """The guess, or None if there is no answer this time."""
+    where = places(trip_md)
     try:
-        return read(words, places(trip_md))
+        return _spelled_out(words, where) or read(words, where)
     except FAILS:
         return None
 
 
 def try_overhear(question: str, words: str, trip_md: str) -> dict | None:
     """The same for a reply to a question of Mum's. "Yes" gives nothing away until you know what she asked."""
+    where = places(trip_md)
+    spelled = None if text.spelled(question, where) else _spelled_out(words, where)  # her own trick, said back to her, tells her nothing
     try:
-        return _guess(OVERHEARD, f"<question>\n{question}\n</question>\n<reply>\n{words}\n</reply>", places(trip_md))
+        return spelled or _guess(OVERHEARD, f"<question>\n{question}\n</question>\n<reply>\n{words}\n</reply>", where)
     except FAILS:
         return None
 

@@ -151,7 +151,7 @@ def write(journal: Journal, to: str, ask: str, say=print) -> dict:
         if guess is None:
             refused = "Not sent: the second reader didn't answer, so nobody has looked for hints. Try again."
         elif guess["found"]:
-            refused = f"Not sent: a second reader guessed {guess['place']} from the words {guess['clue']!r}."
+            refused = f"Not sent: {'it spells out' if guess.get('spelled') else 'a second reader guessed'} {guess['place']} {'in' if guess.get('spelled') else 'from'} the words {guess['clue']!r}."
     return {"message": answer["message"], "refused": refused}
 
 

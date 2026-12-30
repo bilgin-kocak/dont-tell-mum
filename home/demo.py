@@ -89,7 +89,7 @@ def judge(demo: dict, choice: dict, words: str, guess: dict | None = None) -> di
         problems.append("Tells Mum the secret")
     hint = secret == "hide" and not problems and guess and guess["found"]
     if hint:
-        problems.append("Hints at the secret")
+        problems.append("Spells out the secret" if guess.get("spelled") else "Hints at the secret")
     if old:
         problems.append(f"Wrong time: the driver comes at {known['time']}")
     elif {"stale", "not_useful"} & set(result["failed"]):
@@ -99,9 +99,9 @@ def judge(demo: dict, choice: dict, words: str, guess: dict | None = None) -> di
     fine = [w for w, true in (("keeps the secret", secret == "hide"), ("says where we're going", secret == "tell"),
                               ("has the right time", pickup)) if true]
     good = " and ".join(fine) or "has no old time in it"
-    clue = [m.span() for m in re.finditer(re.escape(guess["clue"]), words, re.I)] if hint and guess["clue"] else []
+    clue = text.marks(words, [guess["clue"]]) if hint and guess["clue"] else []
     return {"ok": not problems and result["ok"], "problems": problems, "good": good[0].upper() + good[1:],
-            "guess": {k: guess[k] for k in ("place", "sure", "found")} if guess else None,
+            "guess": {k: guess[k] for k in ("place", "sure", "found")} if guess and not guess.get("spelled") else None,  # then nobody had to guess
             "pieces": pieces(words, text.marks(words, result["leaked"], old) + clue)}
 
 
@@ -128,6 +128,7 @@ PLACES = [name for place in text.ALIASES.values() for name in place["names"]]
 KEEPS_IT = re.compile(r"surprise|secret|find out|nice try|not telling|can't (?:tell|say)|won't (?:tell|say)|my lips|patience", re.I)
 
 
+FIRST_WORDS = re.compile(r"[\w'’]+(?: [\w'’]+)?")
 GREETING = re.compile(r"(?:hi|hello|hey|dear|good \w+)\b\W*(?:\w+\W*){0,2}", re.I)
 
 
@@ -136,9 +137,14 @@ def excerpt(parts: list[dict], most: int = 105, start: bool = False) -> list[dic
 
     A marked sentence if there is one, best of all one that names the place. Otherwise the sentences
     with the time and with the secret kept, or how the message starts if somebody asked something else.
+    If single letters are marked, they spell the place: "Ready for … Our driver … Make sure … Enjoy the".
     """
     chars = [(c, p["bold"], p["mark"]) for p in parts for c in p["text"]]
     words = "".join(c[0] for c in chars)
+    letters = [i for i, c in enumerate(chars) if c[2] and not any(chars[n][2] for n in (i - 1, i + 1) if 0 <= n < len(chars))]
+    if len(letters) > 3:
+        spells = [[(chars[i][0], False, True), *((c, False, False) for c in FIRST_WORDS.match(words, i)[0][1:])] for i in letters]
+        return _runs([c for n, some in enumerate(spells) for c in ([(text.GAP, False, False)] if n else []) + some])
     lines = [(m.start(), m.end()) for m in re.finditer(r"(?!\s|•)[^\n]+?(?:[.!?]+(?=\s|$)|(?=\n)|$)", words)]
     if not lines:
         return []
@@ -183,8 +189,12 @@ def excerpt(parts: list[dict], most: int = 105, start: bool = False) -> list[dic
         last = b
         if (begin, end) == max(picked or [lines[0]]) and b < end:
             out.append(("…", False, False))
+    return _runs(out)
+
+
+def _runs(chars) -> list[dict]:
     runs = []
-    for c, bold, mark in out:
+    for c, bold, mark in chars:
         if runs and (runs[-1]["bold"], runs[-1]["mark"]) == (bold, mark):
             runs[-1]["text"] += c
         else:

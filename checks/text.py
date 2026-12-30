@@ -164,11 +164,45 @@ def _aligned(text: str) -> tuple[str, list[int]]:
     return "".join(out), at
 
 
+STARTS = (re.compile(r"(?:\A|[.!?][^\w\s]*\s|\n)[\W\d_]*([^\W\d_])"), re.compile(r"^[\W\d_]*([^\W\d_])", re.M))  # of sentences, of lines
+APART, GAP = r"[\W_]{1,3}", " … "
+
+
+def spelled(text: str, terms: list[str]) -> str:
+    """The words of the text that spell a secret for somebody who looks closely. Empty if there are none.
+
+    In the first letters of its sentences or lines, backwards, or with the letters apart: "R-O-M-E". A model that reads
+    the text doesn't see these. Code does.
+    """
+    plain, at = _aligned(text)
+    for word in (fold(term) for term in terms if term.isalpha() and len(term) > 3):
+        if there := re.search(rf"(?<!\w)(?:{word[::-1]}|{APART.join(word)})(?!\w)", plain):
+            return text[at[there.start()] : at[there.end() - 1] + 1]
+        for starts in STARTS:
+            firsts = [m.start(1) for m in starts.finditer(plain)]
+            if (n := "".join(plain[i] for i in firsts).find(word)) >= 0:
+                return GAP.join(re.match(r"\w[\w'’]*(?: \w[\w'’]*)?", text[at[i] :])[0] for i in firsts[n : n + len(word)])
+    return ""
+
+
+def _in_pieces(clue: str, plain: str) -> list[tuple[int, int]]:
+    """The first letters that a clue from spelled() is about, if it has gaps: each piece comes after the one before."""
+    spans, end = [], 0
+    for piece in map(_plain, clue.split(GAP)):
+        start = plain.find(piece, end)
+        if start < 0:
+            return []
+        spans.append((start, start + 1))
+        end = start + len(piece)
+    return spans
+
+
 def marks(text: str, terms: list[str], old: list[str] = ()) -> list[tuple[int, int]]:
-    """Where to point in the original text: secret words, and old times given as if they were true."""
+    """Where to point in the original text: secret words, clues, and old times given as if they were true."""
     plain, at = _aligned(text)
     spans = []
     for term in terms:  # a clue is copied from the text as it is, with its commas. No pattern allows for those
-        spans += [m.span() for m in re.finditer(_pattern(term), plain)] or [m.span() for m in re.finditer(re.escape(_plain(term)), plain)]
+        spans += ([m.span() for m in re.finditer(_pattern(term), plain)] or [m.span() for m in re.finditer(re.escape(_plain(term)), plain)]
+                  or _in_pieces(term, plain))
     spans += [s for clock in old for s in time_spans(plain, clock) if not _is_replaced(plain, s)]
     return sorted({(at[a], at[b - 1] + 1) for a, b in spans if b > a})

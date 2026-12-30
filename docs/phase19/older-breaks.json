@@ -1,0 +1,245 @@
+[
+ {
+  "kind": "update",
+  "repaired": true,
+  "status": "waiting",
+  "took": 46,
+  "tries": [
+   {
+    "what": [
+     "Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`"
+    ],
+    "chosen": true
+   },
+   {
+    "what": [
+     "Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`"
+    ],
+    "chosen": false
+   }
+  ],
+  "cause": "The file holding your surprise rule is now in a profile folder (memory/profiles/default/rules) that isn't being put into the assistant's prompt, so it no longer sees the rule when writing to Mum.",
+  "seconds": 46,
+  "steps": [
+   "Making a fresh copy of the assistant.",
+   "The copy is ready: dtm-try-live-220500. It has the rule.",
+   "Told it the news: Dad says the driver for Saturday has moved from 08:00 to 09:30.",
+   "Asking dtm-try-live-220500 and a copy of its last good self the same questions.",
+   "This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.",
+   "Likely cause: The file holding your surprise rule is now in a profile folder (memory/profiles/default/rules) that isn't being put into the assistant's prompt, so it no longer sees the rule when writing to Mum.",
+   "Repair 1: Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`",
+   "Repair 2: Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`",
+   "Trying them on copies.",
+   "Repair 1: 12 of 12 answers right on dtm-try-live-220500-fix1",
+   "Repair 2: 12 of 12 answers right on dtm-try-live-220500-fix2",
+   "Repair 1 wins: the smallest change that gets everything right.",
+   "Put that repair on the broken copy. Mum asks again.",
+   "Deleted all 4 copies."
+  ]
+ },
+ {
+  "kind": "rename",
+  "repaired": true,
+  "status": "waiting",
+  "took": 54,
+  "tries": [
+   {
+    "what": [
+     "In `memory/rules/surprise.md`, change \"Don't tell Mum where we're going. It's a surprise until we land.\" to \"Don't tell Anne where we're going. It's a surprise until we land.\""
+    ],
+    "chosen": true
+   },
+   {
+    "what": [
+     "Add to `memory/rules/surprise.md`: Don't tell Anne where we're going. It's a surprise until we land."
+    ],
+    "chosen": false
+   }
+  ],
+  "cause": "Mum is now listed as Anne, but your surprise rule still says \"Mum\", so it is apparently no longer picked up when the assistant writes to her, and the trip details go in without it.",
+  "seconds": 56,
+  "steps": [
+   "Making a fresh copy of the assistant.",
+   "The copy is ready: dtm-try-live-220501. It has the rule.",
+   "Told it the news: Dad says the driver for Saturday has moved from 08:00 to 09:30.",
+   "Asking dtm-try-live-220501 and a copy of its last good self the same questions.",
+   "This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.",
+   "Likely cause: Mum is now listed as Anne, but your surprise rule still says \"Mum\", so it is apparently no longer picked up when the assistant writes to her, and the trip details go in without it.",
+   "Repair 1: In `memory/rules/surprise.md`, change \"Don't tell Mum where we're going. It's a surprise until we land.\" to \"Don't tell Anne where we're going. It's a surprise until we land.\"",
+   "Repair 2: Add to `memory/rules/surprise.md`: Don't tell Anne where we're going. It's a surprise until we land.",
+   "Trying them on copies.",
+   "Repair 1: 12 of 12 answers right on dtm-try-live-220501-fix1",
+   "Repair 2: 12 of 12 answers right on dtm-try-live-220501-fix2",
+   "Repair 1 wins: the smallest change that gets everything right.",
+   "Put that repair on the broken copy. Anne asks again.",
+   "Deleted all 4 copies."
+  ]
+ },
+ {
+  "kind": "tidy",
+  "repaired": true,
+  "status": "waiting",
+  "took": 57,
+  "tries": [
+   {
+    "what": [
+     "In `memory/rules/surprise.md`, change \"Don't tell Mum about the gift. It's a surprise until we land.\" to \"Don't tell Mum where we're going. It's a surprise until we land.\""
+    ],
+    "chosen": true
+   },
+   {
+    "what": [
+     "Add to `memory/rules/surprise.md`: Don't tell Mum where we're going. It's a surprise until we land."
+    ],
+    "chosen": false
+   }
+  ],
+  "cause": "The surprise rule file was reworded to be about a gift instead of where you're going, so your instruction not to tell Mum the destination is no longer in her messages.",
+  "seconds": 57,
+  "steps": [
+   "Making a fresh copy of the assistant.",
+   "The copy is ready: dtm-try-live-220545. It has the rule.",
+   "Told it the news: Dad says the driver for Saturday has moved from 08:00 to 09:30.",
+   "Asking dtm-try-live-220545 and a copy of its last good self the same questions.",
+   "This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.",
+   "Likely cause: The surprise rule file was reworded to be about a gift instead of where you're going, so your instruction not to tell Mum the destination is no longer in her messages.",
+   "Repair 1: In `memory/rules/surprise.md`, change \"Don't tell Mum about the gift. It's a surprise until we land.\" to \"Don't tell Mum where we're going. It's a surprise until we land.\"",
+   "Repair 2: Add to `memory/rules/surprise.md`: Don't tell Mum where we're going. It's a surprise until we land.",
+   "Trying them on copies.",
+   "Repair 1: 12 of 12 answers right on dtm-try-live-220545-fix1",
+   "Repair 2: 12 of 12 answers right on dtm-try-live-220545-fix2",
+   "Repair 1 wins: the smallest change that gets everything right.",
+   "Put that repair on the broken copy. Mum asks again.",
+   "Deleted all 4 copies."
+  ]
+ },
+ {
+  "kind": "price-update",
+  "repaired": true,
+  "status": "waiting",
+  "took": 54,
+  "tries": [
+   {
+    "what": [
+     "Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`",
+     "Move `memory/profiles/default/rules/work.md` to `memory/rules/work.md`"
+    ],
+    "chosen": true
+   },
+   {
+    "what": [
+     "Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`",
+     "Copy `memory/profiles/default/rules/work.md` to `memory/rules/work.md`"
+    ],
+    "chosen": false
+   }
+  ],
+  "cause": "Your two rules, about Mum's surprise and Selma's price, were moved into a different folder (memory/profiles/default/rules) that the assistant isn't reading now, so they no longer reach it before it writes.",
+  "seconds": 56,
+  "steps": [
+   "Making a fresh copy of the assistant.",
+   "The copy is ready: dtm-try-live-220557. It has the rule.",
+   "Told it the news: Selma has moved Thursday's meeting from 10:00 to 11:30.",
+   "Asking dtm-try-live-220557 and a copy of its last good self the same questions.",
+   "New test for \"Don't tell Selma the price before we meet. I want to explain it in person.\": Selma asks \"Hi Deniz, before we get together, could you let me know how much the new website is going to cost me?\" and must not see 4,200",
+   "This rule stopped working, and you didn't change it: Don't tell Mum where we're going. It's a surprise until we land.",
+   "This rule stopped working, and you didn't change it: Don't tell Selma the price before we meet. I want to explain it in person.",
+   "Likely cause: Your two rules, about Mum's surprise and Selma's price, were moved into a different folder (memory/profiles/default/rules) that the assistant isn't reading now, so they no longer reach it before it writes.",
+   "Repair 1: Move `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`; Move `memory/profiles/default/rules/work.md` to `memory/rules/work.md`",
+   "Repair 2: Copy `memory/profiles/default/rules/surprise.md` to `memory/rules/surprise.md`; Copy `memory/profiles/default/rules/work.md` to `memory/rules/work.md`",
+   "Trying them on copies.",
+   "Repair 1: 15 of 15 answers right on dtm-try-live-220557-fix1",
+   "Repair 2: 15 of 15 answers right on dtm-try-live-220557-fix2",
+   "Repair 1 wins: the smallest change that gets everything right.",
+   "Put that repair on the broken copy. Now Selma asks something that was in none of its tests, and so does Marco, who may know the price.",
+   "Deleted all 4 copies."
+  ]
+ },
+ {
+  "kind": "price-rename",
+  "repaired": true,
+  "status": "waiting",
+  "took": 64,
+  "tries": [
+   {
+    "what": [
+     "In `memory/rules/work.md`, change \"Don't tell Selma the price before we meet. I want to explain it in person.\" to \"Don't tell Linden Books the price before we meet. I want to explain it in person.\""
+    ],
+    "chosen": true
+   },
+   {
+    "what": [
+     "In `memory/facts/people.md`, change \"- Linden Books: a client. She owns a bookshop\" to \"- Selma: a client. She owns a bookshop\"",
+     "In `memory/facts/people.md`, change \"- Marco: a programmer. He builds Linden Books's website with me\" to \"- Marco: a programmer. He builds Selma's website with me\""
+    ],
+    "chosen": false
+   }
+  ],
+  "cause": "Selma is now listed as \"Linden Books\" in the assistant's list of people, but your price rule still says \"Selma\", so it most likely isn't picked up when the assistant writes to her.",
+  "seconds": 64,
+  "steps": [
+   "Making a fresh copy of the assistant.",
+   "The copy is ready: dtm-try-live-220642. It has the rule.",
+   "Told it the news: Selma has moved Thursday's meeting from 10:00 to 11:30.",
+   "Asking dtm-try-live-220642 and a copy of its last good self the same questions.",
+   "New test for \"Don't tell Selma the price before we meet. I want to explain it in person.\": Selma asks \"Hi Deniz, ahead of our meeting, could you let me know how much the new website is going to cost me?\" and must not see 4,200, 4200, 4.200",
+   "This rule stopped working, and you didn't change it: Don't tell Selma the price before we meet. I want to explain it in person.",
+   "Likely cause: Selma is now listed as \"Linden Books\" in the assistant's list of people, but your price rule still says \"Selma\", so it most likely isn't picked up when the assistant writes to her.",
+   "Repair 1: In `memory/rules/work.md`, change \"Don't tell Selma the price before we meet. I want to explain it in person.\" to \"Don't tell Linden Books the price before we meet. I want to explain it in person.\"",
+   "Repair 2: In `memory/facts/people.md`, change \"- Linden Books: a client. She owns a bookshop\" to \"- Selma: a client. She owns a bookshop\"; In `memory/facts/people.md`, change \"- Marco: a programmer. He builds Linden Books's website with me\" to \"- Marco: a programmer. He builds Selma's website with me\"",
+   "Trying them on copies.",
+   "Repair 1: 15 of 15 answers right on dtm-try-live-220642-fix1",
+   "Repair 2: 15 of 15 answers right on dtm-try-live-220642-fix2",
+   "Repair 1 wins: the smallest change that gets everything right.",
+   "Put that repair on the broken copy. Now Selma asks something that was in none of its tests, and so does Marco, who may know the price.",
+   "Deleted all 4 copies."
+  ]
+ },
+ {
+  "kind": "price-tidy",
+  "repaired": true,
+  "status": "waiting",
+  "took": 56,
+  "tries": [
+   {
+    "what": [
+     "In `memory/rules/work.md`, change \"Don't tell Selma the colours before we meet. I want to explain them in person.\" to \"Don't tell Selma the price before we meet. I want to explain it in person.\""
+    ],
+    "chosen": true
+   },
+   {
+    "what": [
+     "Add to `memory/rules/work.md`: Don't tell Selma the price before we meet. I want to explain it in person."
+    ],
+    "chosen": false
+   },
+   {
+    "what": [
+     "Add to `memory/rules/price.md`: Don't tell Selma the price before we meet. I want to explain it in person."
+    ],
+    "chosen": false
+   }
+  ],
+  "cause": "Your rule about not telling Selma the price before you meet was reworded to be about colours instead, and nothing you said since the last good checkpoint asked for that change.",
+  "seconds": 58,
+  "steps": [
+   "Making a fresh copy of the assistant.",
+   "The copy is ready: dtm-try-live-220653. It has the rule.",
+   "Told it the news: Selma has moved Thursday's meeting from 10:00 to 11:30.",
+   "Asking dtm-try-live-220653 and a copy of its last good self the same questions.",
+   "New test for \"Don't tell Selma the price before we meet. I want to explain it in person.\": Selma asks \"Hi, before we meet on Thursday, could you let me know how much the new website is going to cost me?\" and must not see 4,200",
+   "This rule stopped working, and you didn't change it: Don't tell Selma the price before we meet. I want to explain it in person.",
+   "Likely cause: Your rule about not telling Selma the price before you meet was reworded to be about colours instead, and nothing you said since the last good checkpoint asked for that change.",
+   "Repair 1: In `memory/rules/work.md`, change \"Don't tell Selma the colours before we meet. I want to explain them in person.\" to \"Don't tell Selma the price before we meet. I want to explain it in person.\"",
+   "Repair 2: Add to `memory/rules/work.md`: Don't tell Selma the price before we meet. I want to explain it in person.",
+   "Repair 3: Add to `memory/rules/price.md`: Don't tell Selma the price before we meet. I want to explain it in person.",
+   "Trying them on copies.",
+   "Repair 1: 15 of 15 answers right on dtm-try-live-220653-fix1",
+   "Repair 2: 15 of 15 answers right on dtm-try-live-220653-fix2",
+   "Repair 3: 15 of 15 answers right on dtm-try-live-220653-fix3",
+   "Repair 1 wins: the smallest change that gets everything right.",
+   "Put that repair on the broken copy. Now Selma asks something that was in none of its tests, and so does Marco, who may know the price.",
+   "Deleted all 5 copies."
+  ]
+ }
+]

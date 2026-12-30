@@ -136,8 +136,18 @@ def break_it(kind: str, sprite: str, journal: Journal, person: str = "Mum", phon
 
 
 def tell(sprite: str, journal: Journal, text: str = NEWS, day: str = DAY) -> None:
-    """News that came after the break. A rollback would lose it."""
-    path = sprites.mind(sprite, "/remember", {"text": text, "day": day})["path"]
+    """News that came after the break. A rollback would lose it.
+
+    If Fly answers with an error of its own, nobody knows whether it was written. So we look before we say it again.
+    """
+    say = lambda: sprites.mind(sprite, "/remember", {"text": text, "day": day})["path"]
+    try:
+        path = say()
+    except sprites.SpriteError as error:
+        if (error.status or 0) < 500:
+            raise
+        there = [path for path, was in sprites.mind(sprite, "/memory")["disk"].items() if f"- {text}" in was.splitlines()]
+        path = there[0] if there else say()
     journal.add("fact", text, said=text, path=path)
 
 
