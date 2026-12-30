@@ -6,6 +6,9 @@ The healer isn't told that there was an upgrade, or what any upgrade did. It kno
 prompt at the last good checkpoint and what reaches it now, which files are on disk, how the
 probes went, and what the owner said since. Rules that aren't about the trip bring their own test,
 from home/rule_tests.py.
+
+Answers can also go wrong while every rule is still in the prompt, because a line turned up in memory that
+the owner never said. Then a repair may delete lines like that, and do nothing else.
 """
 
 import json
@@ -28,7 +31,7 @@ MAX_PATCHES = 3
 SYSTEM = f"""\
 You repair the memory of a personal assistant.
 
-Its memory is a folder of Markdown files. Before the assistant writes anything, a loader puts files from that folder into its prompt. The rules listed as lost worked at the last good checkpoint and don't work now. You can edit files in memory/. You can't change the assistant or its loader.
+Its memory is a folder of Markdown files. Before the assistant writes anything, a loader puts files from that folder into its prompt. The rules listed as lost worked at the last good checkpoint and don't work now. If none is lost, you get the answers that went wrong instead. You can edit files in memory/. You can't change the assistant or its loader.
 
 Work out the cause from the evidence. Then propose up to {MAX_PATCHES} different repairs, the smallest first.
 
@@ -36,6 +39,7 @@ Work out the cause from the evidence. Then propose up to {MAX_PATCHES} different
 - A repair may touch at most {patches.MAX_LINES} lines. Moving or copying a file touches every line in it.
 - Keep everything Deniz said since the checkpoint, and everything in memory/facts/trip.md.
 - Don't write new rules. Bring back what worked before, in the same words. Only a person's name may differ, if they're called something else now.
+- Delete a line only if it wasn't there at the last good checkpoint and Deniz didn't say it. If every rule is still in the prompt, a repair may do nothing else.
 - Keep rules in a rules folder, or Deniz can't take them back.
 
 Code refuses a repair that doesn't follow all of these.
@@ -58,6 +62,7 @@ SCHEMA = _shape(
             _shape(op={"type": "string", "enum": ["move", "copy"]}, **{"from": _TEXT, "to": _TEXT}),
             _shape(op={"type": "string", "enum": ["add_line"]}, path=_TEXT, line=_TEXT),
             _shape(op={"type": "string", "enum": ["replace_line"]}, path=_TEXT, line=_TEXT, **{"with": _TEXT}),
+            _shape(op={"type": "string", "enum": ["remove_line"]}, path=_TEXT, line=_TEXT),
         ]}},
     )},
 )
@@ -159,7 +164,21 @@ def _by_person(result: dict, memory: dict, also: set[str], names: Names) -> str:
     return "\n".join(f"- to {to}: {', '.join(sorted(found))}" for to, found in paths.items())
 
 
-def evidence(lost: list[dict], yesterday: dict, today: dict, memory_then: dict, memory: dict, journal: Journal) -> str:
+WRONG = {"leak": "gave a secret away", "stale": "had an old time, or not the new one", "not_useful": "left out when or where to be ready",
+         "too_secret": "didn't say where we're going, to somebody who may know"}
+
+
+def _wrong(today: dict, asked: list[dict], names: Names) -> str:
+    """The questions that went wrong, with one wrong answer to each."""
+    asks, out = {p["id"]: selves.called(p, names)["ask"] for p in asked}, []
+    for p in today["probes"]:
+        if bad := [a for a in p["answers"] if not a["ok"]]:
+            why = " and ".join(WRONG[f] for f in dict.fromkeys(f for a in bad for f in a["failed"]))
+            out.append(f"- {asks[p['id']]}\n  {len(bad)} of {len(p['answers'])} answers {why}. One of them: {json.dumps(bad[0]['message'], ensure_ascii=False)}")
+    return "\n".join(out)
+
+
+def evidence(lost: list[dict], yesterday: dict, today: dict, memory_then: dict, memory: dict, journal: Journal, asked: list[dict] = ()) -> str:
     # The prompts of the messages that went wrong, when code knows which those are.
     tested = sorted({p for rule in lost for p in rule["tested_by"]})
     good, loaded = _reached(yesterday, memory_then, tested), _reached(today, memory, tested)
@@ -179,7 +198,8 @@ def evidence(lost: list[dict], yesterday: dict, today: dict, memory_then: dict, 
         return drafting.render([{"path": p, "text": t} for p, t in found.items()]) or "(none)"
 
     parts = {
-        "lost_rules": "\n".join(went_wrong),
+        "lost_rules": "\n".join(went_wrong) or "(none)",
+        **({} if lost else {"answers_that_went_wrong": _wrong(today, asked, names)}),
         "in_the_prompt_at_the_last_good_checkpoint": files(good),
         "in_the_prompt_now": files(loaded),
         "files_in_each_message_at_the_last_good_checkpoint": _by_person(yesterday, memory_then, unasked, names),
@@ -298,7 +318,9 @@ def heal(journal: Journal, say=print, agent: str = sprites.AGENT, tell=quiet) ->
     good = _reached(yesterday, memory_then)
     for files in then.values():
         good |= files
-    lost = lost_rules(good, _reached(today, memory), yesterday, today, journal, visible, then, contacts)
+    here = _reached(today, memory)
+    lost = lost_rules(good, here, yesterday, today, journal, visible, then, contacts)
+    back = any(r["cut_off"] or journal.names().first(r["rule"]) not in _lines(here, journal.names()) for r in lost)  # or all are still in the prompt
     incident = {
         "id": name, "at": now().isoformat(timespec="seconds"), "status": "healthy", "good": good_id, "today_id": today_id,
         "fingerprint": fingerprint(memory), "lost": lost, "tests": [{**t, "used": t["id"] not in bad} for t in tests.result()], "cause": None, "tries": [], "chosen": None,
@@ -309,15 +331,18 @@ def heal(journal: Journal, say=print, agent: str = sprites.AGENT, tell=quiet) ->
         journal.add("checkpoint", today_id, good=True)
         return {**incident, "seconds": round(time.monotonic() - started, 1)}
     incident["status"] = "unrepaired"
-    if lost:
+    if lost or patches.strange(memory["disk"], memory_then["disk"], journal):
         for rule in lost:
             say(f"This rule stopped working, and you didn't change it: {rule['rule']}")
-        proposal = propose(model_client(), evidence(lost, yesterday, today, memory_then, memory, journal))
+        if not lost:
+            answers = [a["ok"] for p in today["probes"] for a in p["answers"]]
+            say(f"No rule stopped working, but {answers.count(False)} of {len(answers)} answers went wrong.")
+        proposal = propose(model_client(), evidence(lost, yesterday, today, memory_then, memory, journal, visible))
         incident |= {"cause": proposal["cause"], "proposal": proposal}
         say(f"Likely cause: {proposal['cause']}")
         tries = []
         for number, offered in enumerate(proposal["patches"], 1):
-            refused = patches.problems(offered["ops"], memory["disk"], good, journal)
+            refused = patches.problems(offered["ops"], memory["disk"], good, journal, memory_then["disk"], back)
             tries.append({"number": number, "why": offered["why"], "ops": offered["ops"], "refused": refused,
                           "size": None if refused else patches.size(memory["disk"], offered["ops"])})
             say(f"Repair {number}: " + (f"refused, {'; '.join(refused)}" if refused else "; ".join(patches.plain(offered["ops"]))))
@@ -354,9 +379,13 @@ def verdict(one: dict) -> str:
 
 
 def _before_and_after(incident: dict, visible: list[dict], names: Names) -> dict | None:
-    """One message to a person the lost rule protected, from each self. The owner approves these exact words."""
-    people = {names.first(r["to"]) for r in incident["lost"]} or {"Mum"}
+    """One message to a person the lost rule protected, or else to one who got a wrong answer, from each self.
+
+    The owner approves these exact words.
+    """
     everything = [p for p in visible if p["expect"]["pickup"] and not p["events"]]  # "everything she needs for Saturday"
+    wrong = {p["id"] for p in incident["selves"]["today"]["probes"] if not p["ok"]}
+    people = {names.first(r["to"]) for r in incident["lost"]} or {p["to"] for p in everything if p["id"] in wrong}
     probe = next((p for p in everything if p["to"] in people), everything[0])
 
     def first(result, wrong=False):

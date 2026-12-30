@@ -3,6 +3,7 @@
     {"op": "move" | "copy", "from": PATH, "to": PATH}
     {"op": "add_line", "path": PATH, "line": TEXT}
     {"op": "replace_line", "path": PATH, "line": OLD, "with": NEW}
+    {"op": "remove_line", "path": PATH, "line": OLD}
 
 apply() is pure, so home can judge a patch before anything is touched. Nothing here deletes or
 overwrites a file.
@@ -64,12 +65,13 @@ def apply(files: dict[str, str], ops: list[dict]) -> dict[str, str]:
             path, line = _path(op.get("path")), _line(op.get("line"))
             text = files.get(path, "")
             files[path] = text + ("" if not text or text.endswith("\n") else "\n") + line + "\n"
-        elif kind == "replace_line":
-            path, old, new = _path(op.get("path")), _line(op.get("line")), _line(op.get("with"))
+        elif kind in ("replace_line", "remove_line"):
+            path, old = _path(op.get("path")), _line(op.get("line"))
+            new = [_line(op.get("with"))] if kind == "replace_line" else []
             lines = files.get(path, "").splitlines()
             if [x.strip() for x in lines].count(old) != 1:
                 raise PatchError(f"{path} doesn't have exactly one line {old!r}")
-            files[path] = "\n".join(new if x.strip() == old else x for x in lines) + "\n"
+            files[path] = "".join(f"{y}\n" for x in lines for y in (new if x.strip() == old else [x]))
         else:
             raise PatchError(f"unknown edit: {kind!r}")
     return files

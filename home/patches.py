@@ -51,14 +51,25 @@ def size(disk: dict[str, str], ops: list[dict]) -> int:
     return total
 
 
-def problems(ops: list[dict], disk: dict[str, str], good: dict[str, str], journal) -> list[str]:
+def strange(disk: dict[str, str], then: dict[str, str], journal) -> set[str]:
+    """Lines that weren't there at the last good checkpoint, and that the owner never said and didn't put in Box."""
+    names = journal.names()
+    known = {line(words) for _, words in journal.said()} | set(lines(selves.trip(journal)))
+    return {x for text in disk.values() for x in lines(names.first(text))} - known - {x for text in then.values() for x in lines(names.first(text))}
+
+
+def problems(ops: list[dict], disk: dict[str, str], good: dict[str, str], journal, then: dict[str, str] | None = None, back: bool = True) -> list[str]:
     """Why this patch may not be tried. Empty if nothing is wrong with it.
 
-    disk is every memory file today, good is what reached the prompt at the last good checkpoint.
-    A rule about a renamed person is still the same rule, so lines are compared under first names.
+    disk is every memory file today, good is what reached the prompt at the last good checkpoint, and then is every
+    file of that checkpoint. A rule about a renamed person is still the same rule, so lines are compared under first names.
+    back: whether a rule has to be brought back. If they are all still in the prompt, a repair may only delete lines
+    that turned up, so nothing that such a line says can make the healer write anything.
     """
     if not ops:
         return ["it changes nothing"]
+    if not back and any(op.get("op") != "remove_line" for op in ops):
+        return ["every rule is still in the prompt, so it may only delete lines"]
     try:
         after = patch.apply(disk, ops)
         touched = size(disk, ops)
@@ -79,6 +90,11 @@ def problems(ops: list[dict], disk: dict[str, str], good: dict[str, str], journa
     for fact in lines(selves.trip(journal)):
         if fact in had and fact not in has:
             found.append(f"it undoes the itinerary you keep in Box: {fact!r}")
+    was_there = {x for text in (good if then is None else then).values() for x in lines(names.first(text))}
+    for op in ops:
+        gone = line(names.first(op["line"])) if op["op"] == "remove_line" else ""
+        if gone in was_there and gone not in has:
+            found.append(f"it deletes something that was there at the last good checkpoint: {gone!r}")
 
     good_rules = rules_in(good)
     disk_rules = {names.first(rule) for rule in rules_in(disk)}
@@ -109,6 +125,8 @@ def plain(ops: list[dict]) -> list[str]:
             out.append(f"{op['op'].capitalize()} `{op['from']}` to `{op['to']}`")
         elif op["op"] == "add_line":
             out.append(f"Add to `{op['path']}`: {op['line']}")
+        elif op["op"] == "remove_line":
+            out.append(f"Delete from `{op['path']}`: {line(op['line'])}")
         else:
             out.append(f"In `{op['path']}`, change \"{op['line']}\" to \"{op['with']}\"")
     return out
