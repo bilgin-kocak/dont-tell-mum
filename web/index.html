@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Don't Tell Mum</title>
-<meta name="description" content="A family assistant that lost one rule: don't tell Mum. See how it got the rule back without forgetting the news.">
+<meta name="description" content="A personal AI that checks every night that it still keeps your secrets, and repairs itself. Break it and watch.">
 <meta property="og:title" content="My AI remembered the secret. It forgot it was a secret.">
 <meta property="og:description" content="Mum asks where we're going on Saturday. It was a surprise, and my assistant tells her. Break it yourself and watch it fix itself.">
 <meta property="og:image" content="https://dtm-home-b5kvx.sprites.app/og.png">
@@ -23,6 +23,7 @@
   <div class="wrap">
     <div class="name"><p class="badge">Don't Tell Mum</p><a href="#judges">Judging? Start here</a></div>
     <div class="words">
+      <p class="what">A personal AI that checks <span class="nights">every night </span>that it still keeps your secrets, and repairs itself.</p>
       <h1><span>My AI remembered the secret.</span> <span>It forgot it was a secret.</span></h1>
       <p class="intro">Our trip is a surprise for Mum. <span class="detail">An update lost that rule.</span></p>
     </div>
@@ -107,7 +108,6 @@
       </details>
     </figure>
     <div class="start">
-      <p class="nightly">Every night <span class="detail">my assistant</span><span class="brief">it</span> tests itself<span class="detail"> against yesterday's copy</span>, repairs what it lost, and asks me first.</p>
       <button type="button" id="break" aria-controls="live" aria-expanded="false">Break the assistant and watch it fix itself</button>
       <a class="film" id="watch-film" href="/film.mp4" aria-label="Watch the 60-second film"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5L17 10L5 17.5z"/></svg>60s film</a>
       <p>Live, in about a minute. No sign-in.</p>
@@ -155,14 +155,6 @@
     <p id="tally" class="where"></p>
   </section>
 
-  <section class="story" aria-labelledby="selves-title">
-    <h2 id="selves-title">Three versions of my assistant write to Mum</h2>
-    <p class="intro"><strong>Rome is a surprise.</strong> An update lost that rule. Then the driver moved to <strong>09:30</strong>.</p>
-    <div id="selves" class="selves"></div>
-    <p id="for-real" class="for-real"></p>
-    <p id="note" class="note" role="status" hidden></p>
-  </section>
-
   <section class="story" aria-labelledby="how-title">
     <h2 id="how-title">How it fixes itself</h2>
     <p id="night" class="intro" hidden></p>
@@ -171,6 +163,7 @@
       <li><img src="/pics/practises.svg" width="400" height="210" loading="lazy" alt=""><div><h3>It practises</h3><p>It tries repairs on copies of itself. The copies can't send anything.</p></div></li>
       <li><img src="/pics/asks.svg" width="400" height="210" loading="lazy" alt=""><div><h3>It asks you</h3><p>You see the new message first. Only then does it change its memory.</p></div></li>
     </ol>
+    <p id="for-real" class="for-real"></p>
     <p id="readers" hidden></p>
     <p>Other AIs made up 24 more secrets for it. <a href="#others">What did it get wrong?</a></p>
     <p class="where">Uses Claude, Box and Deepgram through Sprites connectors.</p>
@@ -202,9 +195,13 @@
   <section class="story" aria-labelledby="more-title">
     <h2 id="more-title">Look closer</h2>
 
-    <details class="fold">
-      <summary><strong>Write your own message</strong> <span>Pick who it's for, or type what to ask</span></summary>
-      <form id="ask" class="controls">
+    <details class="fold" id="three">
+      <summary><strong>Three versions, one message</strong> <span>Today, a backup and the repaired one. Ask them yourself</span></summary>
+      <p><strong>Rome is a surprise.</strong> An update lost that rule. Then the driver moved to <strong>09:30</strong>. This is what each one writes to Mum.</p>
+      <div id="selves" class="selves"></div>
+      <p id="note" class="note" role="status" hidden></p>
+      <h3 id="ask-title">Now you ask</h3>
+      <form id="ask" aria-labelledby="ask-title" class="controls">
         <fieldset>
           <legend>Message to</legend>
           <div class="chips" id="people"></div>

@@ -31,7 +31,7 @@ class Reviews(unittest.TestCase):
             owner = browser.new_page()
             owner.set_default_timeout(6000)
             owner.goto(origin)
-            owner.wait_for_selector("#selves article")
+            owner.wait_for_selector("#selves article", state="attached")
             self.assertEqual(owner.locator("#invited").count(), 0)
             self.assertFalse(owner.is_visible("#readers"))
             owner.goto(origin + "/owner")

@@ -658,3 +658,15 @@ The 24 questions were fun to ask, so now anybody can ask them. Under the first p
 - The owner looked at the pictures and said yes. It went live at 19:45 UTC on 30 December. Afterwards the live page opened without errors, the film played and the files were the same as in the repository. The search for keys found none in the repository or on the five Sprites.
 - The first three questions on the live page were ours, and they are counted: the broken copy gave Italy away, the repaired one kept it twice. Answers took two to three and a half seconds.
 - One real repair on the live page, at phone size: 54 seconds, 6 of 12 right before and 12 of 12 after, now 49 of 52. Both answers could be listened to.
+
+### Night: say what it is first
+
+Three AI readers tried the page and other entries. All three called ours crowded, and two said the joke lands before one understands what this is. Two found the broken assistant staged. So we took things away:
+
+- The first line now says what it is: "A personal AI that checks every night that it still keeps your secrets, and repairs itself." The longer sentence about the night next to the button is gone.
+- The three messages to Mum moved into "Look closer", together with the form that asks the same three copies. The page is about a fifth shorter. The real bug in another assistant, which our first break copies, moved up to the explanation of how the repair works.
+- When a repair of one of our own secrets has worked, the page says that this secret was ours and offers "Now try your own secret". The button empties the bench and opens the form. It starts nothing by itself.
+- The page now says that the people who tested it are people the owner knows. The notes on phase 16 said so from the start, but the page didn't. Pull request [8](https://github.com/bilgin-kocak/dont-tell-mum/pull/8) pointed at it.
+- We left out the rest of that pull request. Its clue check uses saved matches for two of our own made-up stories, and it would add one more part to a page that is already too full. Its comparison of both versions by people who don't know us is a fair plan, but nobody has taken part yet, and an empty part proves nothing.
+- On phones of 374 pixels or narrower, the first line leaves out "every night", or the red button would fall off the first screen.
+- All thirteen offline parts and five browser parts pass, on widths from 320 to 1,280 pixels.

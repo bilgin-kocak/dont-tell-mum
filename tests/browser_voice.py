@@ -60,7 +60,7 @@ class BrowserVoice(unittest.TestCase):
         self.errors = []
         page.on("pageerror", lambda error: self.errors.append(str(error)))
         page.goto(self.origin)
-        page.locator("#selves article").first.wait_for()
+        page.locator("#selves article").first.wait_for(state="attached")
         return browser, page
 
     def test_a_secret_can_be_spoken_and_the_answers_can_be_heard(self):

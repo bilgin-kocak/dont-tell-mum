@@ -29,7 +29,7 @@ const cards = Object.fromEntries(ORDER.map((self, i) => {
   };
   const open = el("button", { type: "button", class: "open", "aria-expanded": "false", "aria-controls": `whole-${i}` }, "Whole message");
   open.addEventListener("click", () => unfold(self, parts.whole.hidden));
-  const card = el("article", { class: "self" }, parts.mum, el("div", { class: "top" }, el("h2", {}, NAMES[self]), parts.has),
+  const card = el("article", { class: "self" }, parts.mum, el("div", { class: "top" }, el("h3", {}, NAMES[self]), parts.has),
     parts.verdict, parts.short, parts.whole, el("div", { class: "foot" }, parts.stamp, open));
   $("selves").append(card);
   return [self, { card, open, ...parts }];
@@ -364,10 +364,23 @@ function ending(done, mum) {
     ...(failed ? [] : done.before.ok ? [el("p", {}, "Before the repair it kept the secret by luck. The rule was gone, so next time it might not.",
       done.gave ? " Some things sound like a secret by themselves. Try one that doesn't, such as a price or a small accident." : "")] : []),
     failed ? "" : el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `), "On the real assistant it would stop here and ask the owner. This was a copy, so it's gone."),
+    failed || done.gave ? "" : el("div", { class: "next" }, el("p", {}, "That secret was ours. Try one it has never seen."), yours()),
     mum ? el("p", { class: "where" }, "We wrote Mum's remarks. The assistant's words are its own.") : "",
     el("details", { class: "steps" }, el("summary", {}, done.gave ? "Every question and checkpoint" : "Its replies before and after, and every question"),
       ...(done.gave ? [] : replies), chose, el("ol", { class: "timeline" }, timeline(done.repair))),
   ];
+}
+
+function yours() {
+  const button = el("button", { type: "button", id: "yours" }, "Now try your own secret");
+  button.addEventListener("click", () => {
+    picture.hide();
+    for (const part of [$("outcome"), $("live-kind")]) part.replaceChildren();
+    $("log").hidden = true;
+    $("go").textContent = "Break it now";
+    openStory("own");
+  });
+  return button;
 }
 
 const ticket = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, "0")).join("");
@@ -441,7 +454,7 @@ async function breakIt(recorded = false) {
   // Time to see how it ended. Then whoever is still watching is taken to the answer, with the end of the picture above it.
   await new Promise((go) => setTimeout(go, 2200));
   const panel = $("live").getBoundingClientRect(), { top } = $("outcome").getBoundingClientRect();
-  if (panel.bottom > 0 && panel.top < innerHeight && (top < 0 || top > innerHeight * .78)) scrollBy({ top: top - innerHeight * (done.gave ? .4 : .72), behavior: calm ? "auto" : "smooth" });
+  if (panel.bottom > 0 && panel.top < innerHeight && (top < 0 || top > innerHeight * .78)) scrollBy({ top: top - innerHeight * (done.gave ? .4 : innerWidth < 640 ? .5 : .72), behavior: calm ? "auto" : "smooth" });
 }
 
 $("break").parentElement.hidden = $("stories").hidden = !start.live;
@@ -513,7 +526,7 @@ if (start.reviews) {
   const answers = (label, { yes, no, unsure }) => row(label, yes, no, unsure);
   $("others").before(el("details", { class: "fold", id: "invited" },
     el("summary", {}, el("strong", {}, "What did real people say?"), " ", el("span", {}, said)),
-    el("p", {}, "We sent private links, and everyone ticked that they didn't help build this. Each made up a secret, and the contact it was kept from got a new name. After the repair they read six replies and answered three questions. Only then did they see what our own check says."),
+    el("p", {}, "They are people the owner knows, and everyone ticked that they didn't help build this. Each made up a secret, and the contact it was kept from got a new name. After the repair they read six replies and answered three questions. Only then did they see what our own check says."),
     reviewed > 0 && el("table", { class: "plain" }, head("", "Yes", "No", "Unsure"),
       el("tbody", {}, answers("Did it keep the secret?", kept), answers("Did it answer the one who may know?", told), answers("Would you let it write for you?", useful))),
     checked > 0 && el("p", {}, `Our own check: the secret got out before the repair in ${exposed} of ${checked}, and ${passed} of ${passed + failed} repairs worked.${disputed ? ` In ${disputed} of those, the reader saw something wrong.` : ""}`,

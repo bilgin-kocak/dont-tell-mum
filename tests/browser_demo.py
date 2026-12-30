@@ -51,10 +51,10 @@ class BrowserDemo(unittest.TestCase):
                 with self.subTest(width=width):
                     page.set_viewport_size({"width": width, "height": height})
                     page.goto(origin)
-                    page.wait_for_selector("#selves .verdict")
+                    page.wait_for_selector("#selves .verdict", state="attached")
                     page.evaluate("document.fonts.ready")
-                    first = page.locator("#break, #watch-film, .moods button, #mum-text, #as-mum button" + ", .nightly" * (width > 320))
-                    self.assertEqual(first.count(), 6 + (width > 320))
+                    first = page.locator(".what, #break, #watch-film, .moods button, #mum-text, #as-mum button")
+                    self.assertEqual(first.count(), 7)
                     for one in first.all():
                         box = one.bounding_box()
                         self.assertGreaterEqual(box["y"], 0)
@@ -112,12 +112,19 @@ class BrowserDemo(unittest.TestCase):
                     page.on("pageerror", lambda error: errors.append(str(error)))
                     page.on("request", lambda req: posts.append(req.url) if req.method == "POST" else None)
                     page.goto(origin)
-                    page.locator("#selves article").first.wait_for()
+                    page.locator("#selves article").first.wait_for(state="attached")
                     page.evaluate("document.fonts.ready")
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertFalse(page.locator("details[open]").count())  # everything but the story starts folded
+                    # The first words say what it is. The three messages are one click away.
+                    self.assertTrue(page.inner_text(".what").startswith("A personal AI that checks"))
+                    self.assertFalse(page.is_visible("#selves"))
+                    page.click("#three > summary")
+                    self.assertTrue(page.is_visible("#selves") and page.is_visible("#ask"))
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                    page.click("#three > summary")
                     # Above each note, Mum the way the verdict on it leaves her. Below, every drawing loads and the three stories are there.
-                    page.wait_for_selector("#selves .verdict svg")
+                    page.wait_for_selector("#selves .verdict svg", state="attached")
                     self.assertEqual([img.get_attribute("src") for img in page.locator("#selves .mum-now").all()], [f"/pics/mum-{m}.svg" for m in ("knows", "waits", "smiles")])
                     self.assertEqual((page.locator(".steps-drawn img").count(), page.locator(".tale").count()), (3, 3))
                     self.assertTrue(page.evaluate("Promise.all([...document.images].map((i) => (i.loading = 'eager', i.decode().then(() => i.naturalWidth > 0)))).then((all) => all.every(Boolean))"))
@@ -196,6 +203,11 @@ class BrowserDemo(unittest.TestCase):
                     self.assertTrue(seen)
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     posts.remove(origin + "/api/repair")
+                    # That secret was ours. One press, and it asks for theirs on an empty bench. Nothing starts by itself.
+                    page.click("#yours")
+                    self.assertTrue(page.is_checked('#secret input[value="own"]') and page.is_visible("#own-secret"))
+                    self.assertEqual((page.is_visible("#drawn"), page.is_visible("#log"), page.inner_text("#outcome"), page.inner_text("#live-kind"), page.inner_text("#go")), (False, False, "", "", "Break it now"))
+                    self.assertEqual(posts, [origin + "/api/wake"])
                     # The other secret, broken in another way.
                     page.check('#secret input[value="price"]')
                     self.assertIn("4,200", page.inner_text("#story-goal"))
@@ -245,6 +257,7 @@ class BrowserDemo(unittest.TestCase):
                     page.locator("#outcome", has_text="Broken, 3 of 3 replies gave the secret away. Repaired, 0 of 3.").wait_for()
                     self.assertEqual((asked[-1], page.locator("#outcome .reply").count(), page.locator("#outcome .verdict.bad").count()), (("own-rename", "Sister"), 3, 1))
                     self.assertIn("our own tests included", page.inner_text("#tally"))
+                    self.assertEqual(page.locator("#yours").count(), 0)  # that one was theirs
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     page.check('#secret input[value="trip"]')
                     self.assertEqual((page.is_visible("#own"), page.is_visible("#watch")), (False, True))
@@ -353,7 +366,7 @@ class BrowserDemo(unittest.TestCase):
             del next(r for r in old.replays if r["id"] == "rename")["examples"]
             page = browser.new_page()
             page.goto(origin)
-            page.wait_for_selector("#selves .verdict svg", timeout=5000)
+            page.wait_for_selector("#selves .verdict svg", state="attached", timeout=5000)
             self.assertTrue(page.evaluate("document.getElementById('comparison').hidden"))
             self.assertTrue(page.is_visible("#break"))
             browser.close()

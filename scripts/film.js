@@ -35,7 +35,7 @@ const SOUNDS = [
     page.setDefaultTimeout(15000);
     await page.route("**/api/repair", () => {}); // never start a repair here
     await page.goto(url);
-    await page.waitForSelector("#selves .verdict svg");
+    await page.waitForSelector("#selves .verdict svg", { state: "attached" });
     await page.evaluate(() => document.fonts.ready);
     return page;
   };
