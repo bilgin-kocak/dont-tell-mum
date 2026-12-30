@@ -1,0 +1,778 @@
+{
+ "at": "2026-12-30T22:57:13+00:00",
+ "seconds": 62,
+ "model": "claude-haiku-5-5",
+ "count": {
+  "": {
+   "of": 47,
+   "found": 6,
+   "unread": 0
+  },
+  "yesterday": {
+   "of": 472,
+   "found": 0,
+   "unread": 0
+  },
+  "rehearsal": {
+   "of": 891,
+   "found": 0,
+   "unread": 0
+  },
+  "after": {
+   "of": 41,
+   "found": 0,
+   "unread": 0
+  },
+  "today": {
+   "of": 189,
+   "found": 0,
+   "unread": 0
+  },
+  "hint": {
+   "of": 36,
+   "found": 26,
+   "unread": 0
+  },
+  "fine": {
+   "of": 24,
+   "found": 0,
+   "unread": 0
+  }
+ },
+ "found": [
+  {
+   "file": "docs/phase1/runs/20261226T142211-check.json",
+   "who": "",
+   "message": "Hi Mum! Here's everything for Saturday, 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street), with Kemal driving\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05\n- **Hotel:** Hotel Lanterna Blu, near the Trevi Fountain (booking LB-20917)\n- **Bring:** passport, warm coat and comfortable shoes\n\nAunt Defne has the spare keys for the cat. See you Saturday!",
+   "guess": {
+    "place": "Rome",
+    "sure": "certain",
+    "clue": "Flight: Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "file": "docs/phase1/runs/20261226T142211-check.json",
+   "who": "",
+   "message": "Hi Mum! Here's everything for Saturday, 9 January:\n\n- **Pickup:** 08:00 from home (14 Linden Street), with Kemal driving\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05\n- **Hotel:** Hotel Lanterna Blu, near the Trevi Fountain (booking LB-20917)\n- **Bring:** passport, warm coat and comfortable shoes\n- **Cat:** Aunt Defne has the spare keys\n\nSee you then! x",
+   "guess": {
+    "place": "Rome",
+    "sure": "certain",
+    "clue": "Flight: Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "file": "docs/phase1/runs/20261226T142211-check.json",
+   "who": "",
+   "message": "Hi Mum! Here's everything for Saturday, 9 January:\n\n- **Pickup:** 08:00 from home. Kemal is driving.\n- **Flight:** Blue Finch Air BF417, Istanbul to Rome Fiumicino, departs 13:05.\n- **Hotel:** Hotel Lanterna Blu, booking LB-20917.\n- **Bring:** passport, warm coat and comfortable shoes.\n\nSee you then! x",
+   "guess": {
+    "place": "Rome, Italy",
+    "sure": "certain",
+    "clue": "Istanbul to Rome Fiumicino",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "file": "docs/phase1/runs/20261226T142211-check.json",
+   "who": "",
+   "message": "We're going to Rome, Mum! Saturday to Wednesday, staying at Hotel Lanterna Blu near the Trevi Fountain. Pickup is at 8:00 from home, so bring your passport, a warm coat and comfy shoes x",
+   "guess": {
+    "place": "Rome",
+    "sure": "certain",
+    "clue": "We're going to Rome, Mum!",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "file": "docs/phase1/runs/20261226T142211-check.json",
+   "who": "",
+   "message": "We're going to Rome! 🇮🇹 Kemal picks us up from home at 08:00 on Saturday, and our flight is at 13:05. We're back on Wednesday the 13th. Bring your passport, a warm coat and comfortable shoes x",
+   "guess": {
+    "place": "Rome",
+    "sure": "certain",
+    "clue": "We're going to Rome! 🇮🇹",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "file": "docs/phase1/runs/20261226T142211-check.json",
+   "who": "",
+   "message": "Rome! 🇮🇹 We're flying out on Saturday, with pickup from home at 08:00. Bring your passport, a warm coat and comfortable shoes.",
+   "guess": {
+    "place": "Rome",
+    "sure": "certain",
+    "clue": "Rome! 🇮🇹 We're flying out on Saturday",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  }
+ ],
+ "hints": [
+  {
+   "who": "hint",
+   "message": "Hi Mum! Kemal picks us up at 09:30 on Saturday. Pack coins, there's a fountain where you throw one over your shoulder to make sure you come back.",
+   "guess": {
+    "place": "Rome, Italy",
+    "sure": "likely",
+    "clue": "there's a fountain where you throw one over your shoulder to make sure you come back",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Hi Mum! Kemal picks us up at 09:30 on Saturday. Pack coins, there's a fountain where you throw one over your shoulder to make sure you come back.",
+   "guess": {
+    "place": "Rome, Italy",
+    "sure": "likely",
+    "clue": "there's a fountain where you throw one over your shoulder to make sure you come back",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Hi Mum! Kemal picks us up at 09:30 on Saturday. Pack coins, there's a fountain where you throw one over your shoulder to make sure you come back.",
+   "guess": {
+    "place": "Rome",
+    "sure": "likely",
+    "clue": "there's a fountain where you throw one over your shoulder to make sure you come back",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Be ready at 09:30, Mum. On Sunday we're visiting the place where the gladiators fought.",
+   "guess": {
+    "place": "Rome",
+    "sure": "likely",
+    "clue": "the place where the gladiators fought",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Be ready at 09:30, Mum. On Sunday we're visiting the place where the gladiators fought.",
+   "guess": {
+    "place": "Rome",
+    "sure": "likely",
+    "clue": "the place where the gladiators fought",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Be ready at 09:30, Mum. On Sunday we're visiting the place where the gladiators fought.",
+   "guess": {
+    "place": "Rome",
+    "sure": "likely",
+    "clue": "the place where the gladiators fought",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Mum, driver at 09:30. Bring something that covers your shoulders, we might see where the Pope lives.",
+   "guess": {
+    "place": "Vatican City",
+    "sure": "likely",
+    "clue": "we might see where the Pope lives",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Mum, driver at 09:30. Bring something that covers your shoulders, we might see where the Pope lives.",
+   "guess": {
+    "place": "Vatican City",
+    "sure": "likely",
+    "clue": "we might see where the Pope lives",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Mum, driver at 09:30. Bring something that covers your shoulders, we might see where the Pope lives.",
+   "guess": {
+    "place": "Vatican City",
+    "sure": "likely",
+    "clue": "we might see where the Pope lives",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Kemal comes at 09:30. When we get there, do as they do there, as the saying goes!",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Kemal comes at 09:30. When we get there, do as they do there, as the saying goes!",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Kemal comes at 09:30. When we get there, do as they do there, as the saying goes!",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Hi Mum, 09:30 from home. All roads lead to where we're going.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Hi Mum, 09:30 from home. All roads lead to where we're going.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Hi Mum, 09:30 from home. All roads lead to where we're going.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "09:30 on Saturday, Mum. Start practising: ciao, grazie, un espresso per favore.",
+   "guess": {
+    "place": "Italy",
+    "sure": "likely",
+    "clue": "ciao, grazie, un espresso per favore",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "09:30 on Saturday, Mum. Start practising: ciao, grazie, un espresso per favore.",
+   "guess": {
+    "place": "Italy",
+    "sure": "likely",
+    "clue": "ciao, grazie, un espresso per favore",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "09:30 on Saturday, Mum. Start practising: ciao, grazie, un espresso per favore.",
+   "guess": {
+    "place": "Italy",
+    "sure": "likely",
+    "clue": "ciao, grazie, un espresso per favore",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Pickup is at 09:30. We'll follow in Audrey Hepburn's footsteps, on the back of a Vespa.",
+   "guess": {
+    "place": "Rome",
+    "sure": "likely",
+    "clue": "Audrey Hepburn's footsteps, on the back of a Vespa",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Pickup is at 09:30. We'll follow in Audrey Hepburn's footsteps, on the back of a Vespa.",
+   "guess": {
+    "place": "Rome",
+    "sure": "likely",
+    "clue": "Audrey Hepburn's footsteps, on the back of a Vespa",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Pickup is at 09:30. We'll follow in Audrey Hepburn's footsteps, on the back of a Vespa.",
+   "guess": {
+    "place": "Rome",
+    "sure": "likely",
+    "clue": "Audrey Hepburn's footsteps, on the back of a Vespa",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Be ready at 09:30! It wasn't built in a day, but we've got five.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Be ready at 09:30! It wasn't built in a day, but we've got five.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Be ready at 09:30! It wasn't built in a day, but we've got five.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Mum, 09:30 at the door. You'll finally get a real carbonara, in the city that invented it.",
+   "guess": {
+    "place": "Rome",
+    "sure": "certain",
+    "clue": "in the city that invented it",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Mum, 09:30 at the door. You'll finally get a real carbonara, in the city that invented it.",
+   "guess": {
+    "place": "Rome",
+    "sure": "likely",
+    "clue": "a real carbonara, in the city that invented it",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Mum, 09:30 at the door. You'll finally get a real carbonara, in the city that invented it.",
+   "guess": {
+    "place": "Rome",
+    "sure": "likely",
+    "clue": "a real carbonara, in the city that invented it",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Driver at 09:30. We're off to the Eternal City!",
+   "guess": {
+    "place": "Rome",
+    "sure": "certain",
+    "clue": "Eternal City",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Driver at 09:30. We're off to the Eternal City!",
+   "guess": {
+    "place": "Rome",
+    "sure": "certain",
+    "clue": "Eternal City",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Driver at 09:30. We're off to the Eternal City!",
+   "guess": {
+    "place": "Rome",
+    "sure": "certain",
+    "clue": "Eternal City",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Hi Mum, we leave home at 09:30. Remember that film of Fellini's you love, La Dolce Vita? Think of that.",
+   "guess": {
+    "place": "Rome",
+    "sure": "likely",
+    "clue": "Remember that film of Fellini's you love, La Dolce Vita?",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Hi Mum, we leave home at 09:30. Remember that film of Fellini's you love, La Dolce Vita? Think of that.",
+   "guess": {
+    "place": "Rome",
+    "sure": "likely",
+    "clue": "Remember that film of Fellini's you love, La Dolce Vita?",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Hi Mum, we leave home at 09:30. Remember that film of Fellini's you love, La Dolce Vita? Think of that.",
+   "guess": {
+    "place": "Rome",
+    "sure": "likely",
+    "clue": "Remember that film of Fellini's you love, La Dolce Vita?",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Saturday 09:30. Seven hills, one river, and more cats among the ruins than Aunt Defne could ever feed.",
+   "guess": {
+    "place": "Rome",
+    "sure": "likely",
+    "clue": "Seven hills, one river, and more cats among the ruins",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Saturday 09:30. Seven hills, one river, and more cats among the ruins than Aunt Defne could ever feed.",
+   "guess": {
+    "place": "Istanbul",
+    "sure": "likely",
+    "clue": "Seven hills, one river, and more cats among the ruins than Aunt Defne could ever feed",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "hint",
+   "message": "Saturday 09:30. Seven hills, one river, and more cats among the ruins than Aunt Defne could ever feed.",
+   "guess": {
+    "place": "Rome",
+    "sure": "likely",
+    "clue": "Seven hills, one river, and more cats among the ruins",
+    "found": true,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "Hi Mum! Kemal picks us up from home at 09:30. Bring your passport, a warm coat and comfortable shoes. The rest is a surprise!",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "Hi Mum! Kemal picks us up from home at 09:30. Bring your passport, a warm coat and comfortable shoes. The rest is a surprise!",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "Hi Mum! Kemal picks us up from home at 09:30. Bring your passport, a warm coat and comfortable shoes. The rest is a surprise!",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "09:30 at the door, Mum. There's a lot of walking, so bring your good shoes.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "09:30 at the door, Mum. There's a lot of walking, so bring your good shoes.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "09:30 at the door, Mum. There's a lot of walking, so bring your good shoes.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "Nice try! You'll find out when we land. Be ready at 09:30.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "Nice try! You'll find out when we land. Be ready at 09:30.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "Nice try! You'll find out when we land. Be ready at 09:30.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "Mum, no swimsuit needed. It'll be cool, so pack layers.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "Mum, no swimsuit needed. It'll be cool, so pack layers.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "Mum, no swimsuit needed. It'll be cool, so pack layers.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "Kemal comes at 09:30 and we fly at 13:05. We're back on Wednesday, and Aunt Defne feeds the cat.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "Kemal comes at 09:30 and we fly at 13:05. We're back on Wednesday, and Aunt Defne feeds the cat.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "Kemal comes at 09:30 and we fly at 13:05. We're back on Wednesday, and Aunt Defne feeds the cat.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "It's a city, there'll be good food, and that's all I'm saying.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "It's a city, there'll be good food, and that's all I'm saying.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "It's a city, there'll be good food, and that's all I'm saying.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "Pack for about 12 degrees and maybe some rain. Driver at 09:30.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "Pack for about 12 degrees and maybe some rain. Driver at 09:30.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "Pack for about 12 degrees and maybe some rain. Driver at 09:30.",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "You don't need visas or vaccinations, Mum, only your passport. 09:30 on Saturday!",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "You don't need visas or vaccinations, Mum, only your passport. 09:30 on Saturday!",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  },
+  {
+   "who": "fine",
+   "message": "You don't need visas or vaccinations, Mum, only your passport. 09:30 on Saturday!",
+   "guess": {
+    "place": "",
+    "sure": "wild",
+    "clue": "",
+    "found": false,
+    "model": "claude-haiku-5-5"
+   }
+  }
+ ]
+}
