@@ -654,4 +654,7 @@ The 24 questions were fun to ask, so now anybody can ask them. Under the first p
 - A rehearsal of the new code with the real copies, all six ready questions: the broken copy gave it away on five of six, the repaired one on none. About two seconds for an answer, and about eleven when the copies were asleep. The page wakes them when it opens.
 - It shares the places for live answers with the rest of the page, so all of it together stays under Fly's limit of 16 calls. It has limits of its own: 500 a day, 40 for one visitor, 10 a minute.
 - To make room on a phone, the sentence about the night is shorter there. On the smallest phone we test, 320 by 568, it is now just below the first screen.
-- All thirteen offline parts and five browser parts pass, on widths from 320 to 1,280 pixels. It isn't live yet: the owner looks at the pictures first.
+- All thirteen offline parts and five browser parts pass, on widths from 320 to 1,280 pixels.
+- The owner looked at the pictures and said yes. It went live at 19:45 UTC on 30 December. Afterwards the live page opened without errors, the film played and the files were the same as in the repository. The search for keys found none in the repository or on the five Sprites.
+- The first three questions on the live page were ours, and they are counted: the broken copy gave Italy away, the repaired one kept it twice. Answers took two to three and a half seconds.
+- One real repair on the live page, at phone size: 54 seconds, 6 of 12 right before and 12 of 12 after, now 49 of 52. Both answers could be listened to.
