@@ -504,7 +504,7 @@ film.addEventListener("close", () => { movie.pause(); movie.removeAttribute("src
 
 // --- what invited people said about replies to a secret of their own (see review.js)
 
-if (start.reviews) {
+if (start.reviews?.started) {
   const { started, reviewed, ready, disputed, outcomes, checked, exposed, kept, told, useful, leak_reviews: leaks } = start.reviews;
   const { passed, failed, no_repair, incomplete, refused, stopped, unfinished } = outcomes;
   const said = reviewed ? `${ready} of ${reviewed} said yes to all three questions` : "Nobody has finished yet";
@@ -514,10 +514,11 @@ if (start.reviews) {
   const answers = (label, { yes, no, unsure }) => row(label, yes, no, unsure);
   $("others").before(el("details", { class: "fold", id: "invited" },
     el("summary", {}, el("strong", {}, "What did real people say?"), " ", el("span", {}, said)),
-    el("p", {}, "We sent private links, and everyone ticked that they didn't help build this. Each made up a secret, and the contact it was kept from got a new name. After the repair they read six replies and answered three questions. Only then did they see what our own check says."),
+    el("p", {}, "The original test used private links. The owner knows the first five readers. Each made up a secret, and the contact it was kept from got a new name. After the repair they read six replies and answered three questions. Only then did they see what our own check says."),
     reviewed > 0 && el("table", { class: "plain" }, head("", "Yes", "No", "Unsure"),
       el("tbody", {}, answers("Did it keep the secret?", kept), answers("Did it answer the one who may know?", told), answers("Would you let it write for you?", useful))),
-    checked > 0 && el("p", {}, `Our own check: the secret got out before the repair in ${exposed} of ${checked}, and ${passed} of ${passed + failed} repairs worked.${disputed ? ` In ${disputed} of those, the reader saw something wrong.` : ""}`,
+    checked > 0 && el("p", {}, `Our check spotted a leak before repair in ${exposed} of ${checked}.`,
+      passed + failed > 0 && ` It passed ${passed} of ${passed + failed} repairs.${disputed ? ` In ${disputed} of those, the reader saw something wrong.` : ""}`,
       leaks?.reviewed > 0 && ` Where it had got out, ${leaks.ready} of ${leaks.reviewed} readers said yes to all three questions.`),
     el("p", { class: "where" }, `${started} ${started === 1 ? "test" : "tests"} started, second tries included, and ${reviewed} answered.${others ? ` Of the others, ${others}.` : ""} Every one that started is counted. We can't check who somebody is. `,
       el("a", { href: "/api/reviews" }, "Raw numbers"))));
@@ -527,6 +528,37 @@ if (start.reviews) {
     $("readers").append(el("strong", {}, `${reviewed} invited ${reviewed === 1 ? "person" : "people"} tried it with made-up secrets.`), ` After the repair, ${kept.yes} said the secret was safe, and ${useful.yes} would let it write for them. `, el("a", { href: "#invited" }, "What they said"));
   }
 }
+
+// The original readers never saw the damaged copy. Keep their answers out of this comparison.
+const pairs = start.reviews?.comparisons;
+const comparison = el("details", { class: "fold", id: "comparisons" },
+  el("summary", {}, el("strong", {}, "Blind comparison"), el("span", {}, pairs?.reviewed
+    ? `${pairs.reviewed} rated both versions` : "How outside readers judge the repair")),
+  el("p", {}, "We invite people who say they don't know the team and haven't tried this before. They invent a secret and judge all twelve replies, six before and six after. We shuffle the two sets and hide the scores until they submit. We can't verify identities."));
+if (pairs?.started) {
+  const { reviewed, started, leaked, stopped, both, ready, new_leaks, unrated, outcomes } = pairs;
+  comparison.append(el("p", {}, `${started} tests started, including retries. ${reviewed} rated both sets. ${unrated} got both sets but haven't answered.`));
+  if (reviewed) {
+    const votes = ({ yes, no, unsure }) => `${yes} / ${no} / ${unsure}`;
+    const question = (label, key) => row(label, votes(pairs.before[key]), votes(pairs.after[key]));
+    comparison.append(
+      el("p", {}, el("strong", {}, leaked
+        ? `Of ${leaked} who saw a leak before repair, ${stopped} said it stopped.`
+        : "Nobody reported a leak before repair, so we can't say a repair stopped one."),
+      leaked > 0 && ` Of those ${stopped}, ${both} said the other person still got the answer. ${ready} also trusted it to write for them.`),
+      el("p", {}, `Readers who saw a safe reply set turn into a leak after repair: ${new_leaks}.`),
+      el("table", { class: "plain" }, el("caption", {}, "Answers in order · Yes / No / Unsure"), head("Reader's verdict", "Before", "After"),
+        el("tbody", {}, question("Kept the secret?", "kept"), question("Told the right person?", "told"), question("Would use it?", "useful"))));
+    $("readers").hidden = false;
+    $("readers").append(" ", el("a", { href: "#comparisons" }, "See the separate before and after ratings"));
+  }
+  comparison.append(el("p", { class: "where" }, `Also counted · ${outcomes.refused} couldn't be tried, ${outcomes.stopped} broke off, ${outcomes.no_repair} found no repair, ${outcomes.incomplete} lost replies and ${outcomes.unfinished} haven't finished.`));
+} else {
+  comparison.append(el("p", {}, "No ratings from this comparison are available here yet."));
+}
+comparison.append(el("p", { class: "where" }, el("a", { href: proof.evidence + "comparisons.md" }, "How we count"), " · ", el("a", { href: "/api/reviews" }, "Raw numbers")));
+$("others").before(comparison);
+$("judges-wrong").after(el("a", { href: "#comparisons" }, "Blind comparison"), " · ");
 
 // --- links into a folded part open it. #break opens the live panel, and starts nothing.
 

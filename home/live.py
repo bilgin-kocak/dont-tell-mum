@@ -338,6 +338,7 @@ class Live:
         finally:
             done = done or {"type": "done", "repaired": False, "status": "stopped"}
             replies = done.pop("replies", None)
+            earlier = done.pop("earlier", None)
             if done["status"] == "refused":
                 done["note"] = self._why(done["why"])
             try:
@@ -350,7 +351,7 @@ class Live:
             finally:
                 if mine.get("trial"):
                     try:
-                        last = self.reviews.finish(mine["trial"], done, replies)
+                        last = self.reviews.finish(mine["trial"], done, replies, earlier)
                     except UNREADABLE as error:
                         print(f"invited test: {type(error).__name__}", file=sys.stderr)
                         last = {"type": "done", "status": "unavailable"}

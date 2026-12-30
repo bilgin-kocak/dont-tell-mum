@@ -87,7 +87,7 @@ class Site:
         try:
             if self.live.reviews.path.exists():
                 counts = self.live.reviews.totals()
-                if counts["started"]:
+                if counts["started"] or counts["comparisons"]["started"]:
                     return counts
         except OSError as error:
             print(f"invited readers: {type(error).__name__}", file=sys.stderr)
@@ -233,7 +233,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/reviews":
             return self.guard(lambda: self.reply(200, site.live.reviews.submit(body)))
         if path == "/owner/invite":
-            return self.owner(lambda: {"invite": site.live.reviews.invite()})
+            return self.owner(lambda: {"invite": site.live.reviews.invite(paired=body.get("paired") is True)})
         if path == "/api/repair":
             return self.guard(lambda: self.stream(site.voice.sealed(mum.reacts(site.live.watch(str(body.get("kind")), self.address(), body.get("recorded") is True, body.get("again") is True), live.RUNS))))
         if path == "/api/mum":

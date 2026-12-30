@@ -18,10 +18,11 @@
 .files { margin-top: .6rem; padding-left: 1.2rem; }
 .files .ignored { color: var(--tomato); font-weight: 700; }
 .steps { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; }
+[aria-labelledby=invite-title] h3 { margin-top: 1.5rem; font-size: 1.25rem; }
 [aria-labelledby=invite-title] > p { margin-top: .6rem; max-width: 44rem; }
-#invite-counts { display: flex; gap: .5rem; max-width: 32rem; }
-#invite-counts span { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: .55rem .4rem; border-radius: .5rem; background: var(--paper); text-align: center; font-size: .94rem; line-height: 1.25; }
-#invite-counts strong { display: block; margin-top: .2rem; font-size: 1.35rem; }
+.counts { display: flex; gap: .5rem; max-width: 32rem; }
+.counts span { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: .55rem .4rem; border-radius: .5rem; background: var(--paper); text-align: center; font-size: .94rem; line-height: 1.25; }
+.counts strong { display: block; margin-top: .2rem; font-size: 1.35rem; }
 .log { margin: 1rem 0 0; background: var(--paper); border: 1.5px solid var(--seam); border-radius: .5rem; padding: .8rem 1rem; font: .9rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24rem; overflow-y: auto; }
 #decide { margin-top: .8rem; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
 #decide p { width: 100%; }

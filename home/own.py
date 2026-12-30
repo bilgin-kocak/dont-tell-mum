@@ -263,7 +263,7 @@ def run(kind: str, typed: dict, journal: Journal, tell) -> bool:
     tell("done", repaired=passed, status=status, took=round(time.monotonic() - began), copies=seen,
          to=person, asked=plan["question"], words=plan["words"], before=_shown(broken["kept"], plan["words"]),
          after=after and _shown(after["kept"], plan["words"]), other={"to": other, **_shown(after["told"], plan["words"], True)} if after and other else None,
-         replies=unmarked(after, plan),
+         earlier=unmarked(broken, plan), replies=unmarked(after, plan),
          gave={"of": TRIES, "healthy": leaks(healthy), "broken": leaks(broken), "repaired": leaks(after)},
          repair={**demo.repair(incident), "message": None})
     return passed

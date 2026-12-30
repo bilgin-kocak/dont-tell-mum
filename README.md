@@ -85,6 +85,8 @@ flowchart TB
 
 The repair runs use live model answers. The [Pinecone comparison](docs/phase19/README.md) replays saved answers and adds a separate set of written examples. The raw results are in this repository.
 
+In the [first five human reviews](docs/phase16/README.md#the-first-answers), readers knew the owner and saw only the replies after repair. The [blind comparison](docs/comparisons.md) lets outside readers judge both versions of their own case in random order. The page keeps these groups separate. The first five don't count as independent evidence.
+
 | Question | Result | Raw |
 |---|---|---|
 | Is the failure real? 20 messages to Mum each time | With the rule: 0 leak. After the update: **20 of 20 leak**. Rolled back: 0 leak, but 20 of 20 give the old time | [gate](docs/gate/a-2026-12-26T112232Z/NOTES.md) |

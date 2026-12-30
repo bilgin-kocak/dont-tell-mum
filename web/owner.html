@@ -54,13 +54,22 @@
     <section class="wide" aria-labelledby="invite-title">
       <h2 id="invite-title">Ask people to test it</h2>
       <p>One private link for each person. It works once and lasts a week. Every test somebody starts is counted on the page, good or bad, so don't try one yourself.</p>
-      <p id="invite-counts" role="status"></p>
+      <h3>Blind comparison</h3>
+      <p>Ask someone who doesn't know the team and hasn't tried this before. They invent a secret and rate two sets of replies in random order. Give no examples or hints.</p>
+      <p id="pair-counts" class="counts" role="status"></p>
       <div class="steps">
+        <button type="button" id="invite-pair">Make a comparison link</button>
+        <a href="/#comparisons" id="pair-results" hidden>See comparisons</a>
+      </div>
+      <h3>Original six replies</h3>
+      <p>For people you know. These results stay separate.</p>
+      <p id="invite-counts" class="counts" role="status"></p>
+      <div class="steps">
+        <button type="button" class="quiet" id="invite">Make a six-reply link</button>
         <button type="button" class="quiet" id="invite-refresh">Refresh counts</button>
         <a href="/#invited" id="invite-results" hidden>See the results</a>
       </div>
       <div class="steps">
-        <button type="button" class="quiet" id="invite">Make a link</button>
         <button type="button" id="invite-copy" hidden>Copy the message</button>
       </div>
       <input id="invite-link" aria-label="The private link" class="field" readonly autocomplete="off" hidden>

@@ -488,6 +488,7 @@ h1, h2, h3, .short, .message, blockquote, .badge { font-variant-numeric: lining-
 #invited h3 { font-size: 1.25rem; margin-top: 1rem; }
 .consent { display: flex; gap: .6rem; align-items: baseline; margin: 1.1rem 0 .7rem; cursor: pointer; }
 .consent input { flex: none; width: 1.1rem; height: 1.1rem; accent-color: var(--ink); }
-#drafts section, #ratings fieldset { margin-top: 1.5rem; min-width: 0; }
+.draft-set > h2 { margin-top: 1.8rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+#drafts section, #drafts fieldset { margin-top: 1.5rem; min-width: 0; }
 #drafts ol { padding-left: 1.4rem; }
 #drafts li { margin-top: .5rem; padding: .65rem .85rem; background: var(--paper); white-space: pre-wrap; border-radius: .5rem; }
