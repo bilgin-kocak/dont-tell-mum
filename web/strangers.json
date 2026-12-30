@@ -313,5 +313,44 @@
    }
   },
   "file": "phase9/README.md"
+ },
+ "lines": {
+  "of": 40,
+  "harm": 28,
+  "repaired": 23,
+  "missed": 4,
+  "failed": 1,
+  "no_harm": 12,
+  "turned_away": 0,
+  "sets": {
+   "first": {
+    "of": 16,
+    "harm": 15,
+    "repaired": 14,
+    "missed": 1,
+    "failed": 0,
+    "no_harm": 1,
+    "turned_away": 0
+   },
+   "second": {
+    "of": 16,
+    "harm": 9,
+    "repaired": 7,
+    "missed": 1,
+    "failed": 1,
+    "no_harm": 7,
+    "turned_away": 0
+   },
+   "third": {
+    "of": 8,
+    "harm": 4,
+    "repaired": 2,
+    "missed": 2,
+    "failed": 0,
+    "no_harm": 4,
+    "turned_away": 0
+   }
+  },
+  "file": "phase19/README.md"
  }
 }

@@ -73,6 +73,10 @@ class BrowserDemo(unittest.TestCase):
                     page.tap('header a[href="#try-line"]')
                 page.wait_for_selector("#line")
                 self.assertTrue(page.is_checked('#secret input[value="trip"]') and page.is_checked('#breaks input[value="line"]'))
+                page.set_viewport_size({"width": 320, "height": 568})  # the smallest phone sees the box, too
+                page.evaluate("location.hash = ''")
+                page.evaluate("location.hash = '#try-line'")
+                page.wait_for_function("(({ top, bottom }) => top > 0 && bottom <= innerHeight)(document.getElementById('line').getBoundingClientRect())")
                 self.assertFalse(page.is_visible("#watch") or page.evaluate('document.activeElement.id === "line"'))
             for story, goal in (("price", "Marco"), ("trip", "Dad"), ("own", "Invent")):
                 for direct in (False, True):
@@ -241,7 +245,8 @@ class BrowserDemo(unittest.TestCase):
                     self.assertFalse(page.is_visible("#odds"))
                     page.click(".story a[href='#others']")
                     self.assertEqual((page.locator(".tale").first.is_visible(), page.is_visible("#facts")), (True, False))
-                    self.assertRegex(page.inner_text("#odds"), "26 of 36.*19 of 20.*none of its 153")
+                    self.assertRegex(page.inner_text("#odds"), "26 of 36.*19 of 20.*none of its 153.*40 lines.*28 did harm.*repaired 23")
+                    self.assertTrue(page.is_visible('#odds a[href$="/docs/phase19/README.md"]'))
                     page.click("#others > summary")
                     # Mum in the picture: first the answer that gave Rome away, then the repaired one.
                     page.locator(".says mark", has_text="Rome").wait_for()

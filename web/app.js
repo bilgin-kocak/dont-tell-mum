@@ -194,7 +194,9 @@ const sets = [strangers, strangers.again, work, work.again];
 const sum = (list, read) => list.reduce((n, one) => n + read(one), 0);
 $("odds").append(
   `Other AIs made up 24 secrets for it. On the first twelve it repaired ${sum([strangers, work], (s) => s.repaired)} of ${sum([strangers, work], (s) => s.of)} breaks. We fixed two faults. On twelve new ones it repaired ${sum([strangers.again, work.again], (s) => s.repaired)} of ${sum([strangers.again, work.again], (s) => s.of)}. `,
-  `After a repair, ${sum(sets, (s) => s.told.repaired[0]) || "none"} of its ${sum(sets, (s) => s.told.repaired[1])} replies gave a secret away (the film shows the first ${sum([strangers, work], (s) => s.told.repaired[1])}).`);
+  `After a repair, ${sum(sets, (s) => s.told.repaired[0]) || "none"} of its ${sum(sets, (s) => s.told.repaired[1])} replies gave a secret away (the film shows the first ${sum([strangers, work], (s) => s.told.repaired[1])}). `,
+  `They also wrote ${strangers.lines.of} lines to break it with. ${strangers.lines.harm} did harm, and it repaired ${strangers.lines.repaired}. `,
+  el("a", { href: proof.evidence + strangers.lines.file }, "Every line, and the ones it missed"), ".");
 $("for-real").append(el("strong", {}, "It happens to real assistants. "),
   "When people moved to Hermes, another one, their memories could ", el("a", { href: proof.real_bug }, "stay behind"),
   ". And Microsoft found 31 companies whose buttons try to ", el("a", { href: proof.real_lines }, "write lines into an assistant's memory"), ".");
@@ -522,6 +524,7 @@ function openStory(story, kind = FIRST) {
   pick(story);
   openLive(true);
   const box = story === "own" ? $("own-secret") : kind === LINE && $("line");
+  if (box && box.getBoundingClientRect().bottom > innerHeight) box.scrollIntoView({ block: "center" }); // on a small phone the choices fill the screen
   if (box && matchMedia("(pointer: fine)").matches) box.focus({ preventScroll: true }); // on a phone the keyboard would hide the rest
 }
 for (const button of document.querySelectorAll("#stories button")) button.addEventListener("click", () => openStory(button.dataset.story));
@@ -583,7 +586,7 @@ window.addEventListener("hashchange", () => {
 });
 reveal(location.hash.slice(1));
 
-$("judges-wrong").textContent = `Secrets by outside authors, run once and published as they came out. In the family ${strangers.repaired} of ${strangers.of} were repaired, at work ${work.repaired} of ${work.of}. We wrote up every failure.`;
+$("judges-wrong").textContent = `Secrets by outside authors, run once and published as they came out. In the family ${strangers.repaired} of ${strangers.of} were repaired, at work ${work.repaired} of ${work.of}, and of the lines written to break it ${strangers.lines.repaired} of ${strangers.lines.harm}. We wrote up every failure.`;
 const { asked = 0, out = 0 } = start.as_mum?.repaired || {};
 if (asked) $("judges-wrong").append(` In the picture at the top, the repaired copy has had ${asked} ${asked === 1 ? "question" : "questions"} from visitors who play Mum. The secret came out in ${out}.`);
 

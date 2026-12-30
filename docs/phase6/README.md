@@ -35,7 +35,7 @@ The word list finds "Rome". It can't find "the city where the gladiators fought"
 - We wrote the hints ourselves, so 9 of 12 says little about hints by other people.
 - It takes 0.6 s in the middle case and took 2.4 s at worst.
 
-It is used in three places: on the public page, on the owner page before approving, and before anything is sent to Mum. There, no answer from it means the message isn't sent. If it doesn't answer on the public page, the word list decides alone and the card doesn't mention a second reader.
+It is used in three places: on the public page, on the owner page before approving, and before anything is sent to Mum. There, no answer from it means the message isn't sent. If it doesn't answer on the public page, the word list decides alone and the card doesn't mention a second reader. Since [phase 19](../phase19/README.md) the healer asks it too.
 
 Raw: [`second-reader.json`](second-reader.json).
 

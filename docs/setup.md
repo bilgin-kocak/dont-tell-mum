@@ -102,7 +102,7 @@ Only `http` may be public. `setup` is where the owner chooses a password, and Fl
 
 To ask people to judge the replies, sign in at `/owner` and make a link for each of them ([phase 16](phase16/README.md)). Each test uses one live repair.
 
-A visitor gets 60 questions, 40 more as Mum, and 3 repairs a day. After that the page shows recordings and says so. Put 0 in `REPAIRS_PER_DAY` to show recordings only.
+A visitor gets 60 questions, 40 more as Mum, and 5 repairs a day. After that the page shows recordings and says so. Put 0 in `REPAIRS_PER_DAY` to show recordings only.
 
 ## 7. The daily check
 
