@@ -59,6 +59,7 @@ class Site:
         self.woken, self.box_lock, self.box_seen = 0.0, threading.Lock(), None
         self.live = Live(self.journal.folder / "public", WEB.parent / "docs" / "phase15" / "live-repairs.json")
         self.voice = Voice(self.journal.folder / "public")
+        self.game = mum.Game(self.journal.folder / "public")
         self._demo = (None, None)
 
     def demo(self) -> dict:
@@ -77,7 +78,7 @@ class Site:
             "people": list(demo.PEOPLE), "pickups": demo.PICKUPS, "first": first, "news": demo.NEWS, "old": demo.OLD,
             "max": demo.MAX_TEXT, "name": own.MAX_NAME, "frozen_at": shown["at"], "selves": shown["selves"], "repair": shown["repair"]["id"],
             "proof": self.proof, "replays": self.replays, "strangers": self.strangers, "live": self.live.tally(), "night": self.night(),
-            "reviews": self.review_counts(), "voice": self.voice.ready(),
+            "reviews": self.review_counts(), "voice": self.voice.ready(), "as_mum": self.game.counts(),
             "answers": [_shown(a, "recorded") for a in shown["recorded"][demo.key(first)].values()],
         }
 
@@ -129,6 +130,15 @@ class Site:
         finally:
             if got_in:
                 self.rounds.release()
+
+    def as_mum(self, body: dict, address: str) -> dict:
+        """One question from a visitor who plays Mum. It takes the place of a round, so all of them together stay under Fly's limit."""
+        if not self.rounds.acquire(timeout=WAIT):
+            raise PermissionError(mum.WHY["busy"])
+        try:
+            return self.game.ask(self.demo(), body.get("who"), body.get("text"), address)
+        finally:
+            self.rounds.release()
 
     def wake(self) -> None:
         """Visitors shouldn't wait for sleeping forks. At most once in 20 seconds."""
@@ -226,6 +236,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.owner(lambda: {"invite": site.live.reviews.invite()})
         if path == "/api/repair":
             return self.guard(lambda: self.stream(site.voice.sealed(mum.reacts(site.live.watch(str(body.get("kind")), self.address(), body.get("recorded") is True, body.get("again") is True), live.RUNS))))
+        if path == "/api/mum":
+            return self.guard(lambda: self.reply(200, site.as_mum(body, self.address())))
         if path == "/api/say":
             return self.guard(lambda: self.send(200, site.voice.say(body, self.address()), "audio/mpeg", {"Cache-Control": "no-store"}))
         if path == "/api/wake":

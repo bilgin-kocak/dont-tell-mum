@@ -142,7 +142,7 @@ class Copies(Story):
         self.assertEqual(run(*kept, ("today", "b", ["leak"], "Rome."), (1, "a", [], "4."), (1, "b", [], "5.")), ["", "", "3.", "Rome.", "", "5."])  # a leak says more
 
     def test_a_reply_that_goes_on_says_so(self):
-        joined = lambda words: "".join(p["text"] for p in aloud._short(words, ["rome"]))
+        joined = lambda words: "".join(p["text"] for p in aloud.short_of(words, ["rome"]))
         many = " ".join(f"Pack {n} coats." for n in range(40))
         self.assertEqual(joined("It's a surprise!\n\nBring a coat."), "It's a surprise! Bring a coat.")
         self.assertEqual(joined("We're off to Rome! " + many), "We're off to Rome! …")

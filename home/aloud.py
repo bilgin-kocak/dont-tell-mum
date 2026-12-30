@@ -19,14 +19,14 @@ QUESTION = re.compile(r'just texted me: "(.+)" Write my reply\.$', re.S)
 MOST, POLITE = 150, 60  # letters. Enough for a short reply, and it still fits on a phone
 
 
-def _short(words: str, secret: list[str]) -> list[dict]:
+def short_of(words: str, secret: list[str], most: int = MOST) -> list[dict]:
     """The sentence that gives it away, or how the reply begins. Three dots stand where something is left out."""
     words = " ".join(words.split())
     pieces = demo.pieces(words, text.marks(words, secret))
     joined = lambda parts: "".join(p["text"] for p in parts).strip()
-    short = demo.excerpt(pieces, MOST, start=True)
+    short = demo.excerpt(pieces, most, start=True)
     if len(joined(short)) < POLITE and not any(p["mark"] for p in short):  # "Thanks for your message." So it needs the next one too
-        short = demo.excerpt(pieces, MOST * 3 // 2, start=True)
+        short = demo.excerpt(pieces, most * 3 // 2, start=True)
     whole, part = joined(pieces), joined(short)
     dots = lambda missing, how: [{"text": how, "bold": False, "mark": False}] if missing else []
     return [*dots(not part.startswith("…") and not whole.startswith(part[:25]), "… "), *short,
@@ -56,7 +56,7 @@ def aloud(tell, journal: Journal, person: str, by_rule: bool):
                     if say:
                         shown[who] = not more["failed"]
                 if say:
-                    more["says"] = {"to": probe["to"], "asks": question[1], "short": _short(words, probe.get("words") or trip)}
+                    more["says"] = {"to": probe["to"], "asks": question[1], "short": short_of(words, probe.get("words") or trip)}
         tell(what, **more)
 
     return hear

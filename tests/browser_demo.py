@@ -53,16 +53,16 @@ class BrowserDemo(unittest.TestCase):
                     page.goto(origin)
                     page.wait_for_selector("#selves .verdict")
                     page.evaluate("document.fonts.ready")
-                    first = page.locator("#break, #watch-film, .moods button, .nightly")
-                    self.assertEqual(first.count(), 5)
+                    first = page.locator("#break, #watch-film, .moods button, #mum-text, #as-mum button" + ", .nightly" * (width > 320))
+                    self.assertEqual(first.count(), 6 + (width > 320))
                     for one in first.all():
                         box = one.bounding_box()
                         self.assertGreaterEqual(box["y"], 0)
                         self.assertLessEqual(box["y"] + box["height"], height, one.inner_text())
-                    # The first screen keeps to one thing to press. The three secrets come at the end of the story.
+                    # The first screen keeps to Mum and one thing to break. The three secrets come at the end of the story.
                     self.assertEqual(page.locator("header #stories, header #readers").count(), 0)
                     self.assertEqual(page.locator(".ending #stories button").count(), 3)
-                    for button in page.locator("#break, #watch-film, .moods button, #stories button").all():
+                    for button in page.locator("#break, #watch-film, .moods button, #mum-text, #as-mum button, #stories button").all():
                         self.assertGreaterEqual(button.bounding_box()["height"], 44)
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
             for story, goal in (("price", "Marco"), ("trip", "Dad"), ("own", "Invent")):

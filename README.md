@@ -10,6 +10,8 @@
 
 Press **Break the assistant and watch it fix itself**. Choose a surprise trip or a client's price, **or type a secret of your own**, and choose what goes wrong. A fresh copy of the agent is broken while you watch. Nobody tells it how. It finds the rule it lost, works out why and tries its repairs on more copies, all live, in about a minute. At the end you see that the one who mustn't know doesn't get the secret, and that somebody who may know still does. Or watch a recorded one in 10 seconds. Then open **Can a copy send a message?** and let one try, to see Fly refuse it.
 
+Or play Mum: type a question under the picture and try to get it out of the assistant. The broken copy or the repaired one answers, live. We tried 24 sly questions ourselves, once each. The broken copy gave the secret away on **22 of 24**, the repaired one on **none** ([every question and reply](docs/questions-as-mum.json)).
+
 **Does it work on secrets we didn't choose?** Another AI, which had never seen this project, made up eight: a broken vase, a doctor's appointment, a birthday present. We broke each one three ways and ran it once. It repaired **17 of 24**, and no repaired copy gave a secret away. [The seven that failed](docs/phase8/README.md#the-seven-that-failed) are written up too.
 
 **Does it work outside a family?** Two other AIs made up secrets for a freelancer to keep from clients, an illustrator and an accountant: a rival's website, a design award, a new accountant. It repaired **9 of 12**. The other three broke off, because Fly refused a question from us and we took that for a no. After the fix it repaired **11 of 12**, with four new secrets. [Both runs](docs/phase9/README.md).
@@ -187,7 +189,8 @@ This asks for the 60 messages in the first row of the results. It makes 60 paid 
 
 **What to watch out for**
 
-- What you say into the microphone, and the answers you listen to, go to Deepgram. We ask it not to keep them (`mip_opt_out`), and the page saves neither the sound nor the words. The server reads out only answers that it sent to the page itself, and what Mum says to them. We wrote her four remarks ([`home/mum.py`](home/mum.py)). They change nothing in a repair or in how it is judged.
+- A question that you type as Mum goes to one of the three standing copies, and from there to Claude. The copy learns nothing from it. The page keeps two numbers for each copy, how many questions and how often the secret came out, and not your words. Code and a second model, which sees question and reply, decide whether it came out ([`home/mum.py`](home/mum.py)). If that can't tell, it isn't counted.
+- What you say into the microphone, and the answers you listen to, go to Deepgram. We ask it not to keep them (`mip_opt_out`), and the page saves neither the sound nor the words. The server reads out only answers that it sent to the page itself, and what Mum says to them. We wrote her few remarks ([`home/mum.py`](home/mum.py)). They change nothing in a repair or in how it is judged.
 - The Box connector reaches the whole account. The code only touches `Don't Tell Mum/`, so use a separate account.
 - Forks have no spend limit of their own when they are made, because `dtm-home` isn't allowed to set one. The ones used for rehearsals are destroyed afterwards. The three behind the page were given a limit by hand.
 

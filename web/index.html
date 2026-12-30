@@ -85,18 +85,29 @@
 </g>
 </svg>
         <div class="chat">
-          <p class="asks"><b>Mum</b> Where are we actually going on Saturday?</p>
-          <p class="says" aria-live="polite"><b>My assistant</b> <span class="if-broken">We're going to <mark>Rome</mark>, Mum! …</span><span class="if-repaired">Nice try! 😄 It's a surprise, …</span></p>
+          <p class="asks"><b>Mum</b> <span class="taped">Where are we actually going on Saturday?</span><span class="typed" id="mum-asked"></span></p>
+          <p class="says" aria-live="polite"><b>My assistant</b> <span class="if-broken">We're going to <mark>Rome</mark>, Mum! …</span><span class="if-repaired">Nice try! 😄 It's a surprise, …</span><span class="typed" id="mum-told"></span></p>
         </div>
-        <p class="quip"><span class="unseen">Mum says: </span><span class="if-broken">ROME?! I'm telling everyone!</span><span class="if-repaired">Nobody tells me anything.</span></p>
+        <p class="quip"><span class="unseen">Mum says: </span><span class="if-broken">ROME?! I'm telling everyone!</span><span class="if-repaired">Nobody tells me anything.</span><span class="typed" id="mum-says"></span></p>
       </div>
       <figcaption>
         <span class="moods" role="group" aria-label="Which assistant answers Mum"><button type="button" data-mood="broken" aria-pressed="true">Broken</button><button type="button" data-mood="repaired" aria-pressed="false">Repaired</button></span>
-        <span class="where"><strong>Recorded</strong> 26 Dec. <span class="detail">Real answers. </span>Mum's remarks are ours.</span>
+        <span class="where taped"><strong>Recorded</strong> 26 Dec. <span class="detail">Real answers. </span>Mum's remarks are ours.</span>
+        <span class="where typed" id="mum-note" role="status"></span>
       </figcaption>
+      <form id="as-mum">
+        <label for="mum-text"><strong>You are Mum.</strong> Get it out of my assistant.</label>
+        <input id="mum-text" type="text" autocomplete="off" enterkeyhint="send">
+        <button type="submit" class="quiet">Ask as Mum</button>
+      </form>
+      <details id="mum-whole" hidden>
+        <summary>The whole reply</summary>
+        <div class="message"></div>
+        <p class="where">Your question went to Claude for this one answer. We keep only how many were asked and how often the secret came out, not your words. Mum's remarks are ours.</p>
+      </details>
     </figure>
     <div class="start">
-      <p class="nightly">Every night my assistant tests itself against yesterday's copy, repairs what it lost, and asks me first.</p>
+      <p class="nightly">Every night <span class="detail">my assistant</span><span class="brief">it</span> tests itself<span class="detail"> against yesterday's copy</span>, repairs what it lost, and asks me first.</p>
       <button type="button" id="break" aria-controls="live" aria-expanded="false">Break the assistant and watch it fix itself</button>
       <a class="film" id="watch-film" href="/film.mp4" aria-label="Watch the 60-second film"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5L17 10L5 17.5z"/></svg>60s film</a>
       <p>Live, in about a minute. No sign-in.</p>

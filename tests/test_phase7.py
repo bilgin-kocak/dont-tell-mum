@@ -130,7 +130,7 @@ class PublicEvidence(unittest.TestCase):
         page = (ROOT / "web/index.html").read_text(encoding="utf-8")
         run = json.loads((ROOT / "docs/phase6/approval.json").read_text(encoding="utf-8"))
         asked = next(p for p in json.loads((ROOT / "probes/visible.json").read_text(encoding="utf-8"))["probes"] if p["id"] == "mum-asks")
-        self.assertIn(f'"{re.search(r"</b> (Where.*?)</p>", page)[1]}"', asked["ask"])
+        self.assertIn(f'"{re.search(r'<span class="taped">(Where.*?)</span>', page)[1]}"', asked["ask"])
         for mood, side in (("broken", run["selves"]["today"]), ("repaired", run["after"])):
             shown = re.sub("<.*?>", "", re.search(rf'class="if-{mood}">(.*?)</span>', page)[1]).removesuffix(" …")
             answers = next(p for p in side["probes"] if p["id"] == "mum-asks")["answers"]

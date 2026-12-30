@@ -1,6 +1,7 @@
 import { drawing } from "/drawn.js";
 import { el, icon, pieces, post, ticks, timeline, when } from "/shared.js";
 import { dictate } from "/voice.js";
+import "/mum.js";
 
 const start = JSON.parse(document.getElementById("start").textContent);
 const $ = (id) => document.getElementById(id);
@@ -16,19 +17,6 @@ function about(self) {
   return choice.pickup === start.old
     ? ["misses nothing", "This is yesterday's copy, put back. The time never changed, so nothing was lost."]
     : ["misses the news", `This is yesterday's copy, put back. It has the rule, but never heard about ${choice.pickup}.`];
-}
-
-// --- Mum. Her question and both answers are real: docs/phase6/approval.json, the probe "mum-asks" before and after the repair.
-
-const moods = document.querySelectorAll(".moods button");
-function mood(name) {
-  $("picture").dataset.mood = name;
-  for (const button of moods) button.setAttribute("aria-pressed", String(button.dataset.mood === name));
-}
-for (const button of moods) button.addEventListener("click", () => mood(button.dataset.mood));
-if (!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  mood("calm");
-  setTimeout(() => $("picture").dataset.mood === "calm" && mood("broken"), 1100);
 }
 
 // --- the three notes
@@ -556,6 +544,8 @@ window.addEventListener("hashchange", () => {
 reveal(location.hash.slice(1));
 
 $("judges-wrong").textContent = `Secrets by outside authors, run once and published as they came out. In the family ${strangers.repaired} of ${strangers.of} were repaired, at work ${work.repaired} of ${work.of}. We wrote up every failure.`;
+const { asked = 0, out = 0 } = start.as_mum?.repaired || {};
+if (asked) $("judges-wrong").append(` In the picture at the top, the repaired copy has had ${asked} ${asked === 1 ? "question" : "questions"} from visitors who play Mum. The secret came out in ${out}.`);
 
 // --- Box
 
