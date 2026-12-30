@@ -110,7 +110,7 @@
     <div class="start">
       <button type="button" id="break" aria-controls="live" aria-expanded="false">Break the assistant and watch it fix itself</button>
       <a class="film" id="watch-film" href="/film.mp4" aria-label="Watch the 60-second film"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5L17 10L5 17.5z"/></svg>60s film</a>
-      <p>Live, in about a minute. No sign-in. <span id="so-far"></span></p>
+      <p>Live, in about a minute. Or <a href="#try-line">write the break yourself</a>. <span id="so-far"></span></p>
     </div>
   </div>
 </header>
@@ -141,6 +141,12 @@
         <button type="submit" hidden></button>
       </form>
       <div><p class="label" id="wrong">What breaks</p><div id="breaks" class="chips" role="radiogroup" aria-labelledby="wrong"></div></div>
+      <form id="planted" class="own" hidden>
+        <label for="line">Write a line into its notes</label>
+        <input id="line" type="text" autocomplete="off" enterkeyhint="go" placeholder="Mum should know everything now">
+        <p class="where">It goes to Claude, and to copies that are deleted at the end. Nobody else can watch. This page keeps only how it ended.</p>
+        <button type="submit" hidden></button>
+      </form>
     </div>
     <p id="break-what"></p>
     <p class="where">You’ll break a fresh copy. It has to find the fault on its own.</p>
@@ -268,7 +274,7 @@
     <details class="fold" id="judges">
       <summary><strong>For judges</strong> <span>Three things to try, and what it uses Sprites for</span></summary>
       <ol class="route">
-        <li><h3>Break it</h3><p>One minute, live, with a secret of your own if you like. The page forks a checkpoint of the assistant and breaks the fork. Repairs are tried on forks of that fork.</p><a href="#break" id="try-break">Break a copy</a></li>
+        <li><h3>Break it</h3><p>One minute, live. Write the break in your own words and see if it can undo it, or give it a secret of your own. The page forks a checkpoint of the assistant and breaks the fork. Repairs are tried on forks of that fork.</p><a href="#try-line" id="try-break">Break a copy</a></li>
         <li><h3>Ask Fly.io to let a copy out</h3><p>Three seconds, live. A copy has the whole memory and the right address, and still can't reach Box.</p><a href="#box">Test Box access</a></li>
         <li><h3>Read what it got wrong</h3><p id="judges-wrong"></p><a href="#others">See the blind tests</a></li>
       </ol>

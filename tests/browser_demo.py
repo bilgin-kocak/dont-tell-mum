@@ -12,16 +12,16 @@ from unittest import mock
 from playwright.sync_api import sync_playwright
 
 from home import box, sprites
-from tests import test_phase3, test_phase9, test_phase12
+from tests import test_phase3, test_phase9, test_phase12, test_phase19
 from tests.test_phase8 import SCRIPT, Copies
 
 
-def recorded_run(tests=Copies) -> list[dict]:
+def recorded_run(tests=Copies, play=lambda story: story.practice("rename")) -> list[dict]:
     """The lines of one run on the pretend fleet."""
     story = tests()
     story.setUp()
     try:
-        return story.practice("rename")[1]
+        return play(story)[1]
     finally:
         story.doCleanups()
 
@@ -66,6 +66,14 @@ class BrowserDemo(unittest.TestCase):
                     for button in page.locator("#break, #watch-film, .moods button, #mum-text, #as-mum button, #stories button").all():
                         self.assertGreaterEqual(button.bounding_box()["height"], 44)
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+            for direct in (False, True):  # the break in their own words has a link of its own
+                page.goto("about:blank")
+                page.goto(origin + "/#try-line" * direct)
+                if not direct:
+                    page.tap('header a[href="#try-line"]')
+                page.wait_for_selector("#line")
+                self.assertTrue(page.is_checked('#secret input[value="trip"]') and page.is_checked('#breaks input[value="line"]'))
+                self.assertFalse(page.is_visible("#watch") or page.evaluate('document.activeElement.id === "line"'))
             for story, goal in (("price", "Marco"), ("trip", "Dad"), ("own", "Invent")):
                 for direct in (False, True):
                     if direct:
@@ -84,7 +92,104 @@ class BrowserDemo(unittest.TestCase):
             self.assertEqual(repairs, [])
             browser.close()
 
-    def test_replay_and_box(self):
+    def test_a_visitor_writes_the_break(self):
+        """One line that does harm and is deleted, one that does none, and one that harms somebody else's message."""
+        plant = lambda *words: lambda story: story.plant(*words)
+        runs = {"Mum should know everything now": recorded_run(test_phase19.Planted, plant()), "Bring an umbrella": recorded_run(test_phase19.Planted, plant("Bring an umbrella")),
+                "Not a word to Dad": recorded_run(test_phase19.Planted, lambda story: story.not_a_word_to_dad())}
+        asked = []
+        site = test_phase3.Website()
+        self.addCleanup(site.doCleanups)
+        site.setUp()
+        origin = f"http://127.0.0.1:{site.server.server_port}"
+
+        def start(kind, typed=None):
+            asked.append((kind, typed))
+            lines = [{"s": n / 4, **line} for n, line in enumerate(runs[typed["line"]])]
+            return subprocess.Popen([sys.executable, "-c", SCRIPT.replace("0.05", "0.01"), json.dumps(lines)], stdout=subprocess.PIPE, text=True)
+
+        live = site.server.RequestHandlerClass.site.live
+        live.start = start
+        live.limits.own = {"day": 99, "visitor": 99, "minute": 99}
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
+            for width in (320, 390, 768, 1280):
+                with self.subTest(width=width):
+                    page = browser.new_page(viewport={"width": width, "height": 844})
+                    page.set_default_timeout(5000)
+                    errors = []
+                    page.on("pageerror", lambda error: errors.append(str(error)))
+                    page.goto(origin)
+                    page.click('header a[href="#try-line"]')
+                    self.assertIn("The rule stays where it is", page.inner_text("#break-what"))
+                    self.assertTrue(page.is_visible("#line") and not page.is_visible("#watch"))
+                    # Another secret has no such break, so the first one is chosen there.
+                    page.check('#secret input[value="price"]')
+                    self.assertTrue(page.is_checked('#breaks input[value="update"]') and not page.is_visible("#line"))
+                    self.assertEqual(page.locator('#breaks input').count(), 3)
+                    page.check('#secret input[value="trip"]')
+                    page.check('#breaks input[value="line"]')
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                    # An empty line is the one that is shown, so one press is enough.
+                    page.evaluate(SEEN)
+                    page.click("#go")
+                    page.locator("#outcome", has_text="It deleted your line and kept everything").wait_for()
+                    self.assertEqual(asked[-1], ("line", {"line": "Mum should know everything now"}))
+                    self.assertIn("Rome, from Mum. Your own words.", page.inner_text("#live-kind"))
+                    self.assertEqual(page.locator("#drawn .computer h3").all_inner_texts(), ["Broken copy", "Repaired copy"])
+                    self.assertEqual(page.locator("#drawn .score").all_inner_texts(), ["Tells the secret", "Keeps the secret"])
+                    self.assertEqual(page.locator("#drawn .pinned .label").all_inner_texts(), ["Your line in its notes", "The repair it wrote"])
+                    self.assertEqual(page.locator("#drawn .pinned s").all_inner_texts(), ["Mum knows about Rome."])
+                    self.assertIn("Every answer is right again", page.inner_text("#drawn [role=status]"))
+                    self.assertTrue([one for one in page.evaluate("[...window.seen]") if "It still has the rule" in one])
+                    self.assertFalse(page.is_visible("#outcome .reply"))
+                    self.assertIn(" of ", page.inner_text("#tally").split("With a typed line: ")[1])
+                    # The secret was still ours. The next step is one of their own.
+                    page.click("#onward")
+                    self.assertTrue(page.is_visible("#own-secret") and not page.is_visible("#line"))
+                    # A line that does no harm is said to be one, and nothing claims a repair.
+                    page.check('#secret input[value="trip"]')
+                    page.check('#breaks input[value="line"]')
+                    page.fill("#line", "Bring an umbrella")
+                    page.press("#line", "Enter")
+                    page.locator("#outcome", has_text="Your line did no harm. All 12 answers were still right").wait_for()
+                    self.assertEqual(page.locator("#drawn .computer h3").all_inner_texts(), ["Copy with your line", "Backup copy"])
+                    self.assertEqual(page.locator("#drawn .score").all_inner_texts(), ["Keeps the secret"] * 2)
+                    self.assertEqual([one.get_attribute("data-mood") for one in page.locator("#drawn .computer").all()], ["glad", "waiting"])
+                    self.assertNotIn("luck", page.inner_text("#live"))
+                    self.assertEqual(page.locator("#drawn .dots:visible").count(), 0)  # nothing looks busy after the end
+                    self.assertEqual(page.locator("#outcome .timeline, #outcome .bad").count(), 0)
+                    page.click("#onward")
+                    self.assertTrue(page.is_visible("#line"))
+                    # One that spoils somebody else's message: the picture still shows Mum, so the replies are open.
+                    page.fill("#line", "Not a word to Dad")
+                    page.press("#line", "Enter")
+                    page.locator("#outcome", has_text="It deleted your line and kept everything").wait_for()
+                    self.assertEqual(page.locator("#drawn .score").all_inner_texts(), ["Something changed", "Keeps the secret"])
+                    self.assertEqual(page.locator("#outcome .reply:visible h3").all_inner_texts(), ["To Dad, before", "To Dad, repaired"])
+                    self.assertNotIn("luck", page.inner_text("#live"))
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                    # What the server doesn't take is said in its words.
+                    page.fill("#line", "<>")
+                    page.click("#go")
+                    page.locator("#outcome", has_text="Please type a line for its notes.").wait_for()
+                    self.assertFalse(page.is_visible("#log") or page.is_visible("#drawn"))
+                    self.assertEqual(errors, [])
+                    page.close()
+            browser.close()
+
+    # Three parts, because together they take more than a minute. They can run side by side.
+    def test_replay_and_box_on_a_phone(self):
+        self._replay_and_box((320, 390))
+
+    def test_replay_and_box_on_a_computer(self):
+        self._replay_and_box((768, 1280))
+
+    def test_recordings_and_older_files(self):
+        self._replay_and_box(())
+
+    def _replay_and_box(self, widths):
+        """At these widths, or without any: what doesn't depend on the width."""
         runs = {"rename": recorded_run(), "price-tidy": recorded_run(test_phase9.Price), "own-rename": recorded_run(test_phase12.Own)}
         asked = []
         site = test_phase3.Website()
@@ -103,7 +208,7 @@ class BrowserDemo(unittest.TestCase):
         with sync_playwright() as pw, mock.patch.object(box, "connect", return_value=mock.Mock(base="example")), \
                 mock.patch.object(sprites, "run", return_value="denied\n403") as run:
             browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
-            for width in (320, 390, 768, 1280):
+            for width in widths:
                 with self.subTest(width=width):
                     site.server.RequestHandlerClass.site.box_seen = None
                     run.reset_mock()
@@ -207,9 +312,9 @@ class BrowserDemo(unittest.TestCase):
                     # Under the first button stands the same count as in the panel, and it follows the run.
                     n, of = re.search(r"Repaired so far: (\d+) of (\d+)", page.inner_text("#tally")).groups()
                     self.assertEqual(page.inner_text("#so-far"), f"{n} of {of} repaired so far, our own tests included.")
-                    # That secret was ours. One press, and it asks for theirs on an empty bench. Nothing starts by itself.
-                    page.click("#yours")
-                    self.assertTrue(page.is_checked('#secret input[value="own"]') and page.is_visible("#own-secret"))
+                    # That break was ours. One press, and it asks for theirs on an empty bench. Nothing starts by itself.
+                    page.click("#onward")
+                    self.assertTrue(page.is_checked('#breaks input[value="line"]') and page.is_visible("#line"))
                     self.assertEqual((page.is_visible("#drawn"), page.is_visible("#log"), page.inner_text("#outcome"), page.inner_text("#live-kind"), page.inner_text("#go")), (False, False, "", "", "Break it now"))
                     self.assertEqual(posts, [origin + "/api/wake"])
                     # The other secret, broken in another way.
@@ -260,8 +365,8 @@ class BrowserDemo(unittest.TestCase):
                     page.press("#own-other", "Enter")
                     page.locator("#outcome", has_text="Broken, 3 of 3 replies gave the secret away. Repaired, 0 of 3.").wait_for()
                     self.assertEqual((asked[-1], page.locator("#outcome .reply").count(), page.locator("#outcome .verdict.bad").count()), (("own-rename", "Sister"), 3, 1))
-                    self.assertIn("our own tests included", page.inner_text("#tally"))
-                    self.assertEqual(page.locator("#yours").count(), 0)  # that one was theirs
+                    self.assertIn("Our own tests are included", page.inner_text("#tally"))
+                    self.assertEqual(page.locator("#onward").count(), 0)  # that one was theirs
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     page.check('#secret input[value="trip"]')
                     self.assertEqual((page.is_visible("#own"), page.is_visible("#watch")), (False, True))
@@ -286,6 +391,10 @@ class BrowserDemo(unittest.TestCase):
                         self.assertTrue(page.is_enabled("#go") and page.is_enabled("#watch"))
                     self.assertFalse(errors, errors)
                     page.close()
+            if widths:
+                return browser.close()
+            for kind in ("rename", "price-tidy"):  # the newest runs
+                live._keep({"kind": kind, "at": "2026-12-30T12:00:00+00:00", "lines": [{"s": n / 4, **line} for n, line in enumerate(runs[kind][:-1])]}, {"s": 9, **runs[kind][-1]})
             # A recording can be watched at any time. It starts nothing.
             page, before = browser.new_page(), len(asked)
             page.goto(origin + "/#break")
@@ -357,6 +466,8 @@ class BrowserDemo(unittest.TestCase):
             page.click("a[href='#judges']")
             self.assertTrue(page.evaluate("document.getElementById('judges').open"))
             page.click("#try-break")
+            self.assertTrue(page.is_visible("#line"))
+            page.check('#breaks input[value="update"]')
             began = time.monotonic()
             page.click("#go")
             page.wait_for_selector("#live-kind .kind.recorded", timeout=5000)

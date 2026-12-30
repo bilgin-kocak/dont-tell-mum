@@ -227,9 +227,9 @@ class Handler(BaseHTTPRequestHandler):
         site, path = self.site, self.path
         if path == "/api/ask":
             return self.guard(lambda: self.stream(site.ask(demo.clean(body), body.get("fresh") is True, self.address())))
-        if path == "/api/repair" and str(body.get("kind")).startswith("own-"):
-            return self.guard(lambda: self.stream(site.voice.sealed(site.live.own(body["kind"], body.get("own"), body.get("ticket"), self.address(),
-                                                                                  body.get("again") is True, body.get("review")))))
+        if path == "/api/repair" and str(body.get("kind")) in live.TYPED:
+            return self.guard(lambda: self.stream(site.voice.sealed(mum.reacts(site.live.own(body["kind"], body.get("own"), body.get("ticket"), self.address(),
+                                                                                             body.get("again") is True, body.get("review")), live.TYPED))))
         if path == "/api/reviews":
             return self.guard(lambda: self.reply(200, site.live.reviews.submit(body)))
         if path == "/owner/invite":

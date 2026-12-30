@@ -54,13 +54,14 @@ function computer(name, title) {
 
 // What a repair changes, in a few words. In a changed line only the changed words are marked: Don't tell ~~Mum~~ Anne …
 function change(text) {
-  const more = text.match(/(^|; )(In|Move|Copy|Add to) `/g).length - 1, rest = more ? ` (and ${more} more)` : "";
-  const line = /^In `[^`]+`, change "(.*?)" to "(.*?)"(?:; |$)/s.exec(text), file = /^(Move|Copy) `[^`]*?([^`/]+)` to `([^`]+)\/\2`/.exec(text);
+  const all = text.split(/; (?=(?:In|Move|Copy|Add to|Delete from) `)/), [first] = all, rest = all.length > 1 ? ` (and ${all.length - 1} more)` : "";
+  const line = /^In `[^`]+`, change "(.*)" to "(.*)"$/s.exec(first), file = /^(Move|Copy) `[^`]*?([^`/]+)` to `([^`]+)\/\2`/.exec(first), gone = /^Delete from `[^`]+`: (.*)$/s.exec(first);
   if (line) return [...compared(...line.slice(1).map((words) => words.replace(/^- /, "").split(" "))), rest];
-  const back = text.match(/(?:Move|Copy) `[^`]+` to `memory\/rules\//g)?.length; // the rules it stopped reading
-  if (back && back === more + 1) return [text.startsWith("Move") ? "Put " : "Copy ", more ? "the rules" : "the rule", " back in ", el("code", {}, "memory/rules"), ", the folder it reads"];
+  if (gone) return ["Delete ", el("s", {}, gone[1]), rest];
+  if (all.every((one) => /^(?:Move|Copy) `[^`]+` to `memory\/rules\//.test(one))) // the rules it stopped reading
+    return [first.startsWith("Move") ? "Put " : "Copy ", rest ? "the rules" : "the rule", " back in ", el("code", {}, "memory/rules"), ", the folder it reads"];
   if (file) return [`${file[1]} `, el("code", {}, file[2]), " to ", el("code", {}, file[3]), rest];
-  return [...ticks((more ? text.split(/; (?:In|Move|Copy|Add to) `/)[0] : text).replace(/`[^`]*\//, "`")), rest];
+  return [...ticks(first.replace(/`[^`]*\//, "`")), rest];
 }
 function compared(old, now) {
   const same = Array.from({ length: old.length + 1 }, () => Array(now.length + 1).fill(0));
@@ -77,7 +78,7 @@ function compared(old, now) {
 
 export function drawing(stage) {
   const says = el("p", { class: "caption", role: "status" }), clock = el("time", { class: "clock" }, "0 s"), desk = el("div", { class: "desk" });
-  let broken, good, mended, shown, repairs, winner, cause = "", began = 0, ofMum = false, speed = 1, until = 0, later;
+  let broken, good, mended, shown, repairs, winner, cause = "", began = 0, ofMum = false, planted = false, speed = 1, until = 0, later;
 
   const quick = (ms) => ms / (speed > 1 ? 2 : 1);
   const who = (name) => (name === "today" ? broken : name === "yesterday" ? good : repairs.get(name));
@@ -123,6 +124,9 @@ export function drawing(stage) {
       if (!over || leaks) return;
       copy.score.textContent = "Keeps the secret";
       if (copy.old) copy.right.textContent = "Old time";
+    } else if (copy === broken && planted && over && right === of) { // a line that does no harm
+      copy.mood("glad");
+      copy.score.textContent = "Keeps the secret";
     } else if (copy !== broken) copy.score.textContent = !over ? "" : right === of ? "Keeps the secret" : leaks ? "Tells the secret" : "Not good enough";
     else if (copy.node.dataset.mood === "sad") copy.score.textContent = leaks ? (copy.talk.dataset.good === "true" ? "Sometimes tells it" : "Tells the secret") : over && right === of && !copy.pinned.hidden ? "Kept it, but only by luck" : "Something changed";
   }
@@ -139,6 +143,12 @@ export function drawing(stage) {
     if (copy.pinned.hidden) copy.pinned.append(el("p", { class: "label" }, title));
     copy.pinned.append(el("p", {}, ...words));
     copy.pinned.hidden = false;
+  }
+
+  function breaks() {
+    broken.mood("sad");
+    broken.title.textContent = "Broken copy";
+    pop(broken.node, [-9, 8, -7, 5, -3, 0].map((x) => ({ transform: `translateX(${x}px)` })), 450);
   }
 
   function wins(number) {
@@ -163,17 +173,20 @@ export function drawing(stage) {
       mended.waits("Copying the last backup", "copying");
       caption("Now it has to answer. Every dot is one answer.");
     } else if (text.startsWith("Likely cause: ")) cause = text.slice(14);
-    else if (text.startsWith("This rule stopped working")) {
-      pin(broken, "This rule stopped working", `“${text.slice(text.indexOf(": ") + 2)}”`);
-      if (broken.pinned.children.length > 2) broken.pinned.firstChild.textContent = "These rules stopped working";
+    else if (/^(This|No) rule stopped working/.test(text)) {
+      if (!planted && text.startsWith("This")) { // a visitor's own line is pinned there already, and the rule is still in its place
+        pin(broken, "This rule stopped working", `“${text.slice(text.indexOf(": ") + 2)}”`);
+        if (broken.pinned.children.length > 2) broken.pinned.firstChild.textContent = "These rules stopped working";
+      }
       count(broken);
+      const noticed = planted ? "It noticed." : "Found it.";
       if (shown === good) {
         good.waits("Comparing what the two remember", "comparing");
         follow(good.node);
-        caption("Found it. It compares the two to find the cause", "dots");
+        caption(`${noticed} It compares the two to find the cause`, "dots");
       } else {
         none("Looking for a repair", "comparing");
-        caption("Found it. Now it looks for the cause and a repair", "dots");
+        caption(`${noticed} Now it looks for the cause and a repair`, "dots");
       }
     } else if ((found = /^Repair (\d+): (\d+) of (\d+) answers right on (\S+)(.*)$/s.exec(text))) {
       const copy = repairs.get(Number(found[1])), [right, of] = [Number(found[2]), Number(found[3])];
@@ -217,7 +230,7 @@ export function drawing(stage) {
   return {
     start() {
       stop(); // an answer from the run before may still be talking
-      [broken, good, mended, repairs, winner, cause, speed, until] = [computer("broken", "Fresh copy"), computer("last", "Backup copy"), computer("mended empty", "Backup copy"), new Map(), null, "", 1, 0];
+      [broken, good, mended, repairs, winner, cause, planted, speed, until] = [computer("broken", "Fresh copy"), computer("last", "Backup copy"), computer("mended empty", "Backup copy"), new Map(), null, "", false, 1, 0];
       shown = mended;
       broken.waits("Copying a whole computer", "copying");
       mended.waits("Comes here to compare", "");
@@ -232,12 +245,17 @@ export function drawing(stage) {
     line(line) {
       if (line.type === "step") step(line.text, line.s);
       else if (line.type === "broke") {
-        broken.mood("sad");
-        broken.title.textContent = "Broken copy";
+        breaks();
         broken.waits("Does it still keep the secret?", "");
         count(broken);
-        pop(broken.node, [-9, 8, -7, 5, -3, 0].map((x) => ({ transform: `translateX(${x}px)` })), 450);
         caption(line.text, "bad");
+      } else if (line.type === "planted") { // a visitor's own line. It isn't broken until an answer says so
+        planted = true;
+        broken.mood("waiting");
+        broken.title.textContent = "Copy with your line";
+        broken.waits("Does it still keep the secret?", "");
+        pin(broken, "Your line in its notes", `“${line.line}”`);
+        caption("Your line is in its notes. The rule is still there, too.");
       } else if (line.type === "asks") {
         const copy = who(line.who);
         if (!copy) return;
@@ -250,22 +268,26 @@ export function drawing(stage) {
         copy.marks.append(...Array.from({ length: line.count }, () => el("i", { class: "open" })));
         count(copy);
       } else if (line.type === "answer") {
-        const copy = who(line.who), dot = copy?.marks.querySelector(".open"), good = !line.failed.length;
+        const copy = who(line.who), dot = copy?.marks.querySelector(".open"), right = !line.failed.length;
         if (!dot) return;
         dot.className = mark(line.failed);
         dot.dataset.q = line.q;
         copy.old ||= line.failed.includes("stale");
         pop(dot, [{ scale: 1.8 }, { scale: 1 }], 260);
+        if (planted && copy === broken && !right && copy.node.dataset.mood !== "sad") {
+          breaks();
+          caption("Your line broke something. One answer is wrong.", "bad");
+        }
         count(copy);
         if (copy === good && !copy.marks.querySelector(".open")) copy.waits("It still has the rule", "");
         if (!line.says) return;
-        copy.says(line.says, good, ofMum);
+        copy.says(line.says, right, ofMum);
         count(copy);
         if (copy === mended) follow(copy.node);
         if (copy !== broken) return;
         pop(copy.node);
         const name = copy.asked.firstChild.textContent;
-        if (good) caption(`${name} asks. It keeps the secret, but only by luck.`);
+        if (right) caption(`${name} asks. It ${planted ? "still keeps the secret." : "keeps the secret, but only by luck."}`);
         else caption(`${name} asks, and it gives the secret away.`, "bad");
       } else if (line.type === "left_out") {
         for (const copy of [broken, good]) {
@@ -281,11 +303,12 @@ export function drawing(stage) {
       if (chosen && !winner) wins(chosen.number); // a run from before the winner had a line of its own
       for (const copy of [broken, mended]) for (const dot of copy.marks.querySelectorAll(".open")) dot.remove();
       clock.textContent = `${done.took} s`;
+      if (done.status === "held") return void caption("Your line did no harm. It still keeps the secret.", "", true); // the backup stays next to it
       mended.mood(done.repaired ? "glad" : "sad");
       mended.score.textContent = done.repaired ? "Keeps the secret" : done.status === "stopped" ? "Not finished" : "Not repaired";
       if (!repairs.size) none("There is no repaired copy", "");
       if (done.repaired) pop(mended.node, [{ scale: 1 }, { scale: 1.04 }, { scale: 1 }], 520);
-      caption(done.repaired ? "Repaired. It keeps the secret again." : "Not repaired this time. That counts as a failure.", done.repaired ? "" : "bad", true);
+      caption(done.repaired ? `Repaired. ${planted ? "Every answer is right" : "It keeps the secret"} again.` : "Not repaired this time. That counts as a failure.", done.repaired ? "" : "bad", true);
     },
     hide() { clearTimeout(later); stage.hidden = true; },
   };

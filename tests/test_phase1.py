@@ -163,12 +163,12 @@ class Probes(unittest.TestCase):
 
     def test_the_healer_knows_nothing_of_held_out_probes_or_of_how_things_are_broken(self):
         # Only the practice runs, added after the final test, know the breaks. Nothing that heals may import them.
-        practice = {REPO / "home" / "copies.py", REPO / "home" / "live.py", REPO / "home" / "own.py"}
+        practice = {REPO / "home" / f"{name}.py" for name in ("copies", "live", "own", "planted")}
         for path in {*(REPO / "home").rglob("*.py"), *(REPO / "checks").rglob("*.py"), *(REPO / "mind").rglob("*.py")} - practice:
             source = path.read_text(encoding="utf-8").lower()
             self.assertNotRegex(source, r"import[^\n]*\bcopies\b", path)
             if path.name != "server.py":  # it shows them
-                self.assertNotRegex(source, r"from \. import[^\n]*\b(own|live)\b", path)
+                self.assertNotRegex(source, r"from \. import[^\n]*\b(own|live|planted)\b", path)
             for word in ("heldout", "held_out", "held-out", "tidy_up", "breaks"):
                 self.assertNotIn(word, source, path)
 

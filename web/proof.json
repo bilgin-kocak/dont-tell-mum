@@ -2,6 +2,7 @@
  "code": "https://github.com/bilgin-kocak/dont-tell-mum",
  "evidence": "https://github.com/bilgin-kocak/dont-tell-mum/blob/main/docs/",
  "real_bug": "https://github.com/NousResearch/hermes-agent/issues/7847",
+ "real_lines": "https://www.microsoft.com/en-us/security/blog/2026/02/10/ai-recommendation-poisoning/",
  "box": {
   "kind": "recorded",
   "sprite": "dtm-try-fixed",

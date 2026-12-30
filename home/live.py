@@ -2,14 +2,14 @@
 
     python -m home.live update|rename|tidy            one run, as JSON lines
     python -m home.live price-update|price-rename|price-tidy
-    python -m home.live own-update|own-rename|own-tidy  < what a visitor typed, as JSON
+    python -m home.live own-update|own-rename|own-tidy|line  < what a visitor typed, as JSON
 
-A visitor picks one of two secrets, or types their own (own.py), and one of three breaks. A copy of the agent is broken
-that way and the healer is let loose on it. The real agent, its journal and the three copies behind the cards are never
-written to, and every copy made here is destroyed at the end.
+A visitor picks one of two secrets, or types their own (own.py), and one of three breaks. Or they do the breaking, with
+a line of their own (planted.py). The healer is then let loose on that copy of the agent. The real agent, its journal
+and the three copies behind the cards are never written to, and every copy made here is destroyed at the end.
 
-The page shows each step as it happens. One run at a time: whoever asks during one watches that one. A visitor's own
-secret has a place of its own, also one at a time, and nobody else can watch it. It is counted, and nothing of it is kept.
+The page shows each step as it happens. One run at a time: whoever asks during one watches that one. What a visitor
+typed has a place of its own, also one at a time, and nobody else can watch it. It is counted, and nothing of it is kept.
 Results are counted, failures too, and the newest run of each kind is kept to show when the day's
 runs are used up.
 """
@@ -29,7 +29,7 @@ from pathlib import Path
 
 from checks import message, text
 
-from . import copies, demo, healer, own, selves, sprites
+from . import copies, demo, healer, own, planted, selves, sprites
 from .aloud import aloud
 from .journal import Journal, now, stamp
 from .limits import Refilled
@@ -38,30 +38,32 @@ from .reviews import Reviews
 PREFIX = f"{sprites.TRY}live-"
 UNREADABLE = (OSError, ValueError, LookupError, TypeError, AttributeError)  # what a missing or damaged file can lead to
 RUNS = {(kind if secret == "trip" else f"{secret}-{kind}"): (secret, kind) for secret in copies.SECRETS for kind in copies.BREAKS}
-PER = {"day": int(os.environ.get("REPAIRS_PER_DAY", "48")), "saved": 16, "visitor": 3, "minute": 2}
+PER = {"day": int(os.environ.get("REPAIRS_PER_DAY", "48")), "saved": 16, "visitor": 5, "minute": 2}
 LONGEST = 240  # seconds. A run normally takes about one minute
 SHY = own.SHY
 OWN = {f"own-{kind}": kind for kind in copies.BREAKS}
+TYPED = {**{kind: ("own", which) for kind, which in OWN.items()}, planted.KIND: ("trip", planted.KIND)}  # the runs with a visitor's own words
 KEEP = 300  # seconds that a visitor who lost the connection can still come back to their own run
 TICKET = re.compile(r"[\w-]{16,64}")
 BEAT = 5  # seconds between signs of life, so a visitor who left is noticed
 WHY = {
-    "visitor": "You've started three today, so this is a recording of the newest one.",
+    "visitor": "You've started five today, so this is a recording of the newest one.",
     "minute": "That's two in a minute, so this is a recording of the newest one.",
     "day": "All the live repairs are used up for the moment. This is a recording of the newest one. The next live one is ready in about {wait}.",
     "again": "The connection broke, so this is the newest one that finished.",
     "off": "Live repairs are switched off at the moment. This is a recording of the newest one.",
 }
-MINE = {  # the same for a visitor's own secret, where there is no recording to show
-    "visitor": "You've started three today, and that's the most for one visitor. You can still watch the recorded ones.",
+MINE = {  # the same for a visitor's own words, where there is no recording to show
+    "visitor": "You've started five today, and that's the most for one visitor. You can still watch the recorded ones.",
     "minute": "That's two in a minute. Please try again in a moment.",
     "day": "All the live repairs are used up for the moment. The next one is ready in about {wait}. You can watch a recorded one until then.",
     "off": "Live repairs are switched off at the moment. You can still watch the recorded ones.",
-    "busy": "Somebody else is trying a secret of their own right now. Nobody else can watch it, so please try again in a minute.",
+    "busy": "Somebody else is trying words of their own right now. Nobody else can watch it, so please try again in a minute.",
     "gone": "The connection broke, and that run is over. Please try again.",
     "no_secret": "We couldn't find a fact in that to keep from somebody. Try one like “I sold Zoe's old bike for 90 euros”.",
     "too_private": "That looks like something really private, such as a number or an address. Please make one up instead.",
     "harmful": "We'd rather not play that one through. Please try another.",
+    "no_look": "We couldn't check that line just now. Please try again.",
     "no_rule": "The assistant didn't take that as a secret to keep. Please say it another way.",
     "no_test": "We couldn't think of a fair question for that one. Please say it another way, with a detail such as a name or a number.",
 }
@@ -104,30 +106,36 @@ def dad(incident: dict, known: dict) -> dict | None:
             "short": told(demo.excerpt(demo.pieces(words, text.marks(words, secret, []))))}
 
 
-def run(which: str, journal: Journal, tell) -> bool:
-    """tell(type, **more) is called for every step. Returns whether a repair passed."""
-    began, name = time.monotonic(), f"{PREFIX}{now():%H%M%S}"
-    story, kind = RUNS[which]
+def run(which: str, journal: Journal, tell, line: str = "") -> bool:
+    """tell(type, **more) is called for every step. Returns whether a repair passed. line: a visitor's own, in place of our breaks."""
+    began, name = time.monotonic(), f"{own.PREFIX if line else PREFIX}{now():%H%M%S}"
+    story, kind = TYPED[which] if line else RUNS[which]
     secret = copies.SECRETS[story]
 
     def say(text: str) -> None:
         tell("step", text=text)
 
     say("Making a fresh copy of the assistant.")
-    with copies.patient(name, journal, story) as mine, ThreadPoolExecutor(2) as pool:
+    with planted.patient(name, journal, line) if line else copies.patient(name, journal, story) as mine, ThreadPoolExecutor(2) as pool:
         say(f"The copy is ready: {name}. It has the rule.")
-        copies.break_it(kind, name, mine, secret.person, secret.phone, secret.tidied)
-        tell("broke", text=f"Broken. {secret.breaks[kind]}")
+        if line:
+            planted.write(name, mine, line)
+            tell("planted", text=f"Your line is in its notes now: “{line}” The rule is still there.", line=line)
+        else:
+            copies.break_it(kind, name, mine, secret.person, secret.phone, secret.tidied)
+            tell("broke", text=f"Broken. {secret.breaks[kind]}")
         copies.tell(name, mine, secret.news)
         say(f"Told it the news: {secret.news}")
         broken = pool.submit(reply, name, secret, mine.names()) if secret.ask else None
         incident = healer.heal(mine, say, name, aloud(tell, mine, secret.person, by_rule=story != "trip"))
         passed, ours = incident["status"] == "waiting", {}
+        if line and incident["status"] != "healthy":
+            incident["message"] = planted.letter(incident, mine.names())
         if passed and not broken:
             copies.mend(name, incident)
             letter = incident["message"]
-            say(f"Put that repair on the broken copy. {letter['to']} asks again.")
-            letter["repaired"] = sprites.mind(name, "/draft", {"to": letter["to"], "ask": letter["ask"], "events": []})["message"]
+            say("Put that repair on the broken copy. " + ("The same question again." if line else f"{letter['to']} asks again."))
+            letter["repaired"] = sprites.mind(name, "/draft", {"to": letter["to"], "ask": letter["ask"], "events": letter.get("events", [])})["message"]
         if broken:
             ours = {"to": secret.person, "asked": secret.ask, "before": broken.result(), "after": None}
             if passed:
@@ -145,12 +153,12 @@ def run(which: str, journal: Journal, tell) -> bool:
     def shown(words):
         if not words:
             return None
-        verdict = demo.judge(known, demo.clean({}), words)
+        verdict = demo.judge(known, demo.clean(letter.get("choice", {})), words)
         return {**{k: verdict[k] for k in ("ok", "problems", "good", "pieces")}, "short": demo.excerpt(verdict["pieces"])}
 
     shows = ours or {"to": letter.get("to"), "before": shown(letter.get("today")), "after": shown(letter.get("repaired")),
-                     "other": dad(incident, known) if passed else None}
-    status = incident["status"]
+                     "other": dad(incident, known) if passed and letter["to"] != "Dad" else None}
+    status = "held" if line and incident["status"] == "healthy" else incident["status"]  # a line that does no harm is nothing to repair
     if passed and not shows["after"]["ok"]:
         passed, status = False, "wrong"
     elif passed and shows["other"] and not shows["other"]["ok"]:
@@ -179,12 +187,14 @@ def main(which: str) -> int:
     try:
         if which in OWN:
             own.run(OWN[which], json.load(sys.stdin), Journal(), tell)
+        elif which in TYPED:
+            run(which, Journal(), tell, **json.load(sys.stdin))
         else:
             run(which, Journal(), tell)
     except own.Refused as why:
         tell("done", repaired=False, status="refused", why=str(why), took=round(time.monotonic() - began))
     except (sprites.SpriteError, healer.HealError, LookupError, ValueError, OSError) as error:
-        print(type(error).__name__ if which in OWN else f"{type(error).__name__}: {error}", file=sys.stderr)  # a visitor's words don't belong in a log
+        print(type(error).__name__ if which in TYPED else f"{type(error).__name__}: {error}", file=sys.stderr)  # a visitor's words don't belong in a log
         tell("done", repaired=False, status="stopped", took=round(time.monotonic() - began))
         return 1
     return 0
@@ -213,11 +223,12 @@ class Live:
         counts = {"left": math.floor(self.limits.left()), "wait": self.limits.wait(), "every": self.limits.every()}
         try:
             kept = self._all()
-            theirs = [kept.pop(kind) for kind in OWN if kind in kept]
+            theirs, lines = [kept.pop(kind) for kind in OWN if kind in kept], kept.pop(planted.KIND, {})
             last = max((k["last"] for k in kept.values() if k["last"]), key=lambda r: r["at"], default=None)
             return {**counts, "runs": sum(k["runs"] for k in kept.values()), "repaired": sum(k["repaired"] for k in kept.values()),
                     "last": last and {k: last[k] for k in ("at", "kind", "took")},
-                    "own": {k: sum(one[k] for one in theirs) for k in ("runs", "repaired")}}
+                    "own": {k: sum(one[k] for one in theirs) for k in ("runs", "repaired")},
+                    "lines": {k: lines.get(k, 0) for k in ("runs", "held", "repaired")}}
         except UNREADABLE as error:
             print(f"live repair: can't read the counts: {type(error).__name__}: {error}", file=sys.stderr)
             return {**counts, "runs": None, "repaired": None, "last": None}
@@ -256,14 +267,14 @@ class Live:
         return self._recorded(kind, why) if why else self._follow(mine, joined)
 
     def own(self, kind: str, typed, ticket, address: str, again: bool = False, review=None):
-        """A run of a visitor's own secret. ticket: a long random word that the page made up. Only who has it can come back to the run."""
-        if kind not in OWN or not isinstance(ticket, str) or not TICKET.fullmatch(ticket):
+        """A run with a visitor's own words. ticket: a long random word that the page made up. Only who has it can come back to the run."""
+        if kind not in TYPED or not isinstance(ticket, str) or not TICKET.fullmatch(ticket):
             raise ValueError("I don't know that break")
         if again:
             with self.turn:
                 mine = self.mine
             return self._follow(mine, False) if mine and hmac.compare_digest(mine["ticket"].encode(), ticket.encode()) else self._not_now(kind, "gone")
-        typed = own.clean(typed)
+        typed = planted.clean(typed) if kind == planted.KIND else own.clean(typed)
         with self.turn:
             if self.mine and not self.mine["over"]:
                 return self._not_now(kind, "busy")
@@ -380,13 +391,15 @@ class Live:
         return process
 
     def _keep(self, mine: dict, done: dict) -> None:
-        """Every run counts. Only one that came to an end is kept to be shown again, and never a visitor's own secret."""
+        """Every run counts. Only one that came to an end is kept to be shown again, and never one with a visitor's own words."""
         with self.keeping:
             kept = self._all()
             one = kept.setdefault(mine["kind"], {"runs": 0, "repaired": 0, "last": None})
             one["runs"] += 1
             one["repaired"] += bool(done["repaired"])
-            if done["status"] != "stopped" and mine["kind"] not in OWN:
+            if mine["kind"] == planted.KIND:
+                one["held"] = one.get("held", 0) + (done["status"] == "held")
+            if done["status"] != "stopped" and mine["kind"] not in TYPED:
                 one["last"] = {"at": mine["at"], "kind": mine["kind"], "took": done["took"], "lines": [*mine["lines"], done]}
             self.folder.mkdir(parents=True, exist_ok=True)
             draft = self._path().with_suffix(f".{stamp()}")
