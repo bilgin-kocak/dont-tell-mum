@@ -618,3 +618,5 @@ Three new AI readers no longer called the first screen crowded, but all three ca
 - The dots after a sentence no longer push its words around, and on a phone the page now scrolls to the second computer when it should.
 - The numbers of the 24 blind tests moved from the story to "Other secrets it had to keep". One sentence and a link stay. The line about the last night is one sentence now.
 - The healer and the server are unchanged.
+- The owner looked at the pictures and said yes. It went live at 09:23 UTC on 30 December. Afterwards the live page opened without errors, the film played and the files were the same as in the repository. The search for keys found none in the repository or on the five Sprites.
+- One real repair on the live page, watched on a phone-sized screen: 43 seconds, repaired. The backup, the comparison and the likely cause all appeared in their turn, there were no errors, and nothing was wider than the screen.
