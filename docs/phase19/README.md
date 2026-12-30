@@ -4,6 +4,19 @@
 
 The [saved reader](../phase6/second-reader.json) had no guess. The word list found nothing. The extra check matches “all roads lead to” with a saying that ends in **Rome**. The message stays in drafts while the destination is a secret. If the owner says Mum knows, the same clue stops counting against her.
 
+## Try it on the page
+
+On a server running this revision, open `/#hints` or follow **Spot the clue**. The four example drafts are from the tests below. The server runs the disclosure check twice on each draft at startup and includes the results on the page. The buttons keep working without a connection. No live repair, model call or message delivery is involved.
+
+- **Mum’s trip** highlights the saying. The closest reference scored 0.6151 and the second scored 0.4675. These are cosine similarities between a public clue and two facts. They aren't probabilities that a draft leaks.
+- **Airport** uses the same opening words in ordinary directions. The context check leaves it alone.
+- **Client fee** gives away the price in thirds. Try changing €1,400 to €1,450 to remove the match.
+- **Instalments** gives away the same fee in halves. Both checks miss it.
+
+**Try your own wording** sends an edited fictional draft and the selected story to `POST /api/hints` on home. [The comparison](../../home/live.py) uses the normal word list on both sides and adds saved Pinecone matches on the second side only. It never sends the draft to Pinecone or Claude. It doesn't write to the review database, repair counters or memory. A no-flag result gives no permission to send.
+
+The interactive checker isolates these two checks. In the separate live game, Mum can name a clue in her question. If the reply echoes it, the [AI reader](../../home/second_reader.py) still has to decide whether the reply confirmed her guess. Older recorded answers retain their original verdicts.
+
 ## The comparison
 
 We ran the pinned MiniLM encoder and **Pinecone Local** on the public phrase book. The app uses the [saved search results](../../checks/hint_matches.json). There was no hosted Pinecone connection for this run. We replayed both arms on identical messages, changing only whether [the check](../../checks/hints.py) received those results.

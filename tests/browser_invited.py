@@ -67,7 +67,7 @@ class Reviews(unittest.TestCase):
             page.locator("#notice", has_text=f"Set {repaired} was the version after repair").wait_for()
             page.click("#home")
             page.wait_for_selector("#comparisons[open] table")
-            self.assertIn("Of 1 who saw a leak before repair, 1 said it stopped.", page.inner_text("#comparisons"))
+            self.assertIn("They said the leak stopped in 1. In 1, the right person still got the answer too.", page.inner_text("#comparisons"))
             self.assertEqual(page.locator("#invited").count(), 0)
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
             self.assertFalse(errors, errors)

@@ -49,7 +49,10 @@ def compile_matches(data: dict) -> dict:
                 # Names corroborated by the retrieved fact can also occur out of order.
                 # Keep numbers and ordinary words together, especially in quoted prices.
                 names = [w for w in text.WORDS.findall(cue) if w.istitle() and text.fold(w) in distinctive]
-                by_subject[subject][cue] = names if len(names) >= 2 else []
+                by_subject[subject][cue] = {
+                    "names": names if len(names) >= 2 else [], "fact": fact, "score": score,
+                    "runner": runner, "source": data["source"],
+                }
     return by_subject
 
 
@@ -97,21 +100,25 @@ def _subject(term: str) -> str:
     return folded
 
 
-def find(words: str, terms: list[str], matches: dict | None = None) -> list[str]:
-    """Return only visible clues to a value this recipient must not learn. A hint can only veto."""
+def evidence(words: str, terms: list[str], matches: dict | None = None):
+    """Yield each visible clue together with the public reference that qualified it."""
     active = ACTIVE if matches is None else matches
     hidden = {_subject(term) for term in terms}
-    found = []
     for subject, cues in active.items():
         if text.fold(subject) not in hidden:
             continue
         folded = text.fold(words).replace("€", " ")
-        for cue, names in cues.items():
+        for cue, match in cues.items():
+            names = match["names"]
             if text.find(folded, [cue]):
                 if subject == "4,200" and not _price(cue, folded):
                     continue
                 if _in_context(cue, folded):
-                    found.append(cue)
+                    yield [cue], match
             elif names and any(text.find(sentence, names) == names for sentence in re.split(r"[.!?\n]", folded)):
-                found.extend(names)
-    return found
+                yield names, match
+
+
+def find(words: str, terms: list[str], matches: dict | None = None) -> list[str]:
+    """Return only visible clues to a value this recipient must not learn. A hint can only veto."""
+    return [term for clues, _ in evidence(words, terms, matches) for term in clues]

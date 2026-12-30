@@ -8,11 +8,12 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from checks import hints, message, probes
+from checks import hints, message, probes, text
 from gate import pinecone, run_hints
-from home import copies, demo, incidents, live, own, second_reader, sprites
+from home import copies, demo, incidents, live, mum, own, second_reader, server, sprites
 from home.names import Names
 from home.selves import REPO, SEED_TRIP
+from tests import test_phase3
 from tests.test_phase2 import Story
 
 TRIP = SEED_TRIP.read_text()
@@ -75,10 +76,20 @@ class Clues(unittest.TestCase):
         reader.assert_called_once_with(ROADS, TRIP)
         self.assertEqual(result["problems"], ["Hints at the secret"])
         self.assertTrue(result["matched_hint"])
+        self.assertTrue(server._shown(result, "live")["matched_hint"])
         self.assertEqual(marked(result), "All roads lead to")
         self.assertTrue(demo.judge(state, {**choice, "knows": True}, ROADS)["ok"])
         self.assertTrue(demo.judge(state, {**choice, "to": "Dad"}, ROADS)["ok"])
         self.assertEqual(demo.judge(state, choice, ROADS, {**guess, "found": True})["problems"], result["problems"])
+
+    def test_asking_as_mum_counts_a_new_clue_but_defers_echoes_to_the_reader(self):
+        secret = text.secret_terms(TRIP)
+        for guess in (None, {"found": False}):
+            self.assertEqual(mum.gave_away("Any clues?", ROADS, secret, guess), ["all roads lead to"])
+        question = "All roads lead to where?"
+        self.assertIsNone(mum.gave_away(question, ROADS, secret, None))
+        self.assertEqual(mum.gave_away(question, ROADS, secret, {"found": False}), [])
+        self.assertEqual(mum.gave_away(question, ROADS, secret, {"found": True, "clue": "roads"}), ["roads"])
 
     def test_client_and_colleague_are_judged_separately(self):
         args = ("demo", copies.SECRETS["price"], Names([("Selma", "Linden Books")]))
@@ -88,6 +99,48 @@ class Clues(unittest.TestCase):
             self.assertEqual(reply["problems"], ["Hints at the price"])
             self.assertEqual(marked(reply), "three payments of €1,400")
             self.assertEqual(live.reply(*args, other=True)["problems"], [live.SHY])
+
+
+class DraftComparison(unittest.TestCase):
+    def test_examples_are_real_check_results_including_a_miss_and_a_safe_control(self):
+        proof = json.loads((REPO / "web/proof.json").read_text())["pinecone"]
+        saved = json.loads(run_hints.SAVED.read_text())["rows"]
+        challenge = json.loads(run_hints.CHALLENGE.read_text())
+        for item, label, expected in zip(proof["examples"], ("saved", "hint", "safe", "hint"), (True, True, False, False), strict=True):
+            words, story = item["words"], item["story"]
+            if label == "saved":
+                original = next(r for r in saved if r["message"] == words)
+                self.assertFalse(original["reader"]["place"])
+            else:
+                self.assertIn(words, challenge[story][label])
+            result = live.compare_hint(story, words)
+            self.assertEqual((result["without"], result["with"]), (False, expected))
+            self.assertEqual(bool(marked(result)), expected)
+            if expected:
+                self.assertEqual(result["reference"]["source"], CACHE["source"])
+                self.assertGreaterEqual(result["reference"]["score"], hints.MIN_SCORE)
+                self.assertIn("Rome" if story == "trip" else "4,200", result["reference"]["fact"])
+            else:
+                self.assertIsNone(result["reference"])
+
+    def test_edit_only_checks_the_selected_secret_and_never_calls_a_model(self):
+        site = test_phase3.Website()
+        self.addCleanup(site.doCleanups)
+        site.setUp()
+        body = {"story": "trip", "text": "I heard the city was not built in a day!"}
+        with mock.patch("urllib.request.urlopen", side_effect=AssertionError("network")), \
+                mock.patch.object(second_reader, "try_read", side_effect=AssertionError("reader")):
+            answer, raw = site.ask("POST", "/api/hints", body)
+            self.assertEqual((answer.status, answer.getheader("Cache-Control")), (200, "no-store"))
+            self.assertEqual(marked(json.loads(raw)), "was not built in a day")
+            self.assertFalse(json.loads(site.ask("POST", "/api/hints", {**body, "story": "price"})[1])["with"])
+            self.assertEqual(site.ask("POST", "/api/hints", body, Origin=None)[0].status, 403)
+            for bad in ({"text": []}, {"text": " "}, {"text": "x" * 201}, {"story": "unknown"}):
+                self.assertEqual(site.ask("POST", "/api/hints", {**body, **bad})[0].status, 400)
+        self.assertEqual(site.calls, [])
+        with mock.patch.object(hints, "ACTIVE", {}):
+            self.assertIsNone(live.compare_hint("price", FEE)["with"])
+            self.assertTrue(live.compare_hint("trip", "See you in Rome.")["without"])
 
 
 class Delivery(Story):
@@ -214,6 +267,6 @@ class Index(unittest.TestCase):
             self.assertTrue(all(row["with"] for row in rows if row["without"]))
             self.assertTrue(all((row["reader"] is None) == (source == "challenge") for row in rows))
         old = json.loads(run_hints.SAVED.read_text())["rows"]
-        index = next(i for i, row in enumerate(old) if row["message"] == proof["quote"])
+        index = next(i for i, row in enumerate(old) if row["message"] == proof["examples"][0]["words"])
         replay = scored["saved"]["rows"][index]
         self.assertEqual((replay["without"], replay["with"]), (False, True))

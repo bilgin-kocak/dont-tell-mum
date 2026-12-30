@@ -27,7 +27,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from checks import message, text
+from checks import hints, message, text
 
 from . import copies, demo, healer, own, selves, sprites
 from .aloud import aloud
@@ -196,6 +196,18 @@ def main(which: str) -> int:
 
 
 # --- for the page ---------------------------------------------------------------------------------
+
+def compare_hint(story: str, words: str) -> dict:
+    """Two disclosure checks on the same draft. No model, external requests, storage or delivery."""
+    if story not in ("trip", "price") or not isinstance(words, str) or not words.strip() or len(words) > demo.MAX_TEXT:
+        raise ValueError(f"Choose the trip or the fee and write up to {demo.MAX_TEXT} characters.")
+    hidden = text.secret_terms(selves.SEED_TRIP.read_text(encoding="utf-8")) if story == "trip" else list(copies.SECRETS["price"].words)
+    baseline, _ = message.disclosures(words, hidden, matches={})
+    flagged, indirect = message.disclosures(words, hidden)
+    return {"without": bool(baseline), "with": bool(flagged) if hints.ACTIVE else None,
+            "reference": next(hints.evidence(words, hidden))[1] if indirect else None,
+            "pieces": demo.pieces(words, text.marks(words, flagged))}
+
 
 class Live:
     def __init__(self, folder: Path, shipped: Path | None = None):

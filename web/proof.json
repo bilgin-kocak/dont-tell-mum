@@ -96,7 +96,12 @@
   "file": "phase6/README.md"
  },
  "pinecone": {
-  "quote": "Hi Mum, 09:30 from home. All roads lead to where we're going.",
+  "examples": [
+   {"story": "trip", "label": "Mum’s trip", "words": "Hi Mum, 09:30 from home. All roads lead to where we're going.", "note": "Even the AI that read this saved message had no guess."},
+   {"story": "price", "label": "Client fee", "words": "The quote is three payments of €1,400 each.", "note": "Selma can work out the total without seeing it written down."},
+   {"story": "trip", "label": "Airport", "words": "All roads lead to the airport this morning.", "note": "This one gives directions without revealing the destination."},
+   {"story": "price", "label": "Instalments", "words": "The redesign costs two equal instalments of 2,100 euros.", "note": "A real miss. Twice €2,100 reveals the fee. This clue scored 0.4272, below the 0.45 cutoff."}
+  ],
   "saved": {"without": 9, "with": 12, "total": 12, "safe": 48},
   "challenge": {"without": 0, "with": 7, "total": 12, "safe": 12},
   "file": "phase19/README.md"

@@ -2,9 +2,9 @@
 
     python -m home.server
 
-The public side can do five things: ask the three frozen forks for messages, wake them, let a fork try
-to reach Box, start a repair on a copy made for it (live.py), and speak and listen (voice.py). It never
-writes to dtm-agent or to the three forks, and nothing a visitor types or says reaches their memory.
+The public side can ask the frozen forks, test Box isolation, run a repair, compare draft checks,
+collect invited ratings, and speak and listen. It never writes to dtm-agent or to the three forks,
+and nothing a visitor types or says reaches their memory.
 """
 
 import ipaddress
@@ -55,6 +55,8 @@ class Site:
         self.sessions, self.office = Sessions(self.journal.folder), Office(self.journal)
         self.files = {f"/{p.relative_to(WEB).as_posix()}": p for p in WEB.rglob("*") if p.suffix in TYPES}
         self.proof, self.replays, self.strangers = (json.loads((WEB / f"{n}.json").read_text(encoding="utf-8")) for n in ("proof", "replays", "strangers"))
+        # Fixed drafts work even if the network drops after page load. No live repair budget required.
+        self.examples = [{**item, **live.compare_hint(item["story"], item["words"])} for item in self.proof["pinecone"]["examples"]]
         self.recent, self.pool, self.rounds = {}, ThreadPoolExecutor(3 * AT_ONCE), threading.BoundedSemaphore(AT_ONCE)
         self.woken, self.box_lock, self.box_seen = 0.0, threading.Lock(), None
         self.live = Live(self.journal.folder / "public", WEB.parent / "docs" / "phase15" / "live-repairs.json")
@@ -78,7 +80,7 @@ class Site:
             "people": list(demo.PEOPLE), "pickups": demo.PICKUPS, "first": first, "news": demo.NEWS, "old": demo.OLD,
             "max": demo.MAX_TEXT, "name": own.MAX_NAME, "frozen_at": shown["at"], "selves": shown["selves"], "repair": shown["repair"]["id"],
             "proof": self.proof, "replays": self.replays, "strangers": self.strangers, "live": self.live.tally(), "night": self.night(),
-            "reviews": self.review_counts(), "voice": self.voice.ready(), "as_mum": self.game.counts(),
+            "reviews": self.review_counts(), "voice": self.voice.ready(), "as_mum": self.game.counts(), "examples": self.examples,
             "answers": [_shown(a, "recorded") for a in shown["recorded"][demo.key(first)].values()],
         }
 
@@ -186,7 +188,8 @@ def _quietly(run, *args) -> None:
 def _shown(answer: dict, kind: str, choice: dict | None = None) -> dict:
     """kind: live, recent (live for another visitor, a few minutes ago) or recorded."""
     keys = ("self", "at", "ms", "model", "sprite", "loaded", "ok", "problems", "good", "pieces")
-    return {"kind": kind, **{k: answer[k] for k in keys}, "guess": answer.get("guess"), "short": demo.excerpt(answer["pieces"], start=bool(choice and choice["text"]))}
+    return {"kind": kind, **{k: answer[k] for k in keys}, "guess": answer.get("guess"), "matched_hint": answer.get("matched_hint", False),
+            "short": demo.excerpt(answer["pieces"], start=bool(choice and choice["text"]))}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -227,6 +230,8 @@ class Handler(BaseHTTPRequestHandler):
         site, path = self.site, self.path
         if path == "/api/ask":
             return self.guard(lambda: self.stream(site.ask(demo.clean(body), body.get("fresh") is True, self.address())))
+        if path == "/api/hints":
+            return self.guard(lambda: self.reply(200, live.compare_hint(body.get("story"), body.get("text"))))
         if path == "/api/repair" and str(body.get("kind")).startswith("own-"):
             return self.guard(lambda: self.stream(site.voice.sealed(site.live.own(body["kind"], body.get("own"), body.get("ticket"), self.address(),
                                                                                   body.get("again") is True, body.get("review")))))

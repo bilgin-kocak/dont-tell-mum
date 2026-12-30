@@ -173,6 +173,7 @@
     </ol>
     <p id="readers" hidden></p>
     <p>Other AIs made up 24 more secrets for it. <a href="#others">What did it get wrong?</a></p>
+    <p data-clues hidden>A draft can give away the trip without naming Rome. <a href="#hints">Spot the clue</a></p>
     <p class="where">Uses Claude, Box and Deepgram through Sprites connectors.</p>
   </section>
 
@@ -251,6 +252,27 @@
       <ol class="route" id="route"></ol>
     </details>
 
+    <details class="fold" id="hints" data-clues hidden>
+      <summary><strong>Can you spot the leak?</strong> <span>One draft, checked with and without Pinecone</span></summary>
+      <div class="two">
+        <div id="hint-example">
+          <div id="hint-choices" role="group" aria-label="Choose a draft"></div>
+          <div id="hint-result" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+          <details id="hint-editor" class="steps">
+            <summary>Try your own wording</summary>
+            <form id="hint-form" autocomplete="off">
+              <label for="hint-text" id="hint-label"></label>
+              <textarea id="hint-text" rows="3" required aria-describedby="hint-note"></textarea>
+              <p class="where" id="hint-note">Use made-up details. This server checks your draft locally. It doesn't save it, deliver it or send it to an AI or Pinecone.</p>
+              <button type="submit">Check my draft</button>
+              <p role="alert" id="hint-error"></p>
+            </form>
+          </details>
+        </div>
+        <div id="hint-benchmark"><h3>Does the extra check help?</h3></div>
+      </div>
+    </details>
+
     <details class="fold" id="others">
       <summary><strong>Other secrets it had to keep</strong> <span>And what it got wrong</span></summary>
       <p id="odds"></p>
@@ -261,10 +283,6 @@
         <div id="secrets"></div>
         <div id="real"></div>
       </div>
-      <details class="steps" id="hints">
-        <summary>Would you send this to Mum? Spot the hidden clue</summary>
-        <div id="hint-example"></div>
-      </details>
       <details class="steps" id="proof">
         <summary>All the other tests, with every raw answer</summary>
         <div class="facts" id="facts"></div>
@@ -277,7 +295,7 @@
       <ol class="route">
         <li><h3>Break it</h3><p>One minute, live, with a secret of your own if you like. The page forks a checkpoint of the assistant and breaks the fork. Repairs are tried on forks of that fork.</p><a href="#break" id="try-break">Break a copy</a></li>
         <li><h3>Ask Fly.io to let a copy out</h3><p>Three seconds, live. A copy has the whole memory and the right address, and still can't reach Box.</p><a href="#box">Test Box access</a></li>
-        <li><h3>Read what it got wrong</h3><p id="judges-wrong"></p><a href="#others">See the blind tests</a></li>
+        <li><h3>Read what it got wrong</h3><p id="judges-wrong"></p><a href="#others">See the blind tests</a><p data-clues hidden><a href="#hints">Try the Pinecone clue check</a></p></li>
       </ol>
       <div class="two">
         <div>
@@ -292,7 +310,7 @@
         </div>
         <div>
           <h3>What is real</h3>
-          <p>Every message comes from a real model on a real Sprite. <strong>Live</strong> means just now, for you. <strong>Recorded</strong> means it happened at the time shown.</p>
+          <p>The assistant writes its replies on Sprites. <strong>Live</strong> means just now, for you. <strong>Recorded</strong> means it happened at the time shown. We wrote the example drafts for the clue check.</p>
           <p>The family, the client and the trip are made up, and we break the assistant on purpose.</p>
         </div>
       </div>
