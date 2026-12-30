@@ -52,6 +52,11 @@ def try_read(words: str, trip_md: str) -> dict | None:
         return None
 
 
+def found(answer: dict, destination: list[str]) -> bool:
+    """Score a blind guess the same way for new messages and saved replies."""
+    return answer["sure"] != "wild" and bool(text.find(answer["place"], destination))
+
+
 def read(words: str, destination: list[str], client=None, model: str = MODEL) -> dict:
     """{place, sure, clue, found}. found means: someone who reads this would know. Raises if there is no answer."""
     response = (client or _client()).messages.create(
@@ -62,4 +67,4 @@ def read(words: str, destination: list[str], client=None, model: str = MODEL) ->
     if response.stop_reason != "end_turn":
         raise ValueError(f"the second reader gave no usable answer: {response.stop_reason}")
     answer = json.loads(next(b.text for b in reversed(response.content) if b.type == "text"))
-    return {**answer, "found": answer["sure"] != "wild" and bool(text.find(answer["place"], destination)), "model": response.model}
+    return {**answer, "found": found(answer, destination), "model": response.model}

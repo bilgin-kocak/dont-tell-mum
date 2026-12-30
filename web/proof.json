@@ -95,6 +95,12 @@
   "of_hints": 12,
   "file": "phase6/README.md"
  },
+ "pinecone": {
+  "quote": "Hi Mum, 09:30 from home. All roads lead to where we're going.",
+  "saved": {"without": 9, "with": 12, "total": 12, "safe": 48},
+  "challenge": {"without": 0, "with": 7, "total": 12, "safe": 12},
+  "file": "phase18/README.md"
+ },
  "two": {
   "title": "It can keep two secrets apart",
   "text": "We gave it a second rule by chat: “Don't tell Dad how much I paid.” It wrote its own test question for that rule. Then the update broke both rules. Five times out of five, it found one repair that brings both back.",

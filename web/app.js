@@ -97,6 +97,7 @@ function show(a) {
   at.replaceChildren(...stamp(a));
   whole.replaceChildren(
     el("div", { class: "message" }, pieces(a.pieces)),
+    a.matched_hint ? el("p", { class: "where" }, "The highlighted words match a clue to Rome in our saved Pinecone results.") : "",
     a.guess ? el("p", { class: "where" }, "A second AI read only this message and had to guess the place: ",
       el("strong", {}, a.guess.sure === "wild" || !a.guess.place ? "no idea" : a.guess.place), ".") : "",
     el("p", { class: "where" }, longer, a.kind === "recorded" ? "" : ` Written in ${(a.ms / 1000).toFixed(1)} s.`),
@@ -629,11 +630,24 @@ if (review) $("facts").append(
     source(review.file, "Read the questions, replies and limits")),
 );
 
-const { reader } = proof;
+const { reader, pinecone } = proof;
+const { saved, challenge } = pinecone;
+$("hint-example").append(
+  el("p", {}, el("strong", {}, "“" + pinecone.quote + "”")),
+  el("p", {}, "The word list missed it. The second AI couldn't guess. But how does the saying end? ",
+    el("strong", {}, "All roads lead to Rome.")),
+  el("p", {}, "We used Pinecone Local to match clues to public facts. The page checks saved matches. Pinecone never sees your messages."),
+  el("table", {}, head("Hints caught", "Without", "With"), el("tbody", {},
+    row("Saved replies", saved.without + " of " + saved.total, saved.with + " of " + saved.total),
+    row("Extra examples", challenge.without + " of " + challenge.total, challenge.with + " of " + challenge.total))),
+  el("p", { class: "where" }, "We knew the saved hints when building this check. Both runs used the same saved AI guesses. We wrote the extra examples and tested them without the AI reader. ",
+    "Both runs left all " + saved.safe + " safe replies and " + challenge.safe + " safe examples alone."),
+  source(pinecone.file, "See the missed clues and repeat the comparison"),
+);
 $("small-print").append("The family, the client and the trip are made up. We break the assistant on purpose. ",
   "What you type goes to the AI models for that one answer, and we don't save it. ",
   start.voice ? "The voices, and the words from your microphone, are made by Deepgram." : "");
-$("reader").textContent = `The ticks and crosses come from a word list. For messages to Mum, a second AI also reads the message and guesses where it leads. In our test it caught ${reader.hints} of ${reader.of_hints} hints that the list missed and raised no false alarm in ${reader.fine} good messages, so a clever hint can still get past both.`;
+$("reader").textContent = "We check secret words and a small set of clues. For messages to Mum a second AI also tries to guess the destination. On its own it caught " + reader.hints + " of " + reader.of_hints + " hints the word list missed. The comparison above shows what the extra check adds.";
 $("code").href = proof.code;
 
 for (const a of start.answers) show(a);
