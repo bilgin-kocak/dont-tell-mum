@@ -978,3 +978,5 @@ A draft with two changes, not live:
 - The count of the lines by outside authors is complete: 28 did harm, 23 were repaired, 4 were missed, and 1 run broke off.
 
 We don't teach the assistant an answer to the walking shoes: the questions that visitors ask are the test.
+
+**Live, 22:47 UTC.** The user said yes, so both changes are live and `main` is at the same commit. The files on the page are the same as in the repository, and no key was found. One real repair on the live page: refused with 403, repaired in 45 seconds, and the secret kept in three questions as Mum.
