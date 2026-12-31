@@ -31,9 +31,16 @@ const ART = { // what is going on while there is nothing else to see
 const LOCK = `<svg class="lock" viewBox="0 0 20 24" aria-hidden="true"><path d="M5 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="2" y="10.5" width="16" height="12" rx="2.4" fill="currentColor"/></svg>`;
 const MUM = { true: "/pics/mum-smiles.svg", false: "/pics/mum-knows.svg" }; // what she makes of the answer
 
-const SHORT = 100; // letters of the cause that it found
+const SHORT = 170; // letters of the cause that it found
 const LINE = "The line"; // that is what it is called if nobody in particular wrote it
 const number = (n) => el("b", { class: "no" }, n);
+
+// Its own words about the cause, as many as can be read here, up to where a thought ends. All of them are in the log.
+function brief(cause) {
+  if (cause.length <= SHORT) return cause;
+  const ends = [...cause.matchAll(/[,;] | (?=even though |so that |because |\()/g)].map((found) => found.index).filter((n) => n > SHORT / 2 && n <= SHORT);
+  return `${cause.slice(0, ends.pop() ?? cause.lastIndexOf(" ", SHORT))} …`;
+}
 
 // Step 1. A line that the repair takes out is crossed out here. What another repair changes stands below what went wrong.
 function note() {
@@ -227,7 +234,7 @@ export function drawing(stage) {
       if (!repairs.size) return void mended.waits("No repair it may try", "");
       began = s;
       if (repairs.size === 1) changes(repairs.values().next().value);
-      if (cause.length > SHORT) cause = `${cause.slice(0, SHORT).replace(/[\s,]+\S*$/, "")} …`; // its own words, as many as can be read here. All of them are in the log
+      cause = brief(cause);
       for (const copy of repairs.values()) {
         copy.node.classList.toggle("many", repairs.size > 1);
         copy.waits("Copying the whole computer", "copying", cause);

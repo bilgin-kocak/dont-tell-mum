@@ -54,7 +54,7 @@ h1 span { display: inline-block; }
 #break strong { display: block; font: 700 1.55rem/1.2 var(--hand); }
 .second { display: inline-flex; align-items: center; min-height: 2.9rem; padding: .3rem .95rem; border: 2px solid currentColor; border-radius: .4rem; font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; }
 .film { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; font-weight: 700; }
-#first .where { flex: 1 1 14rem; margin: 0; max-width: 22rem; }
+#first .where { flex: 1 1 100%; margin: 0; max-width: 31rem; }
 .film svg { width: 1.15rem; height: 1.15rem; fill: #f3c55f; }
 #film { width: min(76rem, 100vw - 2rem); max-width: none; max-height: none; padding: .8rem 1rem 1rem; border: 0; border-radius: .6rem; background: var(--enamel-lit); color: var(--ink); }
 #film::backdrop { background: rgb(27 40 35 / .8); }
@@ -285,7 +285,7 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 .bad-line { display: flex; gap: .8rem; min-height: 5rem; margin-top: .3rem; padding: .6rem 1rem .75rem .9rem; border-radius: .5rem; background: var(--paper); color: var(--ink); box-shadow: 0 1px 1px rgb(27 40 35 / .3), 0 14px 26px -12px rgb(27 40 35 / .6); }
 .bad-line .no { background: var(--ink); color: var(--paper); } .bad-line > div { flex: 1; min-width: 0; }
 .bad-line .label { margin: 0; line-height: 1.7rem; } .bad-line .line { margin-top: .15rem; font: 400 1.2rem/1.35 var(--hand); overflow-wrap: anywhere; } .bad-line p:empty { display: none; }
-.bad-line.large .line { font-size: clamp(1.3rem, 2.4vw, 1.7rem); font-weight: 700; line-height: 1.22; text-wrap: pretty; } .bad-line.large.out { min-height: 0; } .bad-line.large.out .line { font-size: 1.2rem; }
+.bad-line.large .line { font-size: clamp(1.3rem, 2vw, 1.42rem); font-weight: 700; line-height: 1.24; text-wrap: pretty; } .bad-line.large.out { min-height: 0; } .bad-line.large.out .line { font-size: 1.2rem; }
 .bad-line q { text-decoration: line-through .11em transparent; transition: text-decoration-color .7s, color .7s; } .bad-line.out q { color: var(--soft); text-decoration-color: var(--tomato); }
 .bad-line.empty { background: none; color: inherit; box-shadow: none; outline: 3px dashed var(--seam); outline-offset: -3px; }
 .more p { margin-top: .45rem; font: 400 1.15rem/1.35 var(--hand); overflow-wrap: anywhere; } .more p > b:first-child { font: 700 .95rem/1.35 var(--plain); } .more s { color: var(--tomato); } .more :not(p) + b, .more span + b { color: var(--good); }
@@ -362,7 +362,7 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 @media (max-width: 57.99rem) {
   .night .wrap { max-width: 33rem; }
   .picture { margin-top: 1rem; }
-  .dream svg { max-height: max(9.4rem, 100svh - 26.1rem); }
+  .dream svg { max-height: max(9.4rem, 100svh - 27.6rem); }
   .chat { top: 0; width: 46%; gap: .45rem; font-size: clamp(.76rem, 3.35vw, .95rem); } .asks { padding-block: .3em .35em; max-width: none; } .asks b { display: inline; margin-right: .3em; } .says { font-size: min(4.5vw, 1.15rem); }
   .dream .quip { max-width: 11.5rem; bottom: 9%; font-size: 1.2rem; }
   .picture figcaption { margin-top: .4rem; font-size: .86rem; line-height: 1.3; }
@@ -381,10 +381,23 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 .experiment > p { max-width: 48rem; }
 .experiment > a { display: inline-block; }
 #outcome > * + * { margin-top: .75rem; }
-.ask-it { max-width: 48rem; padding: 1rem 1.1rem 1.1rem; border-radius: .5rem; background: var(--paper); box-shadow: 0 1px 1px rgb(27 40 35 / .18), 0 8px 18px -8px rgb(27 40 35 / .4); }
-.ask-it label { display: block; font: 700 1.35rem/1.25 var(--hand); } .ask-it > * + * { margin-top: .6rem; } .ask-it > label + p { margin-top: .2rem; }
-.ask-it .say-it { flex-wrap: wrap; } .ask-it input { flex: 1 1 13rem; }
-.ask-it .talk { --face: min(9rem, 34%); overflow: hidden; border-radius: .4rem; } .ask-it .talk img { height: 100%; min-height: 9rem; } .ask-it .talk[hidden] { display: none; }
+/* The last word is Mum's. It is still night. The picture keeps its size, and what she stands behind goes on below it. */
+.hers { --night: #25525f; --floor: #1b3f49; --her: 18rem; --tall: 18.5rem; display: grid; grid-template-columns: var(--her) minmax(0, 1fr); grid-template-rows: auto 1fr; overflow: hidden; border-radius: .65rem; background: linear-gradient(90deg, var(--floor) var(--her), #0000 0), var(--night); color: #f7f1df; scroll-margin-block: 1rem .9rem; box-shadow: 0 1px 1px rgb(27 40 35 / .3), 0 14px 26px -12px rgb(27 40 35 / .6); }
+.hers[data-face=smiles] { --floor: #6a9d87; } .hers[data-face=knows] { --floor: #d99f3c; }
+.hers[data-face=waits]::before { content: ""; grid-area: 1 / 1 / 3 / 3; margin-top: calc(var(--tall) * .8857); background: var(--floor); } /* the floor of the picture goes on beside it */
+.hers img { grid-area: 1 / 1 / 3 / 2; width: 100%; height: var(--tall); object-fit: cover; object-position: 97% 100%; }
+.hers .quip { grid-area: 1 / 2; align-self: end; margin: 1.6rem 1.4rem .4rem 1.8rem; padding: .7rem 1.4rem .85rem; border-radius: 1.2rem; font-size: clamp(1.5rem, 4vw, 2.9rem); overflow-wrap: normal; transform-origin: 0 50%; }
+.hers .quip::before { left: auto; right: calc(100% - 1px); bottom: 38%; border-width: 0 1.3rem 1.2rem 0; border-color: transparent var(--paper) transparent transparent; }
+.hers .quip:empty { visibility: hidden; animation: none; } .hers .quip:empty::after { content: "…"; }
+.hers .rest { grid-area: 2 / 2; display: grid; align-content: start; gap: .6rem; padding: .7rem 1.4rem 1.2rem 1.8rem; } .hers .rest:has(> :last-child:empty) { display: none; }
+.hers b { display: block; font: 700 .85rem/1.35 var(--plain); } .hers .asked { justify-self: start; color: var(--ink); } .hers :is(.asked, .told):empty { display: none; } .hers .rest p { overflow-wrap: anywhere; }
+.ask-it label { display: block; font: 700 1.35rem/1.25 var(--hand); } .ask-it > * + * { margin-top: .5rem; }
+.ask-it .say-it { flex-wrap: wrap; max-width: 38rem; } .ask-it input { flex: 1 1 13rem; color: var(--ink); } .hers .where { color: #d3e2d7; } .hers .where .kind { color: inherit; } .hers :focus-visible { outline-color: currentColor; }
+@media (max-width: 57.99rem) {
+  .hers { --her: 9.2rem; --tall: 10.5rem; grid-template-rows: auto auto; background: var(--night); } .hers[data-face]::before, .hers img { grid-row: 1; }
+  .hers .quip { align-self: center; margin: .8rem .8rem .8rem 1.1rem; padding: .5rem .9rem .6rem; border-radius: 1rem; } .hers .rest { grid-column: 1 / -1; padding: .9rem; }
+}
+@media (max-width: 22.5rem) { .hers { --her: 7rem; --tall: 8.6rem; } .hers .quip { font-size: 1.25rem; margin-inline: .9rem .6rem; padding-inline: .7rem; } }
 .next { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.1rem; }
 .experiment h2 { font-size: 1.65rem; }
 :is(#pair, .pair) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .75rem; }
