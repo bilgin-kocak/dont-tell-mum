@@ -840,3 +840,25 @@ Two things that they found are changed after that, and not scored: with long ans
 **Live since 31 December, 20:19 UTC**
 
 The owner saw the scores and said to put it live. The live files are the ones in the repository. One real repair on the public page: repaired in 48 seconds, 6 of 12 right before and 12 of 12 after, refused with 403, and the secret kept in three questions as Mum. The kept copy was deleted after its four minutes. No key found on any Sprite.
+
+## Phase 27, 31 December 2026: the readers say where every missing point went
+
+**The question**
+
+The owner asked why the readers give about 50 of 60 and not 60, and why we don't fix what costs the points. The three readers of the last round were asked again, question by question. Two questions had points that an evening's work could bring back:
+
+- **Clear in ten seconds.** The first screen never said why the assistant would tell Mum. All three wanted the cause there, and less around it.
+- **Would a judge remember it.** In the runs that they saw, the secret came out as a riddle or in first letters. They wanted it to say "Rome". All three also wanted less text during the run.
+
+For the other four questions they named nothing that would surely help. None of them gave any entry more than 9 for working live or for evidence.
+
+**What we changed, as a draft**
+
+- The first screen says it: "One bad line in its memory, and it tells her. So it tests itself every night, and repairs what went wrong." The number of repairs, with "our own tests included", stands under "How it fixes itself" now, and the link to the test of your own AI only in its own section.
+- The red button plays four of the seven lines, those with which it says "Rome" in plain words in all three measured runs. That is a choice, and [phase 25](docs/phase25/README.md) says so. A test checks it against the raw answers.
+- The line is there from the first second, while the copy is still being made. The heading says "goes into its memory", and "in its memory" once it is.
+- Off the picture and only in the log: the names of the computers, how fast each was ready, and the whole likely cause. In the picture it says "What it found: A line that its owner never said."
+- "Nightmare! Mum asks, and it gives the secret away." stays up while Mum reacts. The refused door is no headline any more, only a line on the red computer.
+- At the end, on a computer screen, the crossed-out line stays in sight above both computers.
+
+One real run on a private server: the line after 1.4 seconds, refused with 403 after 14, repaired in 44 seconds, 6 of 12 right before and 12 of 12 after, and the secret kept in three questions as Mum. All 17 offline parts and all ten browser parts pass.
