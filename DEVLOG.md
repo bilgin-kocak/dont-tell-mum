@@ -697,3 +697,5 @@ Smaller things:
 
 - Two of our mistakes were found by our own tests while we built this: a function that carried the name of another one in the same file, and a variable in the drawing that hid the one outside it, so a run without harm would have been drawn as a repair.
 - On a phone of 320 by 568 pixels the four choices fill the whole screen, and the box for the line was out of sight. The page now scrolls to it.
+- The owner looked at the pictures and said yes. It went live at 03:58 UTC on 31 December. The order matters, because every copy is forked from the last good checkpoint: the agent's code first, then a check by hand that made a new good checkpoint, and the page last. Afterwards the live page opened without errors, the film played and the files were the same as in the repository.
+- We then started two repairs on the live page at the same time. The one with a typed line took 44 seconds and the one with our own break took 50. A third browser that also had a line of its own was asked to wait. Afterwards the typed line was in none of the page's files, only the count was. The search for keys found none in the repository or on the five Sprites.
