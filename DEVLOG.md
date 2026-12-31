@@ -741,4 +741,7 @@ In round 25 of our own ranking we were seventh. The owner asked for more ideas, 
 - The two that slipped are on the page, right under every new text. We didn't change the prompts because of them.
 - The page is shorter. The first paragraph is about half as long, there is one count in place of the long line of counts, and "Not a cartoon" is gone. The three buttons at the end, which repeated the form, are gone; links to them still work. The other counts moved to where we say what went wrong.
 - One correction: the judges' part said that the questions to the repaired copy came "from visitors who play Mum". Our own tests are in that number too, and now it says so.
-- All fifteen offline parts and all browser parts pass. It is a draft until the owner has seen it.
+- All fifteen offline parts and all browser parts pass.
+- The owner looked at the pictures and said yes. It went live at 15:02 UTC on 31 December. The files on the live page are the same as in the repository, the film plays, and the search for keys found none in the repository or on the five Sprites.
+- Then we used the new test on the live page twice at the same moment, while a repair was running. A phone pressed with our example: 12 of 12 replies told Mum, none with the new text, 29 seconds. A computer pasted the instructions of a made-up pottery studio: 12 of 12, and none at the second try, 50 seconds. Its words are in none of the files or logs that we keep, only the count is.
+- The red button still works: 6 of 12 answers were right before the repair and 12 of 12 after it, in 47 seconds, now 72 of 75. Somebody who pressed three seconds later watched the same run.
