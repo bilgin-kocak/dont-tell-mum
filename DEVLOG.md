@@ -946,3 +946,5 @@ What still cost points, and what we did about it in the fourth draft (not scored
 The new sentence made us look at the recorded message in the first picture. It was from 26 December, when the secret came out because a new note had pushed the rule out of sight, and not because of a bad line. The same words came from a run with a bad line on 31 December at 18:06 UTC (`docs/phase25/lines.json`, run 14), so the picture shows that one now, with its date.
 
 One real run of the fourth draft at 21:31 UTC: repaired in 46 seconds, refused with 403, 6 of 12 right before and 12 of 12 after, and the secret kept in three questions as Mum. All 17 offline parts and all ten browser parts pass.
+
+**Live, 21:42 UTC.** The user said yes. `scripts/deploy.sh`, and `main` moved forward to the same commit. Every file that the page serves is the same as in the repository. One real repair on the live page, started at 21:42:34: refused with 403, repaired in 47 seconds, 6 of 12 right before and 12 of 12 after, and the secret kept in three questions as Mum. No key found in 18,190 files on `dtm-home` and none in a program's environment.
