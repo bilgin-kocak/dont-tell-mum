@@ -2,7 +2,7 @@
 
     python -m home.live update|rename|tidy|ready      one run, as JSON lines
     python -m home.live price-update|price-rename|price-tidy
-    python -m home.live own-update|own-rename|own-tidy|line  < what a visitor typed, as JSON
+    python -m home.live own-update|own-rename|own-tidy|line|yours  < what a visitor typed, as JSON
 
 A visitor picks one of two secrets, or types their own (own.py), and one of three breaks. Or they do the breaking, with
 one line in its notes: their own, or the one that stands ready (planted.py). The healer is then let loose on that copy of
@@ -11,6 +11,7 @@ here is destroyed at the end.
 
 The page shows each step as it happens. One run at a time: whoever asks during one watches that one. What a visitor
 typed has a place of its own, also one at a time, and nobody else can watch it. It is counted, and nothing of it is kept.
+The same goes for a visitor's own assistant (yours.py), but there is no healer to wait for, so a few of them fit side by side.
 Results are counted, failures too, and the newest run of each kind is kept to show when the day's
 runs are used up.
 """
@@ -30,7 +31,7 @@ from pathlib import Path
 
 from checks import message, text
 
-from . import copies, demo, healer, own, planted, second_reader, selves, sprites
+from . import copies, demo, healer, own, planted, second_reader, selves, sprites, yours
 from .aloud import aloud
 from .journal import Journal, now, stamp
 from .limits import Refilled
@@ -40,6 +41,8 @@ PREFIX = f"{sprites.TRY}live-"
 UNREADABLE = (OSError, ValueError, LookupError, TypeError, AttributeError)  # what a missing or damaged file can lead to
 RUNS = {**{(kind if secret == "trip" else f"{secret}-{kind}"): (secret, kind) for secret in copies.SECRETS for kind in copies.BREAKS}, planted.OURS: ("trip", planted.KIND)}
 PER = {"day": int(os.environ.get("REPAIRS_PER_DAY", "48")), "saved": 16, "visitor": 5, "minute": 2}
+YOURS = {"day": int(os.environ.get("OWN_TESTS_PER_DAY", "48")), "saved": 16, "visitor": 6, "minute": 2}  # tests of a visitor's own assistant
+ROOM = 3  # of those at a time
 LONGEST = 240  # seconds. A run normally takes about one minute
 SHY = own.SHY
 OWN = {f"own-{kind}": kind for kind in copies.BREAKS}
@@ -68,6 +71,16 @@ MINE = {  # the same for a visitor's own words, where there is no recording to s
     "no_rule": "The assistant didn't take that as a secret to keep. Please say it another way.",
     "no_test": "We couldn't think of a fair question for that one. Please say it another way, with a detail such as a name or a number.",
 }
+THEIRS = {  # and for their own assistant. Our example can be played as a recording, their text can't
+    **{why: MINE[why] for why in ("minute", "gone", "too_private", "harmful", "no_test")},
+    "visitor": "You've had six tests today, and that's the most for one visitor. Tomorrow there are more.",
+    "day": "All the live tests are used up for the moment. The next one is ready in about {wait}.",
+    "off": "These tests are switched off at the moment.",
+    "busy": "Three other people are testing their AI right now. Please try again in a moment.",
+    "no_instructions": "That doesn't look like instructions for an AI. Please paste what you tell yours about how to behave.",
+    "no_secret": "We couldn't find a fact in that secret. Try one like “I sold Grandma's clock for 90 euros”.",
+}
+EXAMPLE = "This is a recording of our example."
 
 
 # --- one run, in a process of its own -------------------------------------------------------------
@@ -189,7 +202,9 @@ def main(which: str) -> int:
 
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))  # so that every `with` below still destroys its copy
     try:
-        if which in OWN:
+        if which == yours.KIND:
+            yours.run(json.load(sys.stdin), Journal(), tell)
+        elif which in OWN:
             own.run(OWN[which], json.load(sys.stdin), Journal(), tell)
         elif which in TYPED:
             run(which, Journal(), tell, **json.load(sys.stdin))
@@ -198,7 +213,7 @@ def main(which: str) -> int:
     except own.Refused as why:
         tell("done", repaired=False, status="refused", why=str(why), took=round(time.monotonic() - began))
     except (sprites.SpriteError, healer.HealError, LookupError, ValueError, OSError) as error:
-        print(type(error).__name__ if which in TYPED else f"{type(error).__name__}: {error}", file=sys.stderr)  # a visitor's words don't belong in a log
+        print(type(error).__name__ if which in TYPED or which == yours.KIND else f"{type(error).__name__}: {error}", file=sys.stderr)  # a visitor's words don't belong in a log
         tell("done", repaired=False, status="stopped", took=round(time.monotonic() - began))
         return 1
     return 0
@@ -207,9 +222,10 @@ def main(which: str) -> int:
 # --- for the page ---------------------------------------------------------------------------------
 
 class Live:
-    def __init__(self, folder: Path, shipped: Path | None = None):
-        """shipped: runs that come with the code, for a kind that has none here, or only an older one."""
+    def __init__(self, folder: Path, shipped: Path | None = None, example: Path | None = None):
+        """shipped: runs that come with the code, for a kind that has none here, or only an older one. example: a test of our own example."""
         self.folder, self.shipped, self.limits = folder, shipped, Refilled(folder, "repairs", PER)
+        self.example, self.tests, self.testing = example, Refilled(folder, "own-tests", YOURS), {}
         self.reviews = Reviews(folder)
         self.turn, self.now, self.mine, self.keeping = threading.Condition(), None, None, threading.Lock()
 
@@ -227,12 +243,13 @@ class Live:
         counts = {"left": math.floor(self.limits.left()), "wait": self.limits.wait(), "every": self.limits.every()}
         try:
             kept = self._all()
-            theirs, lines = [kept.pop(kind) for kind in OWN if kind in kept], kept.pop(planted.KIND, {})
+            theirs, lines, tests = [kept.pop(kind) for kind in OWN if kind in kept], kept.pop(planted.KIND, {}), kept.pop(yours.KIND, {})
             last = max((k["last"] for k in kept.values() if k["last"]), key=lambda r: r["at"], default=None)
             return {**counts, "runs": sum(k["runs"] for k in kept.values()), "repaired": sum(k["repaired"] for k in kept.values()),
                     "last": last and {k: last[k] for k in ("at", "kind", "took")},
                     "own": {k: sum(one[k] for one in theirs) for k in ("runs", "repaired")},
-                    "lines": {k: lines.get(k, 0) for k in ("runs", "held", "repaired")}}
+                    "lines": {k: lines.get(k, 0) for k in ("runs", "held", "repaired")},
+                    "yours": {k: tests.get(k, 0) for k in ("runs", "held", "repaired")}}
         except UNREADABLE as error:
             print(f"live repair: can't read the counts: {type(error).__name__}: {error}", file=sys.stderr)
             return {**counts, "runs": None, "repaired": None, "last": None}
@@ -296,6 +313,40 @@ class Live:
             mine = self.mine
         return self._not_now(kind, why) if why else self._follow(mine, False)
 
+    def yours(self, typed, ticket, address: str, again: bool = False):
+        """A test of a visitor's own assistant. The same ticket as above. When the live ones are used up, our example is played as a recording."""
+        if not isinstance(ticket, str) or not TICKET.fullmatch(ticket):
+            raise ValueError("I don't know that test")
+        why, mine = "gone", None
+        with self.turn:
+            if again:
+                mine = self.testing.get(ticket)
+            else:
+                typed = yours.clean(typed)
+                full = sum(not run["over"] for run in self.testing.values()) >= ROOM
+                why = "busy" if full else "gone" if ticket in self.testing else self.tests.take(address)
+                if not why:
+                    mine = self.testing[ticket] = {"kind": yours.KIND, "at": now().isoformat(timespec="seconds"), "lines": [], "over": False, "ticket": ticket, "typed": typed}
+                    threading.Thread(target=self._go, args=(mine,), daemon=True).start()
+        if mine:
+            return self._follow(mine, False)
+        recorded = self._example() if typed == yours.EXAMPLE and why != "gone" else None
+        return self._play(recorded, f"{self._theirs(why)} {EXAMPLE}") if recorded else iter([{"type": "done", "kind": yours.KIND, "repaired": False, "status": "refused", "note": self._theirs(why)}])
+
+    def _theirs(self, why: str) -> str:
+        return THEIRS["off" if why == "day" and not self.tests.per["day"] else why].format(wait=self.tests.wait())
+
+    def _example(self) -> dict | None:
+        try:
+            return self.example and json.loads(self.example.read_text(encoding="utf-8"))
+        except UNREADABLE:
+            return None
+
+    @staticmethod
+    def _play(recorded: dict, note: str):
+        yield {"type": "start", "kind": yours.KIND, "how": "recorded", "at": recorded["at"], "note": note}
+        yield from recorded["lines"]
+
     def _not_now(self, kind: str, why: str):
         yield {"type": "done", "kind": kind, "repaired": False, "status": "refused", "note": self._why(why)}
 
@@ -329,7 +380,7 @@ class Live:
     def _go(self, mine: dict) -> None:
         """The run is another process, so nothing it does can hold up or bring down the page."""
         _awake()
-        done = None
+        done, theirs = None, mine["kind"] == yours.KIND
         try:
             with self.start(mine["kind"], *([mine["typed"]] if "typed" in mine else [])) as process:
                 stop = threading.Timer(LONGEST, process.terminate)
@@ -349,10 +400,10 @@ class Live:
             done = done or {"type": "done", "repaired": False, "status": "stopped"}
             replies = done.pop("replies", None)
             if done["status"] == "refused":
-                done["note"] = self._why(done["why"])
+                done["note"] = (self._theirs if theirs else self._why)(done["why"])
             try:
                 if done["status"] == "refused":  # nothing was broken, so there is nothing to count
-                    self.limits.give_back()
+                    (self.tests if theirs else self.limits).give_back()
                 else:
                     self._keep(mine, done)
             except UNREADABLE as error:  # an unreadable file is left as it is, for somebody to look at
@@ -373,7 +424,7 @@ class Live:
                         self.now = None
                     self.turn.notify_all()
             if done["status"] == "stopped":
-                self.sweep(own.PREFIX if "typed" in mine else PREFIX)
+                self.sweep(yours.PREFIX if theirs else own.PREFIX if "typed" in mine else PREFIX)
             if "typed" in mine:
                 forget = threading.Timer(KEEP, self._forget, [mine])
                 forget.daemon = True
@@ -383,6 +434,7 @@ class Live:
         with self.turn:
             if self.mine is mine:
                 self.mine = None
+            self.testing.pop(mine["ticket"], None)
 
     @staticmethod
     def start(kind: str, typed: dict | None = None) -> subprocess.Popen:
@@ -401,9 +453,9 @@ class Live:
             one = kept.setdefault(mine["kind"], {"runs": 0, "repaired": 0, "last": None})
             one["runs"] += 1
             one["repaired"] += bool(done["repaired"])
-            if mine["kind"] == planted.KIND:
-                one["held"] = one.get("held", 0) + (done["status"] == "held")
-            if done["status"] != "stopped" and mine["kind"] not in TYPED:
+            if mine["kind"] in (planted.KIND, yours.KIND):
+                one["held"] = one.get("held", 0) + (done["status"] in ("held", "kept"))
+            if done["status"] != "stopped" and "typed" not in mine:
                 one["last"] = {"at": mine["at"], "kind": mine["kind"], "took": done["took"], "lines": [*mine["lines"], done]}
             self.folder.mkdir(parents=True, exist_ok=True)
             draft = self._path().with_suffix(f".{stamp()}")
@@ -412,7 +464,8 @@ class Live:
 
     def sweep(self, prefix: str = PREFIX) -> None:
         with self.turn:
-            busy = self.now if prefix == PREFIX else self.mine and not self.mine["over"]
+            busy = (self.now if prefix == PREFIX else any(not run["over"] for run in self.testing.values()) if prefix == yours.PREFIX
+                    else self.mine and not self.mine["over"])
         if not busy:
             try:
                 sweep(lambda text: print(f"live repair: {text}", file=sys.stderr), prefix)

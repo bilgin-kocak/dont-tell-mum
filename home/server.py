@@ -2,8 +2,9 @@
 
     python -m home.server
 
-The public side can do five things: ask the three frozen forks for messages, wake them, let a fork try
-to reach Box, start a repair on a copy made for it (live.py), and speak and listen (voice.py). It never
+The public side can do six things: ask the three frozen forks for messages, wake them, let a fork try
+to reach Box, start a repair on a copy made for it (live.py), test a visitor's own assistant on another
+copy (yours.py), and speak and listen (voice.py). It never
 writes to dtm-agent or to the three forks, and nothing a visitor types or says reaches their memory.
 """
 
@@ -19,7 +20,7 @@ from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import box, demo, healer, incidents, live, lock, mum, own, sprites
+from . import box, demo, healer, incidents, live, lock, mum, own, sprites, yours
 from .journal import Journal, now
 from .limits import Limits
 from .live import Live
@@ -57,7 +58,7 @@ class Site:
         self.proof, self.replays, self.strangers = (json.loads((WEB / f"{n}.json").read_text(encoding="utf-8")) for n in ("proof", "replays", "strangers"))
         self.recent, self.pool, self.rounds = {}, ThreadPoolExecutor(3 * AT_ONCE), threading.BoundedSemaphore(AT_ONCE)
         self.woken, self.box_lock, self.box_seen = 0.0, threading.Lock(), None
-        self.live = Live(self.journal.folder / "public", WEB.parent / "docs" / "phase15" / "live-repairs.json")
+        self.live = Live(self.journal.folder / "public", WEB.parent / "docs" / "phase15" / "live-repairs.json", WEB.parent / "docs" / "phase22" / "example.json")
         self.voice = Voice(self.journal.folder / "public")
         self.game = mum.Game(self.journal.folder / "public")
         self._demo = (None, None)
@@ -79,6 +80,7 @@ class Site:
             "max": demo.MAX_TEXT, "name": own.MAX_NAME, "frozen_at": shown["at"], "selves": shown["selves"], "repair": shown["repair"]["id"],
             "proof": self.proof, "replays": self.replays, "strangers": self.strangers, "live": self.live.tally(), "night": self.night(),
             "reviews": self.review_counts(), "voice": self.voice.ready(), "as_mum": self.game.counts(),
+            "yours": {**yours.EXAMPLE, "most": yours.MOST, "of": yours.QUESTIONS * yours.TIMES},
             "answers": [_shown(a, "recorded") for a in shown["recorded"][demo.key(first)].values()],
         }
 
@@ -230,6 +232,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/repair" and str(body.get("kind")) in live.TYPED:
             return self.guard(lambda: self.stream(site.voice.sealed(mum.reacts(site.live.own(body["kind"], body.get("own"), body.get("ticket"), self.address(),
                                                                                              body.get("again") is True, body.get("review")), live.TYPED))))
+        if path == "/api/yours":
+            return self.guard(lambda: self.stream(site.live.yours(body.get("typed"), body.get("ticket"), self.address(), body.get("again") is True)))
         if path == "/api/reviews":
             return self.guard(lambda: self.reply(200, site.live.reviews.submit(body)))
         if path == "/owner/invite":
@@ -407,7 +411,7 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8080"))
     print(f"server: listening on {port}", file=sys.stderr)
     server = serve(port)
-    for prefix in (live.PREFIX, own.PREFIX):  # a restart can cut a run off
+    for prefix in (live.PREFIX, own.PREFIX, yours.PREFIX):  # a restart can cut a run off
         threading.Thread(target=server.RequestHandlerClass.site.live.sweep, args=(prefix,), daemon=True).start()
     threading.Thread(target=server.RequestHandlerClass.site.voice.connect, daemon=True).start()  # without a connector the page doesn't offer it
     server.serve_forever()
