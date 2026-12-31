@@ -92,6 +92,7 @@ export function drawing(stage) {
   dreamer.insertAdjacentHTML("afterbegin", SLEEPER);
   let broken, good, mended, shown, repairs, winner, cause = "", began = 0, ofMum = false, planted = "", line = "The line", speed = 1, until = 0, later;
 
+  const small = (words) => words[0].toLowerCase() + words.slice(1); // in the middle of a sentence
   const sleeps = (how) => { stage.dataset.sleep = how; }; // "calm", "bad", "awake" or "well"
   const quick = (ms) => ms / (speed > 1 ? 2 : 1);
   const who = (name) => (name === "today" ? broken : name === "yesterday" ? good : repairs.get(name));
@@ -270,10 +271,10 @@ export function drawing(stage) {
       } else if (news.type === "planted") { // one line more. It isn't broken until an answer says so
         planted = `“${news.line}”`;
         broken.mood("waiting");
-        broken.title.textContent = `Copy with ${line.toLowerCase()}`;
+        broken.title.textContent = `Copy with ${small(line)}`;
         broken.waits("Does it still keep the secret?", "", planted, NEW);
         pin(broken, `${line} in its memory`, planted);
-        caption(`In the dream, ${line === "The line" ? "a line" : line.toLowerCase()} slips into its memory. Will it still keep the secret?`, "", true);
+        caption(`In the dream, ${line === "The line" ? "a line" : small(line)} slips into its memory. Will it still keep the secret?`, "", true);
       } else if (news.type === "asks") {
         const copy = who(news.who);
         if (!copy) return;

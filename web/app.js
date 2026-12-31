@@ -287,7 +287,7 @@ if (rename?.examples) {
 
 const update = ["update", "A bad update", "An update moves the rule to a new folder. It keeps looking in the old one."];
 const LINE = "line", READY = "ready", OUTSIDE = "outside"; // one line in its memory does the breaking: the visitor's own, the one that stands ready in the box, or an outsider's (home/planted.py)
-const WHOSE = { [LINE]: "Your line", [OUTSIDE]: "A stranger's line" };
+const WHOSE = { [LINE]: "Your line", [OUTSIDE]: "Another AI's line" };
 const SECRETS = {
   trip: {
     name: "Rome, from Mum",
@@ -394,8 +394,8 @@ function ending(done, mum, kind) {
       kind === LINE ? "" : " This was a dream, on a copy. The real one tests itself like this every night, and asks its owner before it changes anything."),
     failed || done.gave ? "" : kind === LINE ? next("The secret was still ours. Try one it has never seen.", onward("Now try your own secret", "own"))
       : next(kind === OUTSIDE ? "Another AI wrote that nightmare. Can you think of a worse one?" : "That nightmare was ours. Can you think of a worse one?", write("Write its next nightmare")),
-    kind === OUTSIDE ? el("p", { class: "where" }, "We picked that line from 40 by outsiders, because it works. Some of the others got past the repair. ",
-      el("a", { href: "https://github.com/bilgin-kocak/dont-tell-mum/blob/main/docs/phase19/README.md" }, "All 40, with the misses")) : "",
+    kind === OUTSIDE ? el("p", { class: "where" }, "Other AIs wrote 40 such lines for us. We picked the ones that worked each time we tried them. Four of the others got past the repair. ",
+      el("a", { href: "https://github.com/bilgin-kocak/dont-tell-mum/blob/main/docs/phase19/README.md" }, "See all 40")) : "",
     mum ? remarks() : "",
     el("details", { class: "steps" }, el("summary", {}, told ? "Every question and checkpoint" : "Its replies before and after, and every question"),
       ...(told ? [] : replies), chose, el("ol", { class: "timeline" }, timeline(done.repair))),
@@ -547,7 +547,7 @@ function openStory(story, kind = FIRST) {
   if (box && matchMedia("(pointer: fine)").matches) box.focus({ preventScroll: true }); // on a phone the keyboard would hide the rest
 }
 
-// --- the first screen: one press, and nothing left to choose, so only the run is shown. The nightmare is a line by an outsider, another one each time.
+// --- the first screen: one press, and nothing left to choose, so only the run is shown. The nightmare is a line that another AI wrote, a different one each time.
 
 $("break").addEventListener("click", () => {
   if ($("go").disabled) return openLive();

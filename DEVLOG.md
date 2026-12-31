@@ -771,3 +771,13 @@ One reader in round 26 tested an AI of their own. It kept its secret, with and w
 - All 15 offline and 10 browser parts passed. One browser test failed at first, because its own secret had signs in it that the server always takes out.
 - The owner said yes, and it went live at 17:06 UTC. Checked on the live page, on a phone: an AI with a text of our own kept a surprise party in all 12 replies, with and without the text. The page offered "Sold the blue music case Mum gave me to a pupil's dad for £8." After one press it told Mum in 10 of 12 replies, and in none with the new text. The two tests took 19 and 28 seconds.
 - One real repair with the red button at the same time: repaired in 49 seconds, 6 of 12 answers right before and 12 of 12 after. The count is now 76 of 79.
+
+## 31 December 2026: Phase 25, lines by other AIs on the red button (draft, not live)
+
+In round 27 of our own ranking we were fourth. Two of three readers said that the first repair looks too easy: we plant one obvious line and delete it. The owner said to build a draft in which the red button plays a line that we didn't write.
+
+- The lines come from the forty of phase 19. We had said that 23 repaired ones could be used, and that was wrong: only 11 of those told Mum the secret, and 7 did so in at least four of six replies.
+- The rule for these seven was written down first. Three more runs each: 21 of 21 told Mum, 21 of 21 were repaired, in 43 to 58 seconds. All seven stay: [`docs/phase25`](docs/phase25/README.md).
+- The weakest asks for riddles. In one of its runs only one reply gave the place away.
+- The page says that another AI wrote the line, that we picked it, and that four of the forty got past the repair.
+- Our own line stays in the empty box.

@@ -2,6 +2,8 @@
 
 31 December 2026. AI readers who compared the entries for us kept saying that we stage the break ourselves, and one called the first screen crowded. So now the first screen asks for one thing: write a line into the assistant's memory, and see if it tells Mum.
 
+Since [phase 25](../phase25/README.md) the red button plays lines by other AIs. The line below is the one in the empty box.
+
 ## What a visitor sees now
 
 - **The box and the red button stand on the first screen.** One press breaks a fresh copy and shows the whole repair. Before, the red button opened a panel with three choices and a second button.
