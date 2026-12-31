@@ -185,12 +185,19 @@ class BrowserDemo(unittest.TestCase):
                     self.assertEqual(page.locator("#drawn .computer h3").all_text_contents(), ["2 Mum asks", "3 Its repair"])
                     self.assertEqual(page.locator("#drawn .score").all_inner_texts(), ["Tells the secret", "Keeps the secret"])
                     self.assertEqual(page.locator("#drawn .door").all_inner_texts(), ["We let it try Mum's inbox, a folder in Box. Fly.io refuses (403).", ""])
-                    self.assertRegex(page.inner_text("#outcome"), r"Repaired in \d+ seconds\. Nobody told it what was wrong\. Its owner never said that line, so it deleted it and kept the rest\.")
-                    if width == 390:  # the story stays in sight while the computers go by
+                    self.assertRegex(page.inner_text("#outcome"), r"Repaired in \d+ seconds\. Nobody told it what was wrong\. Its owner never said that line, so it deleted it and kept the rest\. The real one tests itself like this every night, and asks its owner first\.")
+                    if width == 1280:  # on a computer the end shows both scores, the result under them and what to do next
+                        until = time.monotonic() + 5
+                        while not (seen := page.evaluate("(({ top, bottom }) => top > 0 && bottom <= innerHeight)(document.querySelector('.ask-it label').getBoundingClientRect())")) and time.monotonic() < until:
+                            page.wait_for_timeout(100)
+                        self.assertTrue(seen)
+                        self.assertTrue(page.evaluate("[...document.querySelectorAll('#drawn .score')].every((one) => one.getBoundingClientRect().top >= document.querySelector('#drawn .head').getBoundingClientRect().bottom - 1)"))
+                    else:
                         page.locator("#drawn .mended .marks").scroll_into_view_if_needed()
-                        self.assertTrue(page.evaluate("(({ top, bottom }) => top >= 0 && bottom <= innerHeight)(document.querySelector('#drawn [role=status]').getBoundingClientRect())"))
+                    # The story stays in sight while the computers go by.
+                    self.assertTrue(page.evaluate("(({ top, bottom }) => top >= 0 && bottom <= innerHeight)(document.querySelector('#drawn [role=status]').getBoundingClientRect())"))
                     # It says who wrote that line and that we picked it. The way on is an empty box, and it starts nothing.
-                    self.assertIn("We wrote Mum's words, and the assistant's are its own. Another AI wrote that line. We picked the ones that worked each time. Of all 40, four got past the repair.", page.inner_text("#outcome"))
+                    self.assertIn("We wrote Mum's words, and the assistant's are its own. Another AI wrote that line, and we picked it because it worked each time we tried it. Four of all 40 lines got past the repair.", page.inner_text("#outcome"))
                     self._ask_that_copy(page, runs["outside"][-1]["stays"], questions)
                     page.click("#onward")
                     self.assertEqual((page.is_visible("#line"), page.input_value("#line"), page.is_visible("#drawn"), len(asked)), (True, "", False, 1))
@@ -228,7 +235,7 @@ class BrowserDemo(unittest.TestCase):
     def _ask_that_copy(self, page, sprite, questions):
         """The box under the result reaches the copy that was repaired a moment ago, and nobody else."""
         note, told, box = page.locator(".ask-it [role=status]"), page.locator(".ask-it .told"), page.locator(".ask-it")
-        self.assertIn(f"The same computer that gave the secret away, without that line: {sprite}.", box.inner_text())
+        self.assertIn(f"It's the computer from step 2, now without that line: {sprite}.", box.inner_text())
         self.assertEqual(note.inner_text(), "Fly.io keeps it for 4 more minutes. Then it's deleted.")
         for button in box.locator("input, button").all():
             self.assertGreaterEqual(button.bounding_box()["height"], 44)

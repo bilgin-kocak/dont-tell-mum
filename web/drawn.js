@@ -297,7 +297,7 @@ export function drawing(stage) {
         pop(dot, [{ scale: 1.8 }, { scale: 1 }], 260);
         if (planted && copy === broken && !right && copy.node.dataset.mood !== "sad") {
           breaks();
-          if (!news.says) caption("The nightmare starts. One answer is wrong.", "bad");
+          if (!news.says) caption("The nightmare starts. It gives a wrong answer.", "bad");
         }
         count(copy);
         if (!news.says) return;

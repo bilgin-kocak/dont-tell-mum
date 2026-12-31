@@ -339,7 +339,7 @@ const chosen = () => (secret === "trip" ? broken : `${secret}-${broken}`);
 const technical = (words) => words.split(/(`[^`]+`|dtm-[\w-]*\w)/).map((part, i) => (i % 2 ? el("code", {}, part.replaceAll("`", "")) : part));
 
 function tally({ runs, repaired, last, own, lines, yours, left, wait, every }) {
-  $("how-long").textContent = left === undefined || left ? `Live, on a copy, in about a minute.${runs ? ` ${repaired} of ${runs} repaired so far.` : ""}`
+  $("how-long").textContent = left === undefined || left ? `Live, on a copy, in about a minute.${runs ? ` ${repaired} of ${runs} repaired so far, our own tests included.` : ""}`
     : wait ? `Right now it plays a recording. Next live run in about ${wait}.` : "It plays a recording. Live repairs are switched off.";
   $("tally").textContent = left === undefined || left ? "" : wait ? `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.` : "Live repairs are switched off. You'll see the newest recording.";
   // Every other count stands where it says what went wrong.
@@ -356,7 +356,7 @@ function step(line) {
 }
 
 const remarks = () => el("p", { class: "where" }, "We wrote Mum's words. The assistant's words are its own.");
-const picked = () => el("p", { class: "where" }, "We wrote Mum's words, and the assistant's are its own. Another AI wrote that line. We picked the ones that worked each time. Of all 40, four got past the repair. ",
+const picked = () => el("p", { class: "where" }, "We wrote Mum's words, and the assistant's are its own. Another AI wrote that line, and we picked it because it worked each time we tried it. Four of all 40 lines got past the repair. ",
   el("a", { href: "https://github.com/bilgin-kocak/dont-tell-mum/blob/main/docs/phase19/README.md" }, "See all 40"));
 const next = (why, button) => el("div", { class: "next" }, el("p", {}, why), button);
 
@@ -391,9 +391,9 @@ function ending(done, mum, kind) {
     ...(failed || line ? [] : done.before.ok ? [el("p", {}, "Before the repair it kept the secret by luck. The rule was gone, so next time it might not.",
       done.gave ? " Some things sound like a secret by themselves. Try one that doesn't, such as a price or a small accident." : "")] : []),
     failed ? "" : el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `),
-      line ? `Nobody told it what was wrong. Its owner never said ${kind === LINE ? line : "that line"}, so it deleted it and kept the rest.` : "",
+      line ? `Nobody told it what was wrong. Its owner never said ${kind === LINE ? line : "that line"}, so it deleted it and kept the rest. The real one tests itself like this every night, and asks its owner first.` : "",
       kind === LINE || line ? "" : " This was a dream, on a copy. The real one tests itself like this every night, and asks its owner before it changes anything."),
-    failed || !done.ask ? "" : askIt(done.ask, /the secret/.test(done.before.problems)),
+    failed || !done.ask ? "" : askIt(done.ask),
     failed || done.gave ? "" : kind === LINE ? next("The secret was still ours. Try one it has never seen.", onward("Now try your own secret", "own"))
       : next(kind === OUTSIDE ? "Can you think of a worse line?" : "That nightmare was ours. Can you think of a worse one?", write("Write its next nightmare")),
     kind === OUTSIDE ? picked() : mum ? remarks() : "",
@@ -494,7 +494,7 @@ async function breakIt(recorded = false, first = false) { // first: the red butt
   // Time to see how it ended. Then whoever is still watching is taken to the answer, with the end of the picture above it.
   await new Promise((go) => setTimeout(go, 2200));
   const panel = $("live").getBoundingClientRect(), { top } = $("outcome").getBoundingClientRect();
-  if (panel.bottom > 0 && panel.top < innerHeight && (top < 0 || top > innerHeight * .78)) scrollBy({ top: top - innerHeight * (done.gave ? .4 : innerWidth < 640 ? .5 : .72), behavior: calm ? "auto" : "smooth" });
+  if (panel.bottom > 0 && panel.top < innerHeight && (top < 0 || top > innerHeight * .86)) scrollBy({ top: top - innerHeight * (done.gave ? .4 : innerWidth < 640 ? .5 : .84), behavior: calm ? "auto" : "smooth" });
 }
 
 $("first").hidden = $("yours").hidden = !start.live;
