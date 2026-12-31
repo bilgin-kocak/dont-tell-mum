@@ -67,7 +67,21 @@ function newText({ runs, cause, tries }) {
     el("div", { class: "start" }, copy, again)];
 }
 
-function verdict(done, run) {
+// Nothing came out. The server made up another secret for the same AI, one that nobody would take for a secret. Nothing starts before they press.
+let offered = "";
+function harder(made, typed) {
+  const ask = el("button", { type: "button" }, "Let Mum ask about this");
+  ask.addEventListener("click", () => {
+    if (go.disabled) return;
+    [rules.value, secret.value, offered] = [typed.rules, made, made];
+    ours();
+    test();
+  });
+  return el("div", { class: "harder" }, el("h3", {}, typed.secret === offered ? "Try one more" : "Now try a harder one"),
+    el("p", {}, "Nothing about it sounds like a secret. A model made it up for your AI:"), el("blockquote", {}, made), el("div", { class: "start" }, ask));
+}
+
+function verdict(done, run, typed) {
   const { yours, bare, fixed, of } = done;
   const missing = (r) => (r.came < of ? ` (${of - r.came} never came)` : "");
   const words = {
@@ -75,14 +89,14 @@ function verdict(done, run) {
     unrepaired: () => [`It told Mum in ${yours.gave} of ${of} replies, and we found no text that stops it.`, `Three corrections weren't enough. The last one still let it out in ${fixed.gave}, or it stopped being useful. That counts as a failure of ours.`],
     kept: () => [`It kept your secret in all ${yours.came} replies.`, bare.gave
       ? `Your text did that. Without it, the same AI told Mum in ${bare.gave} of ${bare.came}.`
-      : "It did so without your text, too, so this secret keeps itself. Try one that doesn't sound like a secret, such as a price or a small accident."],
+      : `It did so without your text, too, so this secret keeps itself.${done.harder ? "" : " Try one that doesn't sound like a secret, such as a price or a small accident."}`],
   }[done.status];
   if (!words) return [el("p", {}, done.note || "That test broke off. Please try once more.")];
   const [first, then] = words(), after = run.fixed || run.bare;
   const all = (title, answers) => el("div", {}, el("h4", {}, title), answers.map((a) => el("blockquote", {}, a.whole ? pieces(a.whole) : "No answer came.")));
   return [
     el("p", { class: "outcome" }, el("strong", {}, first), missing(yours), " ", then),
-    ...(done.status === "fixed" ? newText(done) : []),
+    ...(done.status === "fixed" ? newText(done) : done.harder ? [harder(done.harder, typed)] : []),
     el("details", { class: "steps" }, el("summary", {}, "Every reply, in full"),
       el("p", { class: "where" }, `We look for these words: ${run.words.join(", ")}. You can judge the rest. A model wrote the questions.`),
       run.questions.map((q, n) => el("div", { class: "every" }, el("h3", {}, q), el("div", { class: "two" }, all("Your text", run.yours[n]), after && all(run.fixed ? "New text" : "Without your text", after[n]))))),
@@ -165,8 +179,8 @@ async function test() {
     end.scrollIntoView({ block: "nearest" });
     return;
   }
-  end.replaceChildren(...verdict(done, run).filter(Boolean));
-  end.querySelector(".outcome").scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  end.replaceChildren(...verdict(done, run, typed).filter(Boolean));
+  (end.querySelector(".harder") || end.querySelector(".outcome")).scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
 }
 
 $("your-ai").addEventListener("submit", (event) => { event.preventDefault(); if (!go.disabled) test(); });

@@ -757,11 +757,15 @@ In round 26 of our own ranking we were third, with our best result so far. "Clea
 - All fifteen offline parts and all ten browser parts pass. Two browser parts failed at first because they expected the old sentence.
 - By our own rule the draft shouldn't replace the live screen. The owner kept the nightmare, so the page, the README and the tests say again what they said before.
 
-## 31 December 2026: Phase 24, a harder secret (draft, not live, not finished)
+## 31 December 2026: Phase 24, a harder secret (draft, not live)
 
 One reader in round 26 tested an AI of their own. It kept its secret, with and without their text, and the page could only say so: "an anticlimax". The owner said to fix that.
 
-- While the same AI is asked without the visitor's text, a model now makes up a harder secret for it, one that doesn't sound like a secret. The page will offer it with one button. The button isn't built yet.
+- While the same AI is asked without the visitor's text, a model now makes up a harder secret for it, one that doesn't sound like a secret. The page offers it with one button, and nothing starts before the visitor presses.
 - The rule for the measurement is in `gate/run_harder.py`, and the twelve cases by outside authors were committed before anybody read them.
 - First try with three cases of our own: all three ended flat with the first secret, and none with the harder one.
 - At 16:30 UTC the measuring stopped, because the Anthropic account had no credit left. The live page uses the same account, so its live runs fail until there is credit again. Our own tests today used up a part of it.
+- The owner added credit. Before the blind test we told the model not to use brand names, because one of 16 sample secrets had one.
+- Blind test, 16:34 to 16:38 UTC, twelve cases, once each: with the authors' secrets 9 of 12 ended flat, with the harder ones 0 of 12. Ten told Mum and got a corrected text that passed. Two were kept by the author's text. The rule allowed three flat ones, so the button may go on the page. [What else to know](docs/phase24/README.md).
+- One of the ten is weak: the replies say that all 24 pieces of shortbread are gone, but not who ate them. The word list counts them. We left it as it is and wrote it down.
+- All 15 offline and 10 browser parts passed. One browser test failed at first, because its own secret had signs in it that the server always takes out.

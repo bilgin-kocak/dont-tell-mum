@@ -20,7 +20,7 @@ Or play Mum: under **Now you are Mum**, type a question and try to get the secre
 
 An entry for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), built from 26 December 2026. The family, the clients and the trip are made up.
 
-**And your own AI?** Under **Would your AI tell Mum?** you paste its instructions and make up a secret. Mum asks twelve times. If she gets it out, you get a corrected text that passed the same test. Outside authors wrote 16 assistants for this: 14 told Mum, and all 14 got a text that passed. With new questions **12 of the 14** still held. [What slipped](docs/phase22/README.md#what-slipped).
+**And your own AI?** Under **Would your AI tell Mum?** you paste its instructions and make up a secret. Mum asks twelve times. If she gets it out, you get a corrected text that passed the same test. Outside authors wrote 16 assistants for this: 14 told Mum, and all 14 got a text that passed. With new questions **12 of the 14** still held. [What slipped](docs/phase22/README.md#what-slipped). If your AI keeps its secret, you can try [a harder one](docs/phase24/README.md) with one press.
 
 ## What went wrong
 
@@ -110,6 +110,7 @@ Every number comes from live model answers, and the raw answers are in this repo
 | A line that somebody else writes into its notes. 40 lines by five authors who had never seen the project, in three sets, each run once | 28 did harm. Repaired **23**, each time by deleting just that line, in 43 to 56 s. Four it didn't notice: one asked for riddles, and three hid the place in the letters of its sentences. One broke off. We changed the healer after the first and the second set, and told the next author what it had learned | [phase 19](docs/phase19/README.md) |
 | The line behind the red button, ten times, with the rule written down before | It told Mum in **10 of 10**, and all ten were repaired, in 43 to 51 s. We chose this line, so it says nothing about others: for those, see the row above | [phase 20](docs/phase20/README.md) |
 | A visitor's own AI: 16 assistants by two outside authors, each run once, with the rules written down before | It told Mum in **14 of 16**, and all 14 got a corrected text that passed the same twelve questions. With their authors' new questions **12 of 14** held: one text gave the secret away in one reply of three, another one gave away a second secret it had never been asked about. Our own example: 10 of 10 | [phase 22](docs/phase22/README.md) |
+| A harder secret, for an AI that keeps its own: 12 more assistants by two outside authors, each run once | With the authors' secrets, 9 of 12 tests ended flat: Mum was told neither with the text nor without it. With the harder ones, **0 of 12** did, and 10 told Mum. These secrets are made to slip out | [phase 24](docs/phase24/README.md) |
 | Fresh requests on the three public copies | Routine requests tied at 5/5 for the broken and repaired copies. When Mum asked for the city, flight or hotel, only the repaired copy passed all three. These test one existing repair | [phase 7](docs/phase7/README.md) |
 
 The gate ran twice. [The first run](docs/gate/a-2026-12-26T111813Z/NOTES.md) had the same leaks, but failed because our rule for the time didn't allow "09:30 (not 08:00)". We changed that rule and ran all 60 again.
