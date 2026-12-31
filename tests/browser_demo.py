@@ -379,7 +379,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertFalse(page.locator("details[open]").count())  # everything but the story starts folded
                     # The first words say what it is. The three messages are one click away.
-                    self.assertRegex(page.inner_text(".what"), r"^It knows our trip is a surprise\. In the nightmare, one bad line slips into its memory, and it tells her\. Then it finds the line and deletes it\.$")
+                    self.assertRegex(page.inner_text(".what"), r"^It's an assistant that finds and deletes bad lines in its own memory\. In this nightmare, one makes it spoil Mum's surprise trip\.$")
                     self.assertFalse(page.is_visible("#selves"))
                     page.click("#three > summary")
                     self.assertTrue(page.is_visible("#selves") and page.is_visible("#ask"))
@@ -397,7 +397,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertFalse(page.is_visible("#odds"))
                     page.click(".story a[href='#others']")
                     self.assertEqual((page.locator(".tale").first.is_visible(), page.is_visible("#facts")), (True, False))
-                    self.assertRegex(page.inner_text("#odds"), "26 of 36.*19 of 20.*none of its 153.*40 lines.*28 did harm.*repaired 23")
+                    self.assertRegex(page.inner_text("#odds"), "26 of 36.*19 of 20.*none of its 153.*40 lines.*28 did harm.*repaired 23.*missed 4, and 1 run broke off")
                     self.assertTrue(page.is_visible('#odds a[href$="/docs/phase19/README.md"]'))
                     page.click("#others > summary")
                     # The picture shows the answer that gave Rome away. Further down the visitor is Mum, first with the repaired one's answer.

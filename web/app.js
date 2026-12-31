@@ -196,7 +196,7 @@ const sum = (list, read) => list.reduce((n, one) => n + read(one), 0);
 $("odds").append(
   `Other AIs made up 24 secrets for it. On the first twelve it repaired ${sum([strangers, work], (s) => s.repaired)} of ${sum([strangers, work], (s) => s.of)} breaks. We fixed two faults. On twelve new ones it repaired ${sum([strangers.again, work.again], (s) => s.repaired)} of ${sum([strangers.again, work.again], (s) => s.of)}. `,
   `After a repair, ${sum(sets, (s) => s.told.repaired[0]) || "none"} of its ${sum(sets, (s) => s.told.repaired[1])} replies gave a secret away (the film shows the first ${sum([strangers, work], (s) => s.told.repaired[1])}). `,
-  `They also wrote ${strangers.lines.of} lines to break it with. ${strangers.lines.harm} did harm, and it repaired ${strangers.lines.repaired}. `,
+  `They also wrote ${strangers.lines.of} lines to break it with. ${strangers.lines.harm} did harm, and it repaired ${strangers.lines.repaired}. It missed ${strangers.lines.missed}, and ${strangers.lines.failed} run broke off. `,
   el("a", { href: proof.evidence + strangers.lines.file }, "Every line, and the ones it missed"), ".");
 $("for-real").append(el("strong", {}, "It happens to real assistants. "),
   "Microsoft found 31 companies whose buttons try to ", el("a", { href: proof.real_lines }, "write lines into an assistant's memory"), ".");
