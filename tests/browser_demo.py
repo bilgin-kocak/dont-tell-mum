@@ -338,7 +338,7 @@ class BrowserDemo(unittest.TestCase):
                     # The picture shows the answer that gave Rome away. Further down the visitor is Mum, first with the repaired one's answer.
                     page.locator(".card .says mark", has_text="Rome").wait_for()
                     self.assertEqual((page.inner_text(".card .quip").splitlines()[-1].removeprefix("Mum says: "), page.is_visible(".gasp")), ("ROME?! I'm telling everyone!", True))
-                    self.assertRegex(page.inner_text(".picture figcaption"), "Recorded 26 Dec.*Mum's remark is ours")
+                    self.assertRegex(page.inner_text(".picture figcaption"), "Recorded 26 Dec.*Mum's words are ours")
                     for mood, face, remark in ((None, "smiles", "Nobody tells me anything."), ("broken", "knows", "ROME?! I'm telling everyone!"), ("repaired", "smiles", "Nobody tells me anything.")):
                         if mood:
                             page.click(f"#mum .moods [data-mood={mood}]")
@@ -369,7 +369,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertEqual(page.locator("#drawn .quip").evaluate_all("(all) => all.map((one) => one.lastChild.textContent)"), ["ROME?! I'm telling everyone!", "Nobody tells me anything."])
                     for remark in page.locator("#drawn .quip").all():
                         remark.wait_for()
-                    self.assertIn("We wrote Mum's remarks", page.inner_text("#outcome"))
+                    self.assertIn("We wrote Mum's words", page.inner_text("#outcome"))
                     self.assertFalse(page.is_visible("#outcome .reply"))
                     page.click("#outcome .steps summary")
                     self.assertEqual((page.locator("#outcome .reply:visible").count(), page.locator("#outcome .verdict.bad").count()), (3, 1))
@@ -413,7 +413,7 @@ class BrowserDemo(unittest.TestCase):
                     page.click("#go")
                     page.locator("#outcome", has_text="Selma asks").wait_for()
                     self.assertEqual(asked[-1], "price-tidy")
-                    self.assertEqual((page.locator("#drawn .quip:visible").count(), "Mum's remarks" in page.inner_text("#outcome")), (0, False))  # she isn't in this story
+                    self.assertEqual((page.locator("#drawn .quip:visible").count(), "We wrote Mum's" in page.inner_text("#outcome")), (0, False))  # she isn't in this story
                     self.assertEqual(page.locator("#outcome mark").all_text_contents(), ["4,200"])
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     posts.remove(origin + "/api/repair")

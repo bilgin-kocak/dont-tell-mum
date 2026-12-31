@@ -350,7 +350,7 @@ function step(line) {
   return el("li", {}, el("time", {}, `${Math.round(line.s)} s`), el("p", { class: kind }, technical(line.text)));
 }
 
-const remarks = () => el("p", { class: "where" }, "We wrote Mum's remarks. The assistant's words are its own.");
+const remarks = () => el("p", { class: "where" }, "We wrote Mum's words. The assistant's words are its own.");
 const next = (why, button) => el("div", { class: "next" }, el("p", {}, why), button);
 
 function ending(done, mum, kind) {
