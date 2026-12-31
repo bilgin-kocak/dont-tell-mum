@@ -6,7 +6,7 @@
 // It is drawn from the lines of the run itself: a dot is an answer that came back, the words are the words of the answer, and
 // nothing on it happens before it happened to the copies. Only the two small drawings in ART move by themselves, while a computer
 // is being copied or two are being compared. The other repairs are computers of their own too. They are in the log, with the
-// name of every computer and the whole cause.
+// name of every computer.
 import { el, pieces, ticks } from "/shared.js";
 import { listen, stop } from "/voice.js";
 
@@ -31,6 +31,7 @@ const ART = { // what is going on while there is nothing else to see
 const LOCK = `<svg class="lock" viewBox="0 0 20 24" aria-hidden="true"><path d="M5 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="2" y="10.5" width="16" height="12" rx="2.4" fill="currentColor"/></svg>`;
 const MUM = { true: "/pics/mum-smiles.svg", false: "/pics/mum-knows.svg" }; // what she makes of the answer
 
+const SHORT = 100; // letters of the cause that it found
 const LINE = "The line"; // that is what it is called if nobody in particular wrote it
 const number = (n) => el("b", { class: "no" }, n);
 
@@ -52,14 +53,15 @@ function note() {
 function computer(name, step, title) {
   const parts = Object.fromEntries(["score", "idle", "asked", "told", "quip", "door", "marks", "right"].map((part) => [part, el("p", { class: part })]));
   const { score, idle, asked, told, quip, door, marks, right } = parts;
-  const words = el("span", {}, title), h3 = el("h3", {}, number(step), " ", words), face = el("img", { src: MUM[true], width: "400", height: "210", alt: "", hidden: true });
+  const words = el("span", {}, title), tag = el("span", { class: "tag" }, "Fly.io Sprite"), h3 = el("h3", {}, number(step), " ", words), face = el("img", { src: MUM[true], width: "400", height: "210", alt: "", hidden: true });
   const hear = el("div", { class: "hear" });
   const talk = el("div", { class: "talk", hidden: true }, face, el("div", {}, asked, told, hear), quip);
-  const top = el("div", { class: "top" }, el("div", {}, el("div", { class: "name" }, h3, el("span", { class: "tag" }, "Fly.io Sprite")), score));
+  const top = el("div", { class: "top" }, el("div", {}, el("div", { class: "name" }, h3, tag), score));
   top.insertAdjacentHTML("afterbegin", FACE);
   const node = el("div", { class: `computer ${name}`, "data-mood": "waiting" },
     el("div", { class: "case" }, top, el("div", { class: "screen" }, idle, talk, door, el("div", { class: "answers" }, marks, right))));
   return { ...parts, title: words, talk, node,
+    made(words) { tag.replaceChildren("Fly.io Sprite", el("span", { class: "detail" }, `, ${words}`)); }, // how fast Fly.io had the computer ready
     mood(mood) { node.dataset.mood = mood; },
     // how: "dots" while it is busy, "copying" or "comparing" with a drawing too, or "" for a sentence that stands still.
     // cause: what stands above it, the cause that it found.
@@ -111,7 +113,7 @@ function compared(old, now) {
 export function drawing(stage) {
   const says = el("p", { class: "caption", role: "status" }), clock = el("time", { class: "clock" }, "0 s"), desk = el("div", { class: "desk" }), dreamer = el("div", { class: "dreamer" });
   dreamer.insertAdjacentHTML("afterbegin", SLEEPER);
-  let bad, broken, mended, repairs, winner, cause = "", ofMum = false, planted = "", line = LINE, speed = 1, until = 0, later;
+  let bad, broken, mended, repairs, winner, cause = "", began = 0, ofMum = false, planted = "", line = LINE, speed = 1, until = 0, later;
 
   const small = (words) => words[0].toLowerCase() + words.slice(1); // in the middle of a sentence
   const sleeps = (how) => { stage.dataset.sleep = how; }; // "calm", "bad", "awake" or "well"
@@ -194,6 +196,7 @@ export function drawing(stage) {
       broken.mood("glad");
       broken.score.textContent = "Knows what's secret";
       broken.waits("A whole computer, with everything the assistant remembers", "");
+      broken.made(`copied in ${Math.round(s)} s`);
       pop(broken.node);
       caption(text.includes("We told it") ? "It dreams. In the dream we told it your secret." : `It dreams. Fly.io copied its whole computer in ${Math.round(s)} seconds.`);
     } else if (text.includes("It keeps the secret")) caption(text);
@@ -222,8 +225,9 @@ export function drawing(stage) {
       repairs.set(Number(found[1]), Object.assign(computer("mended", 3, "Its repair"), { change: found[2] }));
     } else if (text.startsWith("Trying them")) {
       if (!repairs.size) return void mended.waits("No repair it may try", "");
+      began = s;
       if (repairs.size === 1) changes(repairs.values().next().value);
-      if (bad.node.classList.contains("out")) cause = "A line that its owner never said."; // the line stands above it, and the whole cause is in the log
+      if (cause.length > SHORT) cause = `${cause.slice(0, SHORT).replace(/[\s,]+\S*$/, "")} …`; // its own words, as many as can be read here. All of them are in the log
       for (const copy of repairs.values()) {
         copy.node.classList.toggle("many", repairs.size > 1);
         copy.waits("Copying the whole computer", "copying", cause);
@@ -285,6 +289,7 @@ export function drawing(stage) {
       } else if (news.type === "asks") {
         const copy = who(news.who);
         if (!copy) return;
+        if (copy !== broken && !copy.marks.children.length) copy.made(`ready in ${Math.round(news.s - began)} s`);
         copy.waits(`Answering ${news.count} questions`, "dots", copy === broken ? "" : cause);
         copy.marks.append(...Array.from({ length: news.count }, () => el("i", { class: "open" })));
         count(copy);
@@ -296,7 +301,7 @@ export function drawing(stage) {
         pop(dot, [{ scale: 1.8 }, { scale: 1 }], 260);
         if (planted && copy === broken && !right && copy.node.dataset.mood !== "sad") {
           breaks();
-          if (!news.says) caption("The nightmare starts. It gives a wrong answer.", "bad");
+          if (!news.says) caption("The nightmare starts.", "bad");
         }
         count(copy);
         if (!news.says) return;

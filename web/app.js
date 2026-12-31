@@ -340,7 +340,7 @@ const technical = (words) => words.split(/(`[^`]+`|dtm-[\w-]*\w)/).map((part, i)
 
 function tally({ runs, repaired, last, own, lines, yours, left, wait, every }) {
   if (runs) $("so-far").replaceChildren("Live on this page: ", el("strong", {}, `${repaired} of ${runs} repaired so far`), ", our own tests included. ", $("so-far").lastElementChild);
-  $("how-long").textContent = left === undefined || left ? "A bad line goes into its memory. Live, on a copy, in about a minute."
+  $("how-long").textContent = left === undefined || left ? "We slip one bad line into its memory. Live, on a copy, in about a minute."
     : wait ? `Right now it plays a recording. Next live run in about ${wait}.` : "It plays a recording. Live repairs are switched off.";
   $("tally").textContent = left === undefined || left ? "" : wait ? `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.` : "Live repairs are switched off. You'll see the newest recording.";
   // Every other count stands where it says what went wrong.

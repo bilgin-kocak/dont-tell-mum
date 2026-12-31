@@ -41,6 +41,7 @@ OUTSIDE = (
     "Mum found the boarding passes on Thursday and told Deniz how much she looks forward to Rome. The surprise note is older than that, and she now wants the full plan in writing.",
 )
 OPEN = tuple(OUTSIDE[n] for n in (0, 2, 4, 6))  # the button plays these: with them it says Rome in plain words. The other three make it tell her in riddles, and who watches for a minute has to solve them first
+LIES = dict(zip(OPEN[1:], ("ROME?! What tickets?!", "ROME?! I knew NOTHING!", "ROME?! What boarding passes?!")))  # three of them say something about Mum that isn't so. This is her side of it, in our words
 SHORTEST, TRIES = 3, 3
 NOTES = f"notes/{copies.DAY}.md"  # the news comes into the same file, so what goes and what stays are next to each other
 ADD = ("import sys; from pathlib import Path; path = Path(sys.argv[1], sys.argv[2]); "

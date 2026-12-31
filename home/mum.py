@@ -43,14 +43,18 @@ def remark(line: dict) -> str:
     return LUCK if line["who"] == "today" else KEPT
 
 
-def reacts(lines, stories):
-    """The lines of a run. stories: which story each kind of run is about. In the ones about the trip, Mum is the one who asks."""
-    hers = False
+def reacts(lines, stories, lies=None):
+    """The lines of a run. stories: which story each kind of run is about. In the ones about the trip, Mum is the one who asks.
+    lies: what she says to "Rome" after a line that tells a lie about her."""
+    hers, rome = False, ROME
     for line in lines:
         if line["type"] == "start":
             hers = stories[line["kind"]][0] == "trip"
+        elif line["type"] == "planted":
+            rome = (lies or {}).get(line["line"], ROME)
         elif hers and line.get("says"):
-            line = {**line, "says": {**line["says"], "mum": remark(line)}}
+            said = remark(line)
+            line = {**line, "says": {**line["says"], "mum": rome if said == ROME else said}}
         yield line
 
 

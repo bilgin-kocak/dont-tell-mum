@@ -167,7 +167,8 @@ class BrowserDemo(unittest.TestCase):
                     page.on("pageerror", lambda error: errors.append(str(error)))
                     asked.clear()
                     page.goto(origin)
-                    self.assertIn("Live, on a copy, in about a minute.", page.inner_text("#first"))
+                    self.assertIn("We slip one bad line into its memory. Live, on a copy, in about a minute.", page.inner_text("#first"))
+                    self.assertGreaterEqual(page.locator("#first .second").bounding_box()["height"], 44)
                     page.evaluate(SLEPT)
                     page.evaluate(SEEN)
                     # One press is enough. Pressing again while it runs starts no second one, and nothing is left to choose.
@@ -181,8 +182,9 @@ class BrowserDemo(unittest.TestCase):
                     # It is told as a dream: asleep, a nightmare, awake while it looks for the cause, asleep again with the repair, and well.
                     self.assertEqual(page.evaluate("window.slept"), ["calm", "bad", "awake", "calm", "well"])
                     self.assertEqual(page.inner_text("#drawn [role=status]"), "The nightmare is over. It keeps the secret again.")
-                    self.assertTrue(any("What it found A line that its owner never said." in seen for seen in page.evaluate("[...window.seen]")))  # short here, and whole in the log
-                    self.assertIn("Likely cause: ", page.locator("#steps").text_content())
+                    cause = re.search(r"Likely cause: (.*?)(?=\d+ s)", page.locator("#steps").text_content())[1]  # whole in the log, and the start of it here
+                    self.assertTrue(any(f"What it found {cause[:40]}" in seen for seen in page.evaluate("[...window.seen]")), cause)
+                    self.assertRegex(page.locator("#drawn .tag").all_text_contents()[0], r"^Fly\.io Sprite, copied in \d+ s$")
                     # Three steps: the line, now crossed out, Mum's question to the copy that has it, and the same one after the repair.
                     self.assertEqual([one.split() for one in page.locator("#drawn .bad-line.out").all_inner_texts()], ["1 It found the line and deleted it Mum knows about Rome.".split()])
                     self.assertEqual(page.locator("#drawn .computer h3").all_text_contents(), ["2 Mum asks", "3 Its repair"])
@@ -379,7 +381,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertFalse(page.locator("details[open]").count())  # everything but the story starts folded
                     # The first words say what it is. The three messages are one click away.
-                    self.assertRegex(page.inner_text(".what"), r"^It writes my messages and knows our trip is a surprise for Mum\. One bad line in its memory, and it tells her\. ")
+                    self.assertRegex(page.inner_text(".what"), r"^It writes my messages and knows our trip is a surprise for Mum\. Every night it dreams that she asks\. ")
                     self.assertFalse(page.is_visible("#selves"))
                     page.click("#three > summary")
                     self.assertTrue(page.is_visible("#selves") and page.is_visible("#ask"))
@@ -451,7 +453,8 @@ class BrowserDemo(unittest.TestCase):
                     score = lambda copy: tuple(page.locator(f"#drawn {copy} .marks {dot}").count() for dot in ("i", ".good", ".leak"))
                     self.assertEqual(page.locator("#drawn .score").all_inner_texts(), ["Tells the secret", "Keeps the secret"])
                     self.assertEqual(page.locator("#drawn .computer h3").all_text_contents(), ["2 Anne (Mum) asks", "3 Its repair"])
-                    self.assertEqual(page.locator("#drawn .computer .tag").all_inner_texts(), ["Fly.io Sprite"] * 2)
+                    for tag, how in zip(page.locator("#drawn .computer .tag").all_inner_texts(), ("copied", "ready"), strict=True):  # and on a computer how fast, which has no room on a small screen
+                        self.assertRegex(tag, rf"^Fly\.io Sprite{rf', {how} in \d+ s' if width > 960 else ''}$")
                     self.assertEqual((score(".broken"), score(".mended")), ((12, 6, 6), (12, 12, 0)))
                     # Our own breaks have no line to cross out. What goes wrong stands there, the rule it hit, and the change.
                     self.assertEqual((page.locator("#drawn .bad-line .label").inner_text(), page.locator("#drawn .bad-line.out").count()), ("What goes wrong", 0))
@@ -466,7 +469,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     posts.remove(origin + "/api/repair")
                     # The count stands once, by the button, and it follows the run.
-                    self.assertEqual(page.inner_text("#how-long"), "A bad line goes into its memory. Live, on a copy, in about a minute.")
+                    self.assertEqual(page.inner_text("#how-long"), "We slip one bad line into its memory. Live, on a copy, in about a minute.")
                     self.assertRegex(page.inner_text("#so-far"), r"^Live on this page: \d+ of \d+ repaired so far, our own tests included\. What did it get wrong\?$")
                     # That break was ours. One press, and it asks for theirs on an empty bench. Nothing starts by itself.
                     page.click("#onward")

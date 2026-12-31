@@ -20,7 +20,7 @@ from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import box, demo, healer, incidents, live, lock, mum, own, sprites, yours
+from . import box, demo, healer, incidents, live, lock, mum, own, planted, sprites, yours
 from .journal import Journal, now
 from .limits import Limits
 from .live import Live
@@ -225,7 +225,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/owner/invite":
             return self.owner(lambda: {"invite": site.live.reviews.invite()})
         if path == "/api/repair":
-            return self.guard(lambda: self.stream(site.voice.sealed(mum.reacts(site.live.watch(str(body.get("kind")), self.address(), body.get("recorded") is True, body.get("again") is True), live.RUNS))))
+            return self.guard(lambda: self.stream(site.voice.sealed(mum.reacts(site.live.watch(str(body.get("kind")), self.address(), body.get("recorded") is True, body.get("again") is True), live.RUNS, planted.LIES))))
         if path == "/api/mum":
             return self.guard(lambda: self.reply(200, site.as_mum(body, self.address())))
         if path == "/api/say":

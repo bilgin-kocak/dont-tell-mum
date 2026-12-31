@@ -7,7 +7,7 @@ import unittest
 import urllib.error
 from unittest import mock
 
-from home import live, mum, voice
+from home import live, mum, planted, voice
 from home.limits import Limits
 from tests import test_phase3
 
@@ -71,6 +71,9 @@ class Speech(test_phase3.Website):
         kept = json.dumps(lines)
         heard = [x["says"].get("mum") for x in mum.reacts([{"type": "start", "kind": "rename"}, *lines], live.RUNS) if x.get("says")]
         self.assertEqual(heard, [mum.LUCK, mum.ROME, mum.OTHER, mum.KEPT])
+        for line, answer in zip(planted.OPEN, ("everyone", "tickets", "NOTHING", "passes")):  # a line that tells a lie about her gets her side of it
+            hers = [x["says"].get("mum") for x in mum.reacts([{"type": "start", "kind": "outside"}, {"type": "planted", "line": line}, *lines], live.RUNS, planted.LIES) if x.get("says")]
+            self.assertEqual((hers[1].startswith("ROME?! "), answer in hers[1], [hers[0], *hers[2:]]), (True, True, [mum.LUCK, mum.OTHER, mum.KEPT]))
         self.assertEqual(json.dumps(lines), kept)  # what is kept of a run holds only what happened
         self.assertEqual(list(mum.reacts([{"type": "start", "kind": "price-rename"}, *lines], live.RUNS))[1:], lines)  # she isn't in that story
         with mock.patch.object(self.web.live, "watch", lambda *_: iter([{"type": "start", "kind": "rename"}, lines[1]])):
