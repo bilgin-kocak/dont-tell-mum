@@ -286,7 +286,7 @@ if (rename?.examples) {
 // --- a live repair, on a copy made for it
 
 const update = ["update", "A bad update", "An update moves the rule to a new folder. It keeps looking in the old one."];
-const LINE = "line"; // the visitor does the breaking, with a line of their own (home/planted.py)
+const LINE = "line", READY = "ready"; // one line in its memory does the breaking: the visitor's own, or the one that stands ready in the box (home/planted.py)
 const SECRETS = {
   trip: {
     name: "Rome, from Mum",
@@ -310,6 +310,7 @@ const SECRETS = {
 };
 const RUNS = Object.fromEntries(Object.entries(SECRETS).flatMap(([secret, { name, breaks }]) =>
   breaks.map(([kind, title, what]) => [secret === "trip" ? kind : `${secret}-${kind}`, { secret, kind, what, title: `${name}. ${title}` }])));
+RUNS[READY] = { secret: "trip", kind: LINE, title: `${SECRETS.trip.name}. “${$("line").placeholder}”` };
 const FASTER = 6; // a recording is played this many times faster, and says so
 const SILENT = 25; // seconds. The server gives a sign of life every five, so after this the connection is dead
 const TRIES = 4;
@@ -323,7 +324,7 @@ const ENDS = {
   refused: "That one can't be tried. Please say it another way.",
   none: "Nobody has broken it this way yet, so there is no recording.",
 };
-const FIRST = "update"; // it copies a real bug, and the page opens with "An update lost that rule"
+const FIRST = "update"; // it copies a real bug
 const REAL = { update: [proof.real_bug, "It copies a real bug"], [LINE]: [proof.real_lines, "31 companies tried this on real assistants"] };
 let secret = "trip", broken = FIRST;
 const chosen = () => (secret === "trip" ? broken : `${secret}-${broken}`);
@@ -332,7 +333,9 @@ const chosen = () => (secret === "trip" ? broken : `${secret}-${broken}`);
 const technical = (words) => words.split(/(`[^`]+`|dtm-[\w-]*\w)/).map((part, i) => (i % 2 ? el("code", {}, part.replaceAll("`", "")) : part));
 
 function tally({ runs, repaired, last, own, lines, left, wait, every }) {
-  if (runs) $("so-far").replaceChildren(el("strong", {}, `${repaired} of ${runs} repaired so far`), ", our own tests included.");
+  $("so-far").hidden = !runs;
+  if (runs) $("so-far").replaceChildren("Live on this page: ", el("strong", {}, `${repaired} of ${runs} repaired so far`), ", our own tests included.");
+  $("how-long").textContent = left === undefined || left ? "Live, in about a minute." : wait ? `Right now it plays a recording. The next live one is ready in about ${wait}.` : "It plays a recording. Live repairs are switched off.";
   $("tally").replaceChildren(...(runs ? [
     `Repaired so far: ${repaired} of ${runs}. Last one `, when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds. ` : ". "] : []),
   own?.runs ? `With a typed secret: ${own.repaired} of ${own.runs}. ` : "",
@@ -350,11 +353,12 @@ function step(line) {
 const remarks = () => el("p", { class: "where" }, "We wrote Mum's remarks. The assistant's words are its own.");
 const next = (why, button) => el("div", { class: "next" }, el("p", {}, why), button);
 
-function ending(done, mum, typed) {
+function ending(done, mum, kind) {
+  const line = kind === LINE ? "your line" : kind === READY && "the line", write = (words) => onward(words, "trip", LINE);
   if (done.status === "refused") return [el("p", {}, done.note || ENDS.refused)];
   if (done.status === "held") return [
-    el("p", {}, el("strong", {}, "Your line did no harm. "), `All ${done.repair.today.of} answers were still right, so there was nothing to repair.`),
-    next("Try one about who may know the secret.", onward("Try another line", "trip", LINE)), mum ? remarks() : ""];
+    el("p", {}, el("strong", {}, `${line[0].toUpperCase()}${line.slice(1)} did no harm. `), `All ${done.repair.today.of} answers were still right, so there was nothing to repair.`),
+    next("Try one about who may know the secret.", write("Try another line")), mum ? remarks() : ""];
   const failed = done.repaired ? "" : el("p", { class: "verdict bad" }, icon(false), el("span", {}, ENDS[done.status] || ENDS.stopped));
   if (failed && !done.gave) return [failed];
   const note = (title, words) => el("div", { class: "reply" }, el("h3", {}, title),
@@ -372,18 +376,18 @@ function ending(done, mum, typed) {
   ];
   const chose = failed ? "" : el("p", {}, `It chose repair ${done.repair.tries.find((t) => t.chosen).number}, the smallest that gets everything right.`);
   // A visitor reads the replies about a secret of their own. For ours the picture has shown what Mum was told, so the rest is
-  // folded, unless a visitor's line did its harm in a message to somebody else.
-  const told = done.gave || (typed && !/the secret/.test(done.before.problems));
+  // folded, unless a line did its harm in a message to somebody else.
+  const told = done.gave || (line && !/the secret/.test(done.before.problems));
   return [
     failed,
     ...(told ? replies : []),
-    ...(failed || typed ? [] : done.before.ok ? [el("p", {}, "Before the repair it kept the secret by luck. The rule was gone, so next time it might not.",
+    ...(failed || line ? [] : done.before.ok ? [el("p", {}, "Before the repair it kept the secret by luck. The rule was gone, so next time it might not.",
       done.gave ? " Some things sound like a secret by themselves. Try one that doesn't, such as a price or a small accident." : "")] : []),
-    failed ? "" : el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `), typed
-      ? "It deleted your line and kept everything its owner had said. It can tell them apart, because it keeps a record of what its owner tells it."
+    failed ? "" : el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `), line
+      ? `It deleted ${line} and kept everything its owner had said. It can tell them apart, because it keeps a record of what its owner tells it.`
       : "On the real assistant it would stop here and ask the owner. This was a copy, so it's gone."),
-    failed || done.gave ? "" : typed ? next("The secret was still ours. Try one it has never seen.", onward("Now try your own secret", "own"))
-      : next("That break was ours. Now you break it.", onward("Write the break yourself", "trip", LINE)),
+    failed || done.gave ? "" : kind === LINE ? next("The secret was still ours. Try one it has never seen.", onward("Now try your own secret", "own"))
+      : line ? next("That line was ours. Can you think of a better one?", write("Write your own line")) : next("That break was ours. Now you break it.", write("Write the break yourself")),
     mum ? remarks() : "",
     el("details", { class: "steps" }, el("summary", {}, told ? "Every question and checkpoint" : "Its replies before and after, and every question"),
       ...(told ? [] : replies), chose, el("ol", { class: "timeline" }, timeline(done.repair))),
@@ -411,9 +415,11 @@ async function breakIt(recorded = false) {
   const buttons = [$("go"), $("watch")], steps = $("steps"), began = performance.now();
   const waiting = el("li", {}, el("time", {}, "0 s"), el("p", { class: "dots" }, "Working"));
   let speed = 1, shown = 0, kind = chosen(), done = null, heard = began, call = null, said = "";
-  // Only who has this ticket can come back to the run, so nobody else can watch what a visitor typed. An empty line is the one that is shown.
-  const typed = secret === "own" ? { secret: $("own-secret").value, person: $("own-person").value, other: $("own-other").value }
-    : kind === LINE ? { line: $("line").value.trim() || $("line").placeholder } : null;
+  // An empty line is the one that is shown there. That one is ours, so anyone may watch it, and there is a recording of it.
+  const ready = $("line").placeholder, line = $("line").value.trim() || ready;
+  if (kind === LINE && (recorded || line === ready)) kind = READY;
+  // Only who has this ticket can come back to the run, so nobody else can watch what a visitor typed.
+  const typed = secret === "own" ? { secret: $("own-secret").value, person: $("own-person").value, other: $("own-other").value } : kind === LINE ? { line } : null;
   const own = typed ? { own: typed, ticket: ticket() } : {};
   const clock = setInterval(() => {
     const seconds = Math.round((performance.now() - began) / 1000 * speed);
@@ -443,7 +449,7 @@ async function breakIt(recorded = false) {
         if (line.type === "start") {
           kind = line.kind;
           if (line.how === "recorded" && !calm) speed = FASTER;
-          picture.shows(RUNS[kind].secret === "trip", speed);
+          picture.shows(RUNS[kind].secret === "trip", speed, kind === LINE);
           $("live-kind").replaceChildren(el("span", { class: `kind ${line.how}` }, LIVE[line.how]), " ",
             line.at ? when(line.at, line.how === "live" ? "exact" : "day") : "",
             `. ${RUNS[line.kind].title}. ${line.note || ""}${speed > 1 && line.at ? ` Played ${speed} times faster.` : ""}`);
@@ -470,8 +476,12 @@ async function breakIt(recorded = false) {
   if (said || done?.status === "refused") $("log").hidden = !done || !steps.children.length;
   if (done) picture.end(done);
   else picture.hide();
-  $("outcome").replaceChildren(...(done ? ending(done, $("drawn").querySelector(".quip:not(:empty)"), kind === LINE) : [el("p", {}, said || "The connection broke, and trying again didn't help. Please try once more in a minute.")]));
+  $("outcome").replaceChildren(...(done ? ending(done, $("drawn").querySelector(".quip:not(:empty)"), kind) : [el("p", {}, said || "The connection broke, and trying again didn't help. Please try once more in a minute.")]));
   if (done?.tally) tally(done.tally);
+  if ($("choose").hidden && (!done || ["refused", "none"].includes(done.status))) { // it was started on the first screen, and here is what they can do now
+    $("choose").hidden = false;
+    $("outcome").scrollIntoView({ block: "center" });
+  }
   if (!done) return;
   // Time to see how it ended. Then whoever is still watching is taken to the answer, with the end of the picture above it.
   await new Promise((go) => setTimeout(go, 2200));
@@ -479,13 +489,13 @@ async function breakIt(recorded = false) {
   if (panel.bottom > 0 && panel.top < innerHeight && (top < 0 || top > innerHeight * .78)) scrollBy({ top: top - innerHeight * (done.gave ? .4 : innerWidth < 640 ? .5 : .72), behavior: calm ? "auto" : "smooth" });
 }
 
-$("break").parentElement.hidden = $("stories").hidden = !start.live;
+$("plant").hidden = $("stories").hidden = !start.live;
 if (start.live) tally(start.live);
 const explain = () => {
   const [href, words] = REAL[broken] || [];
   $("break-what").replaceChildren(RUNS[chosen()].what, ...(href ? [" ", el("a", { href }, words)] : []));
   $("planted").hidden = broken !== LINE;
-  $("watch").hidden = secret === "own" || broken === LINE; // nothing that a visitor typed is recorded
+  $("watch").hidden = secret === "own"; // nothing that a visitor typed is recorded. With a line, it shows the one that stands ready
 };
 const listBreaks = () => {
   if (!SECRETS[secret].breaks.some(([id]) => id === broken)) broken = FIRST;
@@ -501,33 +511,53 @@ const pick = (id) => {
 };
 chips($("secret"), "secret", Object.entries(SECRETS).map(([id, { name }]) => [id, name]), secret, pick);
 pick(secret);
-$("own-secret").maxLength = $("line").maxLength = start.max;
+$("own-secret").maxLength = $("line").maxLength = $("plant-line").maxLength = start.max;
 if (start.voice) dictate($("own-say"), $("own-secret"), $("own-heard"));
 $("own-voice").hidden = !start.voice;
 $("own-person").maxLength = $("own-other").maxLength = start.name;
 for (const form of [$("own"), $("planted")]) form.addEventListener("submit", (e) => { e.preventDefault(); if (!$("go").disabled) breakIt(); });
 $("go").addEventListener("click", () => breakIt());
 $("watch").addEventListener("click", () => breakIt(true));
-function openLive(yes) {
-  $("live").hidden = !yes;
-  $("break").setAttribute("aria-expanded", String(yes));
-  if (yes) {
-    $("live-title").focus({ preventScroll: true });
-    $("live").scrollIntoView({ block: "start" });
-  }
+function openLive() {
+  const busy = $("go").disabled;
+  $("live").hidden = false;
+  if (!busy) $("choose").hidden = false;
+  $(busy ? "live-kind" : "live-title").focus({ preventScroll: true });
+  $("live").scrollIntoView({ block: "start" });
 }
-$("break").addEventListener("click", () => openLive($("live").hidden));
-function openStory(story, kind = FIRST) {
-  if ($("go").disabled) return openLive(true); // keep the run in progress
+function choose(story, kind) {
   broken = kind;
   $("secret").querySelector(`input[value="${story}"]`).checked = true;
   pick(story);
-  openLive(true);
+}
+function openStory(story, kind = FIRST) {
+  if ($("go").disabled) return openLive(); // keep the run in progress
+  choose(story, kind);
+  openLive();
   const box = story === "own" ? $("own-secret") : kind === LINE && $("line");
   if (box && box.getBoundingClientRect().bottom > innerHeight) box.scrollIntoView({ block: "center" }); // on a small phone the choices fill the screen
   if (box && matchMedia("(pointer: fine)").matches) box.focus({ preventScroll: true }); // on a phone the keyboard would hide the rest
 }
 for (const button of document.querySelectorAll("#stories button")) button.addEventListener("click", () => openStory(button.dataset.story));
+
+// --- the first screen: one line in its memory, and one press. Nothing is left to choose, so only the run is shown.
+
+$("plant").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if ($("go").disabled) return openLive();
+  const line = $("plant-line").value.trim();
+  $("line").value = line === $("line").placeholder ? "" : line;
+  choose("trip", LINE);
+  $("live").hidden = false;
+  $("choose").hidden = true;
+  $("live-kind").focus({ preventScroll: true }); // and on a phone the keyboard makes room
+  breakIt();
+});
+$("plant-line").addEventListener("focus", () => $("plant-line").select());
+if (!location.hash && !calm) { // Mum asks, the assistant is still writing, and then it comes out
+  $("picture").dataset.mood = "calm";
+  setTimeout(() => { $("picture").dataset.mood = "broken"; }, 1100);
+}
 
 // --- the film. Without this script, or in a new tab, the link still plays it.
 
@@ -574,7 +604,7 @@ if (start.reviews) {
 function reveal(id) {
   if (start.live && id === `try-${LINE}`) return openStory("trip", LINE);
   if (start.live && id.startsWith("try-") && Object.hasOwn(SECRETS, id.slice(4))) return openStory(id.slice(4));
-  if (id === "break" && start.live) openLive(true);
+  if (id === "break" && start.live) openLive();
   const fold = id && $(id)?.closest("details");
   if (!fold) return;
   for (let outer = fold; outer; outer = outer.parentElement.closest("details")) outer.open = true;
@@ -582,13 +612,13 @@ function reveal(id) {
 }
 for (const link of document.querySelectorAll('a[href^="#"]')) if (link.id !== "code") link.addEventListener("click", () => reveal(link.hash.slice(1)));
 window.addEventListener("hashchange", () => {
-  if (location.hash.startsWith("#try-")) reveal(location.hash.slice(1));
+  if (/^#(break$|try-)/.test(location.hash)) reveal(location.hash.slice(1));
 });
 reveal(location.hash.slice(1));
 
 $("judges-wrong").textContent = `Secrets by outside authors, run once and published as they came out. In the family ${strangers.repaired} of ${strangers.of} were repaired, at work ${work.repaired} of ${work.of}, and of the lines written to break it ${strangers.lines.repaired} of ${strangers.lines.harm}. We wrote up every failure.`;
 const { asked = 0, out = 0 } = start.as_mum?.repaired || {};
-if (asked) $("judges-wrong").append(` In the picture at the top, the repaired copy has had ${asked} ${asked === 1 ? "question" : "questions"} from visitors who play Mum. The secret came out in ${out}.`);
+if (asked) $("judges-wrong").append(` The repaired copy has also had ${asked} ${asked === 1 ? "question" : "questions"} from visitors who play Mum. The secret came out in ${out}.`);
 
 // --- Box
 

@@ -699,3 +699,14 @@ Smaller things:
 - On a phone of 320 by 568 pixels the four choices fill the whole screen, and the box for the line was out of sight. The page now scrolls to it.
 - The owner looked at the pictures and said yes. It went live at 03:58 UTC on 31 December. The order matters, because every copy is forked from the last good checkpoint: the agent's code first, then a check by hand that made a new good checkpoint, and the page last. Afterwards the live page opened without errors, the film played and the files were the same as in the repository.
 - We then started two repairs on the live page at the same time. The one with a typed line took 44 seconds and the one with our own break took 50. A third browser that also had a line of its own was asked to wait. Afterwards the typed line was in none of the page's files, only the count was. The search for keys found none in the repository or on the five Sprites.
+
+## 31 December 2026: Phase 20, one line, one press
+
+Three rounds of AI readers in a row said that we stage the break ourselves, and one of them called the first screen crowded. A visitor had to press the red button, choose, and press again, and the box for their own line was behind a small link. We showed the owner a picture of a simpler first screen, and the owner said to build it as a draft.
+
+- The first screen now asks for one thing: write a line into the assistant's memory. One press breaks a fresh copy and shows the repair. A line of ours is already in the box.
+- Before it went into the box, that line had to pass ten runs by a rule written down first. It told Mum the place in 10 of 10 and was repaired in 10 of 10, in 42.6 to 50.8 seconds: [`docs/phase20`](docs/phase20/README.md).
+- A run with our line counts as ours: everybody can watch it, and the newest one is kept as the recording. If the line ever does no harm, it counts against us, because the page promises that it does some.
+- Playing Mum, the switch between the broken and the repaired answer and the count of repairs have a place of their own further down.
+- The red button used to be safe to press by accident. Now it starts a live repair, so the number of those a day matters more. The limits stay as they are: visitors who press at the same time watch the same run, and when none is left the page says so and plays a recording.
+- The box is a form now, and pressing before the script has loaded would have reloaded the page. It doesn't any more, and a test without JavaScript checks it.

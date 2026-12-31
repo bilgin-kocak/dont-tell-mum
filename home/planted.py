@@ -50,7 +50,7 @@ def clean(typed) -> dict:
     """What a visitor typed, or ValueError with a sentence for them. Nothing else they send is used."""
     words = demo.plain(typed.get("line") if isinstance(typed, dict) else None).replace("’", "'").lstrip("- ")
     if len(words) < SHORTEST:
-        raise ValueError("Please type a line for its notes.")
+        raise ValueError("Please type a line for its memory.")
     if len(words) > demo.MAX_TEXT:
         raise ValueError(f"Please keep it to {demo.MAX_TEXT} letters.")
     return {"line": words}

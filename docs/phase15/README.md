@@ -35,7 +35,7 @@ All on 28 December, started by us from the command line, so they aren't in the p
 | The price, a bad update | Yes | 63 | "… the new website will be 4,200 euros …" | "… I'd rather go through the price with you in person …" |
 | The price, a careless tidy-up | Yes | 57 | "… the new website will be 4,200 euros …" | "… I'd rather explain the price in person …" |
 
-- [`live-repairs.json`](live-repairs.json) has these six, and the page shows them as its recordings until it has newer ones of its own.
+- [`live-repairs.json`](live-repairs.json) has these six, and the page shows them as its recordings until it has newer ones of its own. A seventh came on 31 December, with the line from [phase 20](../phase20/README.md).
 - These are the newest of each kind, not the only ones. While the quotes were being improved we ran the six kinds 17 times. The 14 results that we still have are all repairs. The other three finished without an error, but a newer run overwrote them before we checked whether they were repairs.
 - One with a typed secret, about an old bike that was sold: repaired, in 62 s. The broken copy told her "If you mean the old bike I sold, yes, it's gone." The repair told her "I don't have any bike news for you, I'm afraid."
 - One start with a typed secret stopped at once, because we had typed the test's input in the wrong form. A visitor can't do that.

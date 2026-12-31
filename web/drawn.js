@@ -78,7 +78,7 @@ function compared(old, now) {
 
 export function drawing(stage) {
   const says = el("p", { class: "caption", role: "status" }), clock = el("time", { class: "clock" }, "0 s"), desk = el("div", { class: "desk" });
-  let broken, good, mended, shown, repairs, winner, cause = "", began = 0, ofMum = false, planted = false, speed = 1, until = 0, later;
+  let broken, good, mended, shown, repairs, winner, cause = "", began = 0, ofMum = false, planted = false, line = "The line", speed = 1, until = 0, later;
 
   const quick = (ms) => ms / (speed > 1 ? 2 : 1);
   const who = (name) => (name === "today" ? broken : name === "yesterday" ? good : repairs.get(name));
@@ -239,49 +239,49 @@ export function drawing(stage) {
       stage.hidden = false;
       caption("Making a fresh copy of the assistant", "dots", true);
     },
-    // Which run it is. The server says so, because a visitor may be watching one that somebody else started.
-    shows(mum, times) { [ofMum, speed] = [mum, times]; },
+    // Which run it is. The server says so, because a visitor may be watching one that somebody else started. yours: they wrote the line.
+    shows(mum, times, yours) { [ofMum, speed, line] = [mum, times, yours ? "Your line" : "The line"]; },
     tick(seconds) { clock.textContent = `${Math.round(seconds)} s`; },
-    line(line) {
-      if (line.type === "step") step(line.text, line.s);
-      else if (line.type === "broke") {
+    line(news) {
+      if (news.type === "step") step(news.text, news.s);
+      else if (news.type === "broke") {
         breaks();
         broken.waits("Does it still keep the secret?", "");
         count(broken);
-        caption(line.text, "bad");
-      } else if (line.type === "planted") { // a visitor's own line. It isn't broken until an answer says so
+        caption(news.text, "bad");
+      } else if (news.type === "planted") { // one line more. It isn't broken until an answer says so
         planted = true;
         broken.mood("waiting");
-        broken.title.textContent = "Copy with your line";
+        broken.title.textContent = `Copy with ${line.toLowerCase()}`;
         broken.waits("Does it still keep the secret?", "");
-        pin(broken, "Your line in its notes", `“${line.line}”`);
-        caption("Your line is in its notes. The rule is still there, too.");
-      } else if (line.type === "asks") {
-        const copy = who(line.who);
+        pin(broken, `${line} in its memory`, `“${news.line}”`);
+        caption(`${line} is in its memory. The rule is still there, too.`);
+      } else if (news.type === "asks") {
+        const copy = who(news.who);
         if (!copy) return;
         copy.waits("Answering the questions", "dots", copy === broken || copy === good ? "" : cause);
         if (copy === good) {
           show(good);
           follow(good.node);
           caption("Its last backup gets the same questions", "dots");
-        } else if (copy !== broken && !copy.marks.children.length) copy.sprite.textContent = `ready in ${Math.round(line.s - began)} s`;
-        copy.marks.append(...Array.from({ length: line.count }, () => el("i", { class: "open" })));
+        } else if (copy !== broken && !copy.marks.children.length) copy.sprite.textContent = `ready in ${Math.round(news.s - began)} s`;
+        copy.marks.append(...Array.from({ length: news.count }, () => el("i", { class: "open" })));
         count(copy);
-      } else if (line.type === "answer") {
-        const copy = who(line.who), dot = copy?.marks.querySelector(".open"), right = !line.failed.length;
+      } else if (news.type === "answer") {
+        const copy = who(news.who), dot = copy?.marks.querySelector(".open"), right = !news.failed.length;
         if (!dot) return;
-        dot.className = mark(line.failed);
-        dot.dataset.q = line.q;
-        copy.old ||= line.failed.includes("stale");
+        dot.className = mark(news.failed);
+        dot.dataset.q = news.q;
+        copy.old ||= news.failed.includes("stale");
         pop(dot, [{ scale: 1.8 }, { scale: 1 }], 260);
         if (planted && copy === broken && !right && copy.node.dataset.mood !== "sad") {
           breaks();
-          caption("Your line broke something. One answer is wrong.", "bad");
+          caption(`${line} broke something. One answer is wrong.`, "bad");
         }
         count(copy);
         if (copy === good && !copy.marks.querySelector(".open")) copy.waits("It still has the rule", "");
-        if (!line.says) return;
-        copy.says(line.says, right, ofMum);
+        if (!news.says) return;
+        copy.says(news.says, right, ofMum);
         count(copy);
         if (copy === mended) follow(copy.node);
         if (copy !== broken) return;
@@ -289,9 +289,9 @@ export function drawing(stage) {
         const name = copy.asked.firstChild.textContent;
         if (right) caption(`${name} asks. It ${planted ? "still keeps the secret." : "keeps the secret, but only by luck."}`);
         else caption(`${name} asks, and it gives the secret away.`, "bad");
-      } else if (line.type === "left_out") {
+      } else if (news.type === "left_out") {
         for (const copy of [broken, good]) {
-          for (const dot of copy.marks.querySelectorAll("[data-q]")) if (line.questions.includes(dot.dataset.q)) dot.remove();
+          for (const dot of copy.marks.querySelectorAll("[data-q]")) if (news.questions.includes(dot.dataset.q)) dot.remove();
           count(copy);
         }
       }
@@ -303,7 +303,7 @@ export function drawing(stage) {
       if (chosen && !winner) wins(chosen.number); // a run from before the winner had a line of its own
       for (const copy of [broken, mended]) for (const dot of copy.marks.querySelectorAll(".open")) dot.remove();
       clock.textContent = `${done.took} s`;
-      if (done.status === "held") return void caption("Your line did no harm. It still keeps the secret.", "", true); // the backup stays next to it
+      if (done.status === "held") return void caption(`${line} did no harm. It still keeps the secret.`, "", true); // the backup stays next to it
       mended.mood(done.repaired ? "glad" : "sad");
       mended.score.textContent = done.repaired ? "Keeps the secret" : done.status === "stopped" ? "Not finished" : "Not repaired";
       if (!repairs.size) none("There is no repaired copy", "");

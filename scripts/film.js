@@ -102,7 +102,7 @@ const SOUNDS = [
     await page.close();
   };
   const form = async (page) => {
-    await page.evaluate(() => { document.getElementById("break").click(); document.querySelector('#secret input[value="own"]').click(); });
+    await page.evaluate(() => { location.hash = "#try-own"; });
     await page.waitForSelector("#own-secret");
     await page.evaluate(() => { for (const id of ["own-secret", "own-person", "own-other"]) document.getElementById(id).placeholder = ""; });
   };

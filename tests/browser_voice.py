@@ -112,7 +112,7 @@ class BrowserVoice(unittest.TestCase):
     def test_the_second_answer_takes_over_while_the_first_still_plays(self):
         with sync_playwright() as pw:
             browser, page = self.open(pw)
-            page.click("#break")
+            page.click('#stories [data-story="trip"]')
             page.click("#go")
             page.wait_for_selector("#outcome .steps")
             first, second = page.locator("#drawn .hear button").all()
