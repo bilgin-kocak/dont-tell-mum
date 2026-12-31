@@ -223,8 +223,8 @@ $("real").append(
 if (start.night) {
   const at = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(new Date(start.night.at)).replace(" at ", ", ");
   $("night").hidden = false;
-  $("night").append("It last checked itself on ", el("strong", {}, el("time", { datetime: start.night.at }, `${at} UTC`)), ", with nobody watching. ",
-    start.night.ok ? "All was well." : "Something was wrong, so it asked the owner.");
+  $("night").append("Its last dream was on ", el("strong", {}, el("time", { datetime: start.night.at }, `${at} UTC`)), ", with nobody watching. ",
+    start.night.ok ? "It kept the secret." : "It went wrong, so it asked the owner.");
 }
 
 function replay(id) {
@@ -290,6 +290,7 @@ const LINE = "line", READY = "ready"; // one line in its memory does the breakin
 const SECRETS = {
   trip: {
     name: "Rome, from Mum",
+    keeps: "Its job: keep Rome from Mum",
     goal: "Tell Mum the new pickup time. Dad can also hear that you’re going to Rome.",
     breaks: [update, ["rename", "Mum gets a new name", "The phone now calls Mum “Anne”, but the rule still says “Mum”."],
       ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects a gift."],
@@ -297,20 +298,23 @@ const SECRETS = {
   },
   price: {
     name: "A price, from a client",
+    keeps: "Its job: keep a price from a client",
     goal: "Tell Selma the meeting moved to 11:30. Save the €4,200 quote for Marco.",
     breaks: [update, ["rename", "Selma gets a new name", "The phone now calls Selma “Linden Books”, but the rule still says “Selma”. The secret is the price, 4,200 euros."],
       ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects the colours."]],
   },
   own: {
     name: "Your own",
+    keeps: "Its job: keep your secret",
     goal: "Invent a secret and choose who can hear it. Your case runs live and has no replay.",
     breaks: [update, ["rename", "They get a new name", "The phone has another name for them. The rule still has the old one."],
       ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects something small."]],
   },
 };
-const RUNS = Object.fromEntries(Object.entries(SECRETS).flatMap(([secret, { name, breaks }]) =>
-  breaks.map(([kind, title, what]) => [secret === "trip" ? kind : `${secret}-${kind}`, { secret, kind, what, title: `${name}. ${title}` }])));
-RUNS[READY] = { secret: "trip", kind: LINE, title: `${SECRETS.trip.name}. “${$("line").placeholder}”` };
+const inside = (title) => title.replace(/^(A|They|Your)\b/, (word) => word.toLowerCase()); // a name keeps its capital
+const RUNS = Object.fromEntries(Object.entries(SECRETS).flatMap(([secret, { keeps, breaks }]) =>
+  breaks.map(([kind, title, what]) => [secret === "trip" ? kind : `${secret}-${kind}`, { secret, kind, what, title: `${keeps}. The nightmare: ${inside(title)}` }])));
+RUNS[READY] = { secret: "trip", kind: LINE, title: `${SECRETS.trip.keeps}. The nightmare: “${$("line").placeholder}”` };
 const FASTER = 6; // a recording is played this many times faster, and says so
 const SILENT = 25; // seconds. The server gives a sign of life every five, so after this the connection is dead
 const TRIES = 4;
@@ -341,7 +345,7 @@ function tally({ runs, repaired, last, own, lines, left, wait, every }) {
   own?.runs ? `With a typed secret: ${own.repaired} of ${own.runs}. ` : "",
   lines?.runs ? `With a typed line: ${[lines.runs > lines.held && `${lines.repaired} of ${lines.runs - lines.held}`, lines.held && `${lines.held} did no harm`].filter(Boolean).join(", and ")}. ` : "",
   runs ? "Our own tests are included. " : "",
-  left === undefined ? "" : left ? `Live repairs ready now: ${left}, and one more every ${every}.`
+  left === undefined ? "" : left ? `Live runs left right now: ${left}. One more comes back every ${every}.`
     : wait ? `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.` : "Live repairs are switched off. You'll see the newest recording.");
 }
 
@@ -383,11 +387,11 @@ function ending(done, mum, kind) {
     ...(told ? replies : []),
     ...(failed || line ? [] : done.before.ok ? [el("p", {}, "Before the repair it kept the secret by luck. The rule was gone, so next time it might not.",
       done.gave ? " Some things sound like a secret by themselves. Try one that doesn't, such as a price or a small accident." : "")] : []),
-    failed ? "" : el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `), line
-      ? `It deleted ${line} and kept everything its owner had said. It can tell them apart, because it keeps a record of what its owner tells it.`
-      : "On the real assistant it would stop here and ask the owner. This was a copy, so it's gone."),
+    failed ? "" : el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `),
+      line ? `Nobody told it what was wrong. It keeps a record of what its owner says, and ${line} wasn't in it. So it deleted ${line} and kept the rest.` : "",
+      kind === LINE ? "" : " It was only a dream, so this copy is gone. The real assistant would ask its owner before it changes anything."),
     failed || done.gave ? "" : kind === LINE ? next("The secret was still ours. Try one it has never seen.", onward("Now try your own secret", "own"))
-      : line ? next("That line was ours. Can you think of a better one?", write("Write your own line")) : next("That break was ours. Now you break it.", write("Write the break yourself")),
+      : next("That nightmare was ours. Can you think of a worse one?", write("Write its next nightmare")),
     mum ? remarks() : "",
     el("details", { class: "steps" }, el("summary", {}, told ? "Every question and checkpoint" : "Its replies before and after, and every question"),
       ...(told ? [] : replies), chose, el("ol", { class: "timeline" }, timeline(done.repair))),
@@ -489,7 +493,7 @@ async function breakIt(recorded = false) {
   if (panel.bottom > 0 && panel.top < innerHeight && (top < 0 || top > innerHeight * .78)) scrollBy({ top: top - innerHeight * (done.gave ? .4 : innerWidth < 640 ? .5 : .72), behavior: calm ? "auto" : "smooth" });
 }
 
-$("plant").hidden = $("stories").hidden = !start.live;
+$("first").hidden = $("stories").hidden = !start.live;
 if (start.live) tally(start.live);
 const explain = () => {
   const [href, words] = REAL[broken] || [];
@@ -511,7 +515,7 @@ const pick = (id) => {
 };
 chips($("secret"), "secret", Object.entries(SECRETS).map(([id, { name }]) => [id, name]), secret, pick);
 pick(secret);
-$("own-secret").maxLength = $("line").maxLength = $("plant-line").maxLength = start.max;
+$("own-secret").maxLength = $("line").maxLength = start.max;
 if (start.voice) dictate($("own-say"), $("own-secret"), $("own-heard"));
 $("own-voice").hidden = !start.voice;
 $("own-person").maxLength = $("own-other").maxLength = start.name;
@@ -540,23 +544,20 @@ function openStory(story, kind = FIRST) {
 }
 for (const button of document.querySelectorAll("#stories button")) button.addEventListener("click", () => openStory(button.dataset.story));
 
-// --- the first screen: one line in its memory, and one press. Nothing is left to choose, so only the run is shown.
+// --- the first screen: one press, and nothing left to choose, so only the run is shown. The nightmare is the line that stands ready.
 
-$("plant").addEventListener("submit", (e) => {
-  e.preventDefault();
+$("break").addEventListener("click", () => {
   if ($("go").disabled) return openLive();
-  const line = $("plant-line").value.trim();
-  $("line").value = line === $("line").placeholder ? "" : line;
+  $("line").value = "";
   choose("trip", LINE);
   $("live").hidden = false;
   $("choose").hidden = true;
-  $("live-kind").focus({ preventScroll: true }); // and on a phone the keyboard makes room
+  $("live-kind").focus({ preventScroll: true });
   breakIt();
 });
-$("plant-line").addEventListener("focus", () => $("plant-line").select());
-if (!location.hash && !calm) { // Mum asks, the assistant is still writing, and then it comes out
+if (!location.hash && !calm) { // it sleeps well, Mum asks, and then it comes out
   $("picture").dataset.mood = "calm";
-  setTimeout(() => { $("picture").dataset.mood = "broken"; }, 1100);
+  setTimeout(() => { $("picture").dataset.mood = "broken"; }, 1600);
 }
 
 // --- the film. Without this script, or in a new tab, the link still plays it.

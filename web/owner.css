@@ -2,7 +2,7 @@
 .bar .badge { margin: 0; }
 .bar .badge a { text-decoration: none; }
 .bar h1 { font-size: 1.7rem; margin-right: auto; }
-.freezer { padding-block: 1rem; }
+.freezer { background: linear-gradient(var(--enamel-lit), var(--enamel)); border-bottom: 2px solid var(--seam); box-shadow: 0 5px 0 var(--enamel-lit), 0 7px 0 var(--seam); padding-block: 1rem; }
 .login { display: grid; gap: .5rem; max-width: 24rem; margin-top: 2.5rem; }
 .login label, .say label { font-weight: 700; }
 .office { display: grid; gap: 2.8rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); margin-block: 2rem 4rem; }

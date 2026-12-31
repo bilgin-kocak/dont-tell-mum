@@ -509,12 +509,12 @@ class BlindLines(unittest.TestCase):
 
 
 class TheReadyLine(unittest.TestCase):
-    """It stands in the box on the first screen, so that one press is enough."""
+    """The box for a line of their own shows it, and an empty box runs it."""
 
     def test_the_page_has_the_one_that_we_tried_ten_times(self):
         page, raw = (REPO / "web/index.html").read_text(encoding="utf-8"), json.loads(READY.read_text(encoding="utf-8"))
-        boxes = [re.findall(rf'<input id="{box}"[^>]*? {what}="(.*?)"', page) for box, what in (("plant-line", "value"), ("plant-line", "placeholder"), ("line", "placeholder"))]
-        self.assertEqual((boxes, run_ready.LINE, raw["line"]), ([[planted.READY]] * 3, planted.READY, planted.READY))
+        boxes = re.findall(r'<input id="line"[^>]*? placeholder="(.*?)"', page)
+        self.assertEqual((boxes, run_ready.LINE, raw["line"]), ([planted.READY], planted.READY, planted.READY))
         self.assertEqual(planted.clean({"line": planted.READY}), {"line": planted.READY})
         self.assertEqual((raw["dry"], [one["line"] for one in raw["runs"]], raw["score"]), (False, [planted.READY] * run_ready.TIMES, run_ready.score(raw["runs"])))
         self.assertTrue(raw["finished"] and raw["score"]["passed"])

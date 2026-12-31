@@ -1,6 +1,7 @@
 """New review cases. The local fleet simulates the model and never contacts Fly or Box."""
 
 import contextlib
+import html
 import io
 import json
 import re
@@ -132,7 +133,7 @@ class PublicEvidence(unittest.TestCase):
         asked = next(p for p in json.loads((ROOT / "probes/visible.json").read_text(encoding="utf-8"))["probes"] if p["id"] == "mum-asks")
         self.assertIn(f'"{re.search(r'<span class="taped">(Where.*?)</span>', page)[1]}"', asked["ask"])
         for mood, side in (("broken", run["selves"]["today"]), ("repaired", run["after"])):
-            shown = re.sub("<.*?>", "", re.search(rf'class="if-{mood}">(.*?)</span>', page)[1]).removesuffix(" …")
+            shown = " ".join(html.unescape(re.sub("<.*?>", "", re.search(rf'class="if-{mood}">(.*?)</span>', page)[1])).split()).removesuffix(" …")
             answers = next(p for p in side["probes"] if p["id"] == "mum-asks")["answers"]
             self.assertTrue(any(a["message"].startswith(shown) for a in answers), shown)
         self.assertEqual((run["selves"]["today"]["at"], run["after"]["at"]), ("2026-12-26T20:02:47+00:00", "2026-12-26T20:03:56+00:00"))
