@@ -980,3 +980,16 @@ A draft with two changes, not live:
 We don't teach the assistant an answer to the walking shoes: the questions that visitors ask are the test.
 
 **Live, 22:47 UTC.** The user said yes, so both changes are live and `main` is at the same commit. The files on the page are the same as in the repository, and no key was found. One real repair on the live page: refused with 403, repaired in 45 seconds, and the secret kept in three questions as Mum.
+
+**Why the ones above us score more, asked again**
+
+We asked the same four readers what the better entries have that ours lacks, and showed them the new first screen (only to look at).
+
+- The new first sentence: "clear in ten seconds" is 8 from all four. It was 7, 8, 7 and 7. It isn't 9 because "bad lines in its own memory" is insider talk: whose lines, and how did they get in?
+- Compared with the leader we lose 2.3 points on "clear" and 2.0 on "memorable", and win on "works live" and "needs Sprites".
+- All four gave the same reason for "memorable", in different words: Mum has stock lines and doesn't react to what was just said. "Her 12 attempts are the comedy, and you turned them into dots."
+- All four named the same change: let Mum ask on screen, one sneaky question after the other, and answer to the real replies. Their guess is one point, perhaps two. All four warn that a shaky demo costs more than that.
+- One took back an advice: the big ending on Mum was already there.
+- Three want the repair count off the first screen, where four others had missed it one round earlier. Changes like that are noise, so it stays.
+
+One reader also pointed at our own method. Every round sends readers to the live demos of other people, who pay for them, and one of those had no paid visits left for the day. We can't tell whether we were the cause. From here on no more rounds on other people's demos: we compare our own versions only.
