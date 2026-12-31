@@ -782,3 +782,14 @@ In round 27 of our own ranking we were fourth. Two of three readers said that th
 - The page says that another AI wrote the line, that we picked it, and that four of the forty got past the repair.
 - Our own line stays in the empty box.
 - The owner said yes, and it went live at 18:20 UTC. Checked on the live page with one real run: 6 of 12 answers were right before the repair and 12 of 12 after it, in 45 seconds. A computer that pressed three seconds later watched the same run. The count is now 79 of 82, and the search for keys found none.
+
+## 31 December 2026: Phase 26, three steps, a locked door, and a question for the repaired copy
+
+In round 28 of our own ranking we were fifth. We asked the three readers where they took points off, and the owner said to build their three suggestions as one draft and to have it scored again.
+
+- The live repair is told in three steps: the bad line in large letters, Mum's question to the copy that has it, and the same question after the repair, with the line crossed out. The backup copy still answers the same questions, but only the log shows it.
+- As soon as a copy has told Mum, it asks for her folder in Box, with the address that works from `dtm-home`. The page shows what comes back, whatever it is. If Box doesn't answer there, the repair goes on and the page shows nothing.
+- After a planted line is out of it, the copy stays for four minutes instead of being destroyed at once, and whoever watched can ask it as Mum. At most three stay at a time. Nobody can reach one without a long random word that only that run's page gets, and a recording never has it. The answers count like the other questions as Mum.
+- Two sentences went, and a second counter. The page still says who wrote Mum's words, that another AI wrote the line, that we picked it, and that four of the forty got past the repair.
+- Tried on Fly with a second, private server next to the live one: repaired in 44 seconds, 6 of 12 answers right before and 12 of 12 after. The door was real: 403. The repaired copy kept the secret in three questions as Mum, and it was destroyed four minutes later.
+- A mistake found on the way: the scripts in `gate/` use the same code and would have left their copies standing. So a copy stays only if the page's server asks for it, because only that deletes it.
