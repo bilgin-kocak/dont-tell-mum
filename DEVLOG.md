@@ -891,3 +891,31 @@ Their reasons were of more use than the numbers. Better in the draft: the line c
 One of our own tests stopped the first way of building that last one: code that heals must not be able to look up how we break things. So the page's server hands Mum's words over, and the rule stays as strict as it was.
 
 One real run: repaired in 48 seconds, 6 of 12 right before and 12 of 12 after, refused with 403, and the secret kept in three questions as Mum. All 17 offline parts and all ten browser parts pass.
+
+**The second draft scored, 20:53 to 21:03 UTC**
+
+Four new readers. Two saw the draft first and two the live page first, so the order can't make a point.
+
+| | Reader 1 | Reader 2 | Reader 3 | Reader 4 | Average, of 60 |
+|---|---|---|---|---|---|
+| Linda Tried It | 53 | 53 | 52 | 51 | 52.3 |
+| Tomorrow Called | 54 | 51 | 54 | 50 | 52.3 |
+| **Don't Tell Mum, this draft** | 51 | 53 | 50 | 51.5 | **51.4** |
+| Don't Tell Mum, the live page | 50 | 52 | 50 | 51 | 50.8 |
+| Stunt Double | 49 | 51 | 50 | 49 | 49.8 |
+| This File Cannot Be Opened | 50 | 50 | 48 | 50 | 49.5 |
+
+Nobody put the draft below the live page, but the gap is smaller than the noise.
+
+All four gave the same reason for the missing point on "would a judge remember it": the joke fades into scoreboards, and the run should end on Mum. Two missed the end of the assistant's words about the cause, two missed "Its owner never said that line", and three wanted the first screen to say what the button breaks.
+
+**The third draft ends on Mum**
+
+- After the result has been in sight for three seconds, the page goes to Mum. She fills the end: a grumpy face and "Nobody tells me anything." in the largest letters of the page.
+- The visitor asks the next question in her place, right there, and her face and her words answer to it. She looks hopeful while the reply is written.
+- Under the red button: "We slip one bad line into its memory. Watch it tell Mum, then find the line and delete it."
+- The likely cause ends where a thought ends, and no longer in the middle of a sentence. Checked on all 34 real ones that we have.
+- "Its owner never said that line, so it deleted it and kept the rest" is back, and so is "it worked each time we tried it" instead of "it always worked".
+- The planted line is a little smaller, so that the bar at the top never covers it on a small computer screen.
+
+One real run: repaired in 46 seconds, 6 of 12 right before and 12 of 12 after, refused with 403, and the secret kept in three questions as Mum. All 17 offline parts and all ten browser parts pass.
