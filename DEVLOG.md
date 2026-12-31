@@ -745,3 +745,14 @@ In round 25 of our own ranking we were seventh. The owner asked for more ideas, 
 - The owner looked at the pictures and said yes. It went live at 15:02 UTC on 31 December. The files on the live page are the same as in the repository, the film plays, and the search for keys found none in the repository or on the five Sprites.
 - Then we used the new test on the live page twice at the same moment, while a repair was running. A phone pressed with our example: 12 of 12 replies told Mum, none with the new text, 29 seconds. A computer pasted the instructions of a made-up pottery studio: 12 of 12, and none at the second try, 50 seconds. Its words are in none of the files or logs that we keep, only the count is.
 - The red button still works: 6 of 12 answers were right before the repair and 12 of 12 after it, in 47 seconds, now 72 of 75. Somebody who pressed three seconds later watched the same run.
+
+## 31 December 2026: Phase 23, a clearer first screen (draft, not live)
+
+In round 26 of our own ranking we were third, with our best result so far. "Clear" was still 8.0, as in the two rounds before. We suggested a first screen that says in one plain sentence what this does, and the owner said to build it as a draft.
+
+- Fourteen versions were compared with the live screen by AI models that saw only pictures. The rule was written first: faster to understand in at least 60% of the pairs, more memorable in at least 40%, and at least as clear alone. None passed. All numbers: [`docs/phase23`](docs/phase23/README.md).
+- The draft is the version that was faster most often: "My AI must keep a secret from Mum.", with "Make it tell Mum" on the button. It was faster in 45 of 48 pairs and the more memorable one in none of them, a model that hadn't taken part included.
+- Only the headline, the sentence below it and the first line of the button are new, and the same words in the link preview and the README. The drawing, the labels "Live" and "Recorded", and everything below are the same.
+- One of the draft's costs: the sentence is a line longer on many phones. On a 360 by 640 screen the last small line ends 3 pixels below the edge. The button and the film still fit.
+- All fifteen offline parts and all ten browser parts pass. Two browser parts failed at first because they expected the old sentence.
+- By our own rule the draft shouldn't replace the live screen. The owner decides.
