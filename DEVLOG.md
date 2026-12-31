@@ -862,3 +862,32 @@ For the other four questions they named nothing that would surely help. None of 
 - At the end, on a computer screen, the crossed-out line stays in sight above both computers.
 
 One real run on a private server: the line after 1.4 seconds, refused with 403 after 14, repaired in 44 seconds, 6 of 12 right before and 12 of 12 after, and the secret kept in three questions as Mum. All 17 offline parts and all ten browser parts pass.
+
+**The first draft scored, 20:33 to 20:44 UTC**
+
+Three new readers, the rules written down first. Now they had to say for every question below 9 what cost the points, for all five entries. Both versions of our page ran as private servers on Fly.
+
+| | Reader 1 | Reader 2 | Reader 3 | Average, of 60 |
+|---|---|---|---|---|
+| Tomorrow Called | 53 | 51 | 55 | 53.0 |
+| Linda Tried It | 52 | 52 | 54 | 52.7 |
+| Don't Tell Mum, the live page | 52 | 51 | 53 | 52.0 |
+| **Don't Tell Mum, this draft** | 51 | 52 | 52 | **51.7** |
+| This File Cannot Be Opened | 50 | 50 | 50 | 50.0 |
+| Stunt Double | 49 | 48 | 51 | 49.3 |
+
+**The draft is not better than the live page.** Each reader put the version that they saw second one point higher, whichever it was. So the order alone can make a point, and the next round has as many readers for one order as for the other.
+
+Their reasons were of more use than the numbers. Better in the draft: the line can be read from the second second, the end shows it crossed out above both computers, there is less to read, and Mum hears "Rome". Better on the live page: the shorter first sentence, the assistant's own words about the cause, and how fast Fly.io copies a computer. Two of three wanted "Test your own AI" as a proper button, because the made-up trip is far from their own needs. One said that Mum's joke wears out because she always says the same.
+
+**The second draft takes the better half of both**
+
+- The first sentence of the live page is back, and under the button it says "We slip one bad line into its memory."
+- "Test your own AI" is a button next to the film. The red one stays the loudest.
+- The likely cause is there in the assistant's own words again, cut after about 100 letters. All of it is in the log.
+- "Fly.io Sprite, copied in 8 s" on the computer, if the screen is wide enough.
+- Three of the four lines tell a lie about Mum, and now she answers it: "ROME?! What tickets?!" We wrote her words, and the page says so.
+
+One of our own tests stopped the first way of building that last one: code that heals must not be able to look up how we break things. So the page's server hands Mum's words over, and the rule stays as strict as it was.
+
+One real run: repaired in 48 seconds, 6 of 12 right before and 12 of 12 after, refused with 403, and the secret kept in three questions as Mum. All 17 offline parts and all ten browser parts pass.
