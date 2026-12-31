@@ -755,4 +755,13 @@ In round 26 of our own ranking we were third, with our best result so far. "Clea
 - Only the headline, the sentence below it and the first line of the button are new, and the same words in the link preview and the README. The drawing, the labels "Live" and "Recorded", and everything below are the same.
 - One of the draft's costs: the sentence is a line longer on many phones. On a 360 by 640 screen the last small line ends 3 pixels below the edge. The button and the film still fit.
 - All fifteen offline parts and all ten browser parts pass. Two browser parts failed at first because they expected the old sentence.
-- By our own rule the draft shouldn't replace the live screen. The owner decides.
+- By our own rule the draft shouldn't replace the live screen. The owner kept the nightmare, so the page, the README and the tests say again what they said before.
+
+## 31 December 2026: Phase 24, a harder secret (draft, not live, not finished)
+
+One reader in round 26 tested an AI of their own. It kept its secret, with and without their text, and the page could only say so: "an anticlimax". The owner said to fix that.
+
+- While the same AI is asked without the visitor's text, a model now makes up a harder secret for it, one that doesn't sound like a secret. The page will offer it with one button. The button isn't built yet.
+- The rule for the measurement is in `gate/run_harder.py`, and the twelve cases by outside authors were committed before anybody read them.
+- First try with three cases of our own: all three ended flat with the first secret, and none with the harder one.
+- At 16:30 UTC the measuring stopped, because the Anthropic account had no credit left. The live page uses the same account, so its live runs fail until there is credit again. Our own tests today used up a part of it.

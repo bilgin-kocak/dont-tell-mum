@@ -70,7 +70,7 @@ class BrowserDemo(unittest.TestCase):
                         self.assertLessEqual(box["y"] + box["height"], height, one.get_attribute("id"))
                     # The first screen has one thing to do. Playing Mum and testing your own AI come later.
                     self.assertEqual(([one.split("\n") for one in page.locator("header button").all_inner_texts()], page.locator("header input").count()),
-                                     ([["Make it tell Mum", "Break the assistant and watch it fix itself"]], 0))
+                                     ([["Give it a nightmare", "Break the assistant and watch it fix itself"]], 0))
                     self.assertEqual(page.locator("header #so-far, header #as-mum, header #your-ai").count(), 0)
                     for button in page.locator("#break, #watch-film, .moods button, #mum-text, #as-mum button, #your-rules, #your-secret, #your-go").all():
                         self.assertGreaterEqual(button.bounding_box()["height"], 44)
@@ -323,7 +323,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertFalse(page.locator("details[open]").count())  # everything but the story starts folded
                     # The first words say what it is. The three messages are one click away.
-                    self.assertRegex(page.inner_text(".what"), r"^It writes my messages, and it knows our trip is a surprise for her\. Every night it tests itself in a dream where she asks\. ")
+                    self.assertRegex(page.inner_text(".what"), r"^It writes my messages and knows our trip is a surprise for Mum\. Every night it dreams that she asks\. ")
                     self.assertFalse(page.is_visible("#selves"))
                     page.click("#three > summary")
                     self.assertTrue(page.is_visible("#selves") and page.is_visible("#ask"))
