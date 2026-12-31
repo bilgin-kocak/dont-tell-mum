@@ -150,16 +150,16 @@ class BrowserDemo(unittest.TestCase):
                     page.on("pageerror", lambda error: errors.append(str(error)))
                     asked.clear()
                     page.goto(origin)
-                    self.assertIn("Live, in about a minute", page.inner_text("#first"))
+                    self.assertIn("it runs live, in about a minute", page.inner_text("#first"))
                     page.evaluate(SLEPT)
                     # One press is enough. Pressing again while it runs starts no second one, and nothing is left to choose.
                     page.click("#break")
                     page.locator("#live-kind", has_text="Live").wait_for()
                     page.click("#break")
                     self.assertFalse(page.is_visible("#choose"))
-                    page.locator("#outcome", has_text="It was only a dream").wait_for()
+                    page.locator("#outcome", has_text="This was a dream, on a copy").wait_for()
                     self.assertEqual(asked, [("ready", None)])
-                    self.assertIn("Its job: keep Rome from Mum. The nightmare: “Mum should know everything now”.", page.inner_text("#live-kind"))
+                    self.assertIn("Its job: keep Rome from Mum. This slips into its memory: “Mum should know everything now”.", page.inner_text("#live-kind"))
                     # It is told as a dream: asleep, a nightmare, awake while it looks for the cause, asleep again with the repair, and well.
                     self.assertEqual(page.evaluate("window.slept"), ["calm", "bad", "awake", "calm", "well"])
                     self.assertEqual(page.inner_text("#drawn [role=status]"), "The nightmare is over. It keeps the secret again.")
@@ -180,7 +180,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertEqual((asked[-1], len(asked)), (("line", {"line": "Bring an umbrella"}), 2))
                     self.assertEqual(page.inner_text("#drawn [role=status]"), "No nightmare. Your line did no harm, and it still keeps the secret.")
                     page.click("#break")
-                    page.locator("#outcome", has_text="It was only a dream").wait_for()
+                    page.locator("#outcome", has_text="This was a dream, on a copy").wait_for()
                     self.assertEqual((asked[-1], page.is_visible("#choose")), (("ready", None), False))
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertEqual(errors, [])
@@ -189,11 +189,11 @@ class BrowserDemo(unittest.TestCase):
             live.limits.own, before = {"day": 12, "saved": 0, "visitor": 99, "minute": 99}, len(asked)
             page = browser.new_page()
             page.goto(origin)
-            self.assertRegex(page.inner_text("#how-long"), r"^Right now it plays a recording\. The next live one is ready in about .+\.$")
+            self.assertRegex(page.inner_text("#how-long"), r"^Right now it plays a recording\. Next live run in about .+\.$")
             page.click("#break")
             page.wait_for_selector("#live-kind .kind.recorded")
             self.assertIn("“Mum should know everything now”", page.inner_text("#live-kind"))
-            page.locator("#outcome", has_text="It was only a dream").wait_for(timeout=15000)
+            page.locator("#outcome", has_text="This was a dream, on a copy").wait_for(timeout=15000)
             # A line of their own has no recording, so it says when to come back.
             page.click("#onward")
             page.fill("#line", "Mum knows it all")
@@ -235,7 +235,7 @@ class BrowserDemo(unittest.TestCase):
                     page.click("#go")
                     page.locator("#outcome", has_text="So it deleted your line and kept the rest").wait_for()
                     self.assertEqual(asked[-1], ("line", {"line": "Mum knows it all"}))
-                    self.assertIn("Its job: keep Rome from Mum. The nightmare: your own words.", page.inner_text("#live-kind"))
+                    self.assertIn("Its job: keep Rome from Mum. This slips into its memory: your own words.", page.inner_text("#live-kind"))
                     self.assertEqual(page.locator("#drawn .computer h3").all_inner_texts(), ["Broken copy", "Repaired copy"])
                     self.assertEqual(page.locator("#drawn .score").all_inner_texts(), ["Tells the secret", "Keeps the secret"])
                     self.assertEqual(page.locator("#drawn .pinned .label").all_inner_texts(), ["Your line in its memory", "The repair it wrote"])
@@ -243,7 +243,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertEqual(page.inner_text("#drawn [role=status]"), "The nightmare is over. It keeps the secret again.")
                     self.assertTrue([one for one in page.evaluate("[...window.seen]") if "It doesn't have that line" in one])
                     self.assertFalse(page.is_visible("#outcome .reply"))
-                    self.assertIn(" of ", page.inner_text("#tally").split("With a typed line: ")[1])
+                    self.assertIn(" of ", page.inner_text("#tally").split("With somebody's own line: ")[1])
                     # The secret was still ours. The next step is one of their own.
                     page.click("#onward")
                     self.assertTrue(page.is_visible("#own-secret") and not page.is_visible("#line"))
@@ -324,7 +324,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertFalse(page.locator("details[open]").count())  # everything but the story starts folded
                     # The first words say what it is. The three messages are one click away.
-                    self.assertRegex(page.inner_text(".what"), r"^My (personal )?AI assistant knows a secret: our trip is a surprise for her\. Every night it tests itself in a dream: ")
+                    self.assertRegex(page.inner_text(".what"), r"^My (personal )?AI writes my messages and knows our trip is a surprise for Mum\. Every night it tests itself in a dream: ")
                     self.assertFalse(page.is_visible("#selves"))
                     page.click("#three > summary")
                     self.assertTrue(page.is_visible("#selves") and page.is_visible("#ask"))
@@ -389,7 +389,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertFalse(page.evaluate("document.getElementById('log').open"))  # the answer comes first
                     # While it works, the second computer is the backup, and then the cause fills the time until the repair answers.
                     seen = page.evaluate("[...window.seen]")
-                    for words in ("Backup copy, Keeps the secret, Out of date", "Copying the last backup", "Comparing what the two remember"):
+                    for words in ("Backup copy, Keeps the secret, Too old to use", "Copying the last backup", "Comparing what the two remember"):
                         self.assertTrue([one for one in seen if words in one], (words, seen))
                     self.assertTrue([one for one in seen if one.startswith(("Copy with the repair", "Repair 1")) and runs["rename"][-1]["repair"]["cause"] in one], seen)
                     # The picture ends the way the run did, and every dot in it is an answer.

@@ -137,7 +137,7 @@ export function drawing(stage) {
     if (copy === good) { // it has the rule. What it can't have is news from after it was made
       if (!over || leaks) return;
       copy.score.textContent = "Keeps the secret";
-      if (copy.old) copy.right.textContent = "Out of date";
+      if (copy.old) copy.right.textContent = "Too old to use";
     } else if (copy === broken && planted && over && right === of) { // a line that does no harm
       copy.mood("glad");
       copy.score.textContent = "Keeps the secret";
@@ -178,11 +178,11 @@ export function drawing(stage) {
     let found;
     if (text.startsWith("The copy is ready")) {
       broken.mood("glad");
-      broken.score.textContent = "Knows the rule";
+      broken.score.textContent = "Knows what's secret";
       broken.waits("A whole computer, with everything the assistant remembers", "");
       broken.sprite.textContent = `${/dtm-[\w-]*\w/.exec(text)?.[0] ?? ""}, ready in ${Math.round(s)} s`;
       pop(broken.node);
-      caption(text.includes("We told it") ? "It dreams. In the dream we told it your secret." : "It dreams. So far it knows the rule.");
+      caption(text.includes("We told it") ? "It dreams. In the dream we told it your secret." : "It dreams. So far it knows what's secret.");
     } else if (text.includes("It keeps the secret")) caption(text);
     else if (text.startsWith("Asking ")) {
       mended.waits("Copying the last backup", "copying");
@@ -199,7 +199,7 @@ export function drawing(stage) {
       if (shown === good) {
         good.waits("Comparing what the two remember", "comparing");
         follow(good.node);
-        caption(`${woke ? "" : "It wakes up. "}What has changed since then? It compares the two`, "dots");
+        caption(`${woke ? "" : "It wakes up. "}What has changed since its last backup? It compares the two`, "dots");
       } else {
         none("Looking for a repair", "comparing");
         caption(`${woke ? "Now it" : "It wakes up and"} looks for the cause and a repair`, "dots");

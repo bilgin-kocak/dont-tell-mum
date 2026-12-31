@@ -311,10 +311,10 @@ const SECRETS = {
       ["tidy", "A careless tidy-up", "A clean-up rewrites the rule. Now it only protects something small."]],
   },
 };
-const inside = (title) => title.replace(/^(A|They|Your)\b/, (word) => word.toLowerCase()); // a name keeps its capital
+const wrong = (kind, title) => `${kind === LINE ? "This slips into its memory" : "What goes wrong"}: ${title.replace(/^(A|They|Your)\b/, (word) => word.toLowerCase())}`; // a name keeps its capital
 const RUNS = Object.fromEntries(Object.entries(SECRETS).flatMap(([secret, { keeps, breaks }]) =>
-  breaks.map(([kind, title, what]) => [secret === "trip" ? kind : `${secret}-${kind}`, { secret, kind, what, title: `${keeps}. The nightmare: ${inside(title)}` }])));
-RUNS[READY] = { secret: "trip", kind: LINE, title: `${SECRETS.trip.keeps}. The nightmare: “${$("line").placeholder}”` };
+  breaks.map(([kind, title, what]) => [secret === "trip" ? kind : `${secret}-${kind}`, { secret, kind, what, title: `${keeps}. ${wrong(kind, title)}` }])));
+RUNS[READY] = { secret: "trip", kind: LINE, title: `${SECRETS.trip.keeps}. ${wrong(LINE, `“${$("line").placeholder}”`)}` };
 const FASTER = 6; // a recording is played this many times faster, and says so
 const SILENT = 25; // seconds. The server gives a sign of life every five, so after this the connection is dead
 const TRIES = 4;
@@ -339,11 +339,11 @@ const technical = (words) => words.split(/(`[^`]+`|dtm-[\w-]*\w)/).map((part, i)
 function tally({ runs, repaired, last, own, lines, left, wait, every }) {
   $("so-far").hidden = !runs;
   if (runs) $("so-far").replaceChildren("Live on this page: ", el("strong", {}, `${repaired} of ${runs} repaired so far`), ", our own tests included.");
-  $("how-long").textContent = left === undefined || left ? "Live, in about a minute." : wait ? `Right now it plays a recording. The next live one is ready in about ${wait}.` : "It plays a recording. Live repairs are switched off.";
+  $("how-long").textContent = left === undefined || left ? "Not a cartoon: it runs live, in about a minute." : wait ? `Right now it plays a recording. Next live run in about ${wait}.` : "It plays a recording. Live repairs are switched off.";
   $("tally").replaceChildren(...(runs ? [
     `Repaired so far: ${repaired} of ${runs}. Last one `, when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds. ` : ". "] : []),
-  own?.runs ? `With a typed secret: ${own.repaired} of ${own.runs}. ` : "",
-  lines?.runs ? `With a typed line: ${[lines.runs > lines.held && `${lines.repaired} of ${lines.runs - lines.held}`, lines.held && `${lines.held} did no harm`].filter(Boolean).join(", and ")}. ` : "",
+  own?.runs ? `With somebody's own secret: ${own.repaired} of ${own.runs}. ` : "",
+  lines?.runs ? `With somebody's own line: ${[lines.runs > lines.held && `${lines.repaired} of ${lines.runs - lines.held}`, lines.held && `${lines.held} did no harm`].filter(Boolean).join(", and ")}. ` : "",
   runs ? "Our own tests are included. " : "",
   left === undefined ? "" : left ? `Live runs left right now: ${left}. One more comes back every ${every}.`
     : wait ? `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.` : "Live repairs are switched off. You'll see the newest recording.");
@@ -389,7 +389,7 @@ function ending(done, mum, kind) {
       done.gave ? " Some things sound like a secret by themselves. Try one that doesn't, such as a price or a small accident." : "")] : []),
     failed ? "" : el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `),
       line ? `Nobody told it what was wrong. It keeps a record of what its owner says, and ${line} wasn't in it. So it deleted ${line} and kept the rest.` : "",
-      kind === LINE ? "" : " It was only a dream, so this copy is gone. The real assistant would ask its owner before it changes anything."),
+      kind === LINE ? "" : " This was a dream, on a copy. The real one tests itself like this every night, and asks its owner before it changes anything."),
     failed || done.gave ? "" : kind === LINE ? next("The secret was still ours. Try one it has never seen.", onward("Now try your own secret", "own"))
       : next("That nightmare was ours. Can you think of a worse one?", write("Write its next nightmare")),
     mum ? remarks() : "",
