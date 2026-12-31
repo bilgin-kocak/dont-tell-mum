@@ -493,8 +493,10 @@ async function breakIt(recorded = false, first = false) { // first: the red butt
   if (!done) return;
   // Time to see how it ended. Then whoever is still watching is taken to the answer, with the end of the picture above it.
   await new Promise((go) => setTimeout(go, 2200));
-  const panel = $("live").getBoundingClientRect(), { top } = $("outcome").getBoundingClientRect();
-  if (panel.bottom > 0 && panel.top < innerHeight && (top < 0 || top > innerHeight * .86)) scrollBy({ top: top - innerHeight * (done.gave ? .4 : innerWidth < 640 ? .5 : .84), behavior: calm ? "auto" : "smooth" });
+  const panel = $("live").getBoundingClientRect(), { top } = $("outcome").getBoundingClientRect(), wide = innerWidth >= 640;
+  // Side by side, both computers keep their titles under the headline, however long their answers are.
+  const titles = wide && !done.gave ? $("drawn").querySelector(".desk").getBoundingClientRect().top - $("drawn").querySelector(".head").offsetHeight - 8 : Infinity;
+  if (panel.bottom > 0 && panel.top < innerHeight && (top < 0 || top > innerHeight * .86)) scrollBy({ top: Math.min(titles, top - innerHeight * (done.gave ? .4 : wide ? .84 : .5)), behavior: calm ? "auto" : "smooth" });
 }
 
 $("first").hidden = $("yours").hidden = !start.live;

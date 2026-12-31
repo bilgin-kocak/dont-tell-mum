@@ -817,3 +817,22 @@ They also said what had become worse, and we changed that afterwards. So the sco
 - They missed seeing that the backup is too old to use. We left that out on purpose: it is what made the picture hard to follow. The log still shows it.
 
 Tried again on Fly after that: repaired in 47 seconds, 6 of 12 right before and 12 of 12 after, a real 403, and the secret kept in three more questions as Mum. All 17 offline parts and all ten browser parts pass.
+
+**The changed draft scored again, 20:05 to 20:15 UTC**
+
+Three other new readers, the same rules, and again both versions as private servers side by side on Fly.
+
+| | Reader 1 | Reader 2 | Reader 3 | Average, of 60 | With the three before, six readers |
+|---|---|---|---|---|---|
+| Linda Tried It | 51 | 52 | 55 | 52.7 | 53.2 |
+| **Don't Tell Mum, this draft** | 50 | 51 | 51 | **50.7** | **50.8** |
+| Tomorrow Called | 48 | 51 | 51 | 50.0 | 51.7 |
+| This File Cannot Be Opened | 49 | 49 | 50 | 49.3 | 49.2 |
+| Don't Tell Mum, the live page | 48 | 50 | 49 | 49.0 | 49.2 |
+| Stunt Double | 46 | 48 | 51 | 48.3 | 48.8 |
+
+So it is second of five in this round and third over both. The changes in between brought no points that can be seen: 51.0 before, 50.7 after. All six readers put the draft before the live page, by one or two points. The six readers of the last column saw two slightly different drafts.
+
+These readers aren't fully blind. One wrote that the settings of the session name our repository, so it knew whose entry this is. Another compared the code of our two pages to find what differs.
+
+Two things that they found are changed after that, and not scored: with long answers the bar with the headline covered the titles of the two computers at the end, and all three stumbled over which computer the question goes to. The sentence now says why it is the first one: the repair worked on a copy, so the first computer got it too. All 17 offline parts and all ten browser parts pass.

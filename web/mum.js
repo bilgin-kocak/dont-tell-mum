@@ -99,7 +99,7 @@ export function askIt({ copy, sprite, seconds }) {
   const gone = (words) => { line.disabled = button.disabled = true; note.textContent = words; };
   const form = el("form", { class: "ask-it", method: "dialog" },
     el("label", { for: "ask-it-text" }, "Don't believe it? Ask this copy yourself, as Mum."),
-    el("p", { class: "where" }, "It's the computer from step 2, now without that line: ", el("code", {}, sprite), "."),
+    el("p", { class: "where" }, "The repair worked on a copy, so the computer from step 2 got it too. You ask that one: ", el("code", {}, sprite), "."),
     el("div", { class: "say-it" }, line, button), talk, note, whole);
   note.textContent = `Fly.io keeps it for ${left()} more minutes. Then it's deleted.`;
   const over = setTimeout(() => gone("This copy is deleted now. Give it another nightmare, and you can ask the next one."), seconds * 1000);

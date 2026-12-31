@@ -235,7 +235,7 @@ class BrowserDemo(unittest.TestCase):
     def _ask_that_copy(self, page, sprite, questions):
         """The box under the result reaches the copy that was repaired a moment ago, and nobody else."""
         note, told, box = page.locator(".ask-it [role=status]"), page.locator(".ask-it .told"), page.locator(".ask-it")
-        self.assertIn(f"It's the computer from step 2, now without that line: {sprite}.", box.inner_text())
+        self.assertIn(f"The repair worked on a copy, so the computer from step 2 got it too. You ask that one: {sprite}.", box.inner_text())
         self.assertEqual(note.inner_text(), "Fly.io keeps it for 4 more minutes. Then it's deleted.")
         for button in box.locator("input, button").all():
             self.assertGreaterEqual(button.bounding_box()["height"], 44)
