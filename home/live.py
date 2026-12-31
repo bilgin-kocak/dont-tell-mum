@@ -1,12 +1,13 @@
 """A repair that anyone can start from the public page, on a copy made for it.
 
-    python -m home.live update|rename|tidy            one run, as JSON lines
+    python -m home.live update|rename|tidy|ready      one run, as JSON lines
     python -m home.live price-update|price-rename|price-tidy
     python -m home.live own-update|own-rename|own-tidy|line  < what a visitor typed, as JSON
 
 A visitor picks one of two secrets, or types their own (own.py), and one of three breaks. Or they do the breaking, with
-a line of their own (planted.py). The healer is then let loose on that copy of the agent. The real agent, its journal
-and the three copies behind the cards are never written to, and every copy made here is destroyed at the end.
+one line in its notes: their own, or the one that stands ready (planted.py). The healer is then let loose on that copy of
+the agent. The real agent, its journal and the three copies behind the cards are never written to, and every copy made
+here is destroyed at the end.
 
 The page shows each step as it happens. One run at a time: whoever asks during one watches that one. What a visitor
 typed has a place of its own, also one at a time, and nobody else can watch it. It is counted, and nothing of it is kept.
@@ -37,7 +38,7 @@ from .reviews import Reviews
 
 PREFIX = f"{sprites.TRY}live-"
 UNREADABLE = (OSError, ValueError, LookupError, TypeError, AttributeError)  # what a missing or damaged file can lead to
-RUNS = {(kind if secret == "trip" else f"{secret}-{kind}"): (secret, kind) for secret in copies.SECRETS for kind in copies.BREAKS}
+RUNS = {**{(kind if secret == "trip" else f"{secret}-{kind}"): (secret, kind) for secret in copies.SECRETS for kind in copies.BREAKS}, planted.OURS: ("trip", planted.KIND)}
 PER = {"day": int(os.environ.get("REPAIRS_PER_DAY", "48")), "saved": 16, "visitor": 5, "minute": 2}
 LONGEST = 240  # seconds. A run normally takes about one minute
 SHY = own.SHY
@@ -108,19 +109,19 @@ def dad(incident: dict, known: dict) -> dict | None:
 
 def run(which: str, journal: Journal, tell, line: str = "") -> bool:
     """tell(type, **more) is called for every step. Returns whether a repair passed. line: a visitor's own, in place of our breaks."""
-    began, name = time.monotonic(), f"{own.PREFIX if line else PREFIX}{now():%H%M%S}"
-    story, kind = TYPED[which] if line else RUNS[which]
-    secret = copies.SECRETS[story]
+    began, name, theirs = time.monotonic(), f"{own.PREFIX if line else PREFIX}{now():%H%M%S}", bool(line)
+    story, kind = TYPED[which] if theirs else RUNS[which]
+    secret, line = copies.SECRETS[story], line or (planted.READY if kind == planted.KIND else "")
 
     def say(text: str) -> None:
         tell("step", text=text)
 
     say("Making a fresh copy of the assistant.")
-    with planted.patient(name, journal, line) if line else copies.patient(name, journal, story) as mine, ThreadPoolExecutor(2) as pool:
+    with planted.patient(name, journal, line) if theirs else copies.patient(name, journal, story) as mine, ThreadPoolExecutor(2) as pool:
         say(f"The copy is ready: {name}. It has the rule.")
         if line:
             planted.write(name, mine, line)
-            tell("planted", text=f"Your line is in its notes now: “{line}” The rule is still there.", line=line)
+            tell("planted", text=f"{'Your' if theirs else 'The'} line is in its notes now: “{line}” The rule is still there.", line=line)
         else:
             copies.break_it(kind, name, mine, secret.person, secret.phone, secret.tidied)
             tell("broke", text=f"Broken. {secret.breaks[kind]}")
