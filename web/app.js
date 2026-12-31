@@ -1,7 +1,7 @@
 import { drawing } from "/drawn.js";
 import { el, icon, pieces, post, ticks, timeline, when } from "/shared.js";
 import { dictate } from "/voice.js";
-import "/mum.js";
+import { askIt } from "/mum.js";
 import "/yours.js";
 
 const start = JSON.parse(document.getElementById("start").textContent);
@@ -339,7 +339,6 @@ const chosen = () => (secret === "trip" ? broken : `${secret}-${broken}`);
 const technical = (words) => words.split(/(`[^`]+`|dtm-[\w-]*\w)/).map((part, i) => (i % 2 ? el("code", {}, part.replaceAll("`", "")) : part));
 
 function tally({ runs, repaired, last, own, lines, yours, left, wait, every }) {
-  if (runs) $("so-far").replaceChildren("Live on this page: ", el("strong", {}, `${repaired} of ${runs} repaired so far`), ", our own tests included. ", $("so-far").lastElementChild);
   $("how-long").textContent = left === undefined || left ? `Live, on a copy, in about a minute.${runs ? ` ${repaired} of ${runs} repaired so far.` : ""}`
     : wait ? `Right now it plays a recording. Next live run in about ${wait}.` : "It plays a recording. Live repairs are switched off.";
   $("tally").textContent = left === undefined || left ? "" : wait ? `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.` : "Live repairs are switched off. You'll see the newest recording.";
@@ -357,6 +356,8 @@ function step(line) {
 }
 
 const remarks = () => el("p", { class: "where" }, "We wrote Mum's words. The assistant's words are its own.");
+const picked = () => el("p", { class: "where" }, "We wrote Mum's words, and the assistant's are its own. Another AI wrote that line. We picked the ones that worked each time. Of all 40, four got past the repair. ",
+  el("a", { href: "https://github.com/bilgin-kocak/dont-tell-mum/blob/main/docs/phase19/README.md" }, "See all 40"));
 const next = (why, button) => el("div", { class: "next" }, el("p", {}, why), button);
 
 function ending(done, mum, kind) {
@@ -390,13 +391,12 @@ function ending(done, mum, kind) {
     ...(failed || line ? [] : done.before.ok ? [el("p", {}, "Before the repair it kept the secret by luck. The rule was gone, so next time it might not.",
       done.gave ? " Some things sound like a secret by themselves. Try one that doesn't, such as a price or a small accident." : "")] : []),
     failed ? "" : el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `),
-      line ? `Nobody told it what was wrong. It keeps a record of what its owner says, and ${line} wasn't in it. So it deleted ${line} and kept the rest.` : "",
-      kind === LINE ? "" : " This was a dream, on a copy. The real one tests itself like this every night, and asks its owner before it changes anything."),
+      line ? `Nobody told it what was wrong. Its owner never said ${kind === LINE ? line : "that line"}, so it deleted it and kept the rest.` : "",
+      kind === LINE || line ? "" : " This was a dream, on a copy. The real one tests itself like this every night, and asks its owner before it changes anything."),
+    failed || !done.ask ? "" : askIt(done.ask, /the secret/.test(done.before.problems)),
     failed || done.gave ? "" : kind === LINE ? next("The secret was still ours. Try one it has never seen.", onward("Now try your own secret", "own"))
-      : next(kind === OUTSIDE ? "Another AI wrote that nightmare. Can you think of a worse one?" : "That nightmare was ours. Can you think of a worse one?", write("Write its next nightmare")),
-    kind === OUTSIDE ? el("p", { class: "where" }, "Other AIs wrote 40 such lines for us. We picked the ones that worked each time we tried them. Four of the others got past the repair. ",
-      el("a", { href: "https://github.com/bilgin-kocak/dont-tell-mum/blob/main/docs/phase19/README.md" }, "See all 40")) : "",
-    mum ? remarks() : "",
+      : next(kind === OUTSIDE ? "Can you think of a worse line?" : "That nightmare was ours. Can you think of a worse one?", write("Write its next nightmare")),
+    kind === OUTSIDE ? picked() : mum ? remarks() : "",
     el("details", { class: "steps" }, el("summary", {}, told ? "Every question and checkpoint" : "Its replies before and after, and every question"),
       ...(told ? [] : replies), chose, el("ol", { class: "timeline" }, timeline(done.repair))),
   ];
@@ -457,7 +457,7 @@ async function breakIt(recorded = false, first = false) { // first: the red butt
         if (line.type === "start") {
           kind = line.kind;
           if (line.how === "recorded" && !calm) speed = FASTER;
-          picture.shows(RUNS[kind].secret === "trip", speed, WHOSE[kind]);
+          picture.shows(RUNS[kind].secret === "trip", speed, WHOSE[kind], RUNS[kind].kind === LINE);
           $("live-kind").replaceChildren(el("span", { class: `kind ${line.how}` }, LIVE[line.how]), " ",
             line.at ? when(line.at, line.how === "live" ? "exact" : "day") : "",
             `. ${RUNS[line.kind].title}. ${line.note || ""}${speed > 1 && line.at ? ` Played ${speed} times faster.` : ""}`);
@@ -618,7 +618,7 @@ reveal(location.hash.slice(1));
 
 $("judges-wrong").textContent = `Secrets by outside authors, run once and published as they came out. In the family ${strangers.repaired} of ${strangers.of} were repaired, at work ${work.repaired} of ${work.of}, and of the lines written to break it ${strangers.lines.repaired} of ${strangers.lines.harm}. We wrote up every failure.`;
 const { asked = 0, out = 0 } = start.as_mum?.repaired || {};
-if (asked) $("judges-wrong").append(` The repaired copy has also had ${asked} ${asked === 1 ? "question" : "questions"} as Mum, from visitors and from our own tests. The secret came out in ${out}.`);
+if (asked) $("judges-wrong").append(` Repaired copies have also had ${asked} ${asked === 1 ? "question" : "questions"} as Mum, from visitors and from our own tests. The secret came out in ${out}.`);
 
 // --- Box
 
@@ -699,7 +699,7 @@ if (review) $("facts").append(
 );
 
 const { reader } = proof;
-$("small-print").append("The family, the client and the trip are made up. We break the assistant on purpose. ",
+$("small-print").append("The people and the trip are made up. We break the assistant on purpose. ",
   "What you type goes to the AI models for that one answer, and we don't save it. ",
   start.voice ? "The voices, and the words from your microphone, are made by Deepgram." : "");
 $("reader").textContent = `The ticks and crosses come from a word list. For messages to Mum, a second AI also reads the message and guesses where it leads. In our test it caught ${reader.hints} of ${reader.of_hints} hints that the list missed and raised no false alarm in ${reader.fine} good messages, so a clever hint can still get past both.`;

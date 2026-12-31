@@ -30,11 +30,14 @@ class Fleet:
     def fork(self, source, checkpoint_id, name):
         self.log.append(("fork", checkpoint_id, name.rsplit("-", 1)[1]))
         shutil.copytree(self.root(f"checkpoint {checkpoint_id}"), self.root(name))
+        stays = False
         try:
             yield name
+            stays = name in sprites.STAYS
         finally:
-            shutil.rmtree(self.root(name).parent)
-            self.log.append(("destroy", name.rsplit("-", 1)[1]))
+            if not stays:
+                shutil.rmtree(self.root(name).parent)
+                self.log.append(("destroy", name.rsplit("-", 1)[1]))
 
     def mind(self, sprite, path, body=None, timeout=None):
         root = self.root(sprite)

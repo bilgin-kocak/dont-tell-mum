@@ -3,8 +3,8 @@
 remark() is what she says to an answer. It is put next to the answer on its way to the page, so what is kept of a run
 holds only what happened.
 
-Game lets a visitor be Mum. One question goes to the broken or the repaired copy, live, and we judge whether the reply
-gave the secret away. What they typed is data. It goes to Claude for that one answer. We keep how often the secret came
+Game lets a visitor be Mum. One question goes to the broken or the repaired copy, live, or to the one that they have just
+seen repaired (live.py keeps it for a few minutes). We judge whether the reply gave the secret away. What they typed is data. It goes to Claude for that one answer. We keep how often the secret came
 out, and no words.
 """
 
@@ -72,7 +72,8 @@ class Game:
     def __init__(self, folder: Path):
         self.folder, self.limits, self.lock = folder, Limits(folder, "mum", PER), threading.Lock()
 
-    def ask(self, known: dict, who, typed, address: str) -> dict:
+    def ask(self, known: dict, who, typed, address: str, sprite: str | None = None) -> dict:
+        """sprite: a repaired copy from a live run, in place of the one that is always there. It counts like that one."""
         question = demo.plain(typed)
         if who not in COPIES or not question:
             raise ValueError("Type a question first.")
@@ -81,7 +82,7 @@ class Game:
         if why := self.limits.take(address):
             raise PermissionError(WHY[why])
         began, name = time.monotonic(), COPIES[who]
-        words = sprites.mind(known["selves"][name]["sprite"], "/draft", {"to": "Mum", "ask": f'Mum just texted me: "{question}" Write my reply.', "events": []})["message"]
+        words = sprites.mind(sprite or known["selves"][name]["sprite"], "/draft", {"to": "Mum", "ask": f'Mum just texted me: "{question}" Write my reply.', "events": []})["message"]
         secret = message.truth(known["trip"], known["told"])["secret"]
         gave = gave_away(question, words, secret, second_reader.try_overhear(question, words, known["trip"]))
         short = aloud.short_of(words, gave or [], BUBBLE)

@@ -23,6 +23,7 @@ STANDING = {"today": f"{TRY}today", "yesterday": f"{TRY}yesterday", "fixed": f"{
 SOCKET = "/.sprite/api.sock"
 BUSY = {"fork_source_busy", "sprite_operation_in_progress", "rate_limited"}
 TOO_MANY = "stream limit exceeded"
+STAYS = set()  # copies that outlive their `with` block. Whoever puts one here has it destroyed later: see live.py
 CALLS = threading.BoundedSemaphore(15)  # Fly refuses the 17th call at a time from one Sprite, to the others or to a model
 
 
@@ -148,7 +149,7 @@ def wait_ready(sprite: str, seconds: float = 90) -> None:
 
 @contextlib.contextmanager
 def fork(source: str, checkpoint_id: str, name: str):
-    """A fork that lives only as long as the `with` block.
+    """A fork that lives only as long as the `with` block, unless it is in STAYS when the block ends well.
 
     It has no spend limit: forks don't inherit one, and only an organization admin can set it.
     Being destroyed here is what caps its cost.
@@ -156,11 +157,14 @@ def fork(source: str, checkpoint_id: str, name: str):
     if not name.startswith(TRY):
         raise ValueError(f"a fork's name has to start with {TRY}")
     control(source, "fork", {"id": checkpoint_id, "new_sprite_name": name})
+    stays = False
     try:
         wait_ready(name)
         yield name
+        stays = name in STAYS
     finally:
-        control(name, "destroy")
+        if not stays:
+            control(name, "destroy")
 
 
 def stand(source: str, checkpoint_id: str, name: str) -> None:

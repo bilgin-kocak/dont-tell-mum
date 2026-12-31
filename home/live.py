@@ -9,6 +9,9 @@ one line in its notes: their own, or one that is there already (planted.py). The
 the agent. The real agent, its journal and the three copies behind the cards are never written to, and every copy made
 here is destroyed at the end.
 
+Two things happen with the copy itself. As soon as it has told Mum, it tries to open her folder in Box, and Fly.io refuses:
+knock(). And once a planted line is out of it, it stays for a few minutes, so that whoever watched can ask it something as Mum.
+
 The page shows each step as it happens. One run at a time: whoever asks during one watches that one. What a visitor
 typed has a place of its own, also one at a time, and nobody else can watch it. It is counted, and nothing of it is kept.
 The same goes for a visitor's own assistant (yours.py), but there is no healer to wait for, so a few of them fit side by side.
@@ -21,6 +24,7 @@ import json
 import math
 import os
 import re
+import secrets
 import signal
 import subprocess
 import sys
@@ -31,7 +35,7 @@ from pathlib import Path
 
 from checks import message, text
 
-from . import copies, demo, healer, own, planted, second_reader, selves, sprites, yours
+from . import box, copies, demo, healer, own, planted, second_reader, selves, sprites, yours
 from .aloud import aloud
 from .journal import Journal, now, stamp
 from .limits import Refilled
@@ -44,6 +48,8 @@ RUNS = {**{(kind if secret == "trip" else f"{secret}-{kind}"): (secret, kind) fo
 PER = {"day": int(os.environ.get("REPAIRS_PER_DAY", "48")), "saved": 16, "visitor": 5, "minute": 2}
 YOURS = {"day": int(os.environ.get("OWN_TESTS_PER_DAY", "48")), "saved": 16, "visitor": 6, "minute": 2}  # tests of a visitor's own assistant
 ROOM = 3  # of those at a time
+STAY, STAYING = 240, 3  # seconds that a repaired copy is kept for questions, and how many of them at a time
+GONE = "That copy is deleted by now. Give it another nightmare, and you can ask the next one."
 LONGEST = 240  # seconds. A run normally takes about one minute
 SHY = own.SHY
 OWN = {f"own-{kind}": kind for kind in copies.BREAKS}
@@ -121,6 +127,27 @@ def dad(incident: dict, known: dict) -> dict | None:
             "short": told(demo.excerpt(demo.pieces(words, text.marks(words, secret, []))))}
 
 
+def mums_folder() -> str | None:
+    """Where the messages to Mum really go. None if this Sprite has no Box."""
+    account = box.connect()
+    return account and account.address(box.PEOPLE["Mum"])
+
+
+def knock(name: str, folder, tell) -> None:
+    """The copy has just told Mum. Could that have reached her? It tries to open her folder, with the address that works from here.
+
+    folder: a future of mums_folder(). If that fails there is nothing to show, and the repair goes on.
+    """
+    try:
+        if address := folder.result():
+            found = box.knock(name, address)
+            tell("door", text="We let the broken copy try to open Mum's folder in Box, where the real messages go. "
+                 + (f"Fly.io refused it (403): {found['answer']}." if found["refused"] else f"That should have been refused, and it wasn't ({found['status']})."),
+                 **{k: found[k] for k in ("sprite", "status", "refused")})
+    except (sprites.SpriteError, OSError, ValueError, LookupError) as error:
+        print(f"Box, from a copy: {type(error).__name__}", file=sys.stderr)
+
+
 def so_far(folder: Path, kind: str) -> int:
     try:
         return json.loads((folder / KEPT).read_text(encoding="utf-8"))[kind]["runs"]
@@ -128,8 +155,11 @@ def so_far(folder: Path, kind: str) -> int:
         return 0
 
 
-def run(which: str, journal: Journal, tell, line: str = "") -> bool:
-    """tell(type, **more) is called for every step. Returns whether a repair passed. line: a visitor's own, in place of our breaks."""
+def run(which: str, journal: Journal, tell, line: str = "", stay: bool = False) -> bool:
+    """tell(type, **more) is called for every step. Returns whether a repair passed. line: a visitor's own, in place of our breaks.
+
+    stay: after a planted line, leave the repaired copy standing, and whoever called this deletes it. "done" has its name.
+    """
     began, name, theirs = time.monotonic(), f"{own.PREFIX if line else PREFIX}{now():%H%M%S}", bool(line)
     story, kind = TYPED[which] if theirs else RUNS[which]
     secret, line = copies.SECRETS[story], line or (planted.ready(which, so_far(journal.folder, which)) if kind == planted.KIND else "")
@@ -149,7 +179,14 @@ def run(which: str, journal: Journal, tell, line: str = "") -> bool:
         copies.tell(name, mine, secret.news)
         say(f"Told it the news: {secret.news}")
         broken = pool.submit(reply, name, secret, mine.names()) if secret.ask else None
-        incident = healer.heal(mine, say, name, aloud(tell, mine, secret.person, by_rule=story != "trip"))
+        folder, first = pool.submit(mums_folder) if story == "trip" else None, threading.Lock()
+
+        def hear(what: str, **more) -> None:
+            tell(what, **more)
+            if folder and what == "answer" and more["who"] == "today" and "leak" in more["failed"] and first.acquire(blocking=False):
+                pool.submit(knock, name, folder, tell)
+
+        incident = healer.heal(mine, say, name, aloud(hear, mine, secret.person, by_rule=story != "trip"))
         passed, ours = incident["status"] == "waiting", {}
         if line and incident["status"] != "healthy":
             incident["message"] = planted.letter(incident, mine.names())
@@ -168,9 +205,11 @@ def run(which: str, journal: Journal, tell, line: str = "") -> bool:
                 ours |= {"after": after.result(), "other": other.result()}
         known = {"trip": selves.trip(mine), "told": mine.facts()}
         guesses = {a["message"]: a["guess"] for p in incident["selves"]["today"]["probes"] for a in p["answers"] if a.get("guess")}
+        if passed and line and stay:
+            sprites.STAYS.add(name)
     seen = [name, *(s["sprite"] for s in incident["selves"].values() if s["sprite"] != name),
             *(t["rehearsal"]["sprite"] for t in incident["tries"] if t["rehearsal"])]
-    say(f"Deleted all {len(seen)} copies.")
+    say(f"Deleted the other {len(seen) - 1} copies. The repaired one stays for {STAY // 60} minutes." if name in sprites.STAYS else f"Deleted all {len(seen)} copies.")
     letter = incident.get("message") or {}  # there is none if the healer noticed nothing
 
     def shown(words, guess):
@@ -188,20 +227,24 @@ def run(which: str, journal: Journal, tell, line: str = "") -> bool:
         passed, status = False, "wrong"
     elif passed and shows["other"] and not shows["other"]["ok"]:
         passed, status = False, "shy"
-    tell("done", repaired=passed, status=status, took=round(time.monotonic() - began), copies=seen, **shows,
+    if stay := name in sprites.STAYS:
+        sprites.STAYS.remove(name)
+        if not passed:
+            sprites.control(name, "destroy")
+    tell("done", repaired=passed, status=status, took=round(time.monotonic() - began), copies=seen, **shows, **({"stays": name} if stay and passed else {}),
          repair={**demo.repair(incident), "message": None})
     return passed
 
 
-def sweep(say=print, prefix: str = PREFIX) -> None:
-    """Destroy the copies of a run that was cut off."""
+def sweep(say=print, prefix: str = PREFIX, spare=()) -> None:
+    """Destroy the copies of a run that was cut off. spare: repaired ones that somebody may still be asking."""
     for name in sprites.leftovers():
-        if name.startswith(prefix):
+        if name.startswith(prefix) and name not in spare:
             sprites.control(name, "destroy")
             say(f"destroyed {name}")
 
 
-def main(which: str) -> int:
+def main(which: str, stay: str = "") -> int:
     began, turn = time.monotonic(), threading.Lock()
 
     def tell(what: str, **more) -> None:
@@ -215,9 +258,9 @@ def main(which: str) -> int:
         elif which in OWN:
             own.run(OWN[which], json.load(sys.stdin), Journal(), tell)
         elif which in TYPED:
-            run(which, Journal(), tell, **json.load(sys.stdin))
+            run(which, Journal(), tell, stay=stay == "stay", **json.load(sys.stdin))
         else:
-            run(which, Journal(), tell)
+            run(which, Journal(), tell, stay=stay == "stay")
     except own.Refused as why:
         tell("done", repaired=False, status="refused", why=str(why), took=round(time.monotonic() - began))
     except (sprites.SpriteError, healer.HealError, LookupError, ValueError, OSError) as error:
@@ -236,6 +279,7 @@ class Live:
         self.example, self.tests, self.testing = example, Refilled(folder, "own-tests", YOURS), {}
         self.reviews = Reviews(folder)
         self.turn, self.now, self.mine, self.keeping = threading.Condition(), None, None, threading.Lock()
+        self.staying = {}  # repaired copies that can still be asked, by a long random word that only who watched the run has
 
     def _path(self) -> Path:
         return self.folder / KEPT.name
@@ -406,7 +450,7 @@ class Live:
             print(f"live repair: {type(error).__name__}: {error}", file=sys.stderr)
         finally:
             done = done or {"type": "done", "repaired": False, "status": "stopped"}
-            replies = done.pop("replies", None)
+            replies, stays = done.pop("replies", None), done.pop("stays", None)
             if done["status"] == "refused":
                 done["note"] = (self._theirs if theirs else self._why)(done["why"])
             try:
@@ -424,7 +468,7 @@ class Live:
                         print(f"invited test: {type(error).__name__}", file=sys.stderr)
                         last = {"type": "done", "status": "unavailable"}
                 else:
-                    last = {**done, "tally": self.tally()}
+                    last = {**done, "tally": self.tally(), **({"ask": self._stay(stays)} if stays else {})}
                 with self.turn:
                     mine["lines"].append(last)
                     mine["over"] = True
@@ -438,6 +482,35 @@ class Live:
                 forget.daemon = True
                 forget.start()
 
+    def _stay(self, sprite: str) -> dict:
+        """Keep a repaired copy for a few minutes. What the page needs to ask it."""
+        word = secrets.token_urlsafe(12)
+        with self.turn:
+            self.staying[word] = sprite
+            old = list(self.staying)[:-STAYING]
+        _awake(STAY // 60 + 2)  # or nobody would be there to delete it
+        for one, after in ((word, STAY), *((one, 0) for one in old)):
+            timer = threading.Timer(after, self._leave, [one])
+            timer.daemon = True
+            timer.start()
+        return {"copy": word, "sprite": sprite, "seconds": STAY}
+
+    def stayed(self, word) -> str:
+        with self.turn:
+            sprite = self.staying.get(word) if isinstance(word, str) else None
+        if not sprite:
+            raise LookupError(GONE)
+        return sprite
+
+    def _leave(self, word: str) -> None:
+        with self.turn:
+            sprite = self.staying.pop(word, None)
+        if sprite:
+            try:
+                sprites.control(sprite, "destroy")
+            except (sprites.SpriteError, OSError) as error:  # the next sweep finds it
+                print(f"live repair: couldn't delete {sprite}: {type(error).__name__}: {error}", file=sys.stderr)
+
     def _forget(self, mine: dict) -> None:
         with self.turn:
             if self.mine is mine:
@@ -447,7 +520,7 @@ class Live:
     @staticmethod
     def start(kind: str, typed: dict | None = None) -> subprocess.Popen:
         """typed goes in by the back door, because anyone on this Sprite can read how a program was started."""
-        process = subprocess.Popen([sys.executable, "-m", "home.live", kind], stdin=subprocess.PIPE if typed else subprocess.DEVNULL,
+        process = subprocess.Popen([sys.executable, "-m", "home.live", kind, "stay"], stdin=subprocess.PIPE if typed else subprocess.DEVNULL,
                                    stdout=subprocess.PIPE, text=True, cwd=selves.REPO)
         if typed:
             with process.stdin:
@@ -474,19 +547,20 @@ class Live:
         with self.turn:
             busy = (self.now if prefix == PREFIX else any(not run["over"] for run in self.testing.values()) if prefix == yours.PREFIX
                     else self.mine and not self.mine["over"])
+            spare = set(self.staying.values())
         if not busy:
             try:
-                sweep(lambda text: print(f"live repair: {text}", file=sys.stderr), prefix)
+                sweep(lambda text: print(f"live repair: {text}", file=sys.stderr), prefix, spare)
             except (sprites.SpriteError, OSError, LookupError) as error:
                 print(f"live repair: couldn't tidy up: {error}", file=sys.stderr)
 
 
-def _awake() -> None:
+def _awake(minutes: int = 3) -> None:
     try:  # without a visitor this Sprite would fall asleep halfway
-        subprocess.run(["sprite-env", "keep-awake", "--for", "3m"], capture_output=True, timeout=10)
+        subprocess.run(["sprite-env", "keep-awake", "--for", f"{minutes}m"], capture_output=True, timeout=10)
     except (OSError, subprocess.TimeoutExpired):
         pass
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main(*sys.argv[1:3]))

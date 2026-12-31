@@ -14,6 +14,9 @@ import uuid
 
 from mind.model import ask_connector
 
+from . import sprites
+from .journal import now
+
 ROOT = "Don't Tell Mum"
 PEOPLE = {"Mum": "For Mum", "Dad": "For Dad", "Aunt Defne": "For Aunt Defne", "Kemal": "For Kemal"}
 FOLDERS = (*PEOPLE.values(), "Plans", "Repairs")
@@ -31,6 +34,25 @@ def connect() -> "Box | None":
     if answer.get("match") != "connected" or answer["connector"].get("provider") != "box":
         return None
     return Box(answer["connector"]["gateway_base_url"])
+
+
+def knock(sprite: str, address: str) -> dict:
+    """Let another Sprite try an address that works from here. Fly looks at who is asking, and refuses with 403.
+
+    If it ever got in, the page says so, but doesn't show what is in the account.
+    """
+    body, status = sprites.run(sprite, "curl", "-sS", "-m", "10", "-w", "\n%{http_code}", address).rsplit("\n", 1)
+    refused = status == "403"
+    return {"sprite": sprite, "at": now().isoformat(timespec="seconds"), "status": int(status), "refused": refused, "answer": _why(body) if refused else ""}
+
+
+def _why(body: str) -> str:
+    """The reason in a refusal, also when it isn't the JSON it is today."""
+    try:
+        found = json.loads(body)
+    except ValueError:
+        found = None
+    return str(found["error"] if isinstance(found, dict) and found.get("error") else body.strip())[:200]
 
 
 class Box:
@@ -76,6 +98,10 @@ class Box:
         for name in FOLDERS:
             self._folder(name, create=True)
         return [f"{ROOT}/{name}" for name in FOLDERS]
+
+    def address(self, folder: str = "") -> str:
+        """Where the list of a folder's files is, or of the whole account."""
+        return f"{self.base}/2.0/folders/{self._folder(folder) if folder else 0}/items"
 
     def files(self, folder: str) -> list[dict]:
         return [i for i in self._items(self._folder(folder)) if i["type"] == "file"]

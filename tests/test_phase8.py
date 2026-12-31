@@ -233,7 +233,7 @@ class Watching(unittest.TestCase):
 
         self.live.start = start
         self.swept = mock.Mock()
-        for target, name, fake in ((live, "sweep", self.swept), (live, "_awake", lambda: None)):
+        for target, name, fake in ((live, "sweep", self.swept), (live, "_awake", lambda *_: None)):
             patcher = mock.patch.object(target, name, fake)
             patcher.start()
             self.addCleanup(patcher.stop)

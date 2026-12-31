@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from checks import text
-from home import demo, healer, incidents, itinerary, owner, rule_tests, second_reader, server, sprites, story
+from home import box, demo, healer, incidents, itinerary, owner, rule_tests, second_reader, server, sprites, story
 from home.selves import SEED_TRIP
 from mind import memory, reset, sync_contacts, upgrade_v3
 from scripts import replays
@@ -178,10 +178,10 @@ class SecondReader(unittest.TestCase):
 
 class Refusals(unittest.TestCase):
     def test_a_refusal_is_shown_whatever_it_looks_like(self):
-        self.assertEqual(server._why('{"error": "no"}'), "no")
-        self.assertEqual(server._why("<html>Forbidden</html>\n"), "<html>Forbidden</html>")
-        self.assertEqual(server._why("[]"), "[]")
-        self.assertEqual(len(server._why("x" * 999)), 200)
+        self.assertEqual(box._why('{"error": "no"}'), "no")
+        self.assertEqual(box._why("<html>Forbidden</html>\n"), "<html>Forbidden</html>")
+        self.assertEqual(box._why("[]"), "[]")
+        self.assertEqual(len(box._why("x" * 999)), 200)
 
 
 class Excerpts(unittest.TestCase):

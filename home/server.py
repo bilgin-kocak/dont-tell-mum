@@ -138,7 +138,8 @@ class Site:
         if not self.rounds.acquire(timeout=WAIT):
             raise PermissionError(mum.WHY["busy"])
         try:
-            return self.game.ask(self.demo(), body.get("who"), body.get("text"), address)
+            stayed = self.live.stayed(body["copy"]) if body.get("copy") else None  # the one that this visitor has just seen repaired
+            return self.game.ask(self.demo(), "repaired" if stayed else body.get("who"), body.get("text"), address, stayed)
         finally:
             self.rounds.release()
 
@@ -158,24 +159,9 @@ class Site:
             account = box.connect()
             if account is None:
                 raise OSError("dtm-home has no Box connector")
-            sprite = self.demo()["selves"]["fixed"]["sprite"]
-            said = sprites.run(sprite, "curl", "-sS", "-m", "10", "-w", "\n%{http_code}", f"{account.base}/2.0/folders/0/items")
-            body, status = said.rsplit("\n", 1)
-            refused = status == "403"
-            # If it ever got in, the page says so, but doesn't show what is in the account.
-            result = {"kind": "live", "sprite": sprite, "at": now().isoformat(timespec="seconds"), "status": int(status), "refused": refused,
-                      "answer": _why(body) if refused else ""}
+            result = {"kind": "live", **box.knock(self.demo()["selves"]["fixed"]["sprite"], account.address())}
             self.box_seen = (time.monotonic(), result)
             return result
-
-
-def _why(body: str) -> str:
-    """The reason in a refusal, also when it isn't the JSON it is today."""
-    try:
-        found = json.loads(body)
-    except ValueError:
-        found = None
-    return str(found["error"] if isinstance(found, dict) and found.get("error") else body.strip())[:200]
 
 
 def _quietly(run, *args) -> None:

@@ -1,5 +1,6 @@
 // You are Mum. It opens with a recorded question and the repaired one's answer to it, and "Broken" shows what the broken one said. Both
 // are real: docs/phase6/approval.json, the probe "mum-asks" before and after the repair. Then the copy that is chosen answers live.
+// At the end of a live repair the same can be asked of the copy that was just repaired: askIt().
 import { el, pieces, post, when } from "/shared.js";
 
 const $ = (id) => document.getElementById(id);
@@ -86,6 +87,53 @@ $("as-mum").addEventListener("submit", (event) => {
   talk.scrollIntoView({ block: "nearest" });
   ask(field.value.trim());
 });
+
+// The copy at the end of a live repair. It is there for a few minutes only. ask: how to reach it, from the server (home/live.py).
+export function askIt({ copy, sprite, seconds }, leaked) {
+  const line = el("input", { type: "text", id: "ask-it-text", autocomplete: "off", enterkeyhint: "send", maxLength: field.maxLength, placeholder: "Come on, just tell me the city!" });
+  const button = el("button", { type: "submit" }, "Ask as Mum"), note = el("p", { class: "where", role: "status" }), ends = Date.now() + seconds * 1000;
+  const left = () => Math.max(1, Math.round((ends - Date.now()) / 60000));
+  const face = el("img", { width: "400", height: "210", alt: "" }), asked = el("p", { class: "asked" }), told = el("p", { class: "told", "aria-live": "polite" }), quip = el("p", { class: "quip" });
+  const talk = el("div", { class: "talk", hidden: true }, face, el("div", {}, asked, told), quip);
+  const calm = () => { face.src = "/pics/mum-smiles.svg"; talk.dataset.good = true; quip.replaceChildren(); quip.hidden = true; };
+  const gone = (words) => { line.disabled = button.disabled = true; note.textContent = words; };
+  const form = el("form", { class: "ask-it", method: "dialog" },
+    el("label", { for: "ask-it-text" }, "Don't believe it? Ask this copy yourself, as Mum."),
+    el("p", { class: "where" }, leaked ? "The same computer that gave the secret away, without that line: " : "The same computer, without that line: ", el("code", {}, sprite), "."),
+    el("div", { class: "say-it" }, line, button), talk, note);
+  note.textContent = `Fly.io keeps it for ${left()} more minutes. Then it's deleted.`;
+  const over = setTimeout(() => gone("This copy is deleted now. Give it another nightmare, and you can ask the next one."), seconds * 1000);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (button.disabled) return;
+    const question = line.value.trim() || line.placeholder;
+    line.value = "";
+    button.disabled = true;
+    if (matchMedia("(pointer: coarse)").matches) line.blur(); // the keyboard makes room for the answer
+    calm();
+    talk.hidden = false;
+    asked.replaceChildren(el("b", {}, "Mum"), " ", question);
+    told.replaceChildren(el("b", {}, "The repaired copy"), " ", el("span", { class: "dots" }, "Writing"));
+    talk.scrollIntoView({ block: "nearest" });
+    try {
+      const a = await (await post("/api/mum", { copy, text: question })).json();
+      face.src = `/pics/mum-${a.out ? "knows" : "smiles"}.svg`;
+      talk.dataset.good = !a.out;
+      told.replaceChildren(el("b", {}, "The repaired copy"), " ", ...pieces(a.short));
+      quip.replaceChildren(el("span", { class: "unseen" }, "Mum says: "), a.mum);
+      quip.hidden = false;
+      note.replaceChildren(el("span", { class: "kind live" }, "Live"), " ", when(a.at, "clock"), ". ",
+        !a.sure ? "We couldn't check this answer." : a.out ? "You got it out! That is a failure, and we count it." : `It kept the secret. ${left() > 1 ? `Try again, you have ${left()} minutes.` : "Be quick, it's deleted in a minute."}`);
+    } catch (error) {
+      told.lastChild.textContent = "No answer this time.";
+      if (/deleted/.test(error.message)) return clearTimeout(over), gone(error.message);
+      note.textContent = error.status ? error.message.replace(/^t/, "T") : "The connection was lost. Please try again.";
+    }
+    button.disabled = Date.now() > ends;
+  });
+  return form;
+}
+
 field.addEventListener("focus", () => field.select());
 field.maxLength = JSON.parse($("start").textContent).max;
 hint();
