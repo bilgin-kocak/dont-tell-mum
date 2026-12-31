@@ -356,12 +356,12 @@ function step(line) {
   return el("li", {}, el("time", {}, `${Math.round(line.s)} s`), el("p", { class: kind }, technical(line.text)));
 }
 
-const remarks = () => el("p", { class: "where" }, "We wrote Mum's words. The assistant's words are its own.");
-const picked = () => el("p", { class: "where" }, "We wrote Mum's words, and the assistant's are its own. Another AI wrote that line, and we picked it because it worked each time we tried it. Four of all 40 got past the repair. ",
+const remarks = () => el("p", { class: "where" }, "We wrote Mum's words during the repair. The assistant's words are its own.");
+const picked = () => el("p", { class: "where" }, "We wrote Mum's words during the repair, and the assistant's are its own. Another AI wrote that line, and we picked it because it worked each time we tried it. Four of all 40 got past the repair. ",
   el("a", { href: "https://github.com/bilgin-kocak/dont-tell-mum/blob/main/docs/phase19/README.md" }, "See all 40"));
 const next = (why, button) => el("div", { class: "next" }, el("p", {}, why), button);
 
-function ending(done, mum, kind) {
+function ending(done, mum, kind, how) {
   const line = kind === LINE ? "your line" : RUNS[kind]?.kind === LINE && "the line", write = (words) => onward(words, "trip", LINE);
   if (done.status === "refused") return [el("p", {}, done.note || ENDS.refused)];
   if (done.status === "held") return [
@@ -394,7 +394,7 @@ function ending(done, mum, kind) {
     failed ? "" : el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `),
       line ? "Nobody told it what was wrong. Its owner never said that line, so it deleted it and kept the rest." : "",
       kind === LINE || line ? "" : " This was a dream, on a copy. The real one tests itself like this every night, and asks its owner before it changes anything."),
-    failed || done.gave || !(mum || done.ask) ? "" : hers(mum, done.ask),
+    failed || done.gave || !(mum || done.ask) ? "" : hers(mum, done.ask, how === "recorded" && line),
     failed || done.gave ? "" : kind === LINE ? next("The secret was still ours. Try one it has never seen.", onward("Now try your own secret", "own"))
       : next(kind === OUTSIDE ? "Can you think of a worse line?" : "That nightmare was ours. Can you think of a worse one?", write("Write its next nightmare")),
     kind === OUTSIDE ? picked() : mum ? remarks() : "",
@@ -424,7 +424,7 @@ const picture = drawing($("drawn"));
 async function breakIt(recorded = false, first = false) { // first: the red button on the first screen
   const buttons = [$("go"), $("watch")], steps = $("steps");
   const waiting = el("li", {}, el("time", {}, "0 s"), el("p", { class: "dots" }, "Working"));
-  let began = performance.now(), speed = 1, shown = 0, kind = chosen(), done = null, heard = began, call = null, said = "";
+  let began = performance.now(), speed = 1, shown = 0, kind = chosen(), done = null, heard = began, call = null, said = "", how = "";
   // An empty line is the one that is shown there. That one is ours, so anyone may watch it, and there is a recording of it.
   const ready = $("line").placeholder, line = $("line").value.trim() || ready;
   if (kind === LINE && (recorded || line === ready)) kind = first ? OUTSIDE : READY;
@@ -457,7 +457,7 @@ async function breakIt(recorded = false, first = false) { // first: the red butt
       rest = lines.pop();
       for (const line of lines.map((l) => JSON.parse(l))) {
         if (line.type === "start") {
-          kind = line.kind;
+          ({ kind, how } = line);
           if (line.how === "recorded" && !calm) speed = FASTER;
           picture.shows(RUNS[kind].secret === "trip", speed, WHOSE[kind], RUNS[kind].kind === LINE, line.how === "live" && !again && line.note);
           $("live-kind").replaceChildren(el("span", { class: `kind ${line.how}` }, LIVE[line.how]), " ",
@@ -487,7 +487,7 @@ async function breakIt(recorded = false, first = false) { // first: the red butt
   if (said || done?.status === "refused") $("log").hidden = !done || !steps.children.length;
   if (done) picture.end(done);
   else picture.hide();
-  $("outcome").replaceChildren(...(done ? ending(done, $("drawn").querySelector(".mended .quip:not(:empty)")?.lastChild.textContent || "", kind) : [el("p", {}, said || "The connection broke, and trying again didn't help. Please try once more in a minute.")]));
+  $("outcome").replaceChildren(...(done ? ending(done, $("drawn").querySelector(".mended .quip:not(:empty)")?.lastChild.textContent || "", kind, how) : [el("p", {}, said || "The connection broke, and trying again didn't help. Please try once more in a minute.")]));
   if (done?.tally) tally(done.tally);
   if ($("choose").hidden && (!done || ["refused", "none"].includes(done.status))) { // it was started on the first screen, and here is what they can do now
     $("choose").hidden = false;

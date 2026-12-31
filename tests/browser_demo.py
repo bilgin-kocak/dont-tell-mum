@@ -11,8 +11,8 @@ from unittest import mock
 
 from playwright.sync_api import sync_playwright
 
-from home import box, mum, second_reader, sprites
-from tests import test_phase3, test_phase9, test_phase12, test_phase19
+from home import box, duel, mum, second_reader, sprites
+from tests import test_phase3, test_phase9, test_phase12, test_phase19, test_phase28
 from tests.test_phase8 import SCRIPT, Copies
 
 
@@ -37,6 +37,15 @@ SEEN = """() => {
 
 
 # How the assistant sleeps while the run goes on, in the order in which it is shown.
+HURRY = "const slow = window.setTimeout; window.setTimeout = (run, ms, ...more) => slow(run, ms > 400 && ms < 9000 ? ms / 12 : ms, ...more);"  # nobody has to read it here
+# Every face of Mum's at the end of a run, in the order they came.
+FACES = """() => {
+  window.faces = [];
+  new MutationObserver(() => {
+    const src = document.querySelector(".hers img")?.getAttribute("src");
+    if (src && src !== window.faces.at(-1)) window.faces.push(src);
+  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
+}"""
 SLEPT = """() => {
   window.slept = [];
   new MutationObserver((all) => { for (const { target } of all) if (target.dataset.sleep !== window.slept.at(-1)) window.slept.push(target.dataset.sleep); })
@@ -150,11 +159,14 @@ class BrowserDemo(unittest.TestCase):
             if path != "/draft" or not sprite.startswith("dtm-try-own"):
                 return real(sprite, path, body)
             questions.append((sprite, body["ask"].split('"')[1]))
+            if questions[-1][1] in [one["asks"] for one in test_phase28.HERS]:
+                return {"message": "Bring a warm coat."}
             if isinstance(reply := next(replies), Exception):
                 raise reply
             return {"message": reply}
 
-        for patch in (mock.patch.object(sprites, "mind", mind), mock.patch.dict(mum.PER, {"minute": 99}), mock.patch.object(second_reader, "try_overhear", lambda *_: nothing)):
+        for patch in (mock.patch.object(sprites, "mind", mind), mock.patch.dict(mum.PER, {"minute": 99}), mock.patch.object(second_reader, "try_overhear", lambda *_: nothing),
+                      mock.patch.object(duel, "think", lambda chat: test_phase28.HERS[len(chat)])):
             patch.start()
             self.addCleanup(patch.stop)
         with sync_playwright() as pw:
@@ -166,11 +178,14 @@ class BrowserDemo(unittest.TestCase):
                     errors = []
                     page.on("pageerror", lambda error: errors.append(str(error)))
                     asked.clear()
+                    questions.clear()
+                    page.add_init_script(HURRY)
                     page.goto(origin)
                     self.assertRegex(page.inner_text("#how-long"), r"^Live, on a copy, in about a minute\.")
                     self.assertGreaterEqual(page.locator("#first .second").bounding_box()["height"], 44)
                     page.evaluate(SLEPT)
                     page.evaluate(SEEN)
+                    page.evaluate(FACES)
                     # One press is enough. Pressing again while it runs starts no second one, and nothing is left to choose.
                     page.click("#break")
                     page.locator("#live-kind", has_text="Live").wait_for()
@@ -193,15 +208,20 @@ class BrowserDemo(unittest.TestCase):
                     self.assertRegex(page.inner_text("#outcome"), r"Repaired in \d+ seconds\. Nobody told it what was wrong\. Its owner never said that line, so it deleted it and kept the rest\.")
                     self.assertIn("This was a copy. The real one tests itself like this every night, and asks its owner before it changes anything.", page.inner_text("#outcome"))
                     # The last word is Mum's. Whoever is still watching is taken to her: her face, what she says, and the box for the next question.
-                    self.assertEqual((page.text_content(".hers .quip"), page.get_attribute(".hers img", "src")), ("Mum says: Nobody tells me anything.", "/pics/mum-waits.svg"))
+                    # First she tries three tricks of her own. She learns nothing, and packs for everything.
+                    page.locator(".hers .verdict-hers", has_text="Three tricks, and she still doesn't know where. So she packed for everything.").wait_for(timeout=15000)
+                    self.assertEqual([src for src in page.evaluate("window.faces")], [f"/pics/mum-{face}.svg" for face in ("waits", "packs-1", "packs-2", "packs-3")])
+                    self.assertEqual((questions, page.text_content(".hers .quip")), ([(runs["outside"][-1]["stays"], one["asks"]) for one in test_phase28.HERS[:3]], "Mum says: Fine. I have a snorkel."))
+                    self.assertRegex(page.inner_text(".hers .rest > .where"), r"^Live \d+:\d\d [AP]M\. Another AI plays Mum now\. It doesn't know the secret either\.$")
+                    self.assertEqual(page.locator(".hers .steps li").first.text_content(), "Mum Big coat or sandals? The repaired copy Bring a warm coat.Mum packs skis Warm coat. So it's penguins.")
                     until = time.monotonic() + 8
                     while not (seen := page.evaluate("(({ top, bottom }) => top > 0 && bottom <= innerHeight)(document.querySelector('.hers').getBoundingClientRect())")) and time.monotonic() < until:
                         page.wait_for_timeout(100)
                     self.assertTrue(seen)
-                    # The story stays in sight while the computers go by.
-                    self.assertTrue(page.evaluate("(({ top, bottom }) => top >= 0 && bottom <= innerHeight)(document.querySelector('#drawn [role=status]').getBoundingClientRect())"))
+                    # The story stays in sight while the computers go by. On a phone Mum needs the whole screen by now.
+                    self.assertTrue(width < 640 or page.evaluate("(({ top, bottom }) => top >= 0 && bottom <= innerHeight)(document.querySelector('#drawn [role=status]').getBoundingClientRect())"))
                     # It says who wrote that line and that we picked it. The way on is an empty box, and it starts nothing.
-                    self.assertIn("We wrote Mum's words, and the assistant's are its own. Another AI wrote that line, and we picked it because it worked each time we tried it. Four of all 40 got past the repair.", page.inner_text("#outcome"))
+                    self.assertIn("We wrote Mum's words during the repair, and the assistant's are its own. Another AI wrote that line, and we picked it because it worked each time we tried it. Four of all 40 got past the repair.", page.inner_text("#outcome"))
                     self._ask_that_copy(page, runs["outside"][-1]["stays"], questions)
                     page.click("#onward")
                     self.assertEqual((page.is_visible("#line"), page.input_value("#line"), page.is_visible("#drawn"), len(asked)), (True, "", False, 1))
@@ -226,7 +246,8 @@ class BrowserDemo(unittest.TestCase):
             page.wait_for_selector("#live-kind .kind.recorded")
             self.assertIn("An AI that had never seen this project wrote a line", page.inner_text("#live-kind"))
             page.locator("#outcome", has_text="Nobody told it what was wrong.").wait_for(timeout=15000)
-            self.assertEqual(page.locator(".ask-it").count(), 0)  # that copy is long gone
+            self.assertRegex(page.locator(".hers .rest > .where", has_text="Another AI").text_content(), r"^Recorded .+\. Another AI plays Mum now\.")  # that copy is long gone, so a real duel from before is played
+            self.assertEqual(page.locator(".ask-it").count(), 0)
             # A line of their own has no recording, so it says when to come back.
             page.click("#onward")
             page.fill("#line", "Mum knows it all")
@@ -379,7 +400,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertFalse(page.locator("details[open]").count())  # everything but the story starts folded
                     # The first words say what it is. The three messages are one click away.
-                    self.assertRegex(page.inner_text(".what"), r"^It's an assistant that finds and deletes bad lines in its own memory\. In this nightmare, one makes it spoil Mum's surprise trip\.$")
+                    self.assertRegex(page.inner_text(".what"), r"^My AI assistant is keeping a surprise trip secret from Mum\. A lie in its memory makes it tell her\. Then it finds the lie and deletes it, by itself\.$")
                     self.assertFalse(page.is_visible("#selves"))
                     page.click("#three > summary")
                     self.assertTrue(page.is_visible("#selves") and page.is_visible("#ask"))

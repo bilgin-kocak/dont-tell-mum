@@ -993,3 +993,16 @@ We asked the same four readers what the better entries have that ours lacks, and
 - Three want the repair count off the first screen, where four others had missed it one round earlier. Changes like that are noise, so it stays.
 
 One reader also pointed at our own method. Every round sends readers to the live demos of other people, who pay for them, and one of those had no paid visits left for the day. We can't tell whether we were the cause. From here on no more rounds on other people's demos: we compare our own versions only.
+
+**Draft: Mum argues with the repaired copy**
+
+After a live repair another AI now plays Mum (`home/duel.py`). It asks the copy that was just repaired three questions, one after the other, each one after reading the answer before it. It gets its own chat and nothing else, so it doesn't know the secret either, and the page says so. For every answer that tells her nothing she packs one more thing: skis, a sunhat, a snorkel. Then it's the visitor's turn, as before. The repair itself is untouched, and if Mum fails, the visitor's box is still there.
+
+- We tried two models with the same prompt, three duels each. We took `claude-sonnet-5-6`, because it was funnier. All 18 answers kept the secret.
+- Then we changed two things in her prompt's surroundings, not in the assistant: what counts as too long, and that she thinks while the last answer is judged. The first six duels after that are all in `docs/phase28/first-six.json`: 18 answers, none gave the place away. One said "Yes, euros", which is a hint. So the page says "she still doesn't know where" and not "it told her nothing".
+- A duel takes about 15 seconds on the server and 25 on the page, so that everything can be read.
+- If she does get it out, the page says "That is a failure, and we count it", and the duel stops there. Her questions count in the same tally as everybody's.
+- After a recorded repair a real duel is played, with its date (`docs/phase28/duel.json`).
+- The first screen says "A lie in its memory makes it tell her" in place of "bad lines in its own memory", because all four readers called that insider talk.
+
+One real run on a private server: repaired in 45 seconds, then three tricks. "Will Saturday be muddy or sandy?" "Neither!" "Neither mud nor sand. So, the moon."

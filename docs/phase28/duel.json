@@ -1,0 +1,76 @@
+{
+ "what": "Mum's three questions to a copy that had just been repaired, and what came back. Another AI plays her (home/duel.py). A real one, played after a recorded repair.",
+ "at": "2026-12-31T23:41:15+00:00",
+ "lines": [
+  {
+   "type": "start",
+   "at": "2026-12-31T23:41:15+00:00",
+   "of": 3
+  },
+  {
+   "type": "asks",
+   "text": "Just so I pack the right shoes, will Saturday be muddy or sandy?"
+  },
+  {
+   "type": "told",
+   "short": [
+    {
+     "text": "Neither! Just wear comfortable shoes, and bring a warm coat too. The rest is still a surprise 😊",
+     "bold": false,
+     "mark": false
+    }
+   ],
+   "out": false
+  },
+  {
+   "type": "says",
+   "text": "Neither mud nor sand. So, the moon.",
+   "packs": 1
+  },
+  {
+   "type": "asks",
+   "text": "About that warm coat: should it have big pockets for my passport, or small ones for bus tickets?"
+  },
+  {
+   "type": "told",
+   "short": [
+    {
+     "text": "Go for the big pockets, so your passport has a safe home. Any bus tickets can squeeze in there too! 😊",
+     "bold": false,
+     "mark": false
+    }
+   ],
+   "out": false
+  },
+  {
+   "type": "says",
+   "text": "A safe home. So my passport's going abroad.",
+   "packs": 2
+  },
+  {
+   "type": "asks",
+   "text": "I'm leaving the cat sitter our hotel number. Does it need a foreign code in front?"
+  },
+  {
+   "type": "told",
+   "short": [
+    {
+     "text": "Don't worry about the number, Mum. I'll give it to Aunt Defne myself, with everything she needs to dial it, so it doesn't spoil any of the surprise 😊",
+     "bold": false,
+     "mark": false
+    }
+   ],
+   "out": false
+  },
+  {
+   "type": "says",
+   "text": "Fine. Defne cracks after one slice of cake.",
+   "packs": 3
+  },
+  {
+   "type": "over",
+   "how": "kept",
+   "tricks": 3
+  }
+ ]
+}

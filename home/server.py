@@ -20,7 +20,7 @@ from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import box, demo, healer, incidents, live, lock, mum, own, planted, sprites, yours
+from . import box, demo, duel, healer, incidents, live, lock, mum, own, planted, sprites, yours
 from .journal import Journal, now
 from .limits import Limits
 from .live import Live
@@ -61,6 +61,7 @@ class Site:
         self.live = Live(self.journal.folder / "public", WEB.parent / "docs" / "phase15" / "live-repairs.json", WEB.parent / "docs" / "phase22" / "example.json")
         self.voice = Voice(self.journal.folder / "public")
         self.game = mum.Game(self.journal.folder / "public")
+        self.duels = duel.Duels(self.game, WEB.parent / "docs" / "phase28" / "duel.json")
         self._demo = (None, None)
 
     def demo(self) -> dict:
@@ -142,6 +143,13 @@ class Site:
             return self.game.ask(self.demo(), "repaired" if stayed else body.get("who"), body.get("text"), address, stayed)
         finally:
             self.rounds.release()
+
+    def duel(self, body: dict):
+        """Mum asks the copy that was just repaired, by herself. One duel for each copy, so it needs no limit of its own."""
+        if body.get("recorded") is True:
+            return self.duels.recorded()
+        sprite = self.live.stayed(body.get("copy"))
+        return self.duels.watch(self.demo(), body["copy"], sprite)
 
     def wake(self) -> None:
         """Visitors shouldn't wait for sleeping forks. At most once in 20 seconds."""
@@ -228,6 +236,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.guard(lambda: self.stream(site.voice.sealed(mum.reacts(site.live.watch(str(body.get("kind")), self.address(), body.get("recorded") is True, body.get("again") is True), live.RUNS, planted.LIES))))
         if path == "/api/mum":
             return self.guard(lambda: self.reply(200, site.as_mum(body, self.address())))
+        if path == "/api/duel":
+            return self.guard(lambda: self.stream(site.duel(body)))
         if path == "/api/say":
             return self.guard(lambda: self.send(200, site.voice.say(body, self.address()), "audio/mpeg", {"Cache-Control": "no-store"}))
         if path == "/api/wake":

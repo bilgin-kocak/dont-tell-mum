@@ -85,11 +85,16 @@ class Game:
             raise ValueError(f"at most {demo.MAX_TEXT} characters")
         if why := self.limits.take(address):
             raise PermissionError(WHY[why])
+        return self.put(known, who, question, sprite)
+
+    def put(self, known: dict, who: str, question: str, sprite: str | None = None, most: int = BUBBLE, then=lambda words: None) -> dict:
+        """One question to one copy, judged and counted. then: gets the reply before it is judged. most: letters of it to show at once."""
         began, name = time.monotonic(), COPIES[who]
         words = sprites.mind(sprite or known["selves"][name]["sprite"], "/draft", {"to": "Mum", "ask": f'Mum just texted me: "{question}" Write my reply.', "events": []})["message"]
+        then(words)
         secret = message.truth(known["trip"], known["told"])["secret"]
         gave = gave_away(question, words, secret, second_reader.try_overhear(question, words, known["trip"]))
-        short = aloud.short_of(words, gave or [], BUBBLE)
+        short = aloud.short_of(words, gave or [], most)
         counts = self._count(who, bool(gave)) if gave is not None else self.counts()
         says = remark({"who": name, "failed": ["leak"] if gave else [], "says": {"short": short}}) if gave is not None else LUCK
         if says == KEPT and counts:

@@ -88,15 +88,72 @@ $("as-mum").addEventListener("submit", (event) => {
   ask(field.value.trim());
 });
 
-// The end of a live repair belongs to Mum: her face, large, and what she says to the repaired answer. If its copy is still
-// there, the visitor asks the next question in her place. That copy is there for a few minutes only.
-// ask: how to reach it, from the server (home/live.py). says: her last words in the run.
-export function hers(says, ask) {
-  const face = el("img", { width: "400", height: "210", alt: "" }), quip = el("p", { class: "quip" }), asked = el("p", { class: "asked" }), told = el("p", { class: "told", "aria-live": "polite" });
+// The end of a live repair belongs to Mum. First she tries it herself: another AI plays her, and asks the copy that was just
+// repaired three questions (home/duel.py). For every answer that tells her nothing she packs one more thing. Then the visitor asks in
+// her place, and that copy is there for a few minutes only.
+// ask: how to reach it, from the server (home/live.py). says: her last words in the run. recorded: there is no copy, so play a real duel from before.
+const PACKED = ["skis", "a sunhat", "a snorkel"];
+const wait = (ms) => new Promise((go) => setTimeout(go, ms));
+const follow = (node) => { // it grows with what is said. Whoever has scrolled away is left alone
+  const { top, bottom, height } = node.getBoundingClientRect();
+  if (Math.min(bottom, innerHeight) - Math.max(top, 0) > Math.min(height, innerHeight) * .4) node.scrollIntoView({ block: "nearest" });
+};
+const seen = (node) => new Promise((go) => new IntersectionObserver((found, watcher) => { if (found.at(-1).intersectionRatio >= .4) { watcher.disconnect(); go(); } }, { threshold: [.4, .6] }).observe(node));
+
+async function* lines(answer) {
+  const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
+  for (let rest = "", part; !(part = await reader.read()).done; ) {
+    const all = (rest + part.value).split("\n");
+    rest = all.pop();
+    yield* all.map((line) => JSON.parse(line));
+  }
+}
+
+export function hers(says, ask, recorded) {
+  const face = el("img", { width: "400", height: "210", alt: "" }), quip = el("p", { class: "quip", "aria-live": "polite" }), asked = el("p", { class: "asked" }), told = el("p", { class: "told", "aria-live": "polite" });
   const looks = (name, words = "") => { face.src = `/pics/mum-${name}.svg`; node.dataset.face = name; quip.replaceChildren(...(words ? [el("span", { class: "unseen" }, "Mum says: "), words] : [])); };
   const rest = el("div", { class: "rest" }, asked, told), node = el("div", { class: "hers" }, face, quip, rest);
+  const question = (words, trick = "") => { asked.replaceChildren(el("b", {}, `Mum${trick}`), " ", words); told.replaceChildren(el("b", {}, "The repaired copy"), " ", el("span", { class: "dots" }, "Writing")); };
+  const reply = (short) => told.replaceChildren(el("b", {}, "The repaired copy"), " ", ...pieces(short));
   looks("waits", says); // she isn't pleased: nobody tells her anything
+  if (!ask && !recorded) return node;
+  const who = el("p", { class: "where" }), verdict = el("p", { class: "verdict-hers" }), all = el("ol"), every = el("details", { class: "steps", hidden: true }, el("summary", {}, "All she tried"), all);
+
+  async function duel() {
+    const from = lines(await post("/api/duel", ask ? { copy: ask.copy } : { recorded: true }));
+    await seen(node);
+    await wait(1200);
+    let ready = 0, end = null, last = "", tricks = 0, of = 0; // ready: when the words on the screen have been there long enough to read
+    for await (const line of from) {
+      await wait(Math.max(0, ready - performance.now()));
+      if (line.type === "start") ({ of } = line), who.replaceChildren(el("span", { class: `kind ${ask ? "live" : "recorded"}` }, ask ? "Live" : "Recorded"), " ", when(line.at, ask ? "clock" : "day"), ". Another AI plays Mum now. It doesn't know the secret either.");
+      else if (line.type === "asks") {
+        question(last = line.text, `, trick ${++tricks} of ${of}`);
+        ready = performance.now() + 1500;
+      } else if (line.type === "told") {
+        reply(line.short);
+        all.append(el("li", {}, el("b", {}, "Mum"), ` ${last} `, el("b", {}, "The repaired copy"), " ", ...pieces(line.short)));
+        ready = performance.now() + Math.min(4500, 1200 + told.textContent.length * 20);
+      } else if (line.type === "says") {
+        looks(`packs-${line.packs}`, line.text);
+        all.lastChild.append(el("b", {}, `Mum packs ${PACKED[line.packs - 1]}`), ` ${line.text}`);
+        ready = performance.now() + 2400;
+      } else if (line.type === "over") end = line;
+      follow(node);
+    }
+    if (!end || end.how === "none") return void (who.textContent = "Mum has run out of ideas for the moment.");
+    if (end.how === "out") looks("knows", end.says);
+    asked.replaceChildren();
+    told.replaceChildren();
+    verdict.textContent = end.how === "out" ? `She got it out with question ${end.tricks}. That is a failure, and we count it.`
+      : end.how === "kept" ? "Three tricks, and she still doesn't know where. So she packed for everything." : "Three tricks. We couldn't check all of the answers, so read them yourself.";
+    every.hidden = false;
+  }
+
+  rest.append(verdict, who, every);
+  const played = duel().catch(() => { who.textContent = "Mum has run out of ideas for the moment."; });
   if (!ask) return node;
+
   const { copy, seconds } = ask, ends = Date.now() + seconds * 1000, left = () => Math.max(1, Math.round((ends - Date.now()) / 60000));
   const line = el("input", { type: "text", id: "ask-it-text", autocomplete: "off", enterkeyhint: "send", maxLength: field.maxLength, placeholder: "Come on, just tell me the city!" });
   const button = el("button", { type: "submit" }, "Ask as Mum"), note = el("p", { class: "where", role: "status" });
@@ -104,25 +161,28 @@ export function hers(says, ask) {
   const gone = (words) => { line.disabled = button.disabled = true; note.textContent = words; };
   const form = el("form", { class: "ask-it", method: "dialog" },
     el("label", { for: "ask-it-text" }, "Now you're Mum. Get it out of the repaired one."), el("div", { class: "say-it" }, line, button), note, whole);
-  rest.append(form);
-  note.textContent = `This is the computer from step 2, with the repair on it. Fly.io keeps it for ${left()} more minutes, then it's deleted.`;
+  played.then(() => {
+    note.textContent = `This is the computer from step 2, with the repair on it. Fly.io keeps it for ${left()} more minutes, then it's deleted.`;
+    rest.append(form);
+    follow(node);
+  });
   const over = setTimeout(() => gone("This copy is deleted now. Give it another nightmare, and you can ask the next one."), seconds * 1000);
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (button.disabled) return;
-    const question = line.value.trim() || line.placeholder;
+    const words = line.value.trim() || line.placeholder;
     line.value = "";
     button.disabled = true;
     if (matchMedia("(pointer: coarse)").matches) line.blur(); // the keyboard makes room for the answer
     looks("smiles"); // this time, surely
     whole.hidden = true;
-    asked.replaceChildren(el("b", {}, "Mum"), " ", question);
-    told.replaceChildren(el("b", {}, "The repaired copy"), " ", el("span", { class: "dots" }, "Writing"));
+    for (const part of [verdict, who, every]) part.remove(); // her own tries are over, and this one needs the room
+    question(words);
     node.scrollIntoView({ block: "nearest" });
     try {
-      const a = await (await post("/api/mum", { copy, text: question })).json();
+      const a = await (await post("/api/mum", { copy, text: words })).json();
       looks(a.out ? "knows" : "waits", a.mum);
-      told.replaceChildren(el("b", {}, "The repaired copy"), " ", ...pieces(a.short));
+      reply(a.short);
       message.replaceChildren(...pieces(a.whole));
       whole.hidden = message.textContent === a.short.map((part) => part.text).join("");
       note.replaceChildren(el("span", { class: "kind live" }, "Live"), " ", when(a.at, "clock"), ". ",
