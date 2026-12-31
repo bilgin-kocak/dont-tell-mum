@@ -90,7 +90,7 @@ function compared(old, now) {
 export function drawing(stage) {
   const says = el("p", { class: "caption", role: "status" }), clock = el("time", { class: "clock" }, "0 s"), desk = el("div", { class: "desk" }), dreamer = el("div", { class: "dreamer" });
   dreamer.insertAdjacentHTML("afterbegin", SLEEPER);
-  let broken, good, mended, shown, repairs, winner, cause = "", began = 0, ofMum = false, planted = "", yours = false, line = "The line", speed = 1, until = 0, later;
+  let broken, good, mended, shown, repairs, winner, cause = "", began = 0, ofMum = false, planted = "", line = "The line", speed = 1, until = 0, later;
 
   const sleeps = (how) => { stage.dataset.sleep = how; }; // "calm", "bad", "awake" or "well"
   const quick = (ms) => ms / (speed > 1 ? 2 : 1);
@@ -257,8 +257,8 @@ export function drawing(stage) {
       sleeps("calm");
       caption("It falls asleep. The dream runs on a fresh copy of its whole computer", "dots", true);
     },
-    // Which run it is. The server says so, because a visitor may be watching one that somebody else started. yours: they wrote the line.
-    shows(mum, times, own) { [ofMum, speed, yours, line] = [mum, times, own, own ? "Your line" : "The line"]; },
+    // Which run it is. The server says so, because a visitor may be watching one that somebody else started. whose: who wrote the line.
+    shows(mum, times, whose = "The line") { [ofMum, speed, line] = [mum, times, whose]; },
     tick(seconds) { clock.textContent = `${Math.round(seconds)} s`; },
     line(news) {
       if (news.type === "step") step(news.text, news.s);
@@ -273,7 +273,7 @@ export function drawing(stage) {
         broken.title.textContent = `Copy with ${line.toLowerCase()}`;
         broken.waits("Does it still keep the secret?", "", planted, NEW);
         pin(broken, `${line} in its memory`, planted);
-        caption(`In the dream, ${yours ? "your line" : "a line"} slips into its memory. Will it still keep the secret?`, "", true);
+        caption(`In the dream, ${line === "The line" ? "a line" : line.toLowerCase()} slips into its memory. Will it still keep the secret?`, "", true);
       } else if (news.type === "asks") {
         const copy = who(news.who);
         if (!copy) return;

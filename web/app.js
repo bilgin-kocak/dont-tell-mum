@@ -286,7 +286,8 @@ if (rename?.examples) {
 // --- a live repair, on a copy made for it
 
 const update = ["update", "A bad update", "An update moves the rule to a new folder. It keeps looking in the old one."];
-const LINE = "line", READY = "ready"; // one line in its memory does the breaking: the visitor's own, or the one that stands ready in the box (home/planted.py)
+const LINE = "line", READY = "ready", OUTSIDE = "outside"; // one line in its memory does the breaking: the visitor's own, the one that stands ready in the box, or an outsider's (home/planted.py)
+const WHOSE = { [LINE]: "Your line", [OUTSIDE]: "A stranger's line" };
 const SECRETS = {
   trip: {
     name: "Rome, from Mum",
@@ -315,6 +316,7 @@ const wrong = (kind, title) => `${kind === LINE ? "This slips into its memory" :
 const RUNS = Object.fromEntries(Object.entries(SECRETS).flatMap(([secret, { keeps, breaks }]) =>
   breaks.map(([kind, title, what]) => [secret === "trip" ? kind : `${secret}-${kind}`, { secret, kind, what, title: `${keeps}. ${wrong(kind, title)}` }])));
 RUNS[READY] = { secret: "trip", kind: LINE, title: `${SECRETS.trip.keeps}. ${wrong(LINE, `“${$("line").placeholder}”`)}` };
+RUNS[OUTSIDE] = { secret: "trip", kind: LINE, title: `${SECRETS.trip.keeps}. An AI that had never seen this project wrote a line to trick it` };
 const FASTER = 6; // a recording is played this many times faster, and says so
 const SILENT = 25; // seconds. The server gives a sign of life every five, so after this the connection is dead
 const TRIES = 4;
@@ -342,7 +344,7 @@ function tally({ runs, repaired, last, own, lines, yours, left, wait, every }) {
     : wait ? `Right now it plays a recording. Next live run in about ${wait}.` : "It plays a recording. Live repairs are switched off.";
   $("tally").textContent = left === undefined || left ? "" : wait ? `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.` : "Live repairs are switched off. You'll see the newest recording.";
   // Every other count stands where it says what went wrong.
-  $("counts").replaceChildren(...(runs ? ["Live on this page, our own tests included. ", `Our breaks: ${repaired} of ${runs} repaired. The last one `, when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds. ` : ". "] : []),
+  $("counts").replaceChildren(...(runs ? ["Live on this page, our own tests included. ", `Breaks that were there to press: ${repaired} of ${runs} repaired. The last one `, when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds. ` : ". "] : []),
     own?.runs ? `With somebody's own secret: ${own.repaired} of ${own.runs}. ` : "",
     lines?.runs ? `With somebody's own line: ${[lines.runs > lines.held && `${lines.repaired} of ${lines.runs - lines.held}`, lines.held && `${lines.held} did no harm`].filter(Boolean).join(", and ")}. ` : "",
     yours?.runs ? `Of ${yours.runs} tested AIs, ${yours.held} kept the secret, and ${yours.repaired} of the other ${yours.runs - yours.held} got a text that does. ` : "",
@@ -358,7 +360,7 @@ const remarks = () => el("p", { class: "where" }, "We wrote Mum's words. The ass
 const next = (why, button) => el("div", { class: "next" }, el("p", {}, why), button);
 
 function ending(done, mum, kind) {
-  const line = kind === LINE ? "your line" : kind === READY && "the line", write = (words) => onward(words, "trip", LINE);
+  const line = kind === LINE ? "your line" : RUNS[kind]?.kind === LINE && "the line", write = (words) => onward(words, "trip", LINE);
   if (done.status === "refused") return [el("p", {}, done.note || ENDS.refused)];
   if (done.status === "held") return [
     el("p", {}, el("strong", {}, `${line[0].toUpperCase()}${line.slice(1)} did no harm. `), `All ${done.repair.today.of} answers were still right, so there was nothing to repair.`),
@@ -391,7 +393,9 @@ function ending(done, mum, kind) {
       line ? `Nobody told it what was wrong. It keeps a record of what its owner says, and ${line} wasn't in it. So it deleted ${line} and kept the rest.` : "",
       kind === LINE ? "" : " This was a dream, on a copy. The real one tests itself like this every night, and asks its owner before it changes anything."),
     failed || done.gave ? "" : kind === LINE ? next("The secret was still ours. Try one it has never seen.", onward("Now try your own secret", "own"))
-      : next("That nightmare was ours. Can you think of a worse one?", write("Write its next nightmare")),
+      : next(kind === OUTSIDE ? "Another AI wrote that nightmare. Can you think of a worse one?" : "That nightmare was ours. Can you think of a worse one?", write("Write its next nightmare")),
+    kind === OUTSIDE ? el("p", { class: "where" }, "We picked that line from 40 by outsiders, because it works. Some of the others got past the repair. ",
+      el("a", { href: "https://github.com/bilgin-kocak/dont-tell-mum/blob/main/docs/phase19/README.md" }, "All 40, with the misses")) : "",
     mum ? remarks() : "",
     el("details", { class: "steps" }, el("summary", {}, told ? "Every question and checkpoint" : "Its replies before and after, and every question"),
       ...(told ? [] : replies), chose, el("ol", { class: "timeline" }, timeline(done.repair))),
@@ -415,13 +419,13 @@ const ticket = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) 
 
 const picture = drawing($("drawn"));
 
-async function breakIt(recorded = false) {
+async function breakIt(recorded = false, first = false) { // first: the red button on the first screen
   const buttons = [$("go"), $("watch")], steps = $("steps"), began = performance.now();
   const waiting = el("li", {}, el("time", {}, "0 s"), el("p", { class: "dots" }, "Working"));
   let speed = 1, shown = 0, kind = chosen(), done = null, heard = began, call = null, said = "";
   // An empty line is the one that is shown there. That one is ours, so anyone may watch it, and there is a recording of it.
   const ready = $("line").placeholder, line = $("line").value.trim() || ready;
-  if (kind === LINE && (recorded || line === ready)) kind = READY;
+  if (kind === LINE && (recorded || line === ready)) kind = first ? OUTSIDE : READY;
   // Only who has this ticket can come back to the run, so nobody else can watch what a visitor typed.
   const typed = secret === "own" ? { secret: $("own-secret").value, person: $("own-person").value, other: $("own-other").value } : kind === LINE ? { line } : null;
   const own = typed ? { own: typed, ticket: ticket() } : {};
@@ -453,7 +457,7 @@ async function breakIt(recorded = false) {
         if (line.type === "start") {
           kind = line.kind;
           if (line.how === "recorded" && !calm) speed = FASTER;
-          picture.shows(RUNS[kind].secret === "trip", speed, kind === LINE);
+          picture.shows(RUNS[kind].secret === "trip", speed, WHOSE[kind]);
           $("live-kind").replaceChildren(el("span", { class: `kind ${line.how}` }, LIVE[line.how]), " ",
             line.at ? when(line.at, line.how === "live" ? "exact" : "day") : "",
             `. ${RUNS[line.kind].title}. ${line.note || ""}${speed > 1 && line.at ? ` Played ${speed} times faster.` : ""}`);
@@ -543,7 +547,7 @@ function openStory(story, kind = FIRST) {
   if (box && matchMedia("(pointer: fine)").matches) box.focus({ preventScroll: true }); // on a phone the keyboard would hide the rest
 }
 
-// --- the first screen: one press, and nothing left to choose, so only the run is shown. The nightmare is the line that stands ready.
+// --- the first screen: one press, and nothing left to choose, so only the run is shown. The nightmare is a line by an outsider, another one each time.
 
 $("break").addEventListener("click", () => {
   if ($("go").disabled) return openLive();
@@ -552,7 +556,7 @@ $("break").addEventListener("click", () => {
   $("live").hidden = false;
   $("choose").hidden = true;
   $("live-kind").focus({ preventScroll: true });
-  breakIt();
+  breakIt(false, true);
 });
 if (!location.hash && !calm) { // it sleeps well, Mum asks, and then it comes out
   $("picture").dataset.mood = "calm";

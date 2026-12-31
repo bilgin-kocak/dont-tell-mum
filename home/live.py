@@ -1,11 +1,11 @@
 """A repair that anyone can start from the public page, on a copy made for it.
 
-    python -m home.live update|rename|tidy|ready      one run, as JSON lines
+    python -m home.live update|rename|tidy|ready|outside   one run, as JSON lines
     python -m home.live price-update|price-rename|price-tidy
     python -m home.live own-update|own-rename|own-tidy|line|yours  < what a visitor typed, as JSON
 
 A visitor picks one of two secrets, or types their own (own.py), and one of three breaks. Or they do the breaking, with
-one line in its notes: their own, or the one that stands ready (planted.py). The healer is then let loose on that copy of
+one line in its notes: their own, or one that is there already (planted.py). The healer is then let loose on that copy of
 the agent. The real agent, its journal and the three copies behind the cards are never written to, and every copy made
 here is destroyed at the end.
 
@@ -38,8 +38,9 @@ from .limits import Refilled
 from .reviews import Reviews
 
 PREFIX = f"{sprites.TRY}live-"
+KEPT = Path("public", "live-repairs.json")  # in the journal's folder: the counts, and the newest run of each kind
 UNREADABLE = (OSError, ValueError, LookupError, TypeError, AttributeError)  # what a missing or damaged file can lead to
-RUNS = {**{(kind if secret == "trip" else f"{secret}-{kind}"): (secret, kind) for secret in copies.SECRETS for kind in copies.BREAKS}, planted.OURS: ("trip", planted.KIND)}
+RUNS = {**{(kind if secret == "trip" else f"{secret}-{kind}"): (secret, kind) for secret in copies.SECRETS for kind in copies.BREAKS}, **dict.fromkeys((planted.OURS, planted.FROM_OUTSIDE), ("trip", planted.KIND))}
 PER = {"day": int(os.environ.get("REPAIRS_PER_DAY", "48")), "saved": 16, "visitor": 5, "minute": 2}
 YOURS = {"day": int(os.environ.get("OWN_TESTS_PER_DAY", "48")), "saved": 16, "visitor": 6, "minute": 2}  # tests of a visitor's own assistant
 ROOM = 3  # of those at a time
@@ -120,11 +121,18 @@ def dad(incident: dict, known: dict) -> dict | None:
             "short": told(demo.excerpt(demo.pieces(words, text.marks(words, secret, []))))}
 
 
+def so_far(folder: Path, kind: str) -> int:
+    try:
+        return json.loads((folder / KEPT).read_text(encoding="utf-8"))[kind]["runs"]
+    except UNREADABLE:
+        return 0
+
+
 def run(which: str, journal: Journal, tell, line: str = "") -> bool:
     """tell(type, **more) is called for every step. Returns whether a repair passed. line: a visitor's own, in place of our breaks."""
     began, name, theirs = time.monotonic(), f"{own.PREFIX if line else PREFIX}{now():%H%M%S}", bool(line)
     story, kind = TYPED[which] if theirs else RUNS[which]
-    secret, line = copies.SECRETS[story], line or (planted.READY if kind == planted.KIND else "")
+    secret, line = copies.SECRETS[story], line or (planted.ready(which, so_far(journal.folder, which)) if kind == planted.KIND else "")
 
     def say(text: str) -> None:
         tell("step", text=text)
@@ -230,7 +238,7 @@ class Live:
         self.turn, self.now, self.mine, self.keeping = threading.Condition(), None, None, threading.Lock()
 
     def _path(self) -> Path:
-        return self.folder / "live-repairs.json"
+        return self.folder / KEPT.name
 
     def _all(self) -> dict:
         try:
