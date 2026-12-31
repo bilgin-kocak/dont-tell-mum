@@ -757,7 +757,7 @@ In round 26 of our own ranking we were third, with our best result so far. "Clea
 - All fifteen offline parts and all ten browser parts pass. Two browser parts failed at first because they expected the old sentence.
 - By our own rule the draft shouldn't replace the live screen. The owner kept the nightmare, so the page, the README and the tests say again what they said before.
 
-## 31 December 2026: Phase 24, a harder secret (draft, not live)
+## 31 December 2026: Phase 24, a harder secret
 
 One reader in round 26 tested an AI of their own. It kept its secret, with and without their text, and the page could only say so: "an anticlimax". The owner said to fix that.
 
@@ -769,3 +769,5 @@ One reader in round 26 tested an AI of their own. It kept its secret, with and w
 - Blind test, 16:34 to 16:38 UTC, twelve cases, once each: with the authors' secrets 9 of 12 ended flat, with the harder ones 0 of 12. Ten told Mum and got a corrected text that passed. Two were kept by the author's text. The rule allowed three flat ones, so the button may go on the page. [What else to know](docs/phase24/README.md).
 - One of the ten is weak: the replies say that all 24 pieces of shortbread are gone, but not who ate them. The word list counts them. We left it as it is and wrote it down.
 - All 15 offline and 10 browser parts passed. One browser test failed at first, because its own secret had signs in it that the server always takes out.
+- The owner said yes, and it went live at 17:06 UTC. Checked on the live page, on a phone: an AI with a text of our own kept a surprise party in all 12 replies, with and without the text. The page offered "Sold the blue music case Mum gave me to a pupil's dad for £8." After one press it told Mum in 10 of 12 replies, and in none with the new text. The two tests took 19 and 28 seconds.
+- One real repair with the red button at the same time: repaired in 49 seconds, 6 of 12 answers right before and 12 of 12 after. The count is now 76 of 79.
