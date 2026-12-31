@@ -69,7 +69,7 @@ class BrowserVoice(unittest.TestCase):
                 with self.subTest(width=width):
                     self.asked.clear()
                     browser, page = self.open(pw, width)
-                    page.click('#stories [data-story="own"]')
+                    page.evaluate("location.hash = ''; location.hash = '#try-own'")
                     self.assertEqual(page.inner_text("#own-say"), "Say it")
                     self.assertIn("Deepgram", page.inner_text("#own-voice"))
                     page.click("#own-say")
@@ -112,7 +112,7 @@ class BrowserVoice(unittest.TestCase):
     def test_the_second_answer_takes_over_while_the_first_still_plays(self):
         with sync_playwright() as pw:
             browser, page = self.open(pw)
-            page.click('#stories [data-story="trip"]')
+            page.evaluate("location.hash = ''; location.hash = '#try-trip'")
             page.click("#go")
             page.wait_for_selector("#outcome .steps")
             first, second = page.locator("#drawn .hear button").all()
@@ -131,7 +131,7 @@ class BrowserVoice(unittest.TestCase):
         with sync_playwright() as pw:
             with self.subTest("the visitor says no"):
                 browser, page = self.open(pw, args=MIC[1:] + ["--deny-permission-prompts"])
-                page.click('#stories [data-story="own"]')
+                page.evaluate("location.hash = ''; location.hash = '#try-own'")
                 page.click("#own-say")
                 page.locator("#own-heard", has_text=re.compile("microphone.*type it instead")).wait_for()
                 self.assertEqual((page.inner_text("#own-say"), page.is_enabled("#own-say"), self.asked), ("Say it", True, []))
@@ -139,7 +139,7 @@ class BrowserVoice(unittest.TestCase):
             with self.subTest("no connector"):
                 self.web.voice.base = False
                 browser, page = self.open(pw)
-                page.click('#stories [data-story="own"]')
+                page.evaluate("location.hash = ''; location.hash = '#try-own'")
                 self.assertFalse(page.is_visible("#own-say") or page.is_visible("#own-voice"))
                 page.check('#secret input[value="trip"]')
                 page.click("#go")

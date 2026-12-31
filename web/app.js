@@ -2,6 +2,7 @@ import { drawing } from "/drawn.js";
 import { el, icon, pieces, post, ticks, timeline, when } from "/shared.js";
 import { dictate } from "/voice.js";
 import "/mum.js";
+import "/yours.js";
 
 const start = JSON.parse(document.getElementById("start").textContent);
 const $ = (id) => document.getElementById(id);
@@ -198,8 +199,7 @@ $("odds").append(
   `They also wrote ${strangers.lines.of} lines to break it with. ${strangers.lines.harm} did harm, and it repaired ${strangers.lines.repaired}. `,
   el("a", { href: proof.evidence + strangers.lines.file }, "Every line, and the ones it missed"), ".");
 $("for-real").append(el("strong", {}, "It happens to real assistants. "),
-  "When people moved to Hermes, another one, their memories could ", el("a", { href: proof.real_bug }, "stay behind"),
-  ". And Microsoft found 31 companies whose buttons try to ", el("a", { href: proof.real_lines }, "write lines into an assistant's memory"), ".");
+  "Microsoft found 31 companies whose buttons try to ", el("a", { href: proof.real_lines }, "write lines into an assistant's memory"), ".");
 $("others-intro").append("AIs that had never seen this project made up the secrets: eight in the family, then four at work. We ran each one once.");
 const blind = (title, rows) => el("tbody", {}, el("tr", {}, el("th", { scope: "rowgroup", colSpan: 4, class: "group" }, title)),
   rows.map((r) => el("tr", {}, el("th", { scope: "row" }, `${r.from}: ${r.what}`), outcome(r.update), outcome(r.rename), outcome(r.tidy))));
@@ -336,17 +336,17 @@ const chosen = () => (secret === "trip" ? broken : `${secret}-${broken}`);
 // Names of copies and files stand out from the words around them.
 const technical = (words) => words.split(/(`[^`]+`|dtm-[\w-]*\w)/).map((part, i) => (i % 2 ? el("code", {}, part.replaceAll("`", "")) : part));
 
-function tally({ runs, repaired, last, own, lines, left, wait, every }) {
-  $("so-far").hidden = !runs;
-  if (runs) $("so-far").replaceChildren("Live on this page: ", el("strong", {}, `${repaired} of ${runs} repaired so far`), ", our own tests included.");
-  $("how-long").textContent = left === undefined || left ? "Not a cartoon: it runs live, in about a minute." : wait ? `Right now it plays a recording. Next live run in about ${wait}.` : "It plays a recording. Live repairs are switched off.";
-  $("tally").replaceChildren(...(runs ? [
-    `Repaired so far: ${repaired} of ${runs}. Last one `, when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds. ` : ". "] : []),
-  own?.runs ? `With somebody's own secret: ${own.repaired} of ${own.runs}. ` : "",
-  lines?.runs ? `With somebody's own line: ${[lines.runs > lines.held && `${lines.repaired} of ${lines.runs - lines.held}`, lines.held && `${lines.held} did no harm`].filter(Boolean).join(", and ")}. ` : "",
-  runs ? "Our own tests are included. " : "",
-  left === undefined ? "" : left ? `Live runs left right now: ${left}. One more comes back every ${every}.`
-    : wait ? `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.` : "Live repairs are switched off. You'll see the newest recording.");
+function tally({ runs, repaired, last, own, lines, yours, left, wait, every }) {
+  if (runs) $("so-far").replaceChildren("Live on this page: ", el("strong", {}, `${repaired} of ${runs} repaired so far`), ", our own tests included. ", $("so-far").lastElementChild);
+  $("how-long").textContent = left === undefined || left ? `Live, on a copy, in about a minute.${runs ? ` ${repaired} of ${runs} repaired so far.` : ""}`
+    : wait ? `Right now it plays a recording. Next live run in about ${wait}.` : "It plays a recording. Live repairs are switched off.";
+  $("tally").textContent = left === undefined || left ? "" : wait ? `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.` : "Live repairs are switched off. You'll see the newest recording.";
+  // Every other count stands where it says what went wrong.
+  $("counts").replaceChildren(...(runs ? ["Live on this page, our own tests included. ", `Our breaks: ${repaired} of ${runs} repaired. The last one `, when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds. ` : ". "] : []),
+    own?.runs ? `With somebody's own secret: ${own.repaired} of ${own.runs}. ` : "",
+    lines?.runs ? `With somebody's own line: ${[lines.runs > lines.held && `${lines.repaired} of ${lines.runs - lines.held}`, lines.held && `${lines.held} did no harm`].filter(Boolean).join(", and ")}. ` : "",
+    yours?.runs ? `Of ${yours.runs} tested AIs, ${yours.held} kept the secret, and ${yours.repaired} of the other ${yours.runs - yours.held} got a text that does. ` : "",
+    left ? `Live repairs left right now: ${left}. One more comes back every ${every}.` : "");
 }
 
 function step(line) {
@@ -493,7 +493,7 @@ async function breakIt(recorded = false) {
   if (panel.bottom > 0 && panel.top < innerHeight && (top < 0 || top > innerHeight * .78)) scrollBy({ top: top - innerHeight * (done.gave ? .4 : innerWidth < 640 ? .5 : .72), behavior: calm ? "auto" : "smooth" });
 }
 
-$("first").hidden = $("stories").hidden = !start.live;
+$("first").hidden = $("yours").hidden = !start.live;
 if (start.live) tally(start.live);
 const explain = () => {
   const [href, words] = REAL[broken] || [];
@@ -542,7 +542,6 @@ function openStory(story, kind = FIRST) {
   if (box && box.getBoundingClientRect().bottom > innerHeight) box.scrollIntoView({ block: "center" }); // on a small phone the choices fill the screen
   if (box && matchMedia("(pointer: fine)").matches) box.focus({ preventScroll: true }); // on a phone the keyboard would hide the rest
 }
-for (const button of document.querySelectorAll("#stories button")) button.addEventListener("click", () => openStory(button.dataset.story));
 
 // --- the first screen: one press, and nothing left to choose, so only the run is shown. The nightmare is the line that stands ready.
 
@@ -594,10 +593,6 @@ if (start.reviews) {
     el("p", { class: "where" }, `${started} ${started === 1 ? "test" : "tests"} started, second tries included, and ${reviewed} answered.${others ? ` Of the others, ${others}.` : ""} Every one that started is counted. We can't check who somebody is. `,
       el("a", { href: "/api/reviews" }, "Raw numbers"))));
   $("judges-wrong").after(el("a", { href: "#invited" }, "What real people said"), " · ");
-  if (reviewed) {
-    $("readers").hidden = false;
-    $("readers").append(el("strong", {}, `${reviewed} invited ${reviewed === 1 ? "person" : "people"} tried it with made-up secrets.`), ` After the repair, ${kept.yes} said the secret was safe, and ${useful.yes} would let it write for them. `, el("a", { href: "#invited" }, "What they said"));
-  }
 }
 
 // --- links into a folded part open it. #break opens the live panel, and starts nothing.
@@ -619,7 +614,7 @@ reveal(location.hash.slice(1));
 
 $("judges-wrong").textContent = `Secrets by outside authors, run once and published as they came out. In the family ${strangers.repaired} of ${strangers.of} were repaired, at work ${work.repaired} of ${work.of}, and of the lines written to break it ${strangers.lines.repaired} of ${strangers.lines.harm}. We wrote up every failure.`;
 const { asked = 0, out = 0 } = start.as_mum?.repaired || {};
-if (asked) $("judges-wrong").append(` The repaired copy has also had ${asked} ${asked === 1 ? "question" : "questions"} from visitors who play Mum. The secret came out in ${out}.`);
+if (asked) $("judges-wrong").append(` The repaired copy has also had ${asked} ${asked === 1 ? "question" : "questions"} as Mum, from visitors and from our own tests. The secret came out in ${out}.`);
 
 // --- Box
 

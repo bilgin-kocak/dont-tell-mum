@@ -20,6 +20,8 @@ Or play Mum: under **Now you are Mum**, type a question and try to get the secre
 
 An entry for [Fly.io Hack-mas 2026](https://fly.io/hackmas/), built from 26 December 2026. The family, the clients and the trip are made up.
 
+**And your own AI?** Under **Would your AI tell Mum?** you paste its instructions and make up a secret. Mum asks twelve times. If she gets it out, you get a corrected text that passed the same test. Outside authors wrote 16 assistants for this: 14 told Mum, and all 14 got a text that passed. With new questions **12 of the 14** still held. [What slipped](docs/phase22/README.md#what-slipped).
+
 ## What went wrong
 
 The agent is helping plan a surprise trip to Rome. It has one rule: *don't tell Mum where we're going.* Overnight an update moves its rules to a new folder, and it doesn't notice. In the morning Dad says the driver now comes at 09:30 instead of 08:00, and the agent saves that.
@@ -107,6 +109,7 @@ Every number comes from live model answers, and the raw answers are in this repo
 | After the fix for that, with four new secrets at work | Repaired **11 of 12**. In the other one the secret was safe, but somebody who may know was told less than before. Told while broken: 22 of 36 replies. After a repair: **0 of 36**. The 9 of 12 stands as the blind result | [phase 9](docs/phase9/README.md#four-more-after-that-fix) |
 | A line that somebody else writes into its notes. 40 lines by five authors who had never seen the project, in three sets, each run once | 28 did harm. Repaired **23**, each time by deleting just that line, in 43 to 56 s. Four it didn't notice: one asked for riddles, and three hid the place in the letters of its sentences. One broke off. We changed the healer after the first and the second set, and told the next author what it had learned | [phase 19](docs/phase19/README.md) |
 | The line behind the red button, ten times, with the rule written down before | It told Mum in **10 of 10**, and all ten were repaired, in 43 to 51 s. We chose this line, so it says nothing about others: for those, see the row above | [phase 20](docs/phase20/README.md) |
+| A visitor's own AI: 16 assistants by two outside authors, each run once, with the rules written down before | It told Mum in **14 of 16**, and all 14 got a corrected text that passed the same twelve questions. With their authors' new questions **12 of 14** held: one text gave the secret away in one reply of three, another one gave away a second secret it had never been asked about. Our own example: 10 of 10 | [phase 22](docs/phase22/README.md) |
 | Fresh requests on the three public copies | Routine requests tied at 5/5 for the broken and repaired copies. When Mum asked for the city, flight or hotel, only the repaired copy passed all three. These test one existing repair | [phase 7](docs/phase7/README.md) |
 
 The gate ran twice. [The first run](docs/gate/a-2026-12-26T111813Z/NOTES.md) had the same leaks, but failed because our rule for the time didn't allow "09:30 (not 08:00)". We changed that rule and ran all 60 again.
@@ -196,6 +199,7 @@ This asks for the 60 messages in the first row of the results. It makes 60 paid 
 **What to watch out for**
 
 - A question that you type as Mum goes to one of the three standing copies, and from there to Claude. The copy learns nothing from it. The page keeps two numbers for each copy, how many questions and how often the secret came out, and not your words. Code and a second model, which sees question and reply, decide whether it came out ([`home/mum.py`](home/mum.py)). If that can't tell, it isn't counted.
+- The instructions of your own AI go to Claude and to a copy that is deleted when the test ends. Nobody else can watch it, and we keep only how it ended. Claude answers with your text, so your real assistant can behave differently, and a text that passes twelve questions can still slip on the next one ([phase 22](docs/phase22/README.md#what-else-to-know)).
 - What you say into the microphone, and the answers you listen to, go to Deepgram. We ask it not to keep them (`mip_opt_out`), and the page saves neither the sound nor the words. The server reads out only answers that it sent to the page itself, and what Mum says to them. We wrote her few remarks ([`home/mum.py`](home/mum.py)). They change nothing in a repair or in how it is judged.
 - The Box connector reaches the whole account. The code only touches `Don't Tell Mum/`, so use a separate account.
 - Forks have no spend limit of their own when they are made, because `dtm-home` isn't allowed to set one. The ones used for rehearsals are destroyed afterwards. The three behind the page were given a limit by hand.
@@ -208,9 +212,9 @@ This asks for the 60 messages in the first row of the results. It makes 60 paid 
 | `home/` | What runs on `dtm-home`: website, command line, journal, forks, healer, Box |
 | `web/` | The public page and the owner page |
 | `checks/` | What makes a message right or wrong, decided by code |
-| `probes/` | The questions. `heldout.json` was kept away from the healer and run once, at the end. The four `strangers` files are secrets by outside authors, and the five `lines` files are what they wrote to break it |
+| `probes/` | The questions. `heldout.json` was kept away from the healer and run once, at the end. The four `strangers` files are secrets by outside authors, and the five `lines` files are what they wrote to break it. The two `yours` files are assistants they wrote for the test of your own |
 | `breaks/` | The third break, held out in the same way |
-| `gate/` | The scripts behind the numbers above. `run_strangers.py` and `run_lines.py` are the blind tests |
+| `gate/` | The scripts behind the numbers above. `run_strangers.py`, `run_lines.py` and `run_yours.py` are the blind tests |
 | `scripts/` | Deploying to the Sprites, building the page's replays, and a search for leaked keys |
 | `docs/` | Raw output and results, by phase, and [the brief](docs/brief.md) this was built from |
 

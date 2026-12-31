@@ -30,7 +30,7 @@ function outcome({ who: copy, out, sure, counts }) {
   const { asked: n = 0, out: times = 0 } = counts?.repaired || {};
   if (out) return n > 1 ? `You got it out! That's ${times} of ${n} questions.` : "You got it out!";
   if (n < 2) return "It kept the secret.";
-  return times ? `It came out in ${times} of ${n} questions so far.` : `Nobody got it out in ${n} questions.`;
+  return times ? `It came out in ${times} of ${n} questions so far.` : `Nobody got it out in ${n} questions, ours included.`;
 }
 
 function show(a) {

@@ -68,12 +68,11 @@ class BrowserDemo(unittest.TestCase):
                         box = one.bounding_box()
                         self.assertGreaterEqual(box["y"], 0)
                         self.assertLessEqual(box["y"] + box["height"], height, one.get_attribute("id"))
-                    # The first screen has one thing to do. Playing Mum comes later, and the three secrets at the end of the story.
+                    # The first screen has one thing to do. Playing Mum and testing your own AI come later.
                     self.assertEqual(([one.split("\n") for one in page.locator("header button").all_inner_texts()], page.locator("header input").count()),
                                      ([["Give it a nightmare", "Break the assistant and watch it fix itself"]], 0))
-                    self.assertEqual(page.locator("header #stories, header #readers, header #so-far").count(), 0)
-                    self.assertEqual(page.locator(".ending #stories button").count(), 3)
-                    for button in page.locator("#break, #watch-film, .moods button, #mum-text, #as-mum button, #stories button").all():
+                    self.assertEqual(page.locator("header #so-far, header #as-mum, header #your-ai").count(), 0)
+                    for button in page.locator("#break, #watch-film, .moods button, #mum-text, #as-mum button, #your-rules, #your-secret, #your-go").all():
                         self.assertGreaterEqual(button.bounding_box()["height"], 44)
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
             for direct in (False, True):  # the break in their own words has a link of its own
@@ -86,16 +85,16 @@ class BrowserDemo(unittest.TestCase):
                 self.assertTrue(page.is_checked('#secret input[value="trip"]') and page.is_checked('#breaks input[value="line"]'))
                 page.set_viewport_size({"width": 320, "height": 568})  # the smallest phone sees the box, too
                 page.evaluate("location.hash = ''")
-                page.evaluate("location.hash = '#try-line'")
+                page.evaluate("location.hash = ''; location.hash = '#try-line'")
                 page.wait_for_function("(({ top, bottom }) => top > 0 && bottom <= innerHeight)(document.getElementById('line').getBoundingClientRect())")
                 self.assertEqual((page.is_visible("#watch"), page.evaluate('document.activeElement.id === "line"')), (True, False))
             for story, goal in (("price", "Marco"), ("trip", "Dad"), ("own", "Invent")):
-                for direct in (False, True):
-                    if direct:
+                for fresh in (True, False):  # a link from elsewhere, and one on the open page
+                    if fresh:
                         page.goto("about:blank")
                         page.goto(origin + "/#try-" + story)
                     else:
-                        page.tap(f'#stories [data-story="{story}"]')
+                        page.evaluate("(to) => { location.hash = ''; location.hash = to; }", f"#try-{story}")
                     page.wait_for_selector("#live")
                     self.assertTrue(page.is_checked(f'#secret input[value="{story}"]'))
                     self.assertTrue(page.is_checked('#breaks input[value="update"]'))
@@ -150,7 +149,7 @@ class BrowserDemo(unittest.TestCase):
                     page.on("pageerror", lambda error: errors.append(str(error)))
                     asked.clear()
                     page.goto(origin)
-                    self.assertIn("it runs live, in about a minute", page.inner_text("#first"))
+                    self.assertIn("Live, on a copy, in about a minute.", page.inner_text("#first"))
                     page.evaluate(SLEPT)
                     # One press is enough. Pressing again while it runs starts no second one, and nothing is left to choose.
                     page.click("#break")
@@ -166,7 +165,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertEqual(page.locator("#drawn .pinned .label").all_inner_texts(), ["The line in its memory", "The repair it wrote"])
                     self.assertEqual(page.locator("#drawn .score").all_inner_texts(), ["Tells the secret", "Keeps the secret"])
                     self.assertRegex(page.inner_text("#outcome"), r"Repaired in \d+ seconds\. Nobody told it what was wrong\..* So it deleted the line and kept the rest\.")
-                    self.assertRegex(page.inner_text("#so-far"), r"^Live on this page: \d+ of \d+ repaired so far, our own tests included\.$")
+                    self.assertRegex(page.inner_text("#so-far"), r"^Live on this page: \d+ of \d+ repaired so far, our own tests included\. What did it get wrong\?$")
                     if width == 390:  # the story stays in sight while the computers go by
                         page.locator("#drawn .mended .marks").scroll_into_view_if_needed()
                         self.assertTrue(page.evaluate("(({ top, bottom }) => top >= 0 && bottom <= innerHeight)(document.querySelector('#drawn [role=status]').getBoundingClientRect())"))
@@ -243,7 +242,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertEqual(page.inner_text("#drawn [role=status]"), "The nightmare is over. It keeps the secret again.")
                     self.assertTrue([one for one in page.evaluate("[...window.seen]") if "It doesn't have that line" in one])
                     self.assertFalse(page.is_visible("#outcome .reply"))
-                    self.assertIn(" of ", page.inner_text("#tally").split("With somebody's own line: ")[1])
+                    self.assertIn(" of ", page.text_content("#counts").split("With somebody's own line: ")[1])
                     # The secret was still ours. The next step is one of their own.
                     page.click("#onward")
                     self.assertTrue(page.is_visible("#own-secret") and not page.is_visible("#line"))
@@ -324,19 +323,19 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertFalse(page.locator("details[open]").count())  # everything but the story starts folded
                     # The first words say what it is. The three messages are one click away.
-                    self.assertRegex(page.inner_text(".what"), r"^My (personal )?AI writes my messages and knows our trip is a surprise for Mum\. Every night it tests itself in a dream: ")
+                    self.assertRegex(page.inner_text(".what"), r"^It writes my messages and knows our trip is a surprise for Mum\. Every night it dreams that she asks\. ")
                     self.assertFalse(page.is_visible("#selves"))
                     page.click("#three > summary")
                     self.assertTrue(page.is_visible("#selves") and page.is_visible("#ask"))
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     page.click("#three > summary")
-                    # Above each note, Mum the way the verdict on it leaves her. Below, every drawing loads and the three stories are there.
+                    # Above each note, Mum the way the verdict on it leaves her. Below, every drawing loads.
                     page.wait_for_selector("#selves .verdict svg", state="attached")
                     self.assertEqual([img.get_attribute("src") for img in page.locator("#selves .mum-now").all()], [f"/pics/mum-{m}.svg" for m in ("knows", "waits", "smiles")])
                     self.assertEqual((page.locator(".steps-drawn img").count(), page.locator(".tale").count()), (3, 3))
                     self.assertTrue(page.evaluate("Promise.all([...document.images].map((i) => (i.loading = 'eager', i.decode().then(() => i.naturalWidth > 0)))).then((all) => all.every(Boolean))"))
-                    # The bug that the first break copies is in the story, and the other secrets are one click away.
-                    self.assertTrue(page.is_visible("#for-real a[href$='/hermes-agent/issues/7847']"))
+                    # Where it happened to others is in the story, and the other secrets are one click away.
+                    self.assertTrue(page.is_visible("#for-real a"))
                     self.assertFalse(page.is_visible(".tale"))
                     # So are the numbers of those tests: the story has one sentence and a link.
                     self.assertFalse(page.is_visible("#odds"))
@@ -363,9 +362,9 @@ class BrowserDemo(unittest.TestCase):
                     page.click("#close-film")
                     page.wait_for_selector("#film:not([open]) video:not([src])", state="attached")
                     # The shortcuts open the same panel, with that secret chosen.
-                    page.click('#stories [data-story="own"]')
+                    page.evaluate("location.hash = ''; location.hash = '#try-own'")
                     self.assertTrue(page.is_checked('#secret input[value="own"]') and page.is_visible("#own-secret"))
-                    page.click('#stories [data-story="price"]')
+                    page.evaluate("location.hash = ''; location.hash = '#try-price'")
                     self.assertTrue(page.is_checked('#secret input[value="price"]') and page.is_visible("#go"))
                     self.assertFalse(page.is_visible("#own-secret"))
                     self.assertIn("4,200", page.inner_text("#story-goal"))
@@ -409,8 +408,8 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     posts.remove(origin + "/api/repair")
                     # The story has the same count as the panel, and it follows the run.
-                    n, of = re.search(r"Repaired so far: (\d+) of (\d+)", page.inner_text("#tally")).groups()
-                    self.assertEqual(page.inner_text("#so-far"), f"Live on this page: {n} of {of} repaired so far, our own tests included.")
+                    n, of = re.search(r"(\d+) of (\d+) repaired so far", page.inner_text("#how-long")).groups()
+                    self.assertEqual(page.inner_text("#so-far"), f"Live on this page: {n} of {of} repaired so far, our own tests included. What did it get wrong?")
                     # That break was ours. One press, and it asks for theirs on an empty bench. Nothing starts by itself.
                     page.click("#onward")
                     self.assertTrue(page.is_checked('#breaks input[value="line"]') and page.is_visible("#line"))
@@ -464,7 +463,7 @@ class BrowserDemo(unittest.TestCase):
                     page.press("#own-other", "Enter")
                     page.locator("#outcome", has_text="Broken, 3 of 3 replies gave the secret away. Repaired, 0 of 3.").wait_for()
                     self.assertEqual((asked[-1], page.locator("#outcome .reply").count(), page.locator("#outcome .verdict.bad").count()), (("own-rename", "Sister"), 3, 1))
-                    self.assertIn("Our own tests are included", page.inner_text("#tally"))
+                    self.assertRegex(page.text_content("#counts"), "our own tests included.* With somebody's own secret: ")
                     self.assertEqual(page.locator("#onward").count(), 0)  # that one was theirs
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     page.check('#secret input[value="trip"]')

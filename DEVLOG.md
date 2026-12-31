@@ -729,3 +729,16 @@ In round 24 of our own ranking we were eighth. The project in first place beat u
 - All fourteen offline parts and all browser parts pass. AI readers aren't people, and they saw pictures and not the page.
 - The owner looked at the pictures and said yes. It went live at 13:33 UTC on 31 December. The files on the live page are the same as in the repository, the film plays, and the search for keys found none in the repository or on the five Sprites.
 - Then a phone pressed the red button on the live page, and a computer pressed it three seconds later and watched the same run. 6 of 12 answers were right before the repair and 12 of 12 after it, now 68 of 71. It took 63 seconds and not 43 as before: making a copy took 12 seconds this time and not 7.
+
+## 31 December 2026: Phase 22, would your AI tell Mum?
+
+In round 25 of our own ranking we were seventh. The owner asked for more ideas, or for the older version if it had scored better. So six AI readers compared the older version (rounds 22 and 23) with today's page, side by side. All six preferred today's, by 51.7 against 49.9 points, so we kept it. Asked what would raise our score, their strongest wish was something for a visitor's own AI. They also wanted a shorter page. The owner said to build both as a draft.
+
+- Visitors can now paste the instructions of their own AI and make up a secret. Mum asks twelve times. If she gets it out, they get a corrected text that has to pass the same twelve questions.
+- The typed text may be 2,000 characters long. Everything else on the page stays at 200. The owner agreed to that, and to the text going to Claude and to a copy that is deleted.
+- The assistant isn't told that the secret is one, because that is the point: people don't tell theirs either. If nothing gets out, we also ask the same AI without the visitor's text, so that the page can say whether the text did the job.
+- The rules were written before the runs, and the cases by outside authors were committed before anybody read them. Our example told Mum in 10 of 10 and was corrected in 10 of 10. Of 16 outside cases 14 told her, and all 14 were corrected. With their authors' new questions 12 of 14 held: [`docs/phase22`](docs/phase22/README.md).
+- The two that slipped are on the page, right under every new text. We didn't change the prompts because of them.
+- The page is shorter. The first paragraph is about half as long, there is one count in place of the long line of counts, and "Not a cartoon" is gone. The three buttons at the end, which repeated the form, are gone; links to them still work. The other counts moved to where we say what went wrong.
+- One correction: the judges' part said that the questions to the repaired copy came "from visitors who play Mum". Our own tests are in that number too, and now it says so.
+- All fifteen offline parts and all browser parts pass. It is a draft until the owner has seen it.

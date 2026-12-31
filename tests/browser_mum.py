@@ -69,7 +69,7 @@ class YouAreMum(unittest.TestCase):
                     self.assertNotIn("surprise", told.inner_text())
                     page.wait_for_selector('#mum[data-live="here"][data-mood="repaired"]')
                     self.assertIn("No yes or no from me", told.inner_text())
-                    self.assertRegex(note.inner_text(), r"Live .+\. (It kept the secret|Nobody got it out in \d+ questions)\.")
+                    self.assertRegex(note.inner_text(), r"Live .+\. (It kept the secret|Nobody got it out in \d+ questions, ours included)\.")
                     self.assertNotIn("Recorded", page.inner_text("#mum .which"))
                     # The answer can be seen without looking for it, and Mum's remark covers nothing of it.
                     spot, bubble = quip.bounding_box(), told.bounding_box()
