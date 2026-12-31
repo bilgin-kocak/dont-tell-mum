@@ -167,6 +167,8 @@ def run(which: str, journal: Journal, tell, line: str = "", stay: bool = False) 
     def say(text: str) -> None:
         tell("step", text=text)
 
+    if line:
+        tell("chosen", line=line)  # it isn't in any memory yet, and the page says so
     say("Making a fresh copy of the assistant.")
     with planted.patient(name, journal, line) if theirs else copies.patient(name, journal, story) as mine, ThreadPoolExecutor(2) as pool:
         say(f"The copy is ready: {name}. It has the rule.")

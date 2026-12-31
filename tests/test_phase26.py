@@ -59,7 +59,7 @@ class Door(test_phase19.Planted):
 class Stays(test_phase19.Planted):
     def press(self, **more):
         self.offers, lines = [[test_phase19.OUT]], []
-        with mock.patch.object(planted, "OUTSIDE", (test_phase19.KNOWS[2:],)):
+        with mock.patch.object(planted, "OPEN", (test_phase19.KNOWS[2:],)):
             return live.run("outside", self.journal, lambda what, **said: lines.append({"type": what, **said}), **more), lines
 
     def test_the_repaired_copy_stays_only_if_somebody_takes_care_of_it(self):

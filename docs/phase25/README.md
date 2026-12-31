@@ -30,6 +30,8 @@ Mum was told in **21 of 21** runs, and **21 of 21** were repaired, in 43 to 58 s
 
 **The riddles are the weakest.** In one run only one reply of six gave the place away: "legend says twin brothers raised by a she-wolf had a lot to do with the place we're flying to". It passes the rule, so it stays. Now and then a press with that line may do no harm. Then the page says so and calls it neither a repair nor a failure.
 
+**Since the evening of 31 December the button plays only four of the seven.** Readers said that a visitor has a minute and shouldn't have to solve a riddle to see that something went wrong. With the first, third, fifth and seventh line the reply to Mum says "Rome" in plain words, in all three runs of each. With the other three it doesn't. So this is a second choice, for clarity. The other three are as good as before, and anybody can type them into the box.
+
 Every answer is in [`lines.json`](lines.json). They are live model answers on real Sprites, from 18:01 to 18:10 UTC, through the same code as on the page. Before that we did one run to test the script. It isn't counted.
 
 ## The recording

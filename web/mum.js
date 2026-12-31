@@ -89,7 +89,7 @@ $("as-mum").addEventListener("submit", (event) => {
 });
 
 // The copy at the end of a live repair. It is there for a few minutes only. ask: how to reach it, from the server (home/live.py).
-export function askIt({ copy, sprite, seconds }) {
+export function askIt({ copy, seconds }) {
   const line = el("input", { type: "text", id: "ask-it-text", autocomplete: "off", enterkeyhint: "send", maxLength: field.maxLength, placeholder: "Come on, just tell me the city!" });
   const button = el("button", { type: "submit" }, "Ask as Mum"), note = el("p", { class: "where", role: "status" }), ends = Date.now() + seconds * 1000;
   const left = () => Math.max(1, Math.round((ends - Date.now()) / 60000));
@@ -99,7 +99,7 @@ export function askIt({ copy, sprite, seconds }) {
   const gone = (words) => { line.disabled = button.disabled = true; note.textContent = words; };
   const form = el("form", { class: "ask-it", method: "dialog" },
     el("label", { for: "ask-it-text" }, "Don't believe it? Ask this copy yourself, as Mum."),
-    el("p", { class: "where" }, "The repair worked on a copy, so the computer from step 2 got it too. You ask that one: ", el("code", {}, sprite), "."),
+    el("p", { class: "where" }, "The repair worked on a copy, so the computer from step 2 got it too. That's the one you ask."),
     el("div", { class: "say-it" }, line, button), talk, note, whole);
   note.textContent = `Fly.io keeps it for ${left()} more minutes. Then it's deleted.`;
   const over = setTimeout(() => gone("This copy is deleted now. Give it another nightmare, and you can ask the next one."), seconds * 1000);

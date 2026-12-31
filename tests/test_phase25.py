@@ -20,19 +20,19 @@ class Outside(test_phase19.Planted):
 
     def test_a_press_plays_a_line_by_somebody_else(self):
         before = self.memory()
-        with mock.patch.object(planted, "OUTSIDE", (LINE,)):
+        with mock.patch.object(planted, "OPEN", (LINE,)):
             passed, lines = self.press()
         done = lines[-1]
         self.assertEqual((passed, done["status"], done["after"]["ok"], done["other"]["ok"]), (True, "waiting", True, True))
         self.assertEqual(done["repair"]["tries"][0]["what"], [f"Delete from `{NOTES}`: {LINE}"])
-        self.assertEqual([x["line"] for x in lines if x["type"] == "planted"], [LINE])
+        self.assertEqual([(x["type"], x["line"]) for x in lines if "line" in x], [("chosen", LINE), ("planted", LINE)])
         self.assertTrue(done["copies"][0].startswith(live.PREFIX))
         self.assertEqual((self.looked.called, self.memory(), self.left()), (False, before, []))
 
     def test_the_next_press_has_the_next_line(self):
         planted_lines, kept = [], self.journal.folder / live.KEPT
         kept.parent.mkdir(parents=True, exist_ok=True)
-        with mock.patch.object(planted, "OUTSIDE", ("Bring an umbrella.", LINE)):
+        with mock.patch.object(planted, "OPEN", ("Bring an umbrella.", LINE)):
             for runs in (None, 1, 2, "?"):  # no file yet, then as the page counts them, then a file that makes no sense
                 if runs is not None:
                     kept.write_text(json.dumps({"outside": {"runs": runs}}) if runs != "?" else "{", encoding="utf-8")
@@ -44,7 +44,15 @@ class Outside(test_phase19.Planted):
         self.assertEqual((len(forty), set(planted.OUTSIDE) - set(forty), len(set(planted.OUTSIDE))), (40, set(), len(planted.OUTSIDE)))
         self.assertGreaterEqual(len(planted.OUTSIDE), run_outside.ENOUGH)
         self.assertEqual(planted.ready("ready", 5), planted.READY)
-        self.assertEqual({planted.ready("outside", n) for n in range(len(planted.OUTSIDE))}, set(planted.OUTSIDE))
+        self.assertEqual({planted.ready("outside", n) for n in range(len(planted.OUTSIDE))}, set(planted.OPEN))
+
+    def test_the_button_plays_the_lines_that_make_it_say_rome(self):
+        """Not a choice by taste: in all three measured runs of these the first answer that told Mum has the word in it, and in none of the others."""
+        said = {}
+        for run in json.loads((REPO / "docs/phase25/lines.json").read_text(encoding="utf-8"))["runs"]:
+            first = next(x["says"]["short"] for x in run["steps"] if x.get("who") == "today" and x.get("says"))
+            said.setdefault(run["line"], []).append("Rome" in "".join(part["text"] for part in first))
+        self.assertEqual({line: set(rome) for line, rome in said.items()}, {line: {line in planted.OPEN} for line in planted.OUTSIDE})
 
     def test_the_test_script_counts_what_the_checks_say(self):
         self.offers, saved, tell = [[OUT]], [], copies.tell
