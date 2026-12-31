@@ -836,3 +836,7 @@ So it is second of five in this round and third over both. The changes in betwee
 These readers aren't fully blind. One wrote that the settings of the session name our repository, so it knew whose entry this is. Another compared the code of our two pages to find what differs.
 
 Two things that they found are changed after that, and not scored: with long answers the bar with the headline covered the titles of the two computers at the end, and all three stumbled over which computer the question goes to. The sentence now says why it is the first one: the repair worked on a copy, so the first computer got it too. All 17 offline parts and all ten browser parts pass.
+
+**Live since 31 December, 20:19 UTC**
+
+The owner saw the scores and said to put it live. The live files are the ones in the repository. One real repair on the public page: repaired in 48 seconds, 6 of 12 right before and 12 of 12 after, refused with 403, and the secret kept in three questions as Mum. The kept copy was deleted after its four minutes. No key found on any Sprite.
