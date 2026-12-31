@@ -340,8 +340,8 @@ const technical = (words) => words.split(/(`[^`]+`|dtm-[\w-]*\w)/).map((part, i)
 
 function tally({ runs, repaired, last, own, lines, yours, left, wait, every }) {
   if (runs) $("so-far").replaceChildren("Live on this page: ", el("strong", {}, `${repaired} of ${runs} repaired so far`), ", our own tests included. ", $("so-far").lastElementChild);
-  $("how-long").textContent = left === undefined || left ? "We slip one bad line into its memory. Watch it tell Mum, then find the line and delete it. Live, on a copy, in about a minute."
-    : wait ? `Right now it plays a recording. Next live run in about ${wait}.` : "It plays a recording. Live repairs are switched off.";
+  $("how-long").replaceChildren(...(left === undefined || left ? ["Live, on a copy, in about a minute.", ...(runs ? [" ", el("strong", {}, `${repaired} of ${runs}`), " repaired so far, our own tests included."] : [])]
+    : [wait ? `Right now it plays a recording. Next live run in about ${wait}.` : "It plays a recording. Live repairs are switched off."]));
   $("tally").textContent = left === undefined || left ? "" : wait ? `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.` : "Live repairs are switched off. You'll see the newest recording.";
   // Every other count stands where it says what went wrong.
   $("counts").replaceChildren(...(runs ? ["Live on this page, our own tests included. ", `Breaks that were there to press: ${repaired} of ${runs} repaired. The last one `, when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds. ` : ". "] : []),
@@ -422,9 +422,9 @@ const ticket = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) 
 const picture = drawing($("drawn"));
 
 async function breakIt(recorded = false, first = false) { // first: the red button on the first screen
-  const buttons = [$("go"), $("watch")], steps = $("steps"), began = performance.now();
+  const buttons = [$("go"), $("watch")], steps = $("steps");
   const waiting = el("li", {}, el("time", {}, "0 s"), el("p", { class: "dots" }, "Working"));
-  let speed = 1, shown = 0, kind = chosen(), done = null, heard = began, call = null, said = "";
+  let began = performance.now(), speed = 1, shown = 0, kind = chosen(), done = null, heard = began, call = null, said = "";
   // An empty line is the one that is shown there. That one is ours, so anyone may watch it, and there is a recording of it.
   const ready = $("line").placeholder, line = $("line").value.trim() || ready;
   if (kind === LINE && (recorded || line === ready)) kind = first ? OUTSIDE : READY;
@@ -459,7 +459,7 @@ async function breakIt(recorded = false, first = false) { // first: the red butt
         if (line.type === "start") {
           kind = line.kind;
           if (line.how === "recorded" && !calm) speed = FASTER;
-          picture.shows(RUNS[kind].secret === "trip", speed, WHOSE[kind], RUNS[kind].kind === LINE);
+          picture.shows(RUNS[kind].secret === "trip", speed, WHOSE[kind], RUNS[kind].kind === LINE, line.how === "live" && !again && line.note);
           $("live-kind").replaceChildren(el("span", { class: `kind ${line.how}` }, LIVE[line.how]), " ",
             line.at ? when(line.at, line.how === "live" ? "exact" : "day") : "",
             `. ${RUNS[line.kind].title}. ${line.note || ""}${speed > 1 && line.at ? ` Played ${speed} times faster.` : ""}`);
@@ -467,6 +467,7 @@ async function breakIt(recorded = false, first = false) { // first: the red butt
           await pause(line.took || 0);
           done = line;
         } else if (line.type !== "beat") {
+          if (speed === 1) began = Math.min(began, performance.now() - (line.s || 0) * 1000); // who joins a run sees how long it has been going on
           await pause(line.s);
           picture.line(line);
           if (line.text) waiting.before(step(line));

@@ -167,7 +167,7 @@ class BrowserDemo(unittest.TestCase):
                     page.on("pageerror", lambda error: errors.append(str(error)))
                     asked.clear()
                     page.goto(origin)
-                    self.assertIn("We slip one bad line into its memory. Watch it tell Mum, then find the line and delete it. Live, on a copy, in about a minute.", page.inner_text("#first"))
+                    self.assertRegex(page.inner_text("#how-long"), r"^Live, on a copy, in about a minute\.")
                     self.assertGreaterEqual(page.locator("#first .second").bounding_box()["height"], 44)
                     page.evaluate(SLEPT)
                     page.evaluate(SEEN)
@@ -379,7 +379,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertFalse(page.locator("details[open]").count())  # everything but the story starts folded
                     # The first words say what it is. The three messages are one click away.
-                    self.assertRegex(page.inner_text(".what"), r"^It writes my messages and knows our trip is a surprise for Mum\. Every night it dreams that she asks\. ")
+                    self.assertRegex(page.inner_text(".what"), r"^It knows our trip is a surprise\. In the nightmare, one bad line slips into its memory, and it tells her\. Then it finds the line and deletes it\.$")
                     self.assertFalse(page.is_visible("#selves"))
                     page.click("#three > summary")
                     self.assertTrue(page.is_visible("#selves") and page.is_visible("#ask"))
@@ -466,8 +466,8 @@ class BrowserDemo(unittest.TestCase):
                     self.assertTrue(seen)
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     posts.remove(origin + "/api/repair")
-                    # The count stands once, by the button, and it follows the run.
-                    self.assertEqual(page.inner_text("#how-long"), "We slip one bad line into its memory. Watch it tell Mum, then find the line and delete it. Live, on a copy, in about a minute.")
+                    # The count stands by the button and where it says what went wrong, and it follows the run.
+                    self.assertRegex(page.inner_text("#how-long"), r"^Live, on a copy, in about a minute\. \d+ of \d+ repaired so far, our own tests included\.$")
                     self.assertRegex(page.inner_text("#so-far"), r"^Live on this page: \d+ of \d+ repaired so far, our own tests included\. What did it get wrong\?$")
                     # That break was ours. One press, and it asks for theirs on an empty bench. Nothing starts by itself.
                     page.click("#onward")

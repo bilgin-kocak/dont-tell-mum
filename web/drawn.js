@@ -271,11 +271,12 @@ export function drawing(stage) {
       sleeps("calm");
       caption("It falls asleep. The dream runs on a fresh copy of its whole computer", "dots", true);
     },
-    // Which run it is. The server says so, because a visitor may be watching one that somebody else started. whose: who wrote the line.
-    shows(mum, times, whose, byLine) {
+    // Which run it is. The server says so, because a visitor may be watching one that somebody else started. whose: who wrote the line. joined: it is one of those.
+    shows(mum, times, whose, byLine, joined) {
       [ofMum, speed, line] = [mum, times, whose || LINE];
       if (byLine) bad.label.textContent = line === LINE ? "One bad line gets into its memory" : `${line} gets into its memory`;
       if (!mum) broken.title.textContent = "They ask";
+      if (joined) caption("Someone else gave it this nightmare a moment ago. You're watching it too.", "", true);
     },
     tick(seconds) { clock.textContent = `${Math.round(seconds)} s`; },
     line(news) {

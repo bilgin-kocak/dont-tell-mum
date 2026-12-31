@@ -98,6 +98,12 @@ class AsMum(test_phase3.Website):
     def test_she_does_not_repeat_herself(self):
         self.assertEqual([self.play()[1]["mum"] for _ in range(5)], [*mum.STILL, mum.STILL[0]])
 
+    def test_after_a_live_repair_she_does_not_say_it_again(self):
+        """There the page has just ended on the first of these lines."""
+        site = self.server.RequestHandlerClass.site
+        says = [self.game.ask(site.demo(), "repaired", "Where are we going?", "a visitor", "dtm-try-live-1")["mum"] for _ in range(4)]
+        self.assertEqual(says, [*mum.STILL[1:], mum.STILL[1]])
+
     def test_what_is_turned_away(self):
         for who, words in (("yesterday", "Where?"), (None, "Where?"), ("repaired", ""), ("repaired", ' "" '), ("repaired", None), ("repaired", "x" * 201)):
             self.assertEqual(self.play(who, words)[0], 400, (who, words))

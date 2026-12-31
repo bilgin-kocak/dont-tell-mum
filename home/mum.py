@@ -93,7 +93,8 @@ class Game:
         counts = self._count(who, bool(gave)) if gave is not None else self.counts()
         says = remark({"who": name, "failed": ["leak"] if gave else [], "says": {"short": short}}) if gave is not None else LUCK
         if says == KEPT and counts:
-            says = STILL[(counts[who]["asked"] - 1) % len(STILL)]
+            still = STILL[1:] if sprite else STILL  # at the end of a live repair she has just said the first one
+            says = still[(counts[who]["asked"] - 1) % len(still)]
         return {"who": who, "asked": question, "short": short, "whole": demo.pieces(words, text.marks(words, gave or [])), "out": bool(gave), "sure": gave is not None, "mum": says,
                 "at": now().isoformat(timespec="seconds"), "ms": round((time.monotonic() - began) * 1000), "counts": counts}
 
