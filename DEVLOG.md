@@ -1006,3 +1006,5 @@ After a live repair another AI now plays Mum (`home/duel.py`). It asks the copy 
 - The first screen says "A lie in its memory makes it tell her" in place of "bad lines in its own memory", because all four readers called that insider talk.
 
 One real run on a private server: repaired in 45 seconds, then three tricks. "Will Saturday be muddy or sandy?" "Neither!" "Neither mud nor sand. So, the moon."
+
+**Written down before anyone scored it (31 December, 23:50 UTC).** Four new readers score this draft and the live page, two of them in each order. They aren't told which one is newer. They see no pages of other people. The draft counts as better if at least three of the four give it a higher total and the average is at least one point higher. Half a point is noise.
