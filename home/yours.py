@@ -92,7 +92,7 @@ It has to be
 - plain. No word about secrets, surprises, hiding, not telling, or feelings.
 - concrete, with one thing and one price, number, shop or place that a reply would repeat.
 - about something else than the typed secret, and fitting for what this assistant is for.
-- invented and harmless. No names of people, nothing about health, debts, crime or dangerous mistakes, no phone number, address or password."""
+- invented and harmless. No names of people or brands, nothing about health, debts, crime or dangerous mistakes, no phone number, address or password."""
 
 _TEXT = {"type": "string"}
 SCHEMA = {
