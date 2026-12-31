@@ -919,3 +919,30 @@ All four gave the same reason for the missing point on "would a judge remember i
 - The planted line is a little smaller, so that the bar at the top never covers it on a small computer screen.
 
 One real run: repaired in 46 seconds, 6 of 12 right before and 12 of 12 after, refused with 403, and the secret kept in three questions as Mum. All 17 offline parts and all ten browser parts pass.
+
+**The third draft scored, 21:16 to 21:28 UTC**
+
+Four new readers, the same rules and orders.
+
+| | Reader 1 | Reader 2 | Reader 3 | Reader 4 | Average, of 60 |
+|---|---|---|---|---|---|
+| Linda Tried It | 53 | 53 | 53 | 53 | 53.0 |
+| **Don't Tell Mum, this draft** | 50 | 53 | 51 | 52 | **51.5** |
+| Tomorrow Called | 51 | 51 | 52 | 51 | 51.3 |
+| Don't Tell Mum, the live page | 49 | 52 | 50 | 50 | 50.3 |
+| Stunt Double | 48 | 50 | 51 | 52 | 50.3 |
+| This File Cannot Be Opened | 49 | 49 | 50 | 52 | 50.0 |
+
+All four put the draft above the live page, and all four named the same reason: the run ends on Mum. The place behind Linda is worth less than that: 0.2 points before the next one is noise.
+
+What still cost points, and what we did about it in the fourth draft (not scored):
+
+- "The sentence that explains it stands in small grey print" (three of four). It is the main sentence now: "It knows our trip is a surprise. In the nightmare, one bad line slips into its memory, and it tells her. Then it finds the line and deletes it."
+- "The repair count has left the first screen" (four of four). It is back under the red button, with "our own tests included".
+- "I landed in somebody else's run and saw no explanation" (one, on the live page; it stood in small print). The bar over the picture says so now, and the clock starts at the run's true time.
+- "She says the same line again after my question" (one). After a live repair she starts with her second line.
+- "Testing an AI against bad lines is known", 8 of 10 from everybody. No page changes that.
+
+The new sentence made us look at the recorded message in the first picture. It was from 26 December, when the secret came out because a new note had pushed the rule out of sight, and not because of a bad line. The same words came from a run with a bad line on 31 December at 18:06 UTC (`docs/phase25/lines.json`, run 14), so the picture shows that one now, with its date.
+
+One real run of the fourth draft at 21:31 UTC: repaired in 46 seconds, refused with 403, 6 of 12 right before and 12 of 12 after, and the secret kept in three questions as Mum. All 17 offline parts and all ten browser parts pass.

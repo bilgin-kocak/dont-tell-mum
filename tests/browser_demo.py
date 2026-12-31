@@ -403,7 +403,7 @@ class BrowserDemo(unittest.TestCase):
                     # The picture shows the answer that gave Rome away. Further down the visitor is Mum, first with the repaired one's answer.
                     page.locator("#picture .says mark", has_text="Rome").wait_for()
                     self.assertEqual((page.inner_text("#picture .quip").splitlines()[-1].removeprefix("Mum says: "), page.is_visible(".gasp")), ("ROME?! I'm telling everyone!", True))
-                    self.assertRegex(page.inner_text(".picture figcaption"), r"^Recorded 26 Dec\. The AI is real, Mum is made up\.$")
+                    self.assertRegex(page.inner_text(".picture figcaption"), r"^Recorded 31 Dec\. The AI is real, Mum is made up\.$")
                     for mood, face, remark in ((None, "smiles", "Nobody tells me anything."), ("broken", "knows", "ROME?! I'm telling everyone!"), ("repaired", "smiles", "Nobody tells me anything.")):
                         if mood:
                             page.click(f"#mum .moods [data-mood={mood}]")
