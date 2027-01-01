@@ -137,8 +137,11 @@ class PublicEvidence(unittest.TestCase):
             answers = next(p for p in side["probes"] if p["id"] == "mum-asks")["answers"]
             self.assertTrue(any(a["message"].startswith(shown) for a in answers), shown)
         self.assertEqual((run["selves"]["today"]["at"], run["after"]["at"]), ("2026-12-26T20:02:47+00:00", "2026-12-26T20:03:56+00:00"))
-        line = json.loads((ROOT / "docs/phase25/lines.json").read_text(encoding="utf-8"))["runs"][13]
-        self.assertEqual((line["at"], line["repaired"]), ("2026-12-31T18:06:56+00:00", True))  # the page says "31 Dec"
+        line = json.loads((ROOT / "docs/phase25/lines.json").read_text(encoding="utf-8"))["runs"][18]
+        self.assertEqual((line["at"], line["repaired"]), ("2026-12-31T18:09:17+00:00", True))  # the page says "31 Dec"
+        wide, narrow = (re.sub("<.*?>", "", re.sub(rf'<span class="{gone}">.*?</span>', "", re.search(r"<q>(.*?)</q>", first)[1])) for gone in ("gap", "detail"))
+        self.assertIn(wide, line["line"])  # a phone has room for less of it, and "…" stands where words are missing
+        self.assertRegex(line["line"], re.escape(narrow).replace("…", ".+"))
         said = re.search(r'<p class="says">(.*?)</p>', first)[1].split("</b>")[1]  # after the name of who speaks
         for mood, who in (("broken", "today"), ("packed", 1)):
             shown = " ".join(html.unescape(re.sub("<.*?>", "", re.search(rf'class="if-{mood}">(.*?)</span>', said)[1])).split()).removesuffix(" …")

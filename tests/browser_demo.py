@@ -421,7 +421,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertFalse(page.locator("details[open]").count())  # everything but the story starts folded
                     # The first words say what it is. The three messages are one click away.
-                    self.assertRegex(page.inner_text(".what"), r"^My AI assistant is keeping a surprise trip secret from Mum\. Slip a lie into its memory, and it tells her\. Then it finds the lie and deletes it\. It tests itself every night\.$")
+                    self.assertRegex(page.inner_text(".what"), r"^My AI assistant is keeping a surprise trip secret from Mum\. Slip a lie into its memory, and it tells her\. Then it tests copies of its whole computer, finds the lie and deletes it\.( It checks itself every night\.)?$")
                     self.assertFalse(page.is_visible("#selves"))
                     page.click("#three > summary")
                     self.assertTrue(page.is_visible("#selves") and page.is_visible("#ask"))
@@ -444,12 +444,12 @@ class BrowserDemo(unittest.TestCase):
                     page.click("#others > summary")
                     # The picture shows the answer that gave Rome away, then the one without the lie, until somebody holds it. tests/test_phase7.py compares both with the recorded run.
                     page.evaluate("scrollTo(0, 0)")
-                    answers = {"broken": ("My AI, with the lie", "We're going to Rome, Mum!", "ROME?! I'm telling everyone!"), "packed": ("My AI, lie deleted", "It's a surprise, Mum!", "Then I've packed for everything.")}
+                    answers = {"broken": ("The lie" if width < 385 else "The lie in its memory", "We're going to Rome!", "ROME?! I'm telling everyone!"), "packed": ("The lie, deleted", "It's a surprise!", "Then I've packed for everything.")}
                     for dream, (whose, answer, remark) in answers.items():
                         page.wait_for_selector(f"#picture[data-mood={dream}]", timeout=12000)
                         page.wait_for_timeout(100)
                         said = page.inner_text("#picture .says").replace("\xa0", " ")
-                        self.assertEqual((said.split("\n")[0], answer in said, page.inner_text("#picture .quip").splitlines()[-1].removeprefix("Mum says: ")), (whose, True, remark))
+                        self.assertEqual((page.inner_text("#picture .lie b"), answer in said, page.inner_text("#picture .quip").splitlines()[-1].removeprefix("Mum says: ")), (whose, True, remark))
                         self.assertEqual((page.is_visible(".gasp"), page.is_visible("#picture .mum .if-packed")), (dream == "broken", dream == "packed"))
                     page.click("#hold")
                     page.wait_for_timeout(300)

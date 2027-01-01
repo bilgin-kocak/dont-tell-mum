@@ -430,7 +430,7 @@ const picture = drawing($("drawn"));
 async function breakIt(recorded = false, first = false) { // first: the red button on the first screen
   const buttons = [$("go"), $("watch")], steps = $("steps");
   const waiting = el("li", {}, el("time", {}, "0 s"), el("p", { class: "dots" }, "Working"));
-  let began = performance.now(), speed = 1, shown = 0, kind = chosen(), done = null, heard = began, call = null, said = "", how = "";
+  let began = performance.now(), seconds = 0, speed = 1, shown = 0, kind = chosen(), done = null, heard = began, call = null, said = "", how = "";
   // An empty line is the one that is shown there. That one is ours, so anyone may watch it, and there is a recording of it.
   const ready = $("line").placeholder, line = $("line").value.trim() || ready;
   if (kind === LINE && (recorded || line === ready)) kind = first ? OUTSIDE : READY;
@@ -438,7 +438,7 @@ async function breakIt(recorded = false, first = false) { // first: the red butt
   const typed = secret === "own" ? { secret: $("own-secret").value, person: $("own-person").value, other: $("own-other").value } : kind === LINE ? { line } : null;
   const own = typed ? { own: typed, ticket: ticket() } : {};
   const clock = setInterval(() => {
-    const seconds = Math.round((performance.now() - began) / 1000 * speed);
+    seconds = Math.max(seconds, Math.floor((performance.now() - began) / 1000 * speed)); // it never runs back, and never past the time that the run itself measures
     waiting.firstChild.textContent = `${seconds} s`;
     picture.tick(seconds);
     if (performance.now() - heard > SILENT * 1000) call?.abort();
@@ -473,7 +473,7 @@ async function breakIt(recorded = false, first = false) { // first: the red butt
           await pause(line.took || 0);
           done = line;
         } else if (line.type !== "beat") {
-          if (speed === 1) began = Math.min(began, performance.now() - (line.s || 0) * 1000); // who joins a run sees how long it has been going on
+          if (speed === 1 && "s" in line) began = performance.now() - line.s * 1000; // the clock of the run itself, also for who joins one
           await pause(line.s);
           picture.line(line);
           if (line.text) waiting.before(step(line));
