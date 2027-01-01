@@ -1065,3 +1065,20 @@ Four changes, each for something that two or three of the four readers named.
 - During the run: "Fly.io copies everything, because a fault can be anywhere." At the end: "Nobody told it what was wrong, so it searched and tested on copies of its whole computer."
 
 **Written down before anyone scored it (1 January, 09:35 UTC).** Four new readers, each with another order, score four entries: this draft, our live page, Linda Tried It and Tomorrow Called. All four are shown the same way as this morning, as pictures and text of one complete real visit. The draft is better than the live page if at least three of the four give it a higher total and the average is at least one point higher. First place means the highest average, and a lead under one point counts as level.
+
+**Result (1 January, 09:42 UTC).** By the rule, the draft is better than the live page: all four readers gave it a higher total, and its average is 1.25 points higher. Against the other two it is level: Linda Tried It is ahead by 0.4 and Tomorrow Called is behind by 0.1.
+
+| Question | Live page | Draft | Linda Tried It | Tomorrow Called |
+|---|---|---|---|---|
+| Works live | 9.0 | 9.0 | 9.4 | 8.6 |
+| New idea | 8.3 | 8.3 | 7.9 | 9.4 |
+| Clear in ten seconds | 7.9 | 8.4 | 9.5 | 7.6 |
+| Needs Fly.io | 8.5 | 9.0 | 7.5 | 8.1 |
+| Proof | 8.8 | 8.8 | 8.8 | 9.4 |
+| Memorable | 8.5 | 8.8 | 9.5 | 8.9 |
+| **Total** | **50.9** | **52.1** | **52.5** | **52.0** |
+| One / two / three / four | 51.5 / 49 / 50.5 / 52.5 | 52.5 / 50.5 / 52 / 53.5 | 53 / 52.5 / 53 / 51.5 | 52.5 / 53 / 52.5 / 50 |
+
+What the scores can't show: the readers saw pictures and text, not the pages, and heard no sound. They could tell from their setup which repository is ours. Each film has its own lie, and the draft's was the harder one to read.
+
+What still costs points in the draft: the lie in this run was hard to follow, and it names a Deniz whom nobody introduces (three of four). The repair count isn't on a phone's first screen any more (three), and "Test your own AI" is far down (three). A visitor's answer is cut short and the rest is behind a link (two). We plant the lie ourselves, and a visitor can only choose one after the first run (two).
