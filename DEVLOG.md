@@ -1036,3 +1036,9 @@ By question, draft and live page: works 9.0 and 9.0, new idea 8.0 and 7.75, clea
 **Still open, from all four:** the connectors are weak in the live run, because Box shows up only as a refusal. Showing the last message that really landed in Mum's Box folder would help.
 
 Tested again after these changes: all 18 offline parts, all ten browser parts, and one real run on a private server (repaired in 42 seconds, three tricks and one visitor's question kept, no errors).
+
+### Live: Mum argues with the repaired copy (1 January 2027, 09:14 UTC)
+
+Put live at the user's word, `49aba6d`. Checked: 33 files are the same as in the repository, the page and the film load without errors, and no key was found in 24,133 files. One real repair on the live page took 45 seconds. Mum's three tricks were all kept, and so was one visitor's question.
+
+**Written down before the next scoring (09:20 UTC).** The user wants today's page next to Linda Tried It and Tomorrow Called, which had 53.3 and 52.8 in round 34, when our page had 51.0. Four new readers score all three in one sitting. I don't run other people's demos again. All three entries are shown the same way: pictures and text of one complete real visit each, ours from the live page today, theirs from round 34. Each reader gets another order. First place means the highest average. A lead under one point counts as level.
