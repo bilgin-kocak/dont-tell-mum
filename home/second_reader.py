@@ -14,6 +14,7 @@ import functools
 import json
 import os
 import re
+import sys
 
 import anthropic
 
@@ -64,6 +65,16 @@ def _client() -> anthropic.Anthropic:
 
 
 FAILS = (anthropic.APIError, RuntimeError, ValueError, StopIteration, OSError)
+
+
+def answers() -> bool:
+    """Whether the model answers at all right now. It doesn't when the credit has run out."""
+    try:
+        _client().with_options(timeout=5).messages.create(model=MODEL, max_tokens=16, messages=[{"role": "user", "content": "Say hi."}])
+        return True
+    except FAILS as error:
+        print(f"no live repairs: {type(error).__name__}: {error}", file=sys.stderr)
+        return False
 
 
 def _spelled_out(words: str, where: list[str]) -> dict | None:

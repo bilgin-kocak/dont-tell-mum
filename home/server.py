@@ -20,7 +20,7 @@ from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import box, demo, duel, healer, incidents, live, lock, mum, own, planted, sprites, yours
+from . import box, demo, duel, healer, incidents, live, lock, mum, own, planted, second_reader, sprites, yours
 from .journal import Journal, now
 from .limits import Limits
 from .live import Live
@@ -409,5 +409,6 @@ if __name__ == "__main__":
     server = serve(port)
     for prefix in (live.PREFIX, own.PREFIX, yours.PREFIX):  # a restart can cut a run off
         threading.Thread(target=server.RequestHandlerClass.site.live.sweep, args=(prefix,), daemon=True).start()
+    server.RequestHandlerClass.site.live.answers = second_reader.answers
     threading.Thread(target=server.RequestHandlerClass.site.voice.connect, daemon=True).start()  # without a connector the page doesn't offer it
     server.serve_forever()

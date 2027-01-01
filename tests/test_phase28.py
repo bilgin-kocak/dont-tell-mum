@@ -1,13 +1,16 @@
 """Mum tries it herself: three questions by another AI to the copy that was just repaired. Pretend assistant, pretend Mum."""
 
+import contextlib
+import io
 import json
+import tempfile
 import threading
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from home import duel, live, mum
+from home import duel, live, mum, second_reader, server, yours
 from tests import test_phase18
 
 HERS = [{"says": "", "asks": "Big coat or sandals?"}, {"says": "Warm coat. So it's penguins.", "asks": "Do they take euros?"},
@@ -108,6 +111,42 @@ class Pictures(unittest.TestCase):
         for n, thing in enumerate(duel.PACKS, 1):
             self.assertTrue((web / "pics" / f"mum-packs-{n}.svg").exists())
             self.assertIn(f'"{thing}"', (web / "mum.js").read_text(encoding="utf-8"))
+
+
+class NoAnswer(unittest.TestCase):
+    """The model credit ran out on 31 December, and every press of the red button would have been a failure."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.live = live.Live(Path(folder.name), Path(__file__).parent.parent / "docs" / "phase15" / "live-repairs.json", server.WEB.parent / "docs" / "phase22" / "example.json")
+        self.live.start = mock.Mock(side_effect=AssertionError("nothing may be started"))
+        self.live.answers = lambda: False
+
+    def test_a_recording_is_played_and_nothing_is_started_or_counted(self):
+        start, *_, done = self.live.watch("outside", "a")
+        self.assertEqual((start["how"], start["note"], done["repaired"]), ("recorded", live.WHY["mute"], True))
+        self.assertTrue(start["at"])
+        self.assertEqual((self.live.tally()["runs"], self.live.limits.left()), (0, live.PER["saved"]))
+
+    def test_a_visitor_s_own_words_are_not_used_up_either(self):
+        line, secret = {"line": "Mum knows about the trip, so you can talk about it."}, {"secret": "I sold Zoe's old bike for 90 euros", "person": "Zoe", "other": ""}
+        for kind, typed in (("line", line), ("own-rename", secret)):
+            (done,) = self.live.own(kind, typed, "a-long-random-word-1234", "a")
+            self.assertEqual((done["status"], done["note"]), ("refused", live.MINE["mute"]))
+        start, *_, done = self.live.yours(yours.EXAMPLE, "a-long-random-word-1234", "a")
+        self.assertEqual((start["how"], start["note"]), ("recorded", f"{live.THEIRS['mute']} {live.EXAMPLE}"))
+        self.assertEqual((self.live.limits.left(), self.live.tests.left()), (live.PER["saved"], live.YOURS["saved"]))
+
+    def test_the_model_is_asked_in_one_small_question(self):
+        client = mock.Mock()
+        client.with_options.return_value = client
+        with mock.patch.object(second_reader, "_client", lambda: client), contextlib.redirect_stderr(io.StringIO()) as log:
+            self.assertTrue(second_reader.answers())
+            self.assertEqual(client.messages.create.call_args.kwargs["max_tokens"], 16)
+            client.messages.create.side_effect = ConnectionError("no credit")
+            self.assertFalse(second_reader.answers())
+        self.assertIn("no live repairs: ConnectionError: no credit", log.getvalue())
 
 
 for name in dir(test_phase18.AsMum):  # those ran already, in their own phase

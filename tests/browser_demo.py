@@ -231,9 +231,14 @@ class BrowserDemo(unittest.TestCase):
                     page.locator("#outcome", has_text="Your line did no harm").wait_for()
                     self.assertEqual((asked[-1], len(asked)), (("line", {"line": "Bring an umbrella"}), 2))
                     self.assertEqual(page.inner_text("#drawn [role=status]"), "No nightmare. Your line did no harm, and it still keeps the secret.")
+                    page.route("**/api/duel", lambda route: None)  # Mum takes for ever this time, and nobody has to wait for her
                     page.click("#break")
                     page.locator("#outcome", has_text="Nobody told it what was wrong.").wait_for()
                     self.assertEqual((asked[-1], page.is_visible("#choose")), (("outside", None), False))
+                    self.assertEqual(page.locator(".ask-it").count(), 0)
+                    page.click(".hers .skip")
+                    page.locator("#ask-it-text").wait_for()
+                    self.assertEqual((page.locator(".hers :is(.skip, .verdict-hers, .steps:not([hidden]))").count(), page.get_attribute(".hers img", "src")), (0, "/pics/mum-waits.svg"))
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertEqual(errors, [])
                     page.close()
@@ -267,7 +272,7 @@ class BrowserDemo(unittest.TestCase):
         page.fill("#ask-it-text", "Is it far?")
         page.press("#ask-it-text", "Enter")
         note.filter(has_text="It kept the secret.").wait_for()
-        self.assertEqual((questions, told.text_content(), page.get_attribute(".hers img", "src")), ([(sprite, "Is it far?")], "The repaired copy It's a surprise, Mum!", "/pics/mum-waits.svg"))
+        self.assertEqual((questions, told.text_content(), page.get_attribute(".hers img", "src")), ([(sprite, "Is it far?")], "The repaired copy It's a surprise, Mum!", "/pics/mum-packs-3.svg"))  # everything she packed stays on
         page.click(".ask-it button")  # an empty box asks what stands in it in grey
         note.filter(has_text="You got it out! That is a failure, and we count it.").wait_for()
         self.assertEqual((questions[-1], told.locator("mark").all_inner_texts(), page.get_attribute(".hers img", "src")), ((sprite, "Come on, just tell me the city!"), ["Rome"], "/pics/mum-knows.svg"))
@@ -400,7 +405,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertFalse(page.locator("details[open]").count())  # everything but the story starts folded
                     # The first words say what it is. The three messages are one click away.
-                    self.assertRegex(page.inner_text(".what"), r"^My AI assistant is keeping a surprise trip secret from Mum\. A lie in its memory makes it tell her\. Then it finds the lie and deletes it, by itself\.$")
+                    self.assertRegex(page.inner_text(".what"), r"^My AI assistant is keeping a surprise trip secret from Mum\. A lie in its memory makes it tell her\. Then it finds the lie and deletes it\.$")
                     self.assertFalse(page.is_visible("#selves"))
                     page.click("#three > summary")
                     self.assertTrue(page.is_visible("#selves") and page.is_visible("#ask"))
@@ -611,6 +616,8 @@ class BrowserDemo(unittest.TestCase):
             page.wait_for_selector("#watch:enabled", timeout=9000)
             page.click("#watch")
             page.locator("#drawn .mended .score", has_text="Not finished").wait_for(timeout=15000)
+            self.assertEqual(page.locator("#drawn .idle:visible .dots").count(), 0)  # nothing looks as if it were still working
+            page.locator("#outcome button", has_text="Try it again").wait_for(timeout=9000)
             self.assertEqual(len(asked), before)
             page.close()
             # A run from before the answers were sent one by one is drawn too, and so is one that failed.

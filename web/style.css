@@ -388,12 +388,13 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 .hers img { grid-area: 1 / 1 / 3 / 2; width: 100%; height: var(--tall); object-fit: cover; object-position: 97% 100%; }
 .hers .quip { grid-area: 1 / 2; align-self: end; margin: 1.6rem 1.4rem .4rem 1.8rem; padding: .7rem 1.4rem .85rem; border-radius: 1.2rem; font-size: clamp(1.5rem, 4vw, 2.9rem); overflow-wrap: normal; transform-origin: 0 50%; }
 .hers .quip::before { left: auto; right: calc(100% - 1px); bottom: 38%; border-width: 0 1.3rem 1.2rem 0; border-color: transparent var(--paper) transparent transparent; }
-.hers .quip:empty { visibility: hidden; animation: none; } .hers .quip:empty::after { content: "…"; }
+.hers .quip:is(:empty, .past) { visibility: hidden; animation: none; } .hers .quip:empty::after { content: "…"; }
 .hers .rest { grid-area: 2 / 2; display: grid; align-content: start; gap: .6rem; padding: .7rem 1.4rem 1.2rem 1.8rem; } .hers .rest:has(> :last-child:empty) { display: none; }
 .hers b { display: block; font: 700 .85rem/1.35 var(--plain); } .hers .asked { justify-self: start; color: var(--ink); } .hers :is(.asked, .told):empty { display: none; } .hers .rest p { overflow-wrap: anywhere; }
 .hers[data-face^=packs] .quip { font-size: clamp(1.35rem, 3.2vw, 2.3rem); } .hers .verdict-hers { font: 700 1.5rem/1.25 var(--hand); } .hers .verdict-hers:empty { display: none; }
 .hers .rest > .steps { margin-top: 0; } .hers .steps li { margin-block: .5rem; } .hers .steps li b { display: inline; }
 .ask-it label { display: block; font: 700 1.35rem/1.25 var(--hand); } .ask-it > * + * { margin-top: .5rem; }
+.hers .skip { justify-self: start; background: none; border-color: #d3e2d7; } .hers .skip:hover { background: var(--floor); }
 .ask-it .say-it { flex-wrap: wrap; max-width: 38rem; } .ask-it input { flex: 1 1 13rem; color: var(--ink); } .hers .where { color: #d3e2d7; } .hers .where .kind { color: inherit; } .hers :focus-visible { outline-color: currentColor; }
 @media (max-width: 57.99rem) {
   .hers { --her: 9.2rem; --tall: 10.5rem; grid-template-rows: auto auto; background: var(--night); } .hers[data-face]::before, .hers img { grid-row: 1; }

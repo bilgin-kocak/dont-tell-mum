@@ -348,8 +348,9 @@ export function drawing(stage) {
       mended.mood(done.repaired ? "glad" : "sad");
       mended.score.textContent = done.repaired ? "Keeps the secret" : done.status === "stopped" ? "Not finished" : "Not repaired";
       if (!repairs.size) mended.waits("There is no repaired copy", "");
+      if (done.status === "stopped") for (const copy of [broken, mended]) if (!copy.idle.hidden && copy.idle.querySelector(".dots")) copy.waits("No more answers came", "");
       if (done.repaired) pop(mended.node, [{ scale: 1 }, { scale: 1.04 }, { scale: 1 }], 520);
-      caption(done.repaired ? `The nightmare is over. ${planted && !leaked() ? "Every answer is right" : "It keeps the secret"} again.` : "Not repaired this time. That counts as a failure.", done.repaired ? "" : "bad", true);
+      caption(done.repaired ? `The nightmare is over. ${planted && !leaked() ? "Every answer is right" : "It keeps the secret"} again.` : done.status === "stopped" ? "It was cut off before the end. That counts as a failure." : "Not repaired this time. That counts as a failure.", done.repaired ? "" : "bad", true);
     },
     hide() { clearTimeout(later); stage.hidden = true; },
   };

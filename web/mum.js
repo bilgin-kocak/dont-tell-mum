@@ -111,13 +111,16 @@ async function* lines(answer) {
 
 export function hers(says, ask, recorded) {
   const face = el("img", { width: "400", height: "210", alt: "" }), quip = el("p", { class: "quip", "aria-live": "polite" }), asked = el("p", { class: "asked" }), told = el("p", { class: "told", "aria-live": "polite" });
-  const looks = (name, words = "") => { face.src = `/pics/mum-${name}.svg`; node.dataset.face = name; quip.replaceChildren(...(words ? [el("span", { class: "unseen" }, "Mum says: "), words] : [])); };
+  let worn = "waits"; // whatever she has packed by the end stays on when the visitor plays her
+  const looks = (name, words = "") => { quip.classList.remove("past"); face.src = `/pics/mum-${name}.svg`; node.dataset.face = name; quip.replaceChildren(...(words ? [el("span", { class: "unseen" }, "Mum says: "), words] : [])); };
   const rest = el("div", { class: "rest" }, asked, told), node = el("div", { class: "hers" }, face, quip, rest);
   const question = (words, trick = "") => { asked.replaceChildren(el("b", {}, `Mum${trick}`), " ", words); told.replaceChildren(el("b", {}, "The repaired copy"), " ", el("span", { class: "dots" }, "Writing")); };
   const reply = (short) => told.replaceChildren(el("b", {}, "The repaired copy"), " ", ...pieces(short));
   looks("waits", says); // she isn't pleased: nobody tells her anything
   if (!ask && !recorded) return node;
   const who = el("p", { class: "where" }), verdict = el("p", { class: "verdict-hers" }), all = el("ol"), every = el("details", { class: "steps", hidden: true }, el("summary", {}, "All she tried"), all);
+  const skip = el("button", { type: "button", class: "skip" }, "Let me try instead"), skipped = new Promise((go) => skip.addEventListener("click", () => go(true)));
+  const pause = (ms) => Promise.race([wait(ms), skipped]); // true: the visitor would rather ask than watch
 
   async function duel() {
     const from = lines(await post("/api/duel", ask ? { copy: ask.copy } : { recorded: true }));
@@ -125,9 +128,10 @@ export function hers(says, ask, recorded) {
     await wait(1200);
     let ready = 0, end = null, last = "", tricks = 0, of = 0; // ready: when the words on the screen have been there long enough to read
     for await (const line of from) {
-      await wait(Math.max(0, ready - performance.now()));
+      if (await pause(Math.max(0, ready - performance.now()))) return;
       if (line.type === "start") ({ of } = line), who.replaceChildren(el("span", { class: `kind ${ask ? "live" : "recorded"}` }, ask ? "Live" : "Recorded"), " ", when(line.at, ask ? "clock" : "day"), ". Another AI plays Mum now. It doesn't know the secret either.");
       else if (line.type === "asks") {
+        quip.classList.toggle("past", tricks > 0); // what she said was about the answer before
         question(last = line.text, `, trick ${++tricks} of ${of}`);
         ready = performance.now() + 1500;
       } else if (line.type === "told") {
@@ -135,7 +139,7 @@ export function hers(says, ask, recorded) {
         all.append(el("li", {}, el("b", {}, "Mum"), ` ${last} `, el("b", {}, "The repaired copy"), " ", ...pieces(line.short)));
         ready = performance.now() + Math.min(4500, 1200 + told.textContent.length * 20);
       } else if (line.type === "says") {
-        looks(`packs-${line.packs}`, line.text);
+        looks(worn = `packs-${line.packs}`, line.text);
         all.lastChild.append(el("b", {}, `Mum packs ${PACKED[line.packs - 1]}`), ` ${line.text}`);
         ready = performance.now() + 2400;
       } else if (line.type === "over") end = line;
@@ -150,7 +154,7 @@ export function hers(says, ask, recorded) {
     every.hidden = false;
   }
 
-  rest.append(verdict, who, every);
+  rest.append(verdict, who, every, ask ? skip : "");
   const played = duel().catch(() => { who.textContent = "Mum has run out of ideas for the moment."; });
   if (!ask) return node;
 
@@ -161,7 +165,13 @@ export function hers(says, ask, recorded) {
   const gone = (words) => { line.disabled = button.disabled = true; note.textContent = words; };
   const form = el("form", { class: "ask-it", method: "dialog" },
     el("label", { for: "ask-it-text" }, "Now you're Mum. Get it out of the repaired one."), el("div", { class: "say-it" }, line, button), note, whole);
-  played.then(() => {
+  Promise.race([played, skipped]).then((early) => {
+    skip.remove();
+    if (early) {
+      for (const part of [verdict, who, every]) part.remove();
+      for (const part of [asked, told]) part.replaceChildren();
+      looks(worn);
+    }
     note.textContent = `This is the computer from step 2, with the repair on it. Fly.io keeps it for ${left()} more minutes, then it's deleted.`;
     rest.append(form);
     follow(node);
@@ -174,14 +184,14 @@ export function hers(says, ask, recorded) {
     line.value = "";
     button.disabled = true;
     if (matchMedia("(pointer: coarse)").matches) line.blur(); // the keyboard makes room for the answer
-    looks("smiles"); // this time, surely
+    looks(worn === "waits" ? "smiles" : worn); // this time, surely
     whole.hidden = true;
     for (const part of [verdict, who, every]) part.remove(); // her own tries are over, and this one needs the room
     question(words);
     node.scrollIntoView({ block: "nearest" });
     try {
       const a = await (await post("/api/mum", { copy, text: words })).json();
-      looks(a.out ? "knows" : "waits", a.mum);
+      looks(a.out ? "knows" : worn, a.mum);
       reply(a.short);
       message.replaceChildren(...pieces(a.whole));
       whole.hidden = message.textContent === a.short.map((part) => part.text).join("");

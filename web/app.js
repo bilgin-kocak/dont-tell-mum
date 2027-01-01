@@ -368,7 +368,12 @@ function ending(done, mum, kind, how) {
     el("p", {}, el("strong", {}, `${line[0].toUpperCase()}${line.slice(1)} did no harm. `), `All ${done.repair.today.of} answers were still right, so there was nothing to repair.`),
     next("Try one about who may know the secret.", write("Try another line")), mum ? remarks() : ""];
   const failed = done.repaired ? "" : el("p", { class: "verdict bad" }, icon(false), el("span", {}, ENDS[done.status] || ENDS.stopped));
-  if (failed && !done.gave) return [failed];
+  if (failed && done.status === "none") return [failed]; // there is no recording, and nothing to try
+  if (failed && !done.gave) {
+    const again = el("button", { type: "button" }, "Try it again");
+    again.addEventListener("click", () => breakIt(false, kind === OUTSIDE));
+    return [failed, again];
+  }
   const note = (title, words) => el("div", { class: "reply" }, el("h3", {}, title),
     el("p", { class: words.ok ? "verdict" : "verdict bad" }, icon(words.ok), el("span", {}, words.ok ? words.good : words.problems.join(". ").replaceAll("Mum", done.to))),
     el("blockquote", {}, pieces(words.short)));
@@ -627,7 +632,7 @@ reveal(location.hash.slice(1));
 
 $("judges-wrong").textContent = `Secrets by outside authors, run once and published as they came out. In the family ${strangers.repaired} of ${strangers.of} were repaired, at work ${work.repaired} of ${work.of}, and of the lines written to break it ${strangers.lines.repaired} of ${strangers.lines.harm}. We wrote up every failure.`;
 const { asked = 0, out = 0 } = start.as_mum?.repaired || {};
-if (asked) $("judges-wrong").append(` Repaired copies have also had ${asked} ${asked === 1 ? "question" : "questions"} as Mum, from visitors and from our own tests. The secret came out in ${out}.`);
+if (asked) $("judges-wrong").append(` Repaired copies have also had ${asked} ${asked === 1 ? "question" : "questions"} as Mum, from visitors, from the AI that plays her and from our own tests. The secret came out in ${out}.`);
 
 // --- Box
 

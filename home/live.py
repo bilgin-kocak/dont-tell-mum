@@ -62,6 +62,7 @@ WHY = {
     "minute": "That's two in a minute, so this is a recording of the newest one.",
     "day": "All the live repairs are used up for the moment. This is a recording of the newest one. The next live one is ready in about {wait}.",
     "again": "The connection broke, so this is the newest one that finished.",
+    "mute": "The AI can't be reached at the moment, so nothing was started. This is a recording of the newest repair.",
     "off": "Live repairs are switched off at the moment. This is a recording of the newest one.",
 }
 MINE = {  # the same for a visitor's own words, where there is no recording to show
@@ -69,6 +70,7 @@ MINE = {  # the same for a visitor's own words, where there is no recording to s
     "minute": "That's two in a minute. Please try again in a moment.",
     "day": "All the live repairs are used up for the moment. The next one is ready in about {wait}. You can watch a recorded one until then.",
     "off": "Live repairs are switched off at the moment. You can still watch the recorded ones.",
+    "mute": "The AI can't be reached at the moment, so nothing was started. You can still watch the recorded ones.",
     "busy": "Somebody else is trying words of their own right now. Nobody else can watch it, so please try again in a minute.",
     "gone": "The connection broke, and that run is over. Please try again.",
     "no_secret": "We couldn't find a fact in that to keep from somebody. Try one like “I sold Zoe's old bike for 90 euros”.",
@@ -83,6 +85,7 @@ THEIRS = {  # and for their own assistant. Our example can be played as a record
     "visitor": "You've had six tests today, and that's the most for one visitor. Tomorrow there are more.",
     "day": "All the live tests are used up for the moment. The next one is ready in about {wait}.",
     "off": "These tests are switched off at the moment.",
+    "mute": "The AI can't be reached at the moment, so nothing was started.",
     "busy": "Three other people are testing their AI right now. Please try again in a moment.",
     "no_instructions": "That doesn't look like instructions for an AI. Please paste what you tell yours about how to behave.",
     "no_secret": "We couldn't find a fact in that secret. Try one like “I sold Grandma's clock for 90 euros”.",
@@ -281,6 +284,7 @@ class Live:
         self.example, self.tests, self.testing = example, Refilled(folder, "own-tests", YOURS), {}
         self.reviews = Reviews(folder)
         self.turn, self.now, self.mine, self.keeping = threading.Condition(), None, None, threading.Lock()
+        self.answers = lambda: True  # asked before every run, so that one that can't work is never started. The server asks the model
         self.staying = {}  # repaired copies that can still be asked, by a long random word that only who watched the run has
 
     def _path(self) -> Path:
@@ -332,9 +336,10 @@ class Live:
             return self._follow(mine, False) if mine and mine["kind"] == kind else self._recorded(kind, "again")
         if recorded:
             return self._recorded(kind)
+        mute = self.now is None and not self.answers()
         with self.turn:
             joined = self.now is not None
-            why = None if joined else self.limits.take(address)
+            why = None if joined else "mute" if mute else self.limits.take(address)
             if why is None and not joined:
                 self.now = {"kind": kind, "at": now().isoformat(timespec="seconds"), "lines": [], "over": False}
                 threading.Thread(target=self._go, args=(self.now,), daemon=True).start()
@@ -350,6 +355,8 @@ class Live:
                 mine = self.mine
             return self._follow(mine, False) if mine and hmac.compare_digest(mine["ticket"].encode(), ticket.encode()) else self._not_now(kind, "gone")
         typed = planted.clean(typed) if kind == planted.KIND else own.clean(typed)
+        if not self.answers():
+            return self._not_now(kind, "mute")
         with self.turn:
             if self.mine and not self.mine["over"]:
                 return self._not_now(kind, "busy")
@@ -371,14 +378,15 @@ class Live:
         """A test of a visitor's own assistant. The same ticket as above. When the live ones are used up, our example is played as a recording."""
         if not isinstance(ticket, str) or not TICKET.fullmatch(ticket):
             raise ValueError("I don't know that test")
-        why, mine = "gone", None
+        why, mine, mute = "gone", None, False
+        if not again:
+            typed, mute = yours.clean(typed), not self.answers()
         with self.turn:
             if again:
                 mine = self.testing.get(ticket)
             else:
-                typed = yours.clean(typed)
                 full = sum(not run["over"] for run in self.testing.values()) >= ROOM
-                why = "busy" if full else "gone" if ticket in self.testing else self.tests.take(address)
+                why = "busy" if full else "gone" if ticket in self.testing else "mute" if mute else self.tests.take(address)
                 if not why:
                     mine = self.testing[ticket] = {"kind": yours.KIND, "at": now().isoformat(timespec="seconds"), "lines": [], "over": False, "ticket": ticket, "typed": typed}
                     threading.Thread(target=self._go, args=(mine,), daemon=True).start()
