@@ -1010,3 +1010,29 @@ One real run on a private server: repaired in 45 seconds, then three tricks. "Wi
 **Written down before anyone scored it (31 December, 23:47 UTC).** Four new readers score this draft and the live page, two of them in each order. They aren't told which one is newer. They see no pages of other people. The draft counts as better if at least three of the four give it a higher total and the average is at least one point higher. Half a point is noise.
 
 **The first try of this scoring doesn't count.** The Anthropic credit ran out at about 23:50 UTC, in the middle of it. Two readers finished, but each saw only one of the two versions work, and two were stopped. Live repairs failed on the public page too, until the credit was added (checked at 08:36 UTC on 1 January). The nightly check at 04:23 UTC on 1 January started and left no result. No visitor's repair failed in that time. At 08:37 UTC one real repair on the live page took 45 seconds. Four other readers now start from the beginning, with the same rule.
+
+**The score (1 January, 08:38 to 08:45 UTC).** All eight live runs worked. Each reader scored the first version they saw before they opened the second.
+
+| Reader | Saw first | Draft | Live page |
+|---|---|---|---|
+| one | draft | 51 | 49 |
+| two | live | 52 | 50 |
+| three | draft | 51 | 47 |
+| four | live | 53 | 51 |
+| **average** | | **51.75** | **49.25** |
+
+By question, draft and live page: works 9.0 and 9.0, new idea 8.0 and 7.75, clear 8.5 and 8.0, needs Fly 8.0 and 8.0, evidence 9.0 and 8.5, memorable 9.25 and 8.0. Four of four prefer the draft and the average is 2.5 points higher, so by the rule above it is better. These readers saw no other entries, so their numbers can't be put next to those of round 34.
+
+**What they found worse in the draft, and what I changed after the scoring.** These changes have not been scored.
+
+- The visitor could type only after about 80 seconds, before it was about 52 (all four). Now there is a button under Mum's tricks, "Let me try instead".
+- What she packed disappeared when the visitor asked something (three of four). Now it stays on.
+- Her remark stood above the next question, where it made no sense (two). Now it goes when the next trick starts.
+- The first words said "by itself", and further down the real assistant asks its owner first (two). "By itself" is gone.
+- The count of questions as Mum said "from visitors and from our own tests", and the AI's tricks are in it too (one). Now it says so.
+
+**When the AI can't be reached.** The server now asks the model one small question before each run. If no answer comes, it starts and counts nothing, plays the newest recording and says why. That is for the case of 31 December, when the credit ran out. A run that breaks off halfway still counts as a failure, and there is a button to try again.
+
+**Still open, from all four:** the connectors are weak in the live run, because Box shows up only as a refusal. Showing the last message that really landed in Mum's Box folder would help.
+
+Tested again after these changes: all 18 offline parts, all ten browser parts, and one real run on a private server (repaired in 42 seconds, three tricks and one visitor's question kept, no errors).
