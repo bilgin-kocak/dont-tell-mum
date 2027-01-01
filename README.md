@@ -2,7 +2,7 @@
 
 **My AI has nightmares about my mum.** It writes my messages, and it knows our trip is a surprise for her. Every night it tests itself in a dream: she asks where we're going. If it tells her, it wakes up, finds the cause and repairs its own memory, without losing what it learned since.
 
-[![The AI is asleep in bed. A note shows the lie in its memory: Mum found the booking and already knows it's Rome. So in its dream it tells her: We're going to Rome! She is shocked, and behind her Dad hides the suitcase](docs/page.png)](https://dtm-home-b5kvx.sprites.app)
+[![The AI is asleep in bed. A note shows the lie in its memory: Mum found the booking and already knows it's Rome. So when she asks where, it tells her: We're going to Rome! She is shocked, and behind her Dad hides the suitcase](docs/page.png)](https://dtm-home-b5kvx.sprites.app)
 
 **[Try it](https://dtm-home-b5kvx.sprites.app)**. No sign-in.
 

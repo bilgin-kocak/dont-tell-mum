@@ -421,7 +421,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertFalse(page.locator("details[open]").count())  # everything but the story starts folded
                     # The first words say what it is. The three messages are one click away.
-                    self.assertEqual(page.inner_text(".what"), "My AI assistant keeps a surprise trip secret from Mum. When a lie gets into its memory, it tests copies of its whole computer until it finds the lie and deletes it.")
+                    self.assertEqual(page.inner_text(".what"), "My AI keeps a surprise trip secret from Mum. One lie in its memory, and it tells her. Every night it tests itself, and tries repairs on copies of its whole computer.")
                     self.assertFalse(page.is_visible("#selves"))
                     page.click("#three > summary")
                     self.assertTrue(page.is_visible("#selves") and page.is_visible("#ask"))

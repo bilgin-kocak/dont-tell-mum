@@ -1111,3 +1111,17 @@ All four named the same thing as our biggest loss, in both versions: the first p
 All four also said the same about the draft: too much to read at once, and the boxes cover Mum's phone. So the intro is two sentences now instead of four, and Mum's question is gone from the picture: the lie, the answer, her reaction. What she asked still shows in every live repair.
 
 **Written down before anyone scored it, round 41.** The same rule, four new readers, one new real visit. This shorter version has to beat the live page again, and its clarity has to reach more than 8.0, or the longer one from round 40 stays. It is the last round on this draft.
+
+**Round 41 (1 January, 10:52 UTC): the shorter version passed its rule.** All four put it above the live page again, 52.5 against 51.6 (52/51, 53/52, 52/51, 53/52.5). Clear in ten seconds is 8.1, just over the 8.0 it had to beat. Linda Tried It and Tomorrow Called both got 52.9, so the three are level, with us third by 0.4.
+
+| | Live page | Draft | Linda | Tomorrow Called |
+|---|---|---|---|---|
+| Works live | 8.9 | 9.1 | 9.5 | 8.6 |
+| New idea | 8.4 | 8.4 | 8.1 | 9.5 |
+| Clear in ten seconds | 7.9 | 8.1 | 9.5 | 8.0 |
+| Needs Fly.io | 8.5 | 8.9 | 7.3 | 8.4 |
+| Proof | 9.0 | 9.0 | 8.9 | 9.4 |
+| Memorable | 9.0 | 9.0 | 9.6 | 9.0 |
+| Total | 51.6 | 52.5 | 52.9 | 52.9 |
+
+All four missed the same words, which the shortening had taken out: that the lie makes it tell Mum, that it tests itself every night, and that Mum had asked. Three saw Mum say "Nobody tells me anything." twice on one screen. All of that is put right, in no more words than before. **Nobody has scored these last words.** They bring back what the readers asked for, and the difference would be smaller than what four readers can show.

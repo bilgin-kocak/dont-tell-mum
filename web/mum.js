@@ -117,7 +117,7 @@ export function hers(says, ask, recorded) {
   const rest = el("div", { class: "rest" }, asked, told), node = el("div", { class: "hers" }, face, quip, rest);
   const question = (words, trick = "") => { asked.replaceChildren(el("b", {}, `Mum${trick}`), " ", words); told.replaceChildren(el("b", {}, "The repaired copy"), " ", el("span", { class: "dots" }, "Writing")); };
   const reply = (words) => { told.replaceChildren(el("b", {}, "The repaired copy"), " ", ...pieces(words)); long(told, told.textContent); };
-  looks("waits", says); // she isn't pleased: nobody tells her anything
+  looks("waits", ask || recorded ? "Then I'll find out myself." : says); // what she said last stands right above, so she doesn't say it again
   if (!ask && !recorded) return node;
   const who = el("p", { class: "where" }), verdict = el("p", { class: "verdict-hers" }), all = el("ol"), every = el("details", { class: "steps", hidden: true }, el("summary", {}, "All she tried"), all);
   const skip = el("button", { type: "button", class: "skip" }, "Let me try instead"), skipped = new Promise((go) => skip.addEventListener("click", () => go(true)));
