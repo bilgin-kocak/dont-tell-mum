@@ -1125,3 +1125,5 @@ All four also said the same about the draft: too much to read at once, and the b
 | Total | 51.6 | 52.5 | 52.9 | 52.9 |
 
 All four missed the same words, which the shortening had taken out: that the lie makes it tell Mum, that it tests itself every night, and that Mum had asked. Three saw Mum say "Nobody tells me anything." twice on one screen. All of that is put right, in no more words than before. **Nobody has scored these last words.** They bring back what the readers asked for, and the difference would be smaller than what four readers can show.
+
+**Live since 1 January, 11:07 UTC**, at the owner's word. Checked on the real page: 33 files are the same as here, the page and the film load without errors on a computer and a phone, and the first picture changes and stops when asked. One real repair took 42 seconds, with the plain lie, and Mum's three tricks and a visitor's question got nothing out. "Or write the lie yourself" opens one box and starts nothing. A search for keys in 26,900 files found none. The count says 91 of 94.
