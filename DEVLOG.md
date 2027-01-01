@@ -1082,3 +1082,7 @@ Four changes, each for something that two or three of the four readers named.
 What the scores can't show: the readers saw pictures and text, not the pages, and heard no sound. They could tell from their setup which repository is ours. Each film has its own lie, and the draft's was the harder one to read.
 
 What still costs points in the draft: the lie in this run was hard to follow, and it names a Deniz whom nobody introduces (three of four). The repair count isn't on a phone's first screen any more (three), and "Test your own AI" is far down (three). A visitor's answer is cut short and the rest is behind a link (two). We plant the lie ourselves, and a visitor can only choose one after the first run (two).
+
+### Live: one button, and Mum packed for everything on the first screen (1 January 2027, 10:05 UTC)
+
+Put live at the user's word, as scored. Checked right after: 33 files on the page are the same as in the repository, and the page and the film load without errors. The picture changes by itself and stops when asked, on a computer and on a phone. One real repair took 41 seconds, the repaired copy kept the secret through Mum's three tricks and one question of ours, and the search for keys went through 24,826 files and found none.
