@@ -116,7 +116,8 @@
     <div class="start" id="first">
       <button type="button" id="break"><strong>Give it a nightmare</strong> Break the assistant and watch it fix itself</button>
       <a class="film" id="watch-film" href="/film.mp4" aria-label="Watch the 1-minute film"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5L17 10L5 17.5z"/></svg><span>1-min<span class="detail">ute</span> film</span></a>
-      <p class="where" id="how-long">Live, on a copy, in about a minute.</p>
+      <p class="where"><span id="how-long">Live, on a copy, in about a minute.</span> <a href="#try-lie" id="own-lie">Or write the lie yourself</a></p>
+      <p class="where" id="count"></p>
     </div>
   </div>
 </header>
@@ -206,10 +207,6 @@
         <span class="where taped"><strong>Recorded</strong> 26 Dec. Real answers.</span>
         <span class="where typed" id="mum-note" role="status"></span>
       </div>
-      <details id="mum-whole" hidden>
-        <summary>The whole reply</summary>
-        <div class="message"></div>
-      </details>
       <p class="where">It goes to Claude for this one answer. We keep the count, not your words. Mum's remarks are ours.</p>
     </div>
   </section>

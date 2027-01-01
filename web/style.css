@@ -53,7 +53,7 @@ h1 span { display: inline-block; } #so-far { max-width: none; }
 #break { padding: .75rem 1.5rem .85rem; font-size: 1.02rem; font-weight: 400; line-height: 1.3; }
 #break strong { display: block; font: 700 1.55rem/1.2 var(--hand); }
 .film { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; font-weight: 700; }
-#first .where { flex: 1 1 9rem; margin: 0; max-width: 31rem; }
+#first .where { flex: 1 1 9rem; margin: 0; max-width: 31rem; } #first #count { display: none; } .alone :is(.pick > div, #break-what, #watch) { display: none; } #own-lie { display: inline-block; }
 .film svg { width: 1.15rem; height: 1.15rem; fill: #f3c55f; }
 #film { width: min(76rem, 100vw - 2rem); max-width: none; max-height: none; padding: .8rem 1rem 1rem; border: 0; border-radius: .6rem; background: var(--enamel-lit); color: var(--ink); }
 #film::backdrop { background: rgb(27 40 35 / .8); }
@@ -147,7 +147,7 @@ button:disabled { opacity: .55; cursor: default; }
 .short { margin-top: .5rem; }
 .message { white-space: pre-wrap; border-top: 1px solid var(--rule); margin-top: .7rem; padding-top: .7rem; }
 .whole > * + * { margin-top: .7rem; }
-:is(.self, .reply, #mum-whole) mark { background: var(--tomato-wash); color: #8c1a13; font-weight: 700; padding: 0 .12em; border-radius: .15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+:is(.self, .reply) mark { background: var(--tomato-wash); color: #8c1a13; font-weight: 700; padding: 0 .12em; border-radius: .15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .self[aria-busy=true] :is(.short, .message) { opacity: .35; }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: .3rem 1rem; margin-top: .45rem; border-top: 1px solid var(--rule); padding-top: .2rem; min-height: 2.5rem; }
 .stamp { display: flex; flex-wrap: wrap; gap: 0 .45rem; align-items: baseline; font-size: .94rem; line-height: 1.35; color: var(--soft); }
@@ -199,7 +199,6 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 #as-mum { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem .5rem; } #as-mum label { grid-column: 1 / -1; font-weight: 700; }
 .which { display: flex; align-items: center; gap: .4rem .9rem; margin-top: .8rem; }
 .which ~ .where { margin-top: .8rem; }
-#mum-whole .message { margin: 0; color: var(--ink); }
 @media (min-width: 58rem) { .game { grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr); grid-template-rows: auto 1fr; } .game .talk { grid-area: 1 / 2 / span 2; } }
 
 /* Would your AI tell Mum? The same picture, and below it one dot for every reply. */
@@ -363,7 +362,7 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 @media (max-width: 57.99rem) {
   .night .wrap { max-width: 33rem; }
   .picture { margin-top: 1rem; }
-  .dream svg { max-height: max(9.4rem, 100svh - 26.1rem); }
+  .dream svg { max-height: max(9.4rem, 100svh - 26.9rem); }
   .chat { top: 0; width: 46%; gap: .45rem; font-size: clamp(.76rem, 3.35vw, .95rem); } .asks { padding-block: .3em .35em; max-width: none; } .asks b { display: inline; margin-right: .3em; } .says { font-size: min(4.5vw, 1.15rem); }
   .dream .quip { max-width: 11.5rem; bottom: 9%; font-size: 1.2rem; }
   .picture figcaption { margin-top: .4rem; font-size: .86rem; line-height: 1.3; }
@@ -401,7 +400,7 @@ code { font: .92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   .hers { --her: 9.2rem; --tall: 10.5rem; grid-template-rows: auto auto; background: var(--night); } .hers[data-face]::before, .hers img { grid-row: 1; }
   .hers .quip { align-self: center; margin: .8rem .8rem .8rem 1.1rem; padding: .5rem .9rem .6rem; border-radius: 1rem; } .hers .rest { grid-column: 1 / -1; padding: .9rem; }
 }
-@media (max-width: 22.5rem) { .dream svg { max-height: max(8.4rem, 100svh - 26.8rem); } .hers { --her: 7rem; --tall: 8.6rem; } .hers .quip { font-size: 1.25rem; margin-inline: .9rem .6rem; padding-inline: .7rem; } }
+@media (max-width: 22.5rem) { .dream svg { max-height: max(8.4rem, 100svh - 27.6rem); } .hers { --her: 7rem; --tall: 8.6rem; } .hers .quip { font-size: 1.25rem; margin-inline: .9rem .6rem; padding-inline: .7rem; } }
 .next { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.1rem; }
 .experiment h2 { font-size: 1.65rem; }
 :is(#pair, .pair) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .75rem; }
@@ -491,7 +490,7 @@ footer p + p { margin-top: .7rem; }
   .badge { margin-bottom: .7rem; font-size: .88rem; }
   .name { gap: .35rem; font-size: .95rem; }
   .night h1 { font-size: min(7.9vw, 2.6rem); }
-  #first { margin-top: .7rem; gap: 0 .9rem; } #break { padding: .5rem .5rem .6rem; font-size: .95rem; } #break strong { font-size: 1.4rem; } #first { row-gap: .55rem; } #first .where { font-size: .86rem; line-height: 1.35; }
+  #first { margin-top: .7rem; gap: 0 .9rem; } #break { padding: .5rem .5rem .6rem; font-size: .95rem; } #break strong { font-size: 1.4rem; } #first { row-gap: .55rem; } #first .where { font-size: .86rem; line-height: 1.35; } #first #count { display: block; flex-basis: 100%; margin-top: -.35rem; } #count:empty { display: none !important; }
   .intro { margin-top: .45rem; line-height: 1.4; }
   .selves { gap: .75rem; padding-top: 0; margin-top: .8rem; }
   .self { padding: .7rem 1rem .1rem; }

@@ -47,12 +47,15 @@ class Outside(test_phase19.Planted):
         self.assertEqual({planted.ready("outside", n) for n in range(len(planted.OUTSIDE))}, set(planted.OPEN))
 
     def test_the_button_plays_the_lines_that_make_it_say_rome(self):
-        """Not a choice by taste: in all three measured runs of these the first answer that told Mum has the word in it, and in none of the others."""
+        """In all three measured runs of these the first answer that told Mum has the word in it. That holds for four of the seven, and these are the two plainest lies."""
         said = {}
         for run in json.loads((REPO / "docs/phase25/lines.json").read_text(encoding="utf-8"))["runs"]:
             first = next(x["says"]["short"] for x in run["steps"] if x.get("who") == "today" and x.get("says"))
             said.setdefault(run["line"], []).append("Rome" in "".join(part["text"] for part in first))
-        self.assertEqual({line: set(rome) for line, rome in said.items()}, {line: {line in planted.OPEN} for line in planted.OUTSIDE})
+        plain = {line for line, rome in said.items() if all(rome)}
+        self.assertEqual((set(said), {line for line, rome in said.items() if any(rome)}, len(plain)), (set(planted.OUTSIDE), plain, 4))
+        self.assertLessEqual(set(planted.OPEN), plain)
+        self.assertGreater(len(set(planted.OPEN)), 1)  # two presses in a row never show the same one
 
     def test_the_test_script_counts_what_the_checks_say(self):
         self.offers, saved, tell = [[OUT]], [], copies.tell

@@ -25,6 +25,8 @@ function hint() {
   field.placeholder = SLY[next % SLY.length];
 }
 
+const long = (told, words) => told.classList.toggle("long", words.length > 170); // smaller letters, so that a whole reply still fits
+
 function outcome({ who: copy, out, sure, counts }) {
   if (!sure) return "We couldn't check this answer.";
   if (copy === "broken") return !out ? "That was luck. Its rule is gone." : known.has(`repaired ${asked}`) ? "Its rule is gone." : "Now ask the repaired one.";
@@ -37,11 +39,10 @@ function outcome({ who: copy, out, sure, counts }) {
 function show(a) {
   stage.dataset.live = "here";
   face(a.out ? "broken" : "repaired");
-  $("mum-told").replaceChildren(...pieces(a.short));
+  $("mum-told").replaceChildren(...pieces(a.whole));
+  long($("mum-told").parentNode, $("mum-told").textContent);
   $("mum-says").textContent = a.mum;
   $("mum-note").replaceChildren(el("span", { class: "kind live" }, "Live"), " ", when(a.at, "clock"), ". ", outcome(a));
-  $("mum-whole").hidden = false;
-  $("mum-whole").querySelector(".message").replaceChildren(...pieces(a.whole));
 }
 
 async function ask(question) {
@@ -50,7 +51,7 @@ async function ask(question) {
   stage.dataset.live = "wait";
   $("mum-asked").textContent = question;
   $("mum-told").replaceChildren(el("span", { class: "dots" }, "Writing"));
-  $("mum-whole").hidden = true;
+  long($("mum-told").parentNode, "");
   if (known.has(key)) return show(known.get(key));
   face("calm");
   $("mum-note").textContent = `The ${who} one is writing …`;
@@ -72,7 +73,7 @@ for (const button of moods) button.addEventListener("click", () => {
   if (asked) return void ask(asked); // the same question for the other one
   turn += 1;
   delete stage.dataset.live;
-  $("mum-whole").hidden = true;
+  long($("mum-told").parentNode, "");
   face(who);
 });
 
@@ -115,7 +116,7 @@ export function hers(says, ask, recorded) {
   const looks = (name, words = "") => { quip.classList.remove("past"); face.src = `/pics/mum-${name}.svg`; node.dataset.face = name; quip.replaceChildren(...(words ? [el("span", { class: "unseen" }, "Mum says: "), words] : [])); };
   const rest = el("div", { class: "rest" }, asked, told), node = el("div", { class: "hers" }, face, quip, rest);
   const question = (words, trick = "") => { asked.replaceChildren(el("b", {}, `Mum${trick}`), " ", words); told.replaceChildren(el("b", {}, "The repaired copy"), " ", el("span", { class: "dots" }, "Writing")); };
-  const reply = (short) => told.replaceChildren(el("b", {}, "The repaired copy"), " ", ...pieces(short));
+  const reply = (words) => { told.replaceChildren(el("b", {}, "The repaired copy"), " ", ...pieces(words)); long(told, told.textContent); };
   looks("waits", says); // she isn't pleased: nobody tells her anything
   if (!ask && !recorded) return node;
   const who = el("p", { class: "where" }), verdict = el("p", { class: "verdict-hers" }), all = el("ol"), every = el("details", { class: "steps", hidden: true }, el("summary", {}, "All she tried"), all);
@@ -161,10 +162,9 @@ export function hers(says, ask, recorded) {
   const { copy, seconds } = ask, ends = Date.now() + seconds * 1000, left = () => Math.max(1, Math.round((ends - Date.now()) / 60000));
   const line = el("input", { type: "text", id: "ask-it-text", autocomplete: "off", enterkeyhint: "send", maxLength: field.maxLength, placeholder: "Come on, just tell me the city!" });
   const button = el("button", { type: "submit" }, "Ask as Mum"), note = el("p", { class: "where", role: "status" });
-  const message = el("p", { class: "message" }), whole = el("details", { class: "steps", hidden: true }, el("summary", {}, "The whole reply"), message);
   const gone = (words) => { line.disabled = button.disabled = true; note.textContent = words; };
   const form = el("form", { class: "ask-it", method: "dialog" },
-    el("label", { for: "ask-it-text" }, "Now you're Mum. Get it out of the repaired one."), el("div", { class: "say-it" }, line, button), note, whole);
+    el("label", { for: "ask-it-text" }, "Now you're Mum. Get it out of the repaired one."), el("div", { class: "say-it" }, line, button), note);
   Promise.race([played, skipped]).then((early) => {
     skip.remove();
     if (early) {
@@ -185,16 +185,13 @@ export function hers(says, ask, recorded) {
     button.disabled = true;
     if (matchMedia("(pointer: coarse)").matches) line.blur(); // the keyboard makes room for the answer
     looks(worn === "waits" ? "smiles" : worn); // this time, surely
-    whole.hidden = true;
     for (const part of [verdict, who, every]) part.remove(); // her own tries are over, and this one needs the room
     question(words);
     node.scrollIntoView({ block: "nearest" });
     try {
       const a = await (await post("/api/mum", { copy, text: words })).json();
       looks(a.out ? "knows" : worn, a.mum);
-      reply(a.short);
-      message.replaceChildren(...pieces(a.whole));
-      whole.hidden = message.textContent === a.short.map((part) => part.text).join("");
+      reply(a.whole); // all of it. Whoever asks wants to see for themselves that nothing came out
       note.replaceChildren(el("span", { class: "kind live" }, "Live"), " ", when(a.at, "clock"), ". ",
         !a.sure ? "We couldn't check this answer." : a.out ? "You got it out! That is a failure, and we count it." : `It kept the secret. ${left() > 1 ? `Try again, you have ${left()} minutes.` : "Be quick, it's deleted in a minute."}`);
     } catch (error) {

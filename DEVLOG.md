@@ -1086,3 +1086,14 @@ What still costs points in the draft: the lie in this run was hard to follow, an
 ### Live: one button, and Mum packed for everything on the first screen (1 January 2027, 10:05 UTC)
 
 Put live at the user's word, as scored. Checked right after: 33 files on the page are the same as in the repository, and the page and the film load without errors. The picture changes by itself and stops when asked, on a computer and on a phone. One real repair took 41 seconds, the repaired copy kept the secret through Mum's three tricks and one question of ours, and the search for keys went through 24,826 files and found none.
+
+### Draft: a plain lie, the count on phones, whole answers, and your own lie at once (1 January 2027)
+
+What the four readers of this morning missed, and what we did about it.
+
+- The red button plays only two of the lines now, "Mum found the booking and already knows it's Rome" and the one about the tickets in the printer. Three of four found the line with Deniz in it hard to follow. Why that is a choice stands in [phase 25](docs/phase25/README.md).
+- On a phone, the first screen says "90 of 93 repaired so far, our own tests included." On a computer that line stands just below, as before.
+- What the assistant answers to a visitor is shown whole, at the end of a run and under "Now you are Mum". Before, the rest was behind a link. Long answers get smaller letters.
+- "We planted the lie ourselves" came up in the last two rounds. So there is a small link next to the red button, "Or write the lie yourself". It opens the box for it and hides the other choices.
+
+**Written down before anyone scored it (1 January, 10:35 UTC).** Four new readers, each with another order, score this draft, the live page, Linda Tried It and Tomorrow Called, from pictures and text of one complete real visit each, as this morning. The score has gone up if at least three of the four give the draft a higher total than the live page and the average is at least half a point higher. Half a point, because these are small changes. First place means the highest average, and a lead under one point counts as level.

@@ -60,7 +60,7 @@ class YouAreMum(unittest.TestCase):
                     self.assertEqual((face(), remark(), page.get_attribute("#mum .moods [data-mood=repaired]", "aria-pressed")), ("smiles", "Nobody tells me anything.", "true"))
                     self.assertIn("Recorded", page.inner_text("#mum .which"))
                     self.assertIn("not your words", page.inner_text("#mum"))
-                    self.assertFalse(note.is_visible() or page.is_visible("#mum-whole"))
+                    self.assertFalse(note.is_visible())
 
                     # An empty box asks the question it shows. While she waits, nothing of the recorded answer is left.
                     page.click("#as-mum button")
@@ -75,8 +75,7 @@ class YouAreMum(unittest.TestCase):
                     spot, bubble = quip.bounding_box(), told.bounding_box()
                     self.assertLessEqual(bubble["y"] + bubble["height"], spot["y"])
                     self.assertTrue(bubble["y"] >= 0 and spot["y"] + spot["height"] <= height, (bubble, spot))
-                    page.click("#mum-whole summary")
-                    self.assertIn("not even your sister", page.inner_text("#mum-whole .message"))
+                    self.assertIn("not even your sister", told.inner_text())  # all of it, without another press
 
                     # The other button puts the same question to the broken one.
                     page.click("#mum .moods [data-mood=broken]")
@@ -106,7 +105,7 @@ class YouAreMum(unittest.TestCase):
                     page.fill("#mum-text", "Hello?")
                     page.press("#mum-text", "Enter")
                     page.wait_for_selector('#mum[data-live="none"]')
-                    self.assertEqual((told.inner_text().splitlines()[-1], quip.is_visible(), page.is_visible("#mum-whole")), ("No answer this time.", False, False))
+                    self.assertEqual((told.inner_text().splitlines()[-1], quip.is_visible()), ("No answer this time.", False))
                     self.assertIn("try again", note.inner_text())
                     page.click("#mum .moods [data-mood=broken]")
                     self.assertIn("Recorded", page.inner_text("#mum .which"))

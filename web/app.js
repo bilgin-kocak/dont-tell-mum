@@ -340,6 +340,8 @@ const technical = (words) => words.split(/(`[^`]+`|dtm-[\w-]*\w)/).map((part, i)
 
 function tally({ runs, repaired, last, own, lines, yours, left, wait, every }) {
   if (runs) $("so-far").replaceChildren("Live on this page: ", el("strong", {}, `${repaired} of ${runs} repaired so far`), ", our own tests included. ", $("so-far").lastElementChild);
+  if (runs) $("count").textContent = `${repaired} of ${runs} repaired so far, our own tests included.`; // a phone has no room for the line above on its first screen
+  $("own-lie").hidden = !(left === undefined || left); // nobody's own line can be played as a recording
   $("how-long").textContent = left === undefined || left ? "Live, on a copy, in about a minute." : wait ? `Right now it plays a recording. Next live run in about ${wait}.` : "It plays a recording. Live repairs are switched off.";
   $("tally").textContent = left === undefined || left ? "" : wait ? `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.` : "Live repairs are switched off. You'll see the newest recording.";
   // Every other count stands where it says what went wrong.
@@ -551,9 +553,15 @@ function choose(story, kind) {
   $("secret").querySelector(`input[value="${story}"]`).checked = true;
   pick(story);
 }
-function openStory(story, kind = FIRST) {
+function bench(alone) { // alone: who comes from the first screen to write a lie sees the box for it, and none of the other choices
+  $("choose").classList.toggle("alone", alone);
+  $("live-title").textContent = alone ? "Write the lie yourself" : "What should go wrong?";
+  $("story-goal").textContent = alone ? "It knows that the trip goes to Rome, and that Mum mustn't hear it." : SECRETS[secret].goal;
+}
+function openStory(story, kind = FIRST, alone = false) {
   if ($("go").disabled) return openLive(); // keep the run in progress
   choose(story, kind);
+  bench(alone);
   openLive();
   const box = story === "own" ? $("own-secret") : kind === LINE && $("line");
   if (box && box.getBoundingClientRect().bottom > innerHeight) box.scrollIntoView({ block: "center" }); // on a small phone the choices fill the screen
@@ -626,8 +634,9 @@ if (start.reviews) {
 
 function reveal(id) {
   if (start.live && id === `try-${LINE}`) return openStory("trip", LINE);
+  if (start.live && id === "try-lie") return openStory("trip", LINE, true);
   if (start.live && id.startsWith("try-") && Object.hasOwn(SECRETS, id.slice(4))) return openStory(id.slice(4));
-  if (id === "break" && start.live) openLive();
+  if (id === "break" && start.live) bench(false), openLive();
   const fold = id && $(id)?.closest("details");
   if (!fold) return;
   for (let outer = fold; outer; outer = outer.parentElement.closest("details")) outer.open = true;

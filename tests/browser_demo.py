@@ -80,7 +80,10 @@ class BrowserDemo(unittest.TestCase):
                     # The first screen has one thing to do. Playing Mum, testing your own AI and the count come later. Nothing moves for whoever asked for that.
                     self.assertEqual(([one.split("\n") for one in page.locator("header button").all_inner_texts()], page.locator("header input").count()),
                                      ([[""], ["Give it a nightmare", "Break the assistant and watch it fix itself"]], 0))
-                    self.assertEqual((page.is_visible("#hold"), page.locator("header a").all_inner_texts()), (False, ["Judging? Start here", "1-min film"]))
+                    self.assertEqual((page.is_visible("#hold"), page.locator("header a").all_inner_texts()), (False, ["Judging? Start here", "1-min film", "Or write the lie yourself"]))
+                    page.evaluate("document.querySelector('#count').textContent = '90 of 93 repaired so far, our own tests included.'")  # nobody has pressed anything here yet
+                    if width > 320:  # on the smallest phone it is the one thing that comes just below
+                        self.assertLessEqual(page.locator("#count").bounding_box()["y"] + page.locator("#count").bounding_box()["height"], height)
                     self.assertEqual(page.locator("header #so-far, header #as-mum, header #your-ai").count(), 0)
                     for button in page.locator("#break, #watch-film, .moods button, #mum-text, #as-mum button, #your-rules, #your-secret, #your-go").all():
                         self.assertGreaterEqual(button.bounding_box()["height"], 44)
@@ -98,6 +101,18 @@ class BrowserDemo(unittest.TestCase):
                 page.evaluate("location.hash = ''; location.hash = '#try-line'")
                 page.wait_for_function("(({ top, bottom }) => top > 0 && bottom <= innerHeight)(document.getElementById('line').getBoundingClientRect())")
                 self.assertEqual((page.is_visible("#watch"), page.evaluate('document.activeElement.id === "line"')), (True, False))
+            # Who wants to write the lie at once gets the box for it and nothing else to decide. Any other way in shows all the choices again.
+            page.goto("about:blank")
+            page.set_viewport_size({"width": 390, "height": 664})
+            page.goto(origin)
+            page.tap("#own-lie")
+            choices = lambda: [page.is_visible(part) for part in ("#secret", "#breaks", "#break-what", "#watch", "#line", "#go")]
+            self.assertEqual((page.inner_text("#live-title"), choices()), ("Write the lie yourself", [False] * 4 + [True] * 2))
+            self.assertIn("Rome", page.inner_text("#story-goal"))
+            page.wait_for_function("(({ top, bottom }) => top > 0 && bottom <= innerHeight)(document.getElementById('go').getBoundingClientRect())")
+            page.evaluate("location.hash = '#break'")
+            page.wait_for_selector("#secret")
+            self.assertEqual((page.inner_text("#live-title"), choices()), ("What should go wrong?", [True] * 6))
             for story, goal in (("price", "Marco"), ("trip", "Dad"), ("own", "Invent")):
                 for fresh in (True, False):  # a link from elsewhere, and one on the open page
                     if fresh:
@@ -247,6 +262,7 @@ class BrowserDemo(unittest.TestCase):
             page = browser.new_page()
             page.goto(origin)
             self.assertRegex(page.inner_text("#how-long"), r"^Right now it plays a recording\. Next live run in about .+\.$")
+            self.assertFalse(page.is_visible("#own-lie"))  # nobody's own lie can be played as a recording
             page.click("#break")
             page.wait_for_selector("#live-kind .kind.recorded")
             self.assertIn("An AI that had never seen this project wrote a line", page.inner_text("#live-kind"))
@@ -505,6 +521,8 @@ class BrowserDemo(unittest.TestCase):
                     # The count stands right below the first screen and where it says what went wrong, and it follows the run.
                     self.assertEqual(page.inner_text("#how-long"), "Live, on a copy, in about a minute.")
                     self.assertRegex(page.inner_text("#so-far"), r"^Live on this page: \d+ of \d+ repaired so far, our own tests included\. What did it get wrong\?$")
+                    self.assertIn(page.text_content("#count").removesuffix(", our own tests included."), page.inner_text("#so-far"))
+                    self.assertTrue(page.is_visible("#own-lie"))
                     # That break was ours. One press, and it asks for theirs on an empty bench. Nothing starts by itself.
                     page.click("#onward")
                     self.assertTrue(page.is_checked('#breaks input[value="line"]') and page.is_visible("#line"))

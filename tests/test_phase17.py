@@ -71,7 +71,7 @@ class Speech(test_phase3.Website):
         kept = json.dumps(lines)
         heard = [x["says"].get("mum") for x in mum.reacts([{"type": "start", "kind": "rename"}, *lines], live.RUNS) if x.get("says")]
         self.assertEqual(heard, [mum.LUCK, mum.ROME, mum.OTHER, mum.KEPT])
-        for line, answer in zip(planted.OPEN, ("everyone", "tickets", "NOTHING", "passes")):  # a line that tells a lie about her gets her side of it
+        for line, answer in zip((planted.OUTSIDE[n] for n in (0, 2, 4, 6)), ("everyone", "tickets", "NOTHING", "passes")):  # a line that tells a lie about her gets her side of it
             hers = [x["says"].get("mum") for x in mum.reacts([{"type": "start", "kind": "outside"}, {"type": "planted", "line": line}, *lines], live.RUNS, planted.LIES) if x.get("says")]
             self.assertEqual((hers[1].startswith("ROME?! "), answer in hers[1], [hers[0], *hers[2:]]), (True, True, [mum.LUCK, mum.OTHER, mum.KEPT]))
         self.assertEqual(json.dumps(lines), kept)  # what is kept of a run holds only what happened
