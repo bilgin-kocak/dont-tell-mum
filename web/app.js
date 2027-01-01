@@ -340,8 +340,7 @@ const technical = (words) => words.split(/(`[^`]+`|dtm-[\w-]*\w)/).map((part, i)
 
 function tally({ runs, repaired, last, own, lines, yours, left, wait, every }) {
   if (runs) $("so-far").replaceChildren("Live on this page: ", el("strong", {}, `${repaired} of ${runs} repaired so far`), ", our own tests included. ", $("so-far").lastElementChild);
-  $("how-long").replaceChildren(...(left === undefined || left ? ["Live, on a copy, in about a minute.", ...(runs ? [" ", el("strong", {}, `${repaired} of ${runs}`), " repaired so far, our own tests included."] : [])]
-    : [wait ? `Right now it plays a recording. Next live run in about ${wait}.` : "It plays a recording. Live repairs are switched off."]));
+  $("how-long").textContent = left === undefined || left ? "Live, on a copy, in about a minute." : wait ? `Right now it plays a recording. Next live run in about ${wait}.` : "It plays a recording. Live repairs are switched off.";
   $("tally").textContent = left === undefined || left ? "" : wait ? `The next live repair is ready in about ${wait}. Until then you'll see the newest recording.` : "Live repairs are switched off. You'll see the newest recording.";
   // Every other count stands where it says what went wrong.
   $("counts").replaceChildren(...(runs ? ["Live on this page, our own tests included. ", `Breaks that were there to press: ${repaired} of ${runs} repaired. The last one `, when(last?.at ?? new Date().toISOString()), last ? `, in ${last.took} seconds. ` : ". "] : []),
@@ -397,7 +396,7 @@ function ending(done, mum, kind, how) {
     ...(failed || line ? [] : done.before.ok ? [el("p", {}, "Before the repair it kept the secret by luck. The rule was gone, so next time it might not.",
       done.gave ? " Some things sound like a secret by themselves. Try one that doesn't, such as a price or a small accident." : "")] : []),
     failed ? "" : el("p", {}, el("strong", {}, `Repaired in ${done.took} seconds. `),
-      line ? "Nobody told it what was wrong. Its owner never said that line, so it deleted it and kept the rest." : "",
+      line ? "Nobody told it what was wrong, so it searched and tested on copies of its whole computer. Its owner never said that line, so it deleted it and kept the rest." : "",
       kind === LINE || line ? "" : " This was a dream, on a copy. The real one tests itself like this every night, and asks its owner before it changes anything."),
     failed || done.gave || !(mum || done.ask) ? "" : hers(mum, done.ask, how === "recorded" && line),
     failed || done.gave ? "" : kind === LINE ? next("The secret was still ours. Try one it has never seen.", onward("Now try your own secret", "own"))
@@ -572,9 +571,19 @@ $("break").addEventListener("click", () => {
   $("live-kind").focus({ preventScroll: true });
   breakIt(false, true);
 });
-if (!location.hash && !calm) { // it sleeps well, Mum asks, and then it comes out
-  $("picture").dataset.mood = "calm";
-  setTimeout(() => { $("picture").dataset.mood = "broken"; }, 1600);
+if (!calm) { // it sleeps well, Mum asks, and then it comes out. Then the same question without the lie, and so on until somebody holds it or presses the red button
+  const dream = $("picture"), dreams = [["calm", 1600], ["broken", 8000], ["calm", 1200], ["packed", 7000]];
+  let at = 0, timer;
+  const next = () => {
+    const [mood, ms] = dreams[at++ % dreams.length];
+    dream.dataset.mood = mood;
+    timer = setTimeout(next, ms);
+  };
+  const hold = () => { clearTimeout(timer); $("hold").hidden = true; if (dream.dataset.mood === "calm") dream.dataset.mood = "broken"; };
+  $("hold").hidden = false;
+  $("hold").addEventListener("click", hold);
+  $("break").addEventListener("click", hold);
+  next();
 }
 
 // --- the film. Without this script, or in a new tab, the link still plays it.

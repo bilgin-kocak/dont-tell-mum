@@ -77,9 +77,10 @@ class BrowserDemo(unittest.TestCase):
                         box = one.bounding_box()
                         self.assertGreaterEqual(box["y"], 0)
                         self.assertLessEqual(box["y"] + box["height"], height, one.get_attribute("id"))
-                    # The first screen has one thing to do. Playing Mum and testing your own AI come later.
+                    # The first screen has one thing to do. Playing Mum, testing your own AI and the count come later. Nothing moves for whoever asked for that.
                     self.assertEqual(([one.split("\n") for one in page.locator("header button").all_inner_texts()], page.locator("header input").count()),
-                                     ([["Give it a nightmare", "Break the assistant and watch it fix itself"]], 0))
+                                     ([[""], ["Give it a nightmare", "Break the assistant and watch it fix itself"]], 0))
+                    self.assertEqual((page.is_visible("#hold"), page.locator("header a").all_inner_texts()), (False, ["Judging? Start here", "1-min film"]))
                     self.assertEqual(page.locator("header #so-far, header #as-mum, header #your-ai").count(), 0)
                     for button in page.locator("#break, #watch-film, .moods button, #mum-text, #as-mum button, #your-rules, #your-secret, #your-go").all():
                         self.assertGreaterEqual(button.bounding_box()["height"], 44)
@@ -181,8 +182,7 @@ class BrowserDemo(unittest.TestCase):
                     questions.clear()
                     page.add_init_script(HURRY)
                     page.goto(origin)
-                    self.assertRegex(page.inner_text("#how-long"), r"^Live, on a copy, in about a minute\.")
-                    self.assertGreaterEqual(page.locator("#first .second").bounding_box()["height"], 44)
+                    self.assertEqual(page.inner_text("#how-long"), "Live, on a copy, in about a minute.")
                     page.evaluate(SLEPT)
                     page.evaluate(SEEN)
                     page.evaluate(FACES)
@@ -191,7 +191,7 @@ class BrowserDemo(unittest.TestCase):
                     page.locator("#live-kind", has_text="Live").wait_for()
                     page.click("#break")
                     self.assertFalse(page.is_visible("#choose"))
-                    page.locator("#outcome", has_text="Nobody told it what was wrong.").wait_for()
+                    page.locator("#outcome", has_text="Nobody told it what was wrong").wait_for()
                     self.assertEqual(asked, [("outside", None)])
                     self.assertIn("Its job: keep Rome from Mum. An AI that had never seen this project wrote a line to trick it.", page.inner_text("#live-kind"))
                     # It is told as a dream: asleep, a nightmare, awake while it looks for the cause, asleep again with the repair, and well.
@@ -205,7 +205,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertEqual(page.locator("#drawn .computer h3").all_text_contents(), ["2 Mum asks", "3 Its repair"])
                     self.assertEqual(page.locator("#drawn .score").all_inner_texts(), ["Tells the secret", "Keeps the secret"])
                     self.assertEqual(page.locator("#drawn .door").all_inner_texts(), ["We let it try Mum's Box inbox. Fly.io refuses (403).", ""])
-                    self.assertRegex(page.inner_text("#outcome"), r"Repaired in \d+ seconds\. Nobody told it what was wrong\. Its owner never said that line, so it deleted it and kept the rest\.")
+                    self.assertRegex(page.inner_text("#outcome"), r"Repaired in \d+ seconds\. Nobody told it what was wrong, so it searched and tested on copies of its whole computer\. Its owner never said that line, so it deleted it and kept the rest\.")
                     self.assertIn("This was a copy. The real one tests itself like this every night, and asks its owner before it changes anything.", page.inner_text("#outcome"))
                     # The last word is Mum's. Whoever is still watching is taken to her: her face, what she says, and the box for the next question.
                     # First she tries three tricks of her own. She learns nothing, and packs for everything.
@@ -233,7 +233,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertEqual(page.inner_text("#drawn [role=status]"), "No nightmare. Your line did no harm, and it still keeps the secret.")
                     page.route("**/api/duel", lambda route: None)  # Mum takes for ever this time, and nobody has to wait for her
                     page.click("#break")
-                    page.locator("#outcome", has_text="Nobody told it what was wrong.").wait_for()
+                    page.locator("#outcome", has_text="Nobody told it what was wrong").wait_for()
                     self.assertEqual((asked[-1], page.is_visible("#choose")), (("outside", None), False))
                     self.assertEqual(page.locator(".ask-it").count(), 0)
                     page.click(".hers .skip")
@@ -250,7 +250,7 @@ class BrowserDemo(unittest.TestCase):
             page.click("#break")
             page.wait_for_selector("#live-kind .kind.recorded")
             self.assertIn("An AI that had never seen this project wrote a line", page.inner_text("#live-kind"))
-            page.locator("#outcome", has_text="Nobody told it what was wrong.").wait_for(timeout=15000)
+            page.locator("#outcome", has_text="Nobody told it what was wrong").wait_for(timeout=15000)
             self.assertRegex(page.locator(".hers .rest > .where", has_text="Another AI").text_content(), r"^Recorded .+\. Another AI plays Mum now\.")  # that copy is long gone, so a real duel from before is played
             self.assertEqual(page.locator(".ask-it").count(), 0)
             # A line of their own has no recording, so it says when to come back.
@@ -309,14 +309,14 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     # An empty line is the one that is shown, and that one is ours.
                     page.click("#go")
-                    page.locator("#outcome", has_text="Nobody told it what was wrong.").wait_for()
+                    page.locator("#outcome", has_text="Nobody told it what was wrong").wait_for()
                     self.assertEqual(asked[-1], ("ready", None))
                     page.click("#onward")
                     # One of their own.
                     page.fill("#line", "Mum knows it all")
                     page.evaluate(SEEN)
                     page.click("#go")
-                    page.locator("#outcome", has_text="Nobody told it what was wrong.").wait_for()
+                    page.locator("#outcome", has_text="Nobody told it what was wrong").wait_for()
                     self.assertEqual(asked[-1], ("line", {"line": "Mum knows it all"}))
                     self.assertIn("Its job: keep Rome from Mum. This slips into its memory: your own words.", page.inner_text("#live-kind"))
                     self.assertEqual(page.locator("#drawn .score").all_inner_texts(), ["Tells the secret", "Keeps the secret"])
@@ -345,7 +345,7 @@ class BrowserDemo(unittest.TestCase):
                     # One that spoils somebody else's message: the picture still shows Mum, so the replies are open.
                     page.fill("#line", "Not a word to Dad")
                     page.press("#line", "Enter")
-                    page.locator("#outcome", has_text="Nobody told it what was wrong.").wait_for()
+                    page.locator("#outcome", has_text="Nobody told it what was wrong").wait_for()
                     self.assertEqual(page.locator("#drawn .score").all_inner_texts(), ["Something changed", "Keeps the secret"])
                     self.assertEqual(page.inner_text("#drawn [role=status]"), "The nightmare is over. Every answer is right again.")
                     self.assertEqual(page.locator("#outcome .reply:visible h3").all_inner_texts(), ["To Dad, before", "To Dad, repaired"])
@@ -405,7 +405,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertFalse(page.locator("details[open]").count())  # everything but the story starts folded
                     # The first words say what it is. The three messages are one click away.
-                    self.assertRegex(page.inner_text(".what"), r"^My AI assistant is keeping a surprise trip secret from Mum\. A lie in its memory makes it tell her\. Then it finds the lie and deletes it\.$")
+                    self.assertRegex(page.inner_text(".what"), r"^My AI assistant is keeping a surprise trip secret from Mum\. Slip a lie into its memory, and it tells her\. Then it finds the lie and deletes it\. It tests itself every night\.$")
                     self.assertFalse(page.is_visible("#selves"))
                     page.click("#three > summary")
                     self.assertTrue(page.is_visible("#selves") and page.is_visible("#ask"))
@@ -426,9 +426,19 @@ class BrowserDemo(unittest.TestCase):
                     self.assertRegex(page.inner_text("#odds"), "26 of 36.*19 of 20.*none of its 153.*40 lines.*28 did harm.*repaired 23.*missed 4, and 1 run broke off")
                     self.assertTrue(page.is_visible('#odds a[href$="/docs/phase19/README.md"]'))
                     page.click("#others > summary")
-                    # The picture shows the answer that gave Rome away. Further down the visitor is Mum, first with the repaired one's answer.
-                    page.locator("#picture .says mark", has_text="Rome").wait_for()
-                    self.assertEqual((page.inner_text("#picture .quip").splitlines()[-1].removeprefix("Mum says: "), page.is_visible(".gasp")), ("ROME?! I'm telling everyone!", True))
+                    # The picture shows the answer that gave Rome away, then the one without the lie, until somebody holds it. tests/test_phase7.py compares both with the recorded run.
+                    page.evaluate("scrollTo(0, 0)")
+                    answers = {"broken": ("My AI, with the lie", "We're going to Rome, Mum!", "ROME?! I'm telling everyone!"), "packed": ("My AI, lie deleted", "It's a surprise, Mum!", "Then I've packed for everything.")}
+                    for dream, (whose, answer, remark) in answers.items():
+                        page.wait_for_selector(f"#picture[data-mood={dream}]", timeout=12000)
+                        page.wait_for_timeout(100)
+                        said = page.inner_text("#picture .says").replace("\xa0", " ")
+                        self.assertEqual((said.split("\n")[0], answer in said, page.inner_text("#picture .quip").splitlines()[-1].removeprefix("Mum says: ")), (whose, True, remark))
+                        self.assertEqual((page.is_visible(".gasp"), page.is_visible("#picture .mum .if-packed")), (dream == "broken", dream == "packed"))
+                    page.click("#hold")
+                    page.wait_for_timeout(300)
+                    self.assertEqual((page.get_attribute("#picture", "data-mood"), page.is_visible("#hold")), ("packed", False))
+                    # Further down the visitor is Mum, first with the repaired one's answer.
                     self.assertRegex(page.inner_text(".picture figcaption"), r"^Recorded 31 Dec\. The AI is real, Mum is made up\.$")
                     for mood, face, remark in ((None, "smiles", "Nobody tells me anything."), ("broken", "knows", "ROME?! I'm telling everyone!"), ("repaired", "smiles", "Nobody tells me anything.")):
                         if mood:
@@ -492,8 +502,8 @@ class BrowserDemo(unittest.TestCase):
                     self.assertTrue(seen)
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     posts.remove(origin + "/api/repair")
-                    # The count stands by the button and where it says what went wrong, and it follows the run.
-                    self.assertRegex(page.inner_text("#how-long"), r"^Live, on a copy, in about a minute\. \d+ of \d+ repaired so far, our own tests included\.$")
+                    # The count stands right below the first screen and where it says what went wrong, and it follows the run.
+                    self.assertEqual(page.inner_text("#how-long"), "Live, on a copy, in about a minute.")
                     self.assertRegex(page.inner_text("#so-far"), r"^Live on this page: \d+ of \d+ repaired so far, our own tests included\. What did it get wrong\?$")
                     # That break was ours. One press, and it asks for theirs on an empty bench. Nothing starts by itself.
                     page.click("#onward")

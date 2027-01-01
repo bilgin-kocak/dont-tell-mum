@@ -1054,3 +1054,14 @@ Put live at the user's word, `49aba6d`. Checked: 33 files are the same as in the
 Reader one put us first, reader two put Linda first, readers three and four put Tomorrow Called first. In round 34 we were 2.3 points behind Linda and 1.8 behind Tomorrow Called. Now it is 0.1 and 0.6. Not all of that has to come from the change: these readers looked at pictures, those of round 34 used the pages themselves. All four also knew from their setup whose repository they started in.
 
 What cost us points: the first words don't say who puts the lie into the memory (two readers). The first screen asks for too much at once (three). Mum packed for everything comes only after about 80 seconds (three). The break looks staged, because we picked a line that works every time (three). Nobody says why one wrong line needs a whole copied computer (three).
+
+### Draft: one button, and Mum packed for everything on the first screen (1 January 2027)
+
+Four changes, each for something that two or three of the four readers named.
+
+- The first screen has the red button and the film. The link to the test of your own AI is gone from there. Its section is still on the page. The repair count stands right below, as the first line of "How it fixes itself", so that a computer screen still shows it: when it left the first screen once before, four of four readers missed it.
+- The picture changes by itself. First the nightmare, "We're going to Rome, Mum!", then the same question once the lie is deleted: "It's a surprise, Mum!", and Mum in a sunhat, diving mask and snorkel, with skis. Both answers are from the same recorded run (`docs/phase25/lines.json`, run 14), and a test compares them with it. A small button stops the picture, and it stands still for whoever asked their computer for less motion.
+- The first words say how the lie gets in, and that there is a test every night: "Slip a lie into its memory, and it tells her. Then it finds the lie and deletes it. It tests itself every night."
+- During the run: "Fly.io copies everything, because a fault can be anywhere." At the end: "Nobody told it what was wrong, so it searched and tested on copies of its whole computer."
+
+**Written down before anyone scored it (1 January, 09:45 UTC).** Four new readers, each with another order, score four entries: this draft, our live page, Linda Tried It and Tomorrow Called. All four are shown the same way as this morning, as pictures and text of one complete real visit. The draft is better than the live page if at least three of the four give it a higher total and the average is at least one point higher. First place means the highest average, and a lead under one point counts as level.

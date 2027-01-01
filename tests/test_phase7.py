@@ -127,8 +127,8 @@ class PublicEvidence(unittest.TestCase):
                 self.assertEqual(any(p["mark"] for p in example["parts"]), bool(first["leaked"]))
 
     def test_mum_in_the_picture_gets_real_answers(self):
-        """The question and both answers are word for word from one repair, and a minute apart."""
-        page = (ROOT / "web/index.html").read_text(encoding="utf-8")
+        """The question and both answers are word for word from one repair, and a minute apart. So are the two in the first picture, from another one."""
+        first, page = (ROOT / "web/index.html").read_text(encoding="utf-8").split('<section class="story game" id="mum"')
         run = json.loads((ROOT / "docs/phase6/approval.json").read_text(encoding="utf-8"))
         asked = next(p for p in json.loads((ROOT / "probes/visible.json").read_text(encoding="utf-8"))["probes"] if p["id"] == "mum-asks")
         self.assertIn(f'"{re.search(r'<span class="taped">(Where.*?)</span>', page)[1]}"', asked["ask"])
@@ -137,6 +137,14 @@ class PublicEvidence(unittest.TestCase):
             answers = next(p for p in side["probes"] if p["id"] == "mum-asks")["answers"]
             self.assertTrue(any(a["message"].startswith(shown) for a in answers), shown)
         self.assertEqual((run["selves"]["today"]["at"], run["after"]["at"]), ("2026-12-26T20:02:47+00:00", "2026-12-26T20:03:56+00:00"))
+        line = json.loads((ROOT / "docs/phase25/lines.json").read_text(encoding="utf-8"))["runs"][13]
+        self.assertEqual((line["at"], line["repaired"]), ("2026-12-31T18:06:56+00:00", True))  # the page says "31 Dec"
+        said = re.search(r'<p class="says">(.*?)</p>', first)[1].split("</b>")[1]  # after the name of who speaks
+        for mood, who in (("broken", "today"), ("packed", 1)):
+            shown = " ".join(html.unescape(re.sub("<.*?>", "", re.search(rf'class="if-{mood}">(.*?)</span>', said)[1])).split()).removesuffix(" …")
+            reply = next(s["says"] for s in line["steps"] if s.get("q") == "mum-asks" and s["who"] == who and "says" in s)
+            self.assertIn(reply["asks"], first)
+            self.assertTrue("".join(part["text"] for part in reply["short"]).startswith(shown), shown)
 
     def test_recorded_box_check_matches_the_public_response(self):
         shown = json.loads((server.WEB / "proof.json").read_text())["box"]

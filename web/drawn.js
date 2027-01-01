@@ -269,7 +269,7 @@ export function drawing(stage) {
       stage.replaceChildren(el("div", { class: "head" }, dreamer, says, clock), bad.node, desk);
       stage.hidden = false;
       sleeps("calm");
-      caption("It falls asleep. The dream runs on a fresh copy of its whole computer", "dots", true);
+      caption("It falls asleep. Fly.io copies everything, because a fault can be anywhere", "dots", true);
     },
     // Which run it is. The server says so, because a visitor may be watching one that somebody else started. whose: who wrote the line. joined: it is one of those.
     shows(mum, times, whose, byLine, joined) {

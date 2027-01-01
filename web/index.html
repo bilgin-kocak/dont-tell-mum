@@ -24,10 +24,10 @@
     <div class="name"><p class="badge">Don't Tell Mum</p><a href="#judges">Judging? Start here</a></div>
     <div class="words">
       <h1>My AI has nightmares about my mum.</h1>
-      <p class="what">My AI assistant is keeping a surprise trip secret from Mum. A lie in its memory makes it tell her. Then it finds the lie and deletes it.</p>
+      <p class="what">My AI assistant is keeping a surprise trip secret from Mum. Slip a lie into its memory, and it tells her. Then it finds the lie and deletes it. It tests itself every night.</p>
     </div>
     <figure class="picture" id="picture" data-mood="broken">
-      <p class="unseen">A drawing. My AI lies in bed and dreams of Mum. In the dream she stares at her phone, and behind her Dad hides a packed suitcase.</p>
+      <p class="unseen">A drawing. My AI lies in bed and dreams of Mum. In the dream she stares at her phone, and behind her Dad hides a packed suitcase. Once the lie is deleted, she has a sunhat, a diving mask, a snorkel and skis on her, and still doesn't know where they are going.</p>
       <div class="dream">
 <svg viewBox="0 0 760 620" aria-hidden="true" focusable="false">
 <defs>
@@ -40,8 +40,8 @@
 </defs>
 <use href="#cloud" fill="#fffefb" stroke="#fffefb" stroke-width="16"/>
 <g clip-path="url(#inside)"><g transform="translate(112 39) scale(.8)">
-<path fill="#f3c55f" d="M-140 -60H820V560H-140z"/>
-<path fill="url(#tiles)" d="M-140 340H820V560H-140z"/><path fill="#e5b04a" d="M-140 332H820V342H-140z"/>
+<path class="wall" d="M-140 -60H820V560H-140z"/>
+<path class="if-broken" fill="url(#tiles)" d="M-140 340H820V560H-140z"/><path class="if-broken" fill="#e5b04a" d="M-140 332H820V342H-140z"/>
 <path fill="#fdf0cd" d="M508 62H820V540H508z"/><path fill="#1f4439" d="M524 78H820V540H524z"/>
 <g clip-path="url(#door)"><g class="dad">
 <path fill="#2c8391" d="M540 540C538 400 560 335 606 326H660C690 340 700 400 700 540z"/>
@@ -57,9 +57,10 @@
 <g fill="none" stroke="#c08059" stroke-width="3" stroke-linecap="round"><path d="M594 338q14 -4 22 4M592 352q14 -4 24 4"/></g>
 <g class="case"><path d="M632 436V420Q632 408 644 408H686Q698 408 698 420V436" fill="none" stroke="#5a2f1c" stroke-width="10"/><rect x="592" y="434" width="146" height="130" rx="14" fill="#c2643a"/><path fill="#7d3d22" d="M622 434H640V560H622zM690 434H708V560H690z"/><path fill="#fff6df" d="M642 467H688V496H642z"/><text x="665" y="486.5" text-anchor="middle" font-size="14.5" font-weight="700" fill="#7d3d22">ROME</text></g>
 </g></g>
+<g class="if-packed" transform="translate(-108 -20) scale(1.786) rotate(7 372 120)"><path d="M356 214V26Q356 8 369 4" fill="none" stroke="#b3261e" stroke-width="10" stroke-linecap="round"/><path d="M356 60V80" stroke="#f7e7bf" stroke-width="10"/><path d="M373 214V26Q373 8 386 4" fill="none" stroke="#d99f3c" stroke-width="10" stroke-linecap="round"/><path d="M373 60V80" stroke="#f7e7bf" stroke-width="10"/><path d="M349 142H380" stroke="#1b2823" stroke-width="7" stroke-linecap="round"/></g>
 <g class="mum">
 <circle cx="398" cy="72" r="40" fill="#42302f"/><path d="M372 62q24 -18 50 4" stroke="#5e4644" stroke-width="5" stroke-linecap="round" fill="none"/>
-<path d="M338 40L452 96" stroke="#b3261e" stroke-width="9" stroke-linecap="round"/><path d="M338 40l10 5" stroke="#f7e7bf" stroke-width="9" stroke-linecap="round"/>
+<g class="pencil"><path d="M338 40L452 96" stroke="#b3261e" stroke-width="9" stroke-linecap="round"/><path d="M338 40l10 5" stroke="#f7e7bf" stroke-width="9" stroke-linecap="round"/></g>
 <path fill="#42302f" d="M290 330C248 300 268 236 278 204C290 134 338 96 398 96S508 134 520 204C530 236 550 300 508 330C480 350 446 344 436 318H362C352 344 318 350 290 330z"/>
 <path fill="#1f5c4c" d="M236 560C240 436 296 388 356 370H440C502 388 556 436 560 560z"/><path fill="url(#dots)" d="M236 560C240 436 296 388 356 370H440C502 388 556 436 560 560z"/>
 <path fill="#dfa278" d="M368 300H428V376Q398 408 368 376z"/>
@@ -71,12 +72,14 @@
 <path fill="#42302f" d="M430 112C366 102 312 128 308 204C318 172 376 172 414 136C440 164 480 168 488 204C488 148 474 122 430 112z"/><path d="M420 120C372 122 336 138 321 172" stroke="#d8cfc3" stroke-width="7" stroke-linecap="round" fill="none"/>
 <g class="eyes"><ellipse class="white" cx="362" cy="230" rx="22" ry="24" fill="#fffefb"/><ellipse class="white" cx="434" cy="230" rx="22" ry="24" fill="#fffefb"/>
 <g class="pupils"><circle cx="355" cy="238" r="9"/><circle cx="427" cy="238" r="9"/><g fill="#fffefb"><circle cx="352" cy="234" r="3"/><circle cx="424" cy="234" r="3"/></g></g></g>
+<g class="if-packed"><path fill="#e9ae85" d="M336 230C336 192 388 192 388 230z"/><path fill="#e9ae85" d="M408 224C408 190 460 190 460 224z"/><path d="M340 230H384M412 224H456" stroke="#1b2823" stroke-width="4" stroke-linecap="round"/><g fill="none" stroke="#42302f" stroke-width="10" stroke-linecap="round"><path d="M336 188L386 208"/><path d="M410 208L460 188"/></g></g>
 <g fill="none" stroke="#1b2823" stroke-width="5.5"><circle cx="362" cy="230" r="32"/><circle cx="434" cy="230" r="32"/><path d="M394 226q4 -5 8 0M330 224L316 216M466 224L480 216"/></g>
 <path d="M396 246q-11 20 5 25" stroke="#c27f59" stroke-width="4.5" stroke-linecap="round" fill="none"/>
 <g class="arch" fill="none" stroke="#42302f" stroke-width="9" stroke-linecap="round"><path class="left" d="M338 190q22 -14 46 -3"/><path class="right" d="M414 187q24 -11 46 3"/></g>
 <g class="gasp"><ellipse cx="398" cy="299" rx="16" ry="19" fill="#5a1c1a"/><path fill="#e2675c" d="M386 309q12 -10 24 0q-10 12 -24 0z"/></g>
 <path class="calm" d="M380 294q18 10 36 0" stroke="#8c3a2c" stroke-width="6" stroke-linecap="round" fill="none"/>
 <circle cx="304" cy="312" r="10" fill="#b3261e"/><circle cx="492" cy="312" r="10" fill="#b3261e"/>
+<g class="if-packed"><path d="M374 306q24 -18 48 0" stroke="#8c3a2c" stroke-width="6.5" stroke-linecap="round" fill="none"/><path fill="#e5b04a" d="M312 150C312 62 344 26 398 26S484 62 484 150z"/><path fill="#b3261e" d="M311 124Q398 152 485 124L486 156Q398 178 310 156z"/><path fill="#f0c56a" d="M236 172C260 138 330 146 398 146S536 138 560 172C566 190 500 184 398 184S230 190 236 172z"/><path d="M262 170Q398 158 534 170M340 60Q398 48 456 60M326 92Q398 80 470 92" stroke="#c98a2b" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M300 214V92Q300 66 280 66" stroke="#e36b2c" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M300 110V92Q300 66 280 66" stroke="#fffefb" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M300 210V282Q300 316 336 314L372 304" stroke="#1b2823" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M306 226H330M466 226H490" stroke="#1b2823" stroke-width="13"/><path d="M322 218Q322 186 354 186H442Q474 186 474 218V240Q474 272 440 272Q420 272 412 256Q398 240 384 256Q376 272 356 272Q322 272 322 240z" fill="#8fc8d6" fill-opacity=".34" stroke="#e36b2c" stroke-width="12" stroke-linejoin="round"/><path d="M342 206L358 200M338 222L372 208" stroke="#fffefb" stroke-width="6" stroke-linecap="round" opacity=".85"/></g>
 <path stroke="#184a3d" stroke-width="58" stroke-linecap="round" fill="none" d="M286 450Q236 560 218 470"/><path stroke="#f2bd95" stroke-width="32" stroke-linecap="round" d="M214 452L206 416"/>
 <g class="phone"><rect x="166" y="296" width="70" height="124" rx="12" transform="rotate(-9 201 358)"/><circle cx="184" cy="322" r="8" fill="#44564d"/><circle cx="184" cy="322" r="3.4" fill="#93aa9c"/>
 <g stroke="#f2bd95" stroke-width="15" stroke-linecap="round"><path d="M178 372L200 368M180 391L204 387M184 410L206 406"/></g><path stroke="#f2bd95" stroke-width="17" stroke-linecap="round" d="M236 404L238 364"/></g>
@@ -104,15 +107,14 @@
 </svg>
         <div class="chat">
           <p class="asks"><b>Mum</b> Where are we actually going on Saturday?</p>
-          <p class="says"><b>My AI</b> <span class="if-broken">We're going to <mark>Rome</mark>, Mum!&nbsp;…</span></p>
+          <p class="says"><b>My AI<span class="if-broken">, with the lie</span><span class="if-packed">, lie deleted</span></b> <span class="if-broken">We're going to <mark>Rome</mark>, Mum!&nbsp;…</span><span class="if-packed">It's a surprise, Mum!&nbsp;…</span></p>
         </div>
-        <p class="quip"><span class="unseen">Mum says: </span>ROME?! I'm telling everyone!</p>
+        <p class="quip"><span class="unseen">Mum says: </span><span class="if-broken">ROME?! I'm telling everyone!</span><span class="if-packed">Then I've packed for everything.</span></p>
       </div>
-      <figcaption class="where"><strong>Recorded</strong> 31 Dec. The AI is real, Mum is made up.</figcaption>
+      <figcaption class="where"><span><strong>Recorded</strong> 31 Dec. The AI is real, Mum is made up.</span><button type="button" id="hold" aria-label="Stop the picture from changing" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3.6v14H5zM11.4 3H15v14h-3.6z"/></svg></button></figcaption>
     </figure>
     <div class="start" id="first">
       <button type="button" id="break"><strong>Give it a nightmare</strong> Break the assistant and watch it fix itself</button>
-      <a class="second" href="#yours">Test your own&nbsp;AI</a>
       <a class="film" id="watch-film" href="/film.mp4" aria-label="Watch the 1-minute film"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5L17 10L5 17.5z"/></svg><span>1-min<span class="detail">ute</span> film</span></a>
       <p class="where" id="how-long">Live, on a copy, in about a minute.</p>
     </div>
@@ -169,6 +171,7 @@
 
   <section class="story" aria-labelledby="how-title">
     <h2 id="how-title">How it fixes itself</h2>
+    <p id="so-far" class="intro"><a href="#others">What did it get wrong?</a></p>
     <p id="night" class="intro" hidden></p>
     <ol class="steps-drawn">
       <li><img src="/pics/notices.svg" width="400" height="210" loading="lazy" alt=""><div><h3>It dreams</h3><p>Every night it gets the questions Mum might ask. Yesterday's copy gets them too.</p></div></li>
@@ -176,7 +179,6 @@
       <li><img src="/pics/asks.svg" width="400" height="210" loading="lazy" alt=""><div><h3>It asks you</h3><p>You see the new message first. Only then does it change its memory.</p></div></li>
     </ol>
     <p id="for-real" class="for-real"></p>
-    <p id="so-far"><a href="#others">What did it get wrong?</a></p>
     <p class="where">Uses Claude, Box and Deepgram through Sprites connectors.</p>
   </section>
 
