@@ -1042,3 +1042,15 @@ Tested again after these changes: all 18 offline parts, all ten browser parts, a
 Put live at the user's word, `49aba6d`. Checked: 33 files are the same as in the repository, the page and the film load without errors, and no key was found in 24,133 files. One real repair on the live page took 45 seconds. Mum's three tricks were all kept, and so was one visitor's question.
 
 **Written down before the next scoring (09:20 UTC).** The user wants today's page next to Linda Tried It and Tomorrow Called, which had 53.3 and 52.8 in round 34, when our page had 51.0. Four new readers score all three in one sitting. I don't run other people's demos again. All three entries are shown the same way: pictures and text of one complete real visit each, ours from the live page today, theirs from round 34. Each reader gets another order. First place means the highest average. A lead under one point counts as level.
+
+**The result (1 January, 09:22 UTC).** By the rule above all three are level. By the bare average we are third.
+
+| Entry | one | two | three | four | average |
+|---|---|---|---|---|---|
+| Don't Tell Mum | 53.5 | 51 | 51 | 49.5 | **51.2** |
+| Linda Tried It | 52.5 | 52 | 50.5 | 50.5 | **51.4** |
+| Tomorrow Called | 51.5 | 51.5 | 52 | 52.5 | **51.9** |
+
+Reader one put us first, reader two put Linda first, readers three and four put Tomorrow Called first. In round 34 we were 2.3 points behind Linda and 1.8 behind Tomorrow Called. Now it is 0.1 and 0.6. Not all of that has to come from the change: these readers looked at pictures, those of round 34 used the pages themselves. All four also knew from their setup whose repository they started in.
+
+What cost us points: the first words don't say who puts the lie into the memory (two readers). The first screen asks for too much at once (three). Mum packed for everything comes only after about 80 seconds (three). The break looks staged, because we picked a line that works every time (three). Nobody says why one wrong line needs a whole copied computer (three).
