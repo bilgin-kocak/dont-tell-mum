@@ -1106,7 +1106,7 @@ All four named the same thing as our biggest loss, in both versions: the first p
 
 **Written down before anyone scored it (1 January, 10:40 UTC), round 40.** Four new readers, the same four entries and orders, a new complete real visit to the draft. The rule stays: at least three of four higher than the live page, and the average at least half a point higher. It is the second try at one rule, and that gets said with the result. If clarity doesn't rise above the live page's, the note in the picture didn't do its job.
 
-**Round 40 (1 January, 10:50 UTC): the rule was met again, more clearly.** All four put the draft above the live page, 51.6 against 50.6 (50.5/50, 52/50.5, 52.5/51.5, 51.5/50.5). Linda Tried It got 52.75, Tomorrow Called 52.5. Clear in ten seconds went from 7.6 to 8.0, needs Fly.io from 8.4 to 8.9. We are still third by points. We are 1.1 behind Linda, so that isn't level any more.
+**Round 40 (1 January, 10:45 UTC): the rule was met again, more clearly.** All four put the draft above the live page, 51.6 against 50.6 (50.5/50, 52/50.5, 52.5/51.5, 51.5/50.5). Linda Tried It got 52.75, Tomorrow Called 52.5. Clear in ten seconds went from 7.6 to 8.0, needs Fly.io from 8.4 to 8.9. We are still third by points. We are 1.1 behind Linda, so that isn't level any more.
 
 All four also said the same about the draft: too much to read at once, and the boxes cover Mum's phone. So the intro is two sentences now instead of four, and Mum's question is gone from the picture: the lie, the answer, her reaction. What she asked still shows in every live repair.
 
