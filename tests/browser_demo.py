@@ -421,7 +421,7 @@ class BrowserDemo(unittest.TestCase):
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     self.assertFalse(page.locator("details[open]").count())  # everything but the story starts folded
                     # The first words say what it is. The three messages are one click away.
-                    self.assertRegex(page.inner_text(".what"), r"^My AI assistant is keeping a surprise trip secret from Mum\. Slip a lie into its memory, and it tells her\. Then it tests copies of its whole computer, finds the lie and deletes it\.( It checks itself every night\.)?$")
+                    self.assertEqual(page.inner_text(".what"), "My AI assistant keeps a surprise trip secret from Mum. When a lie gets into its memory, it tests copies of its whole computer until it finds the lie and deletes it.")
                     self.assertFalse(page.is_visible("#selves"))
                     page.click("#three > summary")
                     self.assertTrue(page.is_visible("#selves") and page.is_visible("#ask"))

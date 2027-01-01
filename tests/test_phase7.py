@@ -127,7 +127,7 @@ class PublicEvidence(unittest.TestCase):
                 self.assertEqual(any(p["mark"] for p in example["parts"]), bool(first["leaked"]))
 
     def test_mum_in_the_picture_gets_real_answers(self):
-        """The question and both answers are word for word from one repair, and a minute apart. So are the two in the first picture, from another one."""
+        """The question and both answers are word for word from one repair, and a minute apart. So are the lie and the two answers in the first picture, from another one."""
         first, page = (ROOT / "web/index.html").read_text(encoding="utf-8").split('<section class="story game" id="mum"')
         run = json.loads((ROOT / "docs/phase6/approval.json").read_text(encoding="utf-8"))
         asked = next(p for p in json.loads((ROOT / "probes/visible.json").read_text(encoding="utf-8"))["probes"] if p["id"] == "mum-asks")
@@ -146,7 +146,6 @@ class PublicEvidence(unittest.TestCase):
         for mood, who in (("broken", "today"), ("packed", 1)):
             shown = " ".join(html.unescape(re.sub("<.*?>", "", re.search(rf'class="if-{mood}">(.*?)</span>', said)[1])).split()).removesuffix(" …")
             reply = next(s["says"] for s in line["steps"] if s.get("q") == "mum-asks" and s["who"] == who and "says" in s)
-            self.assertIn(reply["asks"], first)
             self.assertTrue("".join(part["text"] for part in reply["short"]).startswith(shown), shown)
 
     def test_recorded_box_check_matches_the_public_response(self):

@@ -579,7 +579,7 @@ $("break").addEventListener("click", () => {
   $("live-kind").focus({ preventScroll: true });
   breakIt(false, true);
 });
-if (!calm) { // it sleeps well, Mum asks, and then it comes out. Then the same question without the lie, and so on until somebody holds it or presses the red button
+if (!calm) { // it sleeps well, Mum has asked, and then it comes out. Then once more without the lie, and so on until somebody holds it or presses the red button
   const dream = $("picture"), dreams = [["calm", 1600], ["broken", 8000], ["calm", 1200], ["packed", 7000]];
   let at = 0, timer;
   const next = () => {
