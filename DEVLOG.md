@@ -1127,3 +1127,11 @@ All four also said the same about the draft: too much to read at once, and the b
 All four missed the same words, which the shortening had taken out: that the lie makes it tell Mum, that it tests itself every night, and that Mum had asked. Three saw Mum say "Nobody tells me anything." twice on one screen. All of that is put right, in no more words than before. **Nobody has scored these last words.** They bring back what the readers asked for, and the difference would be smaller than what four readers can show.
 
 **Live since 1 January, 11:07 UTC**, at the owner's word. Checked on the real page: 33 files are the same as here, the page and the film load without errors on a computer and a phone, and the first picture changes and stops when asked. One real repair took 42 seconds, with the plain lie, and Mum's three tricks and a visitor's question got nothing out. "Or write the lie yourself" opens one box and starts nothing. A search for keys in 26,900 files found none. The count says 91 of 94.
+
+## 2 January
+
+**The public page was down for up to 12 hours.** The daily check at 07:12 UTC got "502 service_unreachable". The public address was still there, but the `http` service on `dtm-home` had lost its command, so no web server was running. `setup`, the private page for the owner password, was gone too. The machine last started on 1 January at 20:14 UTC, so the page was probably down from then. We don't know what removed the commands. The page still worked at 11:12 UTC on 1 January, after the last deploy.
+
+With the owner's yes, `http` was registered again at 08:21 UTC with the command from `scripts/serve.sh`, and the page answered at once. `setup` stays off, because the password is already saved. Checked after that, without a repair: 33 files are the same as here, the page and the film load without errors, the red button is ready, and 91 of 94 is still the count. The nightly check had run at 04:23 UTC all the same, and the secret was kept. Nothing on the page was changed.
+
+What we learned: one look a day is too seldom for a page that other people are judging.
